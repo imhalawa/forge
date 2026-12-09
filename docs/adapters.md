@@ -30,7 +30,7 @@ The second path is the weak one. It costs model turns, needs a watcher session, 
         facts atom  { [prUrl]: { github?, deploy? } }   ← the pane draws from this
                          │
                          ▼
-        ~/.forge/<KEY>.status.json               ← the conductor reads this
+        forge store (SQLite, via the forge MCP)          ← the conductor reads this
 ```
 
 The adapters run in order, so the TeamCity adapter receives what the GitHub adapter found for that PR.
@@ -110,12 +110,10 @@ A sub-task is live when every one of its PRs is `done` in the last environment. 
 
 ## How the conductor learns
 
-The conductor is a model. It cannot read an atom. So the mod writes `~/.forge/<KEY>.status.json` after each poll: per PR, the facets, plus `since` per state. The mod is its only writer, so it needs no lock and does not touch the registry file. `registry.py status <KEY>` prints it.
-
-Transitions drive three things:
+The conductor is a model. It cannot read an atom. The mod writes each fact to the forge store (see `docs/store-and-mcp.md`) and the conductor reads the same `status` the pane draws. Transitions drive three things:
 - OS notification (as `transitions()` does now): "Add the new stream queue is live in production".
-- A `failed` or `waiting` state shows as a finding the next time the person runs `/forge`. The conductor reads it from the status file.
-- `mergeAfter` (merge only once that PR is deployed there) reads the status file.
+- A `failed` or `waiting` state shows as a finding the next time the person runs `/forge`.
+- `mergeAfter` (merge only once that PR is deployed there) reads the same status.
 
 ## Skills that change
 
@@ -157,7 +155,7 @@ hooks/
 ├── register.tsx            wiring only: events, command, tool, timers
 ├── adapters/               outside systems (new)
 │   ├── adapter.ts          the contract, Result, Host
-│   ├── poller.ts           timers, backoff, pollNow, writes facts and <KEY>.status.json
+│   ├── poller.ts           timers, backoff, pollNow, writes facts through the forge MCP
 │   ├── facts.ts            Facts types, liveSubTasks()
 │   ├── github/             adapter.ts, parse.ts (from signals.ts), tests
 │   └── teamcity/           adapter.ts, rule.ts, pipelines.ts, tests, fixtures/
