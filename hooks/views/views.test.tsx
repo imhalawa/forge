@@ -218,30 +218,6 @@ test('typing /forge opens the pane; other prompts and /forge-pane typed as a pro
   expect(seen.opened).toEqual(['forge'])
 })
 
-test('Refresh asks the deploy watcher session to check now, and says so when none runs', async ($, on) => {
-  const seen = watch(on)
-  const sent: unknown[] = []
-  on('session.send', (_, e) => { sent.push(e.to); return { isDelivered: true } as never })
-  engineStart(on)
-  mock.clock(on)
-  const withWatcher = { ...withLane('wt-1', 'merged'), registry: { ...withLane('wt-1', 'merged').registry, watchers: { deploy: { kind: 'session', id: 'S9' } } } }
-  serve(on, { 'PROJ-1.json': { mtimeMs: 1, text: json(withWatcher as View) } })
-  await $.session.start({ cwd: '/repo', surface: 'desktop', isInteractive: true })
-  await $.command.run({ command: 'forge-pane' } as never)
-  expect(sent).toEqual(['S9'])
-  expect(seen.toasts).toEqual([])
-})
-
-test('Refresh with merged work and no deploy watcher says Deploy cannot update', async ($, on) => {
-  const seen = watch(on)
-  engineStart(on)
-  mock.clock(on)
-  serve(on, { 'PROJ-1.json': { mtimeMs: 1, text: json(withLane('wt-1', 'merged')) } })
-  await $.session.start({ cwd: '/repo', surface: 'desktop', isInteractive: true })
-  await $.command.run({ command: 'forge-pane' } as never)
-  expect(seen.toasts).toEqual([expect.stringContaining('no deploy watcher')])
-})
-
 test('the pane opens again when the ticket changes', async ($, on) => {
   const seen = watch(on)
   await report($, conductor('started', 'A'))
@@ -269,7 +245,7 @@ const withLane = (id: string, state: string, extra: Record<string, unknown> = {}
   ({ ...VIEW, registry: { ...REGISTRY, lanes: REGISTRY.lanes.map(l => (l.id === id ? { ...l, state, ...extra } : l)) } })
 const links = (v: unknown) => find(v, n => n.type === 'Link').map(n => n.props.href)
 
-test('the tracker shows the steps the run has reached: Implement and Deploy open, Verify and Clean up not yet', () =>
+test('the tracker shows the steps the run has reached: Plan and Implement; Verify and Clean up not yet; no Deploy step', () =>
   expect(lines(pane(EMPTY, uiTerminal, VIEW))).toEqual([
     '▮ PROJ-1 Retire the old card readers',
     '✓ Plan ≡ 2',
@@ -280,19 +256,48 @@ test('the tracker shows the steps the run has reached: Implement and Deploy open
     '│ └─[○] Remove the config docs',
     '└─[◐] PROJ-3 Remove scope',
     '  └─[◐] Wt 2',
-    '○ Deploy ● 0/2',
-    '┬──────────────────────────────',
-    '├─[○] PROJ-2 Remove config',
-    '│ ├─[○] Test',
-    '│ ├─[○] Acceptance',
-    '│ └─[○] Production',
-    '└─[○] PROJ-3 Remove scope',
-    '  ├─[○] Test',
-    '  ├─[○] Acceptance',
-    '  └─[○] Production',
   ]))
 
-test('Deploy counts sub-tasks by environment; Verify checks each done criterion and asks you for yours', () => {
+const URL41 = 'https://github.com/o/r/pull/41'
+const deployFact = (tracks: unknown[], over: Record<string, unknown> = {}) => ({ [URL41]: { teamcity: { facet: { tracks }, readAt: 1, ok: true, why: null, ...over } } })
+const merged41 = { ...REGISTRY, lanes: REGISTRY.lanes.map(l => (l.id === 'wt-1' ? { ...l, prUrl: URL41 } : l)) }
+
+test('a merged PR carries its own deploy line: each environment with its state', () => {
+  const facts = deployFact([{ env: { testing: { state: 'done', build: { number: '7', url: 'https://tc/7' } }, acceptance: { state: 'running' }, production: { state: 'pending' } } }])
+  const l = lines(pane(EMPTY, uiTerminal, { ...VIEW, registry: merged41, facts } as never)).join('\n')
+  expect(l).toContain('#41 Remove the config ✓ Test ◐ Acceptance ○ Production')
+})
+
+test('the build behind an environment is its link', () => {
+  const facts = deployFact([{ env: { testing: { state: 'done', build: { number: '7', url: 'https://tc/7' } } } }])
+  const desktop = pane(EMPTY, ui, { ...VIEW, registry: merged41, facts } as never)
+  expect(find(desktop, n => n.type === 'Link' && n.props.href === 'https://tc/7').map(n => inline(n))).toEqual(['Test'])
+  const terminal = pane(EMPTY, uiTerminal, { ...VIEW, registry: merged41, facts } as never)
+  expect(find(terminal, n => n.type === 'Button' && String(n.props.key).startsWith('link:dep:')).map(n => n.props.label)).toEqual(['Test'])
+})
+
+test('a PR that is not merged has no deploy line, even if a fact exists', () => {
+  const registry = { ...merged41, lanes: merged41.lanes.map(l => (l.id === 'wt-1' ? { ...l, state: 'passed' } : l)) }
+  const facts = deployFact([{ env: { testing: { state: 'done' } } }])
+  expect(lines(pane(EMPTY, uiTerminal, { ...VIEW, registry, facts } as never)).join('\n')).not.toContain('Test')
+})
+
+test('a deploy nobody started, and a pipeline that could not be read, are said under the PR', () => {
+  const waiting = deployFact([{ env: { testing: { state: 'waiting' }, production: { state: 'pending' } } }])
+  expect(lines(pane(EMPTY, uiTerminal, { ...VIEW, registry: merged41, facts: waiting } as never)).join('\n')).toContain('! Test ○ Production')
+  expect(lines(pane(EMPTY, uiTerminal, { ...VIEW, registry: merged41, facts: waiting } as never)).join('\n')).toContain('No deploy has started in Test: start it in TeamCity')
+  const unmapped = { [URL41]: { teamcity: { facet: null, readAt: 1, ok: false, why: 'unmapped' } } }
+  expect(lines(pane(EMPTY, uiTerminal, { ...VIEW, registry: merged41, facts: unmapped } as never)).join('\n')).toContain('No pipeline is mapped for this repo')
+})
+
+test("the environments in a deploy line are the ones the pipeline has, not a fixed list", () => {
+  const facts = deployFact([{ env: { staging: { state: 'done' }, production: { state: 'pending' } } }])
+  const l = lines(pane(EMPTY, uiTerminal, { ...VIEW, registry: merged41, facts } as never)).join('\n')
+  expect(l).toContain('✓ Staging ○ Production')
+  expect(l).not.toContain('Acceptance')
+})
+
+test('Verify checks each done criterion and asks you for yours, once every sub-task is live', () => {
   const registry = {
     ...REGISTRY,
     plan: { ...REGISTRY.plan!, done: [
@@ -302,10 +307,8 @@ test('Deploy counts sub-tasks by environment; Verify checks each done criterion 
     deploy: { 'PROJ-2': { testing: 'done', acceptance: 'done', production: 'done' }, 'PROJ-3': { testing: 'done', acceptance: 'done', production: 'done' } },
     verify: { 0: 'passed' },
   } as never
-  const l = lines(pane(EMPTY, uiTerminal, { ...VIEW, registry }, { folds: { deploy: true, 'deploy:live': true } } as never))
-  expect(l).toContain('✓ Deploy ● 2/2')
-  expect(l).toContain('└─[✓] 2 sub-tasks live in production')
-  expect(l).toContain('  ├─[✓] PROJ-2 Remove config')
+  const l = lines(pane(EMPTY, uiTerminal, { ...VIEW, registry }))
+  expect(l.some(x => x.includes('Deploy'))).toBe(false)
   expect(l).toContain('◐ Verify · 1 needs you · 1 yours to check')
   expect(l).toContain('├─[✓] No service calls the scope Forge checks it in Datadog')
   expect(l).toContain('└─[!] The settings page still loads')
@@ -340,8 +343,6 @@ test('the ticket, the sub-tasks and the PR numbers are links', () =>
     'https://example.atlassian.net/browse/PROJ-2',
     'https://github.com/o/r/pull/41',
     'https://example.atlassian.net/browse/PROJ-3',
-    'https://example.atlassian.net/browse/PROJ-2',
-    'https://example.atlassian.net/browse/PROJ-3',
   ]))
 
 test('nothing but the tree: no call box, no branches, no codes', () => {
@@ -360,11 +361,7 @@ test('once everything merged, Implement is done and its count is gone', () => {
   const registry = { ...REGISTRY, plan: { ...REGISTRY.plan!, prs: REGISTRY.plan!.prs.slice(0, 1) }, lanes: REGISTRY.lanes.slice(0, 1) }
   const l = lines(pane(EMPTY, uiTerminal, { ...VIEW, registry }))
   expect(l).toContain('✓ Implement ● 1/1')
-  expect(l).toContain('◐ Deploy ● 0/1')
-  expect(l).toContain('└─[○] PROJ-2 Remove config')
-  expect(l).toContain('  ├─[○] Test')
-  expect(l).toContain('  ├─[○] Acceptance')
-  expect(l).toContain('  └─[○] Production')
+  expect(l.some(x => x.includes('Deploy'))).toBe(false)
 })
 
 test('a PR row carries on-my-watch signals: whose move, checks, reviewers, size', () => {
@@ -503,7 +500,7 @@ test('a building change gets a lower section: every rule in full, ticked off as 
 test('no change building, no lower section', () =>
   expect(lines(pane(EMPTY, uiTerminal, VIEW)).some(x => x.includes('Building the'))).toBe(false))
 
-test('a sub-task with no pull request shows, and holds Implement and Deploy open until it is done', () => {
+test('a sub-task with no pull request shows, and holds Implement open and Verify back until it is done', () => {
   const plan = { ...REGISTRY.plan!, prs: REGISTRY.plan!.prs.slice(0, 1), tasks: [{ key: 'PROJ-9', title: 'Archive the pipeline', status: 'open' }] }
   const registry = { ...REGISTRY, plan, lanes: REGISTRY.lanes.slice(0, 1), deploy: { [REGISTRY.plan!.prs[0]!.subTask]: { testing: 'done', acceptance: 'done', production: 'done' } } } as never
   const l = lines(pane(EMPTY, uiTerminal, { ...VIEW, registry })).join('\n')
@@ -571,7 +568,7 @@ test('steps are spaced apart, and a step with a failure inside opens', () => {
   const registry = { ...REGISTRY, plan, verify: { 0: 'failed' } } as never
   const tree = pane(EMPTY, ui, { ...VIEW, registry })
   expect(find(tree, n => n.type === 'Box' && n.props.marginTop === 1 && String(n.props.key).startsWith('row:')).map(n => n.props.key))
-    .toEqual(['row:implement', 'row:deploy', 'row:verify'])
+    .toEqual(['row:implement', 'row:verify'])
   expect(lines(pane(EMPTY, uiTerminal, { ...VIEW, registry })).join('\n')).toContain('└─[✗] The stacks are empty')
 })
 
@@ -612,14 +609,6 @@ test('a closed pull request row carries the failed cross, not the lane state', (
   expect(l).not.toContain('✓ #41')
 })
 
-test('the environments under each deploying sub-task come from the plan, not a fixed list', () => {
-  const registry = { ...REGISTRY, plan: { ...REGISTRY.plan!, environments: ['staging', 'production'] } } as never
-  const l = lines(pane(EMPTY, uiTerminal, { ...VIEW, registry }, { folds: { deploy: true } } as never))
-  expect(l).toContain('  ├─[○] Staging')
-  expect(l).toContain('  └─[○] Production')
-  expect(l.join('\n')).not.toContain('Acceptance')
-})
-
 test("the ticket's [prefix] is dropped from the header, which keeps only the title", () => {
   const registry = { ...REGISTRY, plan: { ...REGISTRY.plan!, parent: { key: 'PROJ-1', title: '[Payment Events] Retire the old card readers' } } }
   const l = lines(pane(EMPTY, uiTerminal, { ...VIEW, registry })).join('\n')
@@ -630,9 +619,8 @@ test("the ticket's [prefix] is dropped from the header, which keeps only the tit
 test("an open step draws a rule under its title that the tree's trunk starts on; a folded one draws none", () => {
   const rules = (folds: Record<string, boolean>) =>
     lines(pane(EMPTY, uiTerminal, VIEW, { folds } as never)).filter(l => l.startsWith('┬─'))
-  expect(rules({})).toHaveLength(2)
-  expect(rules({ implement: false })).toHaveLength(1)
-  expect(rules({ implement: false, deploy: false })).toHaveLength(0)
+  expect(rules({})).toHaveLength(1)
+  expect(rules({ implement: false })).toHaveLength(0)
 })
 
 test('on the desktop the refresh control is a bordered text button; the terminal keeps its labelled one', () => {
@@ -651,7 +639,7 @@ test('on the desktop a closed pull request says Closed on a light red ground', (
 
 test('on the desktop the rule under an open step is one 1 px line, and a folding row shows no chevron until hovered', () => {
   const tree = pane(EMPTY, ui, VIEW, {})
-  expect(find(tree, n => n.type === 'Svg' && n.props.height === 1)).toHaveLength(2)
+  expect(find(tree, n => n.type === 'Svg' && n.props.height === 1)).toHaveLength(1)
   expect(find(tree, n => n.type === 'Box' && String(n.props.key).startsWith('fold:') && n.props.display === 'flex')).toHaveLength(0)
 })
 
@@ -676,4 +664,115 @@ test('in the terminal a wrapped row keeps its tree edge: the trunk continues on 
   const edge = find(tree, n => n.type === 'Text' && String(kids(n)[0]).startsWith('├\n'))
   expect(edge.length).toBeGreaterThan(0)
   expect(String(kids(edge[0]!)[0]).split('\n')[1]).toBe('│')
+})
+
+
+// The forge store: the pane reads runs from it, and the poller writes what the adapters read.
+
+const URL = 'https://github.com/o/r/pull/41'
+type Row = { key: string; mtimeMs: number; registry: unknown; facts: Record<string, unknown>; live: string[]; refreshAt: number | null }
+const row = (registry: unknown, facts: Record<string, unknown> = {}): Row => ({ key: 'PROJ-1', mtimeMs: 1, registry, facts, live: [], refreshAt: null })
+const withUrl = { ...REGISTRY, lanes: REGISTRY.lanes.map(l => (l.id === 'wt-1' ? { ...l, prUrl: URL, repo: '/w/payments-api' } : l)) }
+
+const store = (on: On, rows: Row[], opts: { events?: unknown[]; held?: boolean; gh?: string } = {}) => {
+  const calls: [string, Record<string, unknown> | undefined][] = []
+  let told = false   // the real store lists an event until it is marked seen; the fake marks it by answering once
+  on('mcp.call', (_, e) => {
+    calls.push([e.tool, e.args])
+    const out = e.tool === 'runs' ? rows : e.tool === 'events' ? (told ? [] : (told = true, opts.events ?? [])) : e.tool === 'lease' ? { held: opts.held ?? true, owner: 'x', until: 0 } : null
+    return { value: { content: [{ type: 'text', text: JSON.stringify(out) }], isError: false } } as never
+  })
+  on('process.run', (_, e) => {
+    const args = e.argv.join(' ')
+    const stdout = args.includes('git-common-dir') ? `${COMMON}\n` : args.includes('show-current') ? 'main\n' : e.argv[0] === 'gh' ? opts.gh ?? '' : ''
+    return { value: { exitCode: e.argv[0] === 'gh' && !opts.gh ? 1 : 0, stdout, stderr: '', isStdoutTruncated: false, isStderrTruncated: false } }
+  })
+  on('session.repo', () => ({ value: { root: '/w', remote: 'git@github.com:o/r.git', internal: false, name: 'o/r', id: 'o/r' } }))
+  on('fs.read', () => { throw new Error('no such file') })
+  on('fs.list', () => ({ value: [] }))
+  return calls
+}
+const factsPut = (calls: [string, Record<string, unknown> | undefined][]) => calls.filter(([t]) => t === 'facts_put').map(([, a]) => a)
+
+test('the pane draws the runs the forge store holds', async ($, on) => {
+  watch(on)
+  engineStart(on)
+  mock.clock(on)
+  store(on, [row(withUrl)])
+  await $.session.start({ cwd: '/w', surface: 'desktop', isInteractive: true })
+  const p = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  expect(lines(await p.drawn()).join('\n')).toContain('Remove config')
+  await p.unmount()
+})
+
+test('a deploy fact in the store draws under its merged PR', async ($, on) => {
+  watch(on)
+  engineStart(on)
+  mock.clock(on)
+  const facts = { [URL]: { teamcity: { facet: { tracks: [{ env: { testing: { state: 'done' }, production: { state: 'pending' } } }] }, readAt: 1, ok: true, why: null } } }
+  store(on, [row(withUrl, facts)])
+  await $.session.start({ cwd: '/w', surface: 'terminal', isInteractive: true })
+  const p = await $.ui.mount({ ...PANE, surface: 'terminal' })
+  expect(lines(await p.drawn()).join('\n')).toContain('✓ Test ○ Production')
+  await p.unmount()
+})
+
+test('the poller reads each PR with gh and hands the answer to the store', async ($, on) => {
+  watch(on)
+  engineStart(on)
+  const clock = mock.clock(on)
+  const gh = JSON.stringify({ state: 'OPEN', statusCheckRollup: [], latestReviews: [], reviewRequests: [], mergeCommit: null })
+  const calls = store(on, [row(withUrl)], { gh })
+  await $.session.start({ cwd: '/w', surface: 'desktop', isInteractive: true })
+  await clock.advance(15_000)
+  expect(factsPut(calls)).toContainEqual(expect.objectContaining({ pr_url: URL, adapter: 'github', ok: true }))
+})
+
+test('a session without the lease reads nothing', async ($, on) => {
+  watch(on)
+  engineStart(on)
+  const clock = mock.clock(on)
+  const calls = store(on, [row(withUrl)], { held: false, gh: '{}' })
+  await $.session.start({ cwd: '/w', surface: 'desktop', isInteractive: true })
+  await clock.advance(30_000)
+  expect(factsPut(calls)).toEqual([])
+})
+
+test('an event in the store is one OS notification, then marked seen', async ($, on) => {
+  const notified: string[] = []
+  watch(on)
+  engineStart(on)
+  on('ui.notify', (_, e) => { notified.push(e.text); return { value: { isSent: true, channel: 'terminal_bell' } } })
+  const clock = mock.clock(on)
+  const calls = store(on, [row(withUrl)], { events: [{ id: 3, run: 'PROJ-1', kind: 'deploy', text: 'Remove the config is live in production.' }] })
+  await $.session.start({ cwd: '/w', surface: 'desktop', isInteractive: true })
+  await clock.advance(15_000)
+  expect(notified).toEqual(['Remove the config is live in production.'])
+  expect(calls).toContainEqual(['events_seen', { ids: [3] }])
+})
+
+test('Refresh asks the store for every run and reads now', async ($, on) => {
+  watch(on)
+  engineStart(on)
+  const clock = mock.clock(on)
+  const calls = store(on, [row(withUrl)], { gh: JSON.stringify({ state: 'OPEN' }) })
+  await $.session.start({ cwd: '/w', surface: 'desktop', isInteractive: true })
+  await clock.advance(15_000)
+  const before = factsPut(calls).length
+  await $.command.run({ command: 'forge-pane' } as never)
+  expect(calls).toContainEqual(['refresh', { key: 'PROJ-1' }])
+  expect(factsPut(calls).length).toBeGreaterThan(before)
+})
+
+test('the pane goes on from the state files when the store is not running', async ($, on) => {
+  const seen = watch(on)
+  engineStart(on)
+  mock.clock(on)
+  on('mcp.call', () => { throw new Error('no server') })
+  serve(on, { 'PROJ-1.json': { mtimeMs: 1, text: json(withLane('wt-2', 'review')) } })
+  await $.session.start({ cwd: '/repo', surface: 'desktop', isInteractive: true })
+  expect(seen.toasts).toEqual([])
+  const p = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  expect(lines(await p.drawn()).join('\n')).toContain('Review and stage the change')
+  await p.unmount()
 })

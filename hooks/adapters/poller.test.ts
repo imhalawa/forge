@@ -36,7 +36,7 @@ const make = (rows: RunRow[], adapters: Adapter[], opts: Parameters<typeof fake>
   const f = fake(rows, opts)
   const poller = createPoller({
     store: f.store, adapters, owner: 'me', now: () => NOW * 1000, notify,
-    host: { run: async () => ({ exitCode: 0, stdout: '' }), fetch: async () => ({ status: 200, ok: true, text: '' }), env: async () => undefined },
+    host: { run: async () => ({ exitCode: 0, stdout: '' }), fetch: async () => ({ status: 200, ok: true, text: '' }), token: async () => undefined },
     pipelines: async () => ({}),
   })
   return { ...f, poller }

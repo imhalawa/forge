@@ -5,11 +5,16 @@ import type { ForgeReport, LensState, Registries } from '../types'
 import { card } from './views/card'
 import { pane, PANE } from './views/pane'
 import {
-  changed, current, discover, type Io, namedRun, NO_REGISTRIES, POLL_MS, relevant, scan, transitions,
+  changed, current, discover, type Io, namedRun, NO_REGISTRIES, POLL_MS, relevant, scan, scanStore, signalsOf, transitions,
 } from './state/registry'
 import { accepts, apply, clean, EMPTY, KINDS, STATES } from './state/report'
 import { complete, TEMPLATES } from './views/templates'
-import { FIELDS as SIGNAL_FIELDS, parseSignal, type Signal } from './adapters/github/parse'
+import type { Host, Pipelines } from './adapters/adapter'
+import { github, TOOL_PATH } from './adapters/github/github'
+import type { Signal } from './adapters/github/parse'
+import { createPoller } from './adapters/poller'
+import { callStore, storeOver } from './adapters/store'
+import { teamcity } from './adapters/teamcity/teamcity'
 import type { View } from './state/tree'
 
 const TOOL = 'mcp__forge__forge_report'
@@ -84,18 +89,13 @@ export const signals = atom({ plugin: 'forge', key: 'signals' } as const, {} as 
 // Which pane rows the person opened or folded, by row key; a row not in it keeps its default.
 export const folds = atom({ plugin: 'forge', key: 'folds' } as const, {} as Record<string, boolean>)
 
-// gh and the system opener live outside the engine's PATH on a Mac.
-const TOOL_PATH = '/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin'
-const SIGNAL_MS = 60_000
-
-// The PR links of the runs the views draw: what GitHub is asked about.
-const prUrls = (regs: Registries): string[] =>
-  relevant(regs).flatMap(([, f]) => f.registry.lanes.flatMap(l => (l.prUrl && l.state !== 'merged' && l.state !== 'dropped' ? [l.prUrl] : [])))
+// The poller reads each PR on its own schedule; this is how often it checks what is due.
+const CYCLE_MS = 15_000
 
 // The registry the views draw, with the remote its PR links need.
 const viewOf = (regs: Registries, state: LensState): View | undefined => {
   const c = current(regs, state.ticket)
-  return c && { ...c, remote: regs.remote, place: regs.place }
+  return c && { ...c, remote: regs.remote, place: regs.place, facts: regs.files[c.key]?.facts }
 }
 
 // A lane's own worktree: the session working there is not told about the run it is part of.
@@ -129,19 +129,29 @@ const watch = async ($: any, interactive = true) => {
     fs: { list: path => $.fs.list(path), stat: path => $.fs.stat(path), read: path => $.fs.read(path) },
     session: { repo: () => $.session.repo() },
   }
-  const regs = await scan(io, { ...NO_REGISTRIES, ...await discover(io).catch(() => ({})) }).catch(() => NO_REGISTRIES)
-  await update($, registries, () => regs)
+  // The forge store holds the runs and what the adapters read. When it is not running, the state files are read as before.
+  const store = storeOver((tool, args) => callStore({ call: (server, t, a) => $.mcp.call(server, t, a) }, tool, args))
+  const load = async (prev: Registries): Promise<Registries> => {
+    const found = { ...prev, ...await discover(io).catch(() => ({})) }
+    return scanStore(store, found).catch(() => scan(io, found)).catch(() => NO_REGISTRIES)
+  }
+  const keep = async (regs: Registries) => {
+    await update($, registries, () => regs)
+    await update($, signals, () => signalsOf(regs))
+  }
+  const regs = await load(NO_REGISTRIES)
+  await keep(regs)
   // A run in flight where this session works: show its tree, once, as the session opens.
   if (interactive && relevant(regs).length > 0 && !inLane(regs)) await openPane($).catch(() => undefined)
-  // The registry moves without the conductor: a lane at review, a stop, a merge. Read it again on a timer.
+  // The registry moves without the conductor: a lane at review, a stop, a merge, a fact an adapter read. Read it again on a timer.
   if (regs.dirs?.length) {
     stopWatch?.()
     const timer = $.clock.every(POLL_MS, () => {
       void (async () => {
         const before = await read($, registries)
-        const after = await scan(io, before)
+        const after = await load(before)
         if (!changed(before, after)) return
-        await update($, registries, () => after)
+        await keep(after)
         if (!inLane(after)) {
           // A toast cannot carry a button, so only the OS notification: it brings the person back to the chat.
           for (const { key, text } of transitions(before, after)) {
@@ -151,37 +161,38 @@ const watch = async ($: any, interactive = true) => {
         $.ui.invalidate('ui.render')
       })().catch(() => undefined)
     })
-    // What GitHub says about each PR: checks, reviewers, size. Once now, then every minute.
-    const ask = async () => {
-      const fresh: Record<string, Signal> = { ...await read($, signals) }
-      for (const url of prUrls(await read($, registries))) {
-        const out = await $.process.run(['gh', 'pr', 'view', url, '--json', SIGNAL_FIELDS], { env: { PATH: TOOL_PATH } }).catch(() => null)
-        const s = out && out.exitCode === 0 ? parseSignal(out.stdout) : null
-        if (s) fresh[url] = s
-      }
-      await update($, signals, () => fresh)
+    // What GitHub and TeamCity say about each PR: read by the adapters, on their own schedules, and kept in the store.
+    const host: Host = {
+      run: (argv, opts) => $.process.run(argv, opts),
+      fetch: (url, init) => $.http.fetch(url, init),
+      // Each variable is spelled where it is read: the engine lists them.
+      token: async server => (server === 'teamcity.example.com'
+        ? await $.env.get('TEAMCITY_TOKEN').catch(() => undefined)
+        : server === 'teamcity-second.example.com' ? await $.env.get('TEAMCITY_TOKEN_SECOND').catch(() => undefined) : undefined) ?? undefined,
+    }
+    const pipelines = async (): Promise<Pipelines> => {
+      const home = await $.env.get('HOME').catch(() => undefined)
+      try { return JSON.parse(await $.fs.read(`${home}/.forge/config/pipelines.json`)) } catch { return {} }
+    }
+    const poller = createPoller({
+      store, adapters: [github, teamcity], host, pipelines, owner: Math.random().toString(36).slice(2),
+      now: () => Date.now(),
+      notify: (text, key) => { void $.ui.notify(text, { title: `Forge · ${key}` }).catch(() => undefined) },
+    })
+    refreshNow = async () => {
+      await poller.refresh()
+      await keep(await load(await read($, registries)))
       $.ui.invalidate('ui.render')
     }
-    refreshNow = async () => {
-      const again = await scan(io, { ...NO_REGISTRIES, ...await discover(io).catch(() => ({})) }).catch(() => null)
-      if (again) await update($, registries, () => again)
-      // Deploy state comes from TeamCity, which only the run's deploy watcher reads: ask it to check now.
-      // No watcher (never started, or its session is gone) is said, since the pane cannot know deploys by itself.
-      for (const [key, file] of relevant(again ?? await read($, registries))) {
-        const reg = file.registry
-        const merged = reg.lanes.some(l => l.state === 'merged')
-        const watcher = reg.watchers?.deploy
-        if (watcher?.kind === 'session') {
-          await $.session.send({ to: { sessionId: watcher.id }, text: `Refresh pressed in the forge pane: check ${key}'s deploys now.` }).catch(() => undefined)
-        } else if (merged) {
-          $.ui.toast(`${key}: no deploy watcher is running, so Deploy cannot update. Ask forge to watch the deploys.`)
-        }
+    const ask = async () => {
+      const { reads } = await poller.cycle()
+      if (reads > 0) {
+        await keep(await load(await read($, registries)))
+        $.ui.invalidate('ui.render')
       }
-      await ask().catch(() => undefined)
-      $.ui.invalidate('ui.render')
     }
     void ask().catch(() => undefined)
-    const asking = $.clock.every(SIGNAL_MS, () => { void ask().catch(() => undefined) })
+    const asking = $.clock.every(CYCLE_MS, () => { void ask().catch(() => undefined) })
     stopWatch = () => { timer.cancel(); asking.cancel() }
   }
 }

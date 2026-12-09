@@ -4,6 +4,7 @@ import type { CleanupState, Environment, ForgeReport, LensState, StepState } fro
 import { HoverReveal, makeKit, scopeOf, type Guide } from '../kit'
 import type { Ui } from './band'
 import { avatarSvg, glyph, type IconName, ROLES, type Role } from './design'
+import { type Chip, deployOf } from './deploy'
 import { ticketUrl } from './links'
 import { humanize } from '../state/registry'
 import { CI_ROLE, type Signal, waitingOn } from '../adapters/github/parse'
@@ -38,6 +39,8 @@ export type Node = {
   // A row's one action: open its worktree (`target`), or run `press`; `icon` defaults to the editor's.
   action?: { label: string; target?: string[]; press?: () => unknown; icon?: 'open-in-editor' | 'refresh'; always: boolean }
   signal?: Signal
+  // A merged PR's deploy line: each environment's state, and a sentence when something needs saying.
+  deploy?: { chips: Chip[]; note?: string }
   // A sub-task's "review" rows fold into one icon button before its key (an eye on the desktop, `‹›` in the terminal); it opens the first worktree.
   review?: { label: string; target: string[] }
   children: Node[]
@@ -98,8 +101,10 @@ const prNode = (n: PrNode, view: View, only: boolean, editor: string, signals: R
   }
   // A pull request closed without merging says so with the failed cross, whatever the lane's own state was.
   const closed = !!n.url && signals[n.url]?.state === 'CLOSED'
+  const deploy = n.state === 'merged' && n.url ? deployOf(view.facts?.[n.url]?.teamcity) : undefined
   return {
     key: n.pr, icon: closed ? 'closed' : STATE_ICON[n.state], ref, title: name,
+    deploy: deploy && (deploy.chips.length || deploy.note) ? deploy : undefined,
     tone: n.needsYou ? 'you' : WAITING.has(n.state) ? 'dim' : undefined,
     action: target ? { label: 'Open in the editor', target, always: false } : undefined,
     // A merged PR needs no checks, reviewers or size: it is done.
@@ -108,10 +113,6 @@ const prNode = (n: PrNode, view: View, only: boolean, editor: string, signals: R
 }
 
 const DEFAULT_ENVS: Environment[] = ['testing', 'acceptance', 'production']
-const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
-// The usual three read short: Test, Acceptance, Production; any other name is capitalised as written.
-const envLabel = (env: string) => (env === 'testing' ? 'Test' : capitalize(env))
-const envIcon = (s: StepState | undefined): IconName => (!s || s === 'pending' ? 'ring' : stepIcon(s))
 const stepIcon = (s: StepState | undefined): IconName =>
   s === 'done' || s === 'passed' ? 'done' : s === 'running' ? 'progress' : s === 'failed' ? 'failed' : s === 'waiting' ? 'you' : 'pending'
 const count = (n: number, of: number, what: string) => `${n} of ${of} ${what}`
@@ -162,43 +163,12 @@ export const nodes = (state: LensState, view: View, editor = 'vscode', signals: 
     }
   })
 
-  // Deploy: a sub-task is in an environment once every one of its PRs is deployed there. Sub-tasks live in production
-  // fold into one row; the rest show, a deploy nobody started in amber.
-  // The environments are the plan's own, in its order; a plan that names none deploys through the usual three.
+  // A sub-task is live once every one of its PRs is deployed in the plan's last environment (the store rolls them up);
+  // each PR's own state is drawn under it. Verify starts when every sub-task is live.
   const environments = reg.plan?.environments?.length ? reg.plan.environments : DEFAULT_ENVS
-  // A sub-task folded under "live in production" needs no environments: every one of them is done.
-  const deployRow = (s: (typeof coded)[number], withEnvs = true): Node => {
-    const envs = reg.deploy?.[s.key] ?? {}
-    const waiting = environments.find(env => envs[env] === 'waiting')
-    const started = Object.values(envs).some(v => v && v !== 'pending' && v !== 'waiting')
-    const t = titled(s.title)
-    const children: Node[] = withEnvs ? environments.map(env => ({
-      key: `deploy:${s.key}:${env}`, icon: envIcon(envs[env]), title: envLabel(env),
-      tone: envs[env] === 'waiting' ? 'you' as const : !envs[env] || envs[env] === 'pending' ? 'dim' as const : undefined, children: [],
-    })) : []
-    if (waiting) {
-      return {
-        key: `deploy:${s.key}`, icon: 'you', ref: { text: s.key, href: s.url }, title: t.title, tone: 'you',
-        note: [t.note, `Merged, no deploy started in ${waiting}`, 'Start it in TeamCity'].filter(Boolean).join('\n'), children,
-      }
-    }
-    return {
-      key: `deploy:${s.key}`, icon: stepIcon(envs[environments.at(-1)!] ?? (started ? 'running' : 'pending')),
-      ref: { text: s.key, href: s.url }, title: t.title, tone: started ? undefined : 'dim', note: t.note, children,
-    }
-  }
   const last = environments.at(-1)!
-  const liveSubs = coded.filter(s => reg.deploy?.[s.key]?.[last] === 'done')
-  const moving = coded.filter(s => reg.deploy?.[s.key]?.[last] !== 'done')
-  const live = liveSubs.length
+  const live = coded.filter(s => reg.deploy?.[s.key]?.[last] === 'done').length
   const deployed = coded.length > 0 && live === coded.length && manualOpen === 0
-  const deployRows: Node[] = [
-    ...moving.map(s => deployRow(s)),
-    ...(liveSubs.length ? [{
-      key: 'deploy:live', icon: 'done' as IconName, title: `${plural(live, 'sub-task')} live in production`, tone: 'dim' as const,
-      fold: { open: false }, children: liveSubs.map(s => deployRow(s, false)),
-    }] : []),
-  ]
 
   // Verify: each done criterion from Plan, checked in production by forge or by the person.
   const criteria = reg.plan?.done ?? []
@@ -282,11 +252,6 @@ export const nodes = (state: LensState, view: View, editor = 'vscode', signals: 
           prs.length ? { icon: 'merged', text: `${merged}/${prs.length}`, role: 'merged', label: count(merged, prs.length, 'merged') } : undefined,
           openCount > 0 ? { icon: 'progress', text: String(openCount), label: `${plural(openCount, 'sub-task')} open` } : undefined,
         ].filter((c): c is Count => !!c), children: tasks,
-      }),
-      step('deploy', 'Deploy', deployed, (implemented && !deployed) || (live > 0 && !deployed), {
-        fold: { open: deployRows.length > 0 },
-        counts: coded.length > 0 ? [{ icon: 'dot', text: `${live}/${coded.length}`, role: 'done', label: count(live, coded.length, 'live') }] : undefined,
-        count: live === coded.length && manualOpen ? `waits on ${plural(manualOpen, 'open sub-task')}` : undefined, children: deployRows,
       }),
       // Verify shows once the plan has done criteria or the run is deployed; Clean up once verified: never as an empty row.
       ...(deployed || verified || criteria.length > 0 ? [step('verify', 'Verify', verified, deployed && !verified, {
@@ -377,6 +342,31 @@ const signalLine = (k: string, s: Signal, ui: Ui): RenderElement => {
   )
 }
 
+const CHIP_ICON: Record<Chip['state'], IconName> = { done: 'done', running: 'progress', failed: 'failed', waiting: 'you', pending: 'ring' }
+
+// A merged PR's deploy state on one line: an icon and the environment's name each, the name a link to its build.
+const deployLine = (k: string, d: NonNullable<Node['deploy']>, ui: Ui, open: (command: string[]) => unknown): RenderElement[] => {
+  const { Box, Text, Link } = ui.t
+  const kit = makeKit(ui.t, ui.surface)
+  const chips = (
+    <Box key={`deploy:${k}`} flexDirection="row" flexWrap="wrap" columnGap={1}>
+      {d.chips.map(c => (
+        <Box key={`dep:${k}:${c.env}`} flexDirection="row" columnGap={1} alignItems="center">
+          {glyph(CHIP_ICON[c.state], ui.surface, ui.t)}
+          {!c.url ? <Text dimColor={c.state === 'pending'} color={c.state === 'waiting' ? ROLES.you.theme : undefined}>{c.label}</Text>
+            : kit.desktop && Link ? <Link href={c.url}>{c.label}</Link>
+            : <kit.Button key={`link:dep:${k}:${c.env}`} plain label={c.label} onPress={() => open(['open', c.url!])}>{kit.pressable(c.label)}</kit.Button>}
+        </Box>
+      ))}
+    </Box>
+  )
+  const waiting = d.chips.some(c => c.state === 'waiting')
+  return [
+    ...(d.chips.length ? [chips] : []),
+    ...(d.note ? [<Text key={`deploy-note:${k}`} color={waiting ? ROLES.you.theme : undefined} dimColor={!waiting}>{d.note}</Text>] : []),
+  ]
+}
+
 const line = (r: Flat, ui: Ui, open: (command: string[]) => unknown, toggle: (key: string, open: boolean) => unknown): RenderElement => {
   const { n } = r
   const { Box, Text, Link } = ui.t
@@ -450,6 +440,7 @@ const line = (r: Flat, ui: Ui, open: (command: string[]) => unknown, toggle: (ke
         ) : heading}
         {n.note && n.note.split('\n').map((l, i) => <Text key={`note:${n.key}:${i}`} dimColor>{soft(l)}</Text>)}
         {n.signal && signalLine(n.key, n.signal, ui)}
+        {n.deploy && deployLine(n.key, n.deploy, ui, open)}
       </Box>
       {!desktop && n.action && <Text> </Text>}
       {n.action && n.action.press && n.action.icon === 'refresh' && desktop ? (

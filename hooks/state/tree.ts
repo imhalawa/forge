@@ -1,3 +1,4 @@
+import type { Fact } from '../adapters/adapter'
 import type { ForgeReport, Lane, LensState, Registry } from '../../types'
 import { prUrl, ticketUrl } from '../views/links'
 import { NEEDS_YOU, prsOf } from './registry'
@@ -6,7 +7,10 @@ import { STATES } from './report'
 type State = NonNullable<ForgeReport['state']>
 
 // The registry the views draw, with what links need.
-export type View = { key: string; registry: Registry; remote?: string | null; place?: string }
+export type View = {
+  key: string; registry: Registry; remote?: string | null; place?: string
+  facts?: Record<string, Record<string, Fact>>   // what each adapter last read, by PR URL
+}
 
 export type PrNode = {
   pr: string

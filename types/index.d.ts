@@ -92,13 +92,16 @@ export type StepState = 'pending' | 'running' | 'done' | 'failed' | 'passed' | '
 export type DoneCriterion = { criterion: string; by: 'forge' | 'you'; source?: string; how?: string }
 export type CleanupState = { worktrees?: boolean; branches?: boolean; sessions?: boolean; closed?: boolean }
 
+// What an adapter last read about one PR: the last good facet, when (seconds), and why the last read failed.
+export type Fact = { facet: unknown; readAt: number; ok: boolean; why: string | null }
+
 // Every registry of the repo the session runs in, by parent key, as last read.
 export type Registries = {
   dirs?: string[]               // where registries are read: ~/.forge, then ~/.claude/forge (older), then the repo's legacy <common>/forge
   place?: string                // the session's repo root, else its folder: what a run must touch to be shown
   remote?: string | null        // origin's URL
   branch?: string               // the session's branch
-  files: Record<string, { path: string; mtimeMs: number; registry: Registry }>
+  files: Record<string, { path: string; mtimeMs: number; registry: Registry; facts?: Record<string, Record<string, Fact>> }>
 }
 
 // What GitHub says about one pull request, as on-my-watch reads it: its checks, each reviewer's last say, its size.

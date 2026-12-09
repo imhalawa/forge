@@ -1,0 +1,47 @@
+import { expect, test } from 'claude-code/testing'
+
+import type { Fact } from '../adapters/adapter'
+import { deployOf } from './deploy'
+
+const fact = (facet: unknown, over: Partial<Fact> = {}): Fact => ({ facet, readAt: 1, ok: true, why: null, ...over })
+const track = (env: Record<string, { state: string; build?: { number: string; url?: string } }>, name?: string) => ({ ...(name ? { name } : {}), env })
+
+test('no fact draws nothing', () => expect(deployOf(undefined)).toEqual({ chips: [] }))
+
+test('one track: each environment in its order, with its state and build link', () => {
+  const f = fact({ tracks: [track({ testing: { state: 'done', build: { number: '7', url: 'https://tc/7' } }, acceptance: { state: 'running' }, production: { state: 'pending' } })] })
+  expect(deployOf(f)).toEqual({ chips: [
+    { env: 'testing', label: 'Test', state: 'done', url: 'https://tc/7' },
+    { env: 'acceptance', label: 'Acceptance', state: 'running' },
+    { env: 'production', label: 'Production', state: 'pending' },
+  ] })
+})
+
+test("the plan's own environment names read as written, capitalised", () => {
+  const f = fact({ tracks: [track({ staging: { state: 'done' }, production: { state: 'done' } })] })
+  expect(deployOf(f).chips.map(c => c.label)).toEqual(['Staging', 'Production'])
+})
+
+test('several tracks: an environment is done only when every track is, a failure wins, and a run beats a wait', () => {
+  const two = (a: string, b: string) => deployOf(fact({ tracks: [track({ testing: { state: a } }, 'api'), track({ testing: { state: b } }, 'lambda')] })).chips[0]!.state
+  expect(two('done', 'done')).toBe('done')
+  expect(two('done', 'failed')).toBe('failed')
+  expect(two('done', 'queued')).toBe('running')
+  expect(two('done', 'waiting')).toBe('waiting')
+  expect(two('done', 'pending')).toBe('pending')
+})
+
+test('a read that failed says why in plain words, and keeps the last chips', () => {
+  const f = fact({ tracks: [track({ testing: { state: 'done' } })] }, { ok: false, why: 'unauthorised' })
+  const out = deployOf(f)
+  expect(out.chips).toHaveLength(1)
+  expect(out.note).toBe('TeamCity refused the token: set a read-only one')
+  expect(deployOf(fact(null, { ok: false, why: 'unmapped' }))).toEqual({ chips: [], note: 'No pipeline is mapped for this repo: add it to pipelines.json' })
+  expect(deployOf(fact(null, { ok: false, why: 'unreachable' })).note).toBe('TeamCity did not answer')
+  expect(deployOf(fact(null, { ok: false, why: 'unknown' })).note).toBe('TeamCity answered something forge could not read')
+})
+
+test('a deploy nobody started is said, in the environment it waits for', () => {
+  const f = fact({ tracks: [track({ testing: { state: 'waiting' }, production: { state: 'pending' } })] })
+  expect(deployOf(f).note).toBe('No deploy has started in Test: start it in TeamCity')
+})
