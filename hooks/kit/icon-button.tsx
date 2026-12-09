@@ -7,7 +7,7 @@ import type { Surface } from './surface'
 // A badge counts on the icon.
 export function IconButton(s: Surface, key: string, name: IconName, hex: string, alt: string, onPress: () => unknown, letter?: string, badge?: string) {
   const { Box, Text, Button, Svg } = s
-  if (!s.desktop) return <Button key={key} plain hotkey={letter} label={alt} onPress={onPress} />
+  if (!s.desktop) return <Button key={key} plain hotkey={letter} label={alt} onPress={onPress}>{s.pressable(alt)}</Button>
   return (
     <Box key={`icon:${key}`} position="relative" flexShrink={0}>
       <Svg source={icon(name, hex)} alt={alt} width={SIZE.icon} height={SIZE.icon} />

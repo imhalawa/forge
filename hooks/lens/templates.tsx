@@ -3,7 +3,7 @@ import type { RenderElement } from 'claude-code'
 import type { ForgeReport } from '../../types'
 import { makeKit } from '../kit'
 import type { Ui } from './band'
-import { glyph, type IconName, type Role } from './design'
+import { glyph, ROLES, type IconName, type Role } from './design'
 
 // Forge's card templates (skills/forge/templates.md). The model fills in the blanks; the sentences are written here,
 // so every card of one kind reads the same. A card is built from five elements: a heading, a paragraph, sections of
@@ -148,15 +148,15 @@ const rowLine = (r: Row, ui: Ui, depth: number, last: boolean, path: string): Re
     <Box key={`row:${key}`} flexDirection="row" columnGap={1} alignItems="flex-start" position="relative" overflow="hidden"
       paddingLeft={kit.desktop ? depth * LEVEL : 0}>
       {kit.desktop && depth > 0 && kit.guides(key, [{ at: (depth - 1) * LEVEL, end: last }], true)}
-      {gutter && <Text color="subtle" mono>{gutter}</Text>}
+      {gutter && <Text color={ROLES.muted.hex} mono>{gutter}</Text>}
       {r.icon && glyph(r.icon, ui.surface, ui.t, r.role)}
       <Box flexDirection="column" flexGrow={1} flexShrink={1} minWidth={0}>
         <Text mono={r.mono} dimColor={r.dim}>
           {label}
           {r.count !== undefined && r.count > 1 && <Text dimColor>{` · ${r.count}`}</Text>}
           {r.note && <Text dimColor>{` · ${r.note}`}</Text>}
-          {r.plus && <Text color="success">{`  +${r.plus[0]}`}</Text>}
-          {r.plus && <Text color="error">{` −${r.plus[1]}`}</Text>}
+          {r.plus && <Text color={ROLES.done.hex}>{`  +${r.plus[0]}`}</Text>}
+          {r.plus && <Text color={ROLES.failed.hex}>{` −${r.plus[1]}`}</Text>}
         </Text>
         {where && <Text dimColor mono>{kit.desktop ? where.folder.replaceAll('/', '/\u200B') : where.folder}</Text>}
         {r.sub && <Text dimColor>{r.sub}</Text>}

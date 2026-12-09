@@ -13,4 +13,4 @@ export const prUrl = (remote: string | null | undefined, n: number): string | nu
 
 // A ticket's page under the tracker's base URL, as the plan recorded it.
 export const ticketUrl = (trackerUrl: string | undefined, key: string): string | null =>
-  trackerUrl && /^https:\/\//u.test(trackerUrl) ? `${trackerUrl.replace(/\/+$/u, '')}/browse/${key}` : null
+  trackerUrl && /^https:\/\//u.test(trackerUrl) ? `${trackerUrl.replace(/\/+$/u, '').replace(/\/browse$/u, '')}/browse/${key}` : null

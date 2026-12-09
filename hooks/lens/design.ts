@@ -1,16 +1,17 @@
 import type { ElementTable, RenderElement, RenderSurface } from 'claude-code'
 
 // Forge's design system: one colour per meaning, and one icon per thing, drawn in that colour.
-// Desktop draws the SVG; the terminal draws the glyph in the role's theme key.
+// Desktop draws the SVG; the terminal draws the glyph in the same colour, as hex: a terminal theme's own keys
+// (success, error, subtle) vary from theme to theme and can vanish on a light one.
 
 // A role is a meaning, never a decoration. Amber is only "needs you".
 export const ROLES = {
-  you: { hex: '#C77D0A', theme: 'warning' },        // needs you
-  progress: { hex: '#4C6EF5', theme: 'suggestion' }, // in progress, checks running
-  done: { hex: '#2B8A3E', theme: 'success' },        // done, passing, approved
-  merged: { hex: '#8250DF', theme: 'merged' },       // merged
-  failed: { hex: '#C23A50', theme: 'error' },        // failed, blocked, changes asked
-  muted: { hex: '#8A8984', theme: 'inactive' },      // not started, waiting
+  you: { hex: '#C77D0A', theme: '#C77D0A' },        // needs you
+  progress: { hex: '#0969DA', theme: '#0969DA' },        // in progress, checks running: blue
+  done: { hex: '#2B8A3E', theme: '#2B8A3E' },        // done, passing, approved
+  merged: { hex: '#8250DF', theme: '#8250DF' },       // merged
+  failed: { hex: '#C23A50', theme: '#C23A50' },        // failed, blocked, changes asked
+  muted: { hex: '#8A8984', theme: '#8A8984' },      // not started, waiting
 } as const
 export type Role = keyof typeof ROLES
 
@@ -30,14 +31,17 @@ export const ICONS = {
   plan: { svg: `<g ${STROKE}><rect x="3" y="2.5" width="10" height="11" rx="1.5"/><path d="M5.5 6h5M5.5 8.5h5M5.5 11h3"/></g>`, role: 'muted', glyph: '☰', alt: 'Plan' },
   verify: { svg: `<g ${STROKE}><path d="M8 1.8l5 2v4c0 3.2-2.2 5.3-5 6.4-2.8-1.1-5-3.2-5-6.4v-4z"/><path d="M5.8 8.2l1.6 1.6 2.9-3.2"/></g>`, role: 'muted', glyph: '⛉', alt: 'Verify' },
   cleanup: { svg: `<g ${STROKE}><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.7 9h5.6l.7-9M7 7v4M9 7v4"/></g>`, role: 'muted', glyph: '⌫', alt: 'Clean up' },
+  ring: { svg: `<g ${STROKE}>${ring}</g>`, role: 'muted', glyph: '○', alt: 'Not started' },
   pending: { svg: `<g ${STROKE} stroke-dasharray="2.2 2.1">${ring}</g>`, role: 'muted', glyph: '○', alt: 'Not started' },
-  progress: { svg: `<g ${STROKE}><circle cx="8" cy="8" r="5.5" stroke-opacity=".25"/><path d="M8 2.5a5.5 5.5 0 0 1 5.5 5.5"/></g>`, role: 'progress', glyph: '◐', alt: 'In progress' },
+  // A ring with a dot on the desktop, a half-filled circle in the terminal.
+  progress: { svg: `<g ${STROKE}>${ring}</g><circle cx="8" cy="8" r="2" fill="C"/>`, role: 'progress', glyph: '◐', alt: 'In progress' },
   you: { svg: `<g ${STROKE}>${ring}<path d="M8 5v3.4"/></g><circle cx="8" cy="11" r=".9" fill="C"/>`, role: 'you', glyph: '!', alt: 'Needs you' },
   review: { svg: `<g ${STROKE}><path d="M1.8 8s2.3-4 6.2-4 6.2 4 6.2 4-2.3 4-6.2 4-6.2-4-6.2-4z"/><circle cx="8" cy="8" r="1.6"/></g>`, role: 'you', glyph: '◉', alt: 'Your review' },
-  waiting: { svg: `<g ${STROKE}>${ring}<path d="M8 5v3.2l2 1.3"/></g>`, role: 'muted', glyph: '◷', alt: 'Waiting' },
+  waiting: { svg: `<g ${STROKE}>${ring}<path d="M8 5v3.2l2 1.3"/></g>`, role: 'muted', glyph: '◌', alt: 'Waiting' },
   blocked: { svg: `<g ${STROKE}>${ring}<path d="M4.2 11.8l7.6-7.6"/></g>`, role: 'failed', glyph: '⊘', alt: 'Blocked' },
   done: { svg: `<g ${STROKE}>${ring}<path d="M5.6 8.2l1.7 1.7 3.1-3.4"/></g>`, role: 'done', glyph: '✓', alt: 'Done' },
-  merged: { svg: `<g ${STROKE}><circle cx="5" cy="3.5" r="1.5"/><circle cx="5" cy="12.5" r="1.5"/><circle cx="11.5" cy="8" r="1.5"/><path d="M5 5v6M5 5.5c0 2 1.5 2.5 5 2.5"/></g>`, role: 'merged', glyph: '⊕', alt: 'Merged' },
+  merged: { svg: `<g ${STROKE}><circle cx="5" cy="3.5" r="1.5"/><circle cx="5" cy="12.5" r="1.5"/><circle cx="11.5" cy="8" r="1.5"/><path d="M5 5v6M5 5.5c0 2 1.5 2.5 5 2.5"/></g>`, role: 'merged', glyph: '●', alt: 'Merged' },
+  closed: { svg: `<g ${STROKE}>${ring}<path d="M6 6l4 4M10 6l-4 4"/></g>`, role: 'failed', glyph: '✗', alt: 'Closed' },
   failed: { svg: `<g ${STROKE}>${ring}<path d="M6 6l4 4M10 6l-4 4"/></g>`, role: 'failed', glyph: '✗', alt: 'Failed' },
   check: { svg: `<g ${STROKE}><path d="M3.5 8.5l3 3 6-7"/></g>`, role: 'done', glyph: '✓', alt: 'Passes' },
   cross: { svg: `<g ${STROKE}><path d="M4.5 4.5l7 7M11.5 4.5l-7 7"/></g>`, role: 'failed', glyph: '✗', alt: 'Fails' },

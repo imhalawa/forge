@@ -106,9 +106,9 @@ test('no folder, no scan', async () =>
 
 // where a run is shown
 
-const HOME_PATH = '/home/me/.claude/forge/PROJ-1.json'
+const HOME_PATH = '/home/me/.forge/PROJ-1.json'
 const homeRegs = (place: string): Registries => ({
-  dirs: ['/home/me/.claude/forge'],
+  dirs: ['/home/me/.forge'],
   place,
   files: { 'PROJ-1': { path: HOME_PATH, mtimeMs: 1, registry: {
     ...REGISTRY, lanes: REGISTRY.lanes.map(l => ({ ...l, repo: '/w/shared/aws', worktree: `/w/shared/aws/.worktrees/${l.branch}` })),
@@ -131,8 +131,8 @@ test('a run is not shown in an unrelated repo', () => {
 
 test('the home registry wins over an older copy in the repo', async () => {
   const io: Io = { ...fakeIo({ 'PROJ-1.json': { mtimeMs: 1, text: JSON.stringify(REGISTRY) } }, []) }
-  const regs = await scan(io, { dirs: ['/home/me/.claude/forge', '/r/.git/forge'], files: {} })
-  expect(regs.files['PROJ-1']?.path).toBe('/home/me/.claude/forge/PROJ-1.json')
+  const regs = await scan(io, { dirs: ['/home/me/.forge', '/r/.git/forge'], files: {} })
+  expect(regs.files['PROJ-1']?.path).toBe('/home/me/.forge/PROJ-1.json')
 })
 
 test('a PR is named by the plan, else by its branch in words', () => {
@@ -162,10 +162,10 @@ test('a PR link and a ticket link', () => {
 })
 
 const two = (branch?: string): Registries => ({
-  dirs: ['/home/me/.claude/forge'], place: '/w', branch,
+  dirs: ['/home/me/.forge'], place: '/w', branch,
   files: {
-    'PROJ-1': { path: '/home/me/.claude/forge/PROJ-1.json', mtimeMs: 1, registry: REGISTRY },
-    'PROJ-2': { path: '/home/me/.claude/forge/PROJ-2.json', mtimeMs: 2, registry: REGISTRY },
+    'PROJ-1': { path: '/home/me/.forge/PROJ-1.json', mtimeMs: 1, registry: REGISTRY },
+    'PROJ-2': { path: '/home/me/.forge/PROJ-2.json', mtimeMs: 2, registry: REGISTRY },
   },
 })
 
@@ -180,4 +180,18 @@ test('a text names a run only when exactly one key in it has a state file', () =
   expect(namedRun(two(), '/forge PROJ-1')).toBe('PROJ-1')
   expect(namedRun(two(), 'compare PROJ-1 with PROJ-2')).toBeUndefined()
   expect(namedRun(two(), 'PROJ-9 is new')).toBeUndefined()
+})
+
+// ticketUrl
+
+test('ticketUrl accepts a base that already ends in /browse/', () => {
+  expect(ticketUrl('https://x.atlassian.net/browse/', 'PROJ-1')).toBe('https://x.atlassian.net/browse/PROJ-1')
+})
+
+test('ticketUrl accepts a bare base', () => {
+  expect(ticketUrl('https://x.atlassian.net', 'PROJ-1')).toBe('https://x.atlassian.net/browse/PROJ-1')
+})
+
+test('ticketUrl rejects a non-https base', () => {
+  expect(ticketUrl('http://x.atlassian.net', 'PROJ-1')).toBeNull()
 })

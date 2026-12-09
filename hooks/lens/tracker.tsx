@@ -1,4 +1,4 @@
-import type { RenderElement } from 'claude-code'
+import type { ElementTable, RenderElement } from 'claude-code'
 
 import type { CleanupState, Environment, ForgeReport, LensState, StepState } from '../../types'
 import { HoverReveal, makeKit, scopeOf, type Guide } from '../kit'
@@ -20,6 +20,8 @@ export const STATE_ICON: Record<State, IconName> = {
 
 // One row of the pane. Every label sits on the title's line as muted text (`count`) or on lines of its own under it
 // (`note`, the PR's `signal`): nothing is drawn in a column at the right, so no width splits a label.
+export type Count = { icon: IconName; text: string; role?: Role; label: string }
+
 export type Node = {
   key: string
   icon: IconName
@@ -28,14 +30,24 @@ export type Node = {
   title: string
   tone?: 'you' | 'dim'
   strong?: boolean
-  count?: string                // muted, after the title: "8 of 8 merged"
+  count?: string                // muted, after the title: "waits on 2 open sub-tasks"
+  counts?: Count[]              // icons with a number, after the title: merged 2/5
   note?: string                 // muted, under the title
   // A row that folds: its children show only while it is open. `open` is its default, before the person toggles it.
   fold?: { open: boolean }
   // A row's one action: open its worktree (`target`), or run `press`; `icon` defaults to the editor's.
   action?: { label: string; target?: string[]; press?: () => unknown; icon?: 'open-in-editor' | 'refresh'; always: boolean }
   signal?: Signal
+  // A sub-task's "review" rows fold into one icon button before its key (an eye on the desktop, `‹›` in the terminal); it opens the first worktree.
+  review?: { label: string; target: string[] }
   children: Node[]
+}
+
+const foldReviews = (n: Node): Node => {
+  const reviews = n.children.filter(c => c.icon === 'review' && c.action?.target)
+  const rest = n.children.filter(c => !reviews.includes(c)).map(foldReviews)
+  if (!reviews.length) return { ...n, children: rest }
+  return { ...n, children: rest, review: { label: reviews.map(c => c.title).join(', '), target: reviews[0]!.action!.target! } }
 }
 
 // The command that opens a worktree in the editor, as a project: the whole folder, never one file. A known editor
@@ -84,8 +96,10 @@ const prNode = (n: PrNode, view: View, only: boolean, editor: string, signals: R
   if (held) {
     return { key: n.pr, icon: 'waiting', ref, title: name, tone: 'dim', note: held, signal: n.url ? signals[n.url] : undefined, children: [] }
   }
+  // A pull request closed without merging says so with the failed cross, whatever the lane's own state was.
+  const closed = !!n.url && signals[n.url]?.state === 'CLOSED'
   return {
-    key: n.pr, icon: STATE_ICON[n.state], ref, title: name,
+    key: n.pr, icon: closed ? 'closed' : STATE_ICON[n.state], ref, title: name,
     tone: n.needsYou ? 'you' : WAITING.has(n.state) ? 'dim' : undefined,
     action: target ? { label: 'Open in the editor', target, always: false } : undefined,
     // A merged PR needs no checks, reviewers or size: it is done.
@@ -93,8 +107,11 @@ const prNode = (n: PrNode, view: View, only: boolean, editor: string, signals: R
   }
 }
 
-const ENVS: [Environment, string][] = [['testing', 'T'], ['acceptance', 'A'], ['production', 'P']]
-const STATE_MARK: Record<StepState, string> = { pending: '○', running: '◐', done: '✓', passed: '✓', failed: '✗', waiting: '○' }
+const DEFAULT_ENVS: Environment[] = ['testing', 'acceptance', 'production']
+const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
+// The usual three read short: Test, Acceptance, Production; any other name is capitalised as written.
+const envLabel = (env: string) => (env === 'testing' ? 'Test' : capitalize(env))
+const envIcon = (s: StepState | undefined): IconName => (!s || s === 'pending' ? 'ring' : stepIcon(s))
 const stepIcon = (s: StepState | undefined): IconName =>
   s === 'done' || s === 'passed' ? 'done' : s === 'running' ? 'progress' : s === 'failed' ? 'failed' : s === 'waiting' ? 'you' : 'pending'
 const count = (n: number, of: number, what: string) => `${n} of ${of} ${what}`
@@ -120,12 +137,14 @@ export const nodes = (state: LensState, view: View, editor = 'vscode', signals: 
   const manualOpen = manual.filter(s => !manualDone(s)).length
   const coded = subs.filter(s => !s.manual)
   const implemented = (prs.length > 0 || manual.length > 0) && merged === prs.length && manualOpen === 0
+  // What is not yet merged: pull requests still going, and sub-tasks with no pull request that are open.
+  const openCount = prs.length - merged + manualOpen
 
   const tasks: Node[] = subs.map(s => {
     if (s.manual) {
       const finished = manualDone(s)
       return {
-        key: s.key, icon: finished ? 'done' : 'pending', ref: { text: s.key, href: s.url }, ...titled(s.title, 'No pull request'),
+        key: s.key, icon: finished ? 'done' : 'pending', ref: { text: s.key, href: s.url }, ...titled(s.title), count: 'no pull request',
         tone: finished ? undefined : 'dim', children: [],
       }
     }
@@ -133,8 +152,10 @@ export const nodes = (state: LensState, view: View, editor = 'vscode', signals: 
     const needs = live.some(n => n.needsYou)
     const done = live.length > 0 && live.every(n => n.state === 'merged')
     return {
-      key: s.key, icon: needs ? 'you' : done ? 'done' : live.some(n => n.lane) ? 'progress' : 'pending',
-      ref: { text: s.key, href: s.url }, tone: needs ? 'you' : undefined,
+      // A sub-task with a pull request going is in progress, blue, even when the person owes it a move: that shows on
+      // its review row and its pull request, not on the sub-task.
+      key: s.key, icon: done ? 'done' : needs || live.some(n => n.lane) ? 'progress' : 'pending',
+      ref: { text: s.key, href: s.url },
       // A sub-task with no title yet (the tracker not read) reads as its first PR's name.
       ...titled(s.title || (live[0] && (view.registry.plan?.prs.find(r => r.pr === live[0]!.pr)?.name ?? humanize(live[0].branch, view.key)))),
       children: live.map(n => prNode(n, view, live.length === 1, editor, signals)),
@@ -143,33 +164,39 @@ export const nodes = (state: LensState, view: View, editor = 'vscode', signals: 
 
   // Deploy: a sub-task is in an environment once every one of its PRs is deployed there. Sub-tasks live in production
   // fold into one row; the rest show, a deploy nobody started in amber.
-  const deployRow = (s: (typeof coded)[number]): Node => {
+  // The environments are the plan's own, in its order; a plan that names none deploys through the usual three.
+  const environments = reg.plan?.environments?.length ? reg.plan.environments : DEFAULT_ENVS
+  // A sub-task folded under "live in production" needs no environments: every one of them is done.
+  const deployRow = (s: (typeof coded)[number], withEnvs = true): Node => {
     const envs = reg.deploy?.[s.key] ?? {}
-    const marks = ENVS.map(([env, short]) => `${short}${STATE_MARK[envs[env] ?? 'pending']}`).join(' ')
-    const waiting = ENVS.find(([env]) => envs[env] === 'waiting')
+    const waiting = environments.find(env => envs[env] === 'waiting')
     const started = Object.values(envs).some(v => v && v !== 'pending' && v !== 'waiting')
     const t = titled(s.title)
+    const children: Node[] = withEnvs ? environments.map(env => ({
+      key: `deploy:${s.key}:${env}`, icon: envIcon(envs[env]), title: envLabel(env),
+      tone: envs[env] === 'waiting' ? 'you' as const : !envs[env] || envs[env] === 'pending' ? 'dim' as const : undefined, children: [],
+    })) : []
     if (waiting) {
       return {
         key: `deploy:${s.key}`, icon: 'you', ref: { text: s.key, href: s.url }, title: t.title, tone: 'you',
-        note: [t.note, `Merged, no deploy started in ${waiting[0]}`, `Start it in TeamCity · ${marks}`].filter(Boolean).join('\n'), children: [],
+        note: [t.note, `Merged, no deploy started in ${waiting}`, 'Start it in TeamCity'].filter(Boolean).join('\n'), children,
       }
     }
     return {
-      key: `deploy:${s.key}`, icon: stepIcon(envs.production ?? (started ? 'running' : 'pending')),
-      ref: { text: s.key, href: s.url }, title: t.title, tone: started ? undefined : 'dim',
-      note: [t.note, marks].filter(Boolean).join(' · '), children: [],
+      key: `deploy:${s.key}`, icon: stepIcon(envs[environments.at(-1)!] ?? (started ? 'running' : 'pending')),
+      ref: { text: s.key, href: s.url }, title: t.title, tone: started ? undefined : 'dim', note: t.note, children,
     }
   }
-  const liveSubs = coded.filter(s => reg.deploy?.[s.key]?.production === 'done')
-  const moving = coded.filter(s => reg.deploy?.[s.key]?.production !== 'done')
+  const last = environments.at(-1)!
+  const liveSubs = coded.filter(s => reg.deploy?.[s.key]?.[last] === 'done')
+  const moving = coded.filter(s => reg.deploy?.[s.key]?.[last] !== 'done')
   const live = liveSubs.length
   const deployed = coded.length > 0 && live === coded.length && manualOpen === 0
   const deployRows: Node[] = [
-    ...moving.map(deployRow),
+    ...moving.map(s => deployRow(s)),
     ...(liveSubs.length ? [{
       key: 'deploy:live', icon: 'done' as IconName, title: `${plural(live, 'sub-task')} live in production`, tone: 'dim' as const,
-      fold: { open: false }, children: liveSubs.map(deployRow),
+      fold: { open: false }, children: liveSubs.map(s => deployRow(s, false)),
     }] : []),
   ]
 
@@ -226,7 +253,7 @@ export const nodes = (state: LensState, view: View, editor = 'vscode', signals: 
     const needs = needsIn(children)
     const failed = !done && failedIn(children)
     return {
-      key, icon: needs ? 'you' : failed ? 'failed' : done ? 'done' : current ? 'progress' : 'pending', title, strong: current || needs,
+      key, icon: failed ? 'failed' : done ? 'done' : current ? 'progress' : needs ? 'you' : 'pending', title, strong: current || needs,
       tone: !done && !current && !needs && !failed ? 'dim' : undefined, fold: { open: (current || needs || failed) && children.length > 0 }, ...more, children,
     }
   }
@@ -243,39 +270,57 @@ export const nodes = (state: LensState, view: View, editor = 'vscode', signals: 
   const head = splitPrefix(state.title ?? reg.plan?.parent?.title ?? '')
   return {
     key: view.key, icon: type, ref: { text: view.key, href: ticketUrl(reg.plan?.trackerUrl, view.key) },
-    title: head.rest, note: head.prefix, strong: true,
+    title: head.rest, strong: true,
     action: refresh ? { label: 'Refresh', press: refresh, icon: 'refresh', always: true } : undefined,
     children: [
       step('plan', 'Plan', planned && !gapPlanning, !planned || gapPlanning, {
-        count: total > 0 ? plural(total, 'sub-task') : undefined,
+        counts: total > 0 ? [{ icon: 'breakdown', text: String(total), label: plural(total, 'sub-task') }] : undefined,
         children: [sub('plan:investigate', 'Investigate', planned), sub('plan:breakdown', 'Break down', planned), ...gapRows],
       }),
       step('implement', 'Implement', implemented, planned && !implemented, {
-        count: [prs.length ? count(merged, prs.length, 'merged') : undefined, manualOpen ? `${plural(manualOpen, 'sub-task')} open` : undefined]
-          .filter(Boolean).join(' · ') || undefined, children: tasks,
+        counts: [
+          prs.length ? { icon: 'merged', text: `${merged}/${prs.length}`, role: 'merged', label: count(merged, prs.length, 'merged') } : undefined,
+          openCount > 0 ? { icon: 'progress', text: String(openCount), label: `${plural(openCount, 'sub-task')} open` } : undefined,
+        ].filter((c): c is Count => !!c), children: tasks,
       }),
       step('deploy', 'Deploy', deployed, (implemented && !deployed) || (live > 0 && !deployed), {
-        count: [coded.length > 0 ? count(live, coded.length, 'live') : undefined, live === coded.length && manualOpen ? `waits on ${plural(manualOpen, 'open sub-task')}` : undefined]
-          .filter(Boolean).join(' · ') || undefined, children: deployRows,
+        fold: { open: deployRows.length > 0 },
+        counts: coded.length > 0 ? [{ icon: 'dot', text: `${live}/${coded.length}`, role: 'done', label: count(live, coded.length, 'live') }] : undefined,
+        count: live === coded.length && manualOpen ? `waits on ${plural(manualOpen, 'open sub-task')}` : undefined, children: deployRows,
       }),
-      step('verify', 'Verify', verified, deployed && !verified, {
+      // Verify shows once the plan has done criteria or the run is deployed; Clean up once verified: never as an empty row.
+      ...(deployed || verified || criteria.length > 0 ? [step('verify', 'Verify', verified, deployed && !verified, {
         count: [yoursOpen > 0 ? `${yoursOpen} needs you` : criteria.length > 0 ? count(passed, criteria.length, 'hold') : undefined, checker]
           .filter(Boolean).join(' · ') || undefined,
         children: verifyRows,
-      }),
-      step('cleanup', 'Clean up', cleaned, verified && !cleaned, { children: cleanRows }),
+      })] : []),
+      ...(verified || cleaned || Object.keys(reg.cleanup ?? {}).length > 0 ? [step('cleanup', 'Clean up', cleaned, verified && !cleaned, { children: cleanRows })] : []),
     ],
   }
 }
 
-// The terminal's tree edge as text, `│ ├─`; the desktop draws the kit's guides instead.
-const gutter = (lasts: boolean[]): string =>
-  lasts.map((last, i) => (i === lasts.length - 1 ? (last ? '└─' : '├─') : (last ? '  ' : '│ '))).join('')
+// The terminal's tree edge for a row that wraps: the first line draws the elbow, each later line only continues the
+// trunk. An absolute box takes the row's height, so the edge never adds a line of its own; shortcut: 11 wrapped lines.
+// The elbow's last dash belongs to the icon's box (`─[✓]`), so the edge ends one cell short of it.
+const edge = (key: string, lasts: boolean[], t: Pick<ElementTable<'terminal'>, 'Box' | 'Text'>): RenderElement => {
+  const { Box, Text } = t
+  const trunk = lasts.slice(0, -1).map(last => (last ? '  ' : '│ ')).join('')
+  const last = lasts[lasts.length - 1]!
+  const first = trunk + (last ? '└' : '├')
+  const more = trunk + (last ? ' ' : '│')
+  return (
+    <Box key={`edge:${key}`} position="relative" width={first.length} flexShrink={0}>
+      <Box position="absolute" top={0} bottom={0} left={0} overflow="hidden">
+        <Text color={ROLES.muted.hex} mono>{[first, ...Array<string>(11).fill(more)].join('\n')}</Text>
+      </Box>
+    </Box>
+  )
+}
 
 // Each tree level is 3 cells deep; a row's guides sit at its open ancestors' cells.
 const LEVEL = 3
 
-type Flat = { n: Node; lasts: boolean[]; depth: number; guides: Guide[]; open: boolean; gap?: boolean }
+type Flat = { n: Node; lasts: boolean[]; depth: number; guides: Guide[]; open: boolean; gap?: boolean; rule?: boolean }
 
 // Whether a folding row is open: the person's toggle, else its default.
 const isOpen = (n: Node, folds: Record<string, boolean>): boolean => folds[n.key] ?? n.fold?.open ?? true
@@ -288,7 +333,9 @@ const flatten = (n: Node, folds: Record<string, boolean>, lasts: boolean[] = [],
   if (!open) return [self]
   // Each step after the first starts a group: a line's space above it.
   if (root) return [self, ...n.children.flatMap((c, i) => flatten(c, folds, [], false).map((f, j) => (j === 0 && i > 0 ? { ...f, gap: true } : f)))]
-  return [self, ...n.children.flatMap((c, i) => flatten(c, folds, [...lasts, i === n.children.length - 1], false))]
+  // An open step draws a rule under its title, and the tree's trunk starts on it.
+  const rule: Flat[] = lasts.length === 0 && n.children.length > 0 ? [{ n, lasts: [], depth: 0, guides: [], open, rule: true }] : []
+  return [self, ...rule, ...n.children.flatMap((c, i) => flatten(c, folds, [...lasts, i === n.children.length - 1], false))]
 }
 
 // A guide at an ancestor's cell runs on below a row while a later sibling at that level follows; on the last one
@@ -315,15 +362,17 @@ const signalLine = (k: string, s: Signal, ui: Ui): RenderElement => {
   const more = s.reviewers.length - shown.length
   return (
     <Box key={`signal:${k}`} flexDirection="row" flexWrap="wrap" columnGap={1} alignItems="center">
-      {status && <Text color={ROLES[status[1]].theme} weight="medium">{breakable(status[0])}</Text>}
+      {status && (s.state === 'CLOSED' && desktop
+        ? <Text color="#cf222e" backgroundColor="#ffebe9" weight="medium">{` ${status[0]} `}</Text>
+        : <Text color={ROLES[status[1]].theme} weight="medium">{breakable(status[0])}</Text>)}
       {s.ci && glyph('dot', ui.surface, ui.t, CI_ROLE[s.ci])}
       {desktop
         ? shown.map(r => <Box key={`who:${k}:${r.login}`} flexShrink={0}><Svg source={avatarSvg(r.login, r.review)} alt={`${r.login} ${r.review}`} width={18} height={18} /></Box>)
         : shown.filter(r => r.review !== 'pending').map(r => <Text key={`who:${k}:${r.login}`} dimColor>{`${r.review === 'approved' ? '✓' : '✗'}${r.login}`}</Text>)}
       {more > 0 && <Text dimColor>{`+${more}`}</Text>}
       {s.files > 0 && <Text dimColor>{`${s.files} file${s.files === 1 ? '' : 's'}`}</Text>}
-      {s.files > 0 && <Text color="success">{`+${s.additions}`}</Text>}
-      {s.files > 0 && <Text color="error">{`−${s.deletions}`}</Text>}
+      {s.files > 0 && <Text color={ROLES.done.hex}>{`+${s.additions}`}</Text>}
+      {s.files > 0 && <Text color={ROLES.failed.hex}>{`−${s.deletions}`}</Text>}
     </Box>
   )
 }
@@ -334,35 +383,99 @@ const line = (r: Flat, ui: Ui, open: (command: string[]) => unknown, toggle: (ke
   const kit = makeKit(ui.t, ui.surface)
   const desktop = kit.desktop
   const soft = (text: string) => (desktop ? breakable(text) : text)
-  const ref = n.ref && (n.ref.href && Link ? <Link href={n.ref.href}>{n.ref.text}</Link> : n.ref.text)
+  // The terminal draws a Link as its text and then its URL, so there the key is a plain Button that opens the URL.
+  const href = n.ref?.href
+  const termLink = !!href && !desktop
+  const ref = n.ref && (href && Link && desktop ? <Link href={href}>{n.ref.text}</Link> : n.ref.text)
   const color = n.tone === 'you' ? ROLES.you.theme : undefined
   const rowKey = `row:${n.key}`
-  // The kit's hover: the row tints under the pointer, and a secondary action shows only then.
+  // The kit's hover: the row tints under the pointer, and a secondary action shows only then. The header row, with its
+  // Refresh button, does not tint: the button would sit white on a grey row.
   const scope = scopeOf(rowKey)
-  // A folding row's chevron: always there while open; on the desktop, otherwise only under the pointer.
-  const chevron = n.fold && n.children.length > 0 && HoverReveal(kit, `fold:${n.key}`, scope, r.open,
-    kit.control(`toggle:${n.key}`, r.open ? 'chevron-down' : 'chevron-right', ROLES.muted.hex, r.open ? 'Fold' : 'Open', () => toggle(n.key, r.open)))
+  // A folding row's chevron shows only under the pointer on the desktop, so the rows line up with those that never fold.
+  // It sits absolute at the row's right edge, so showing it moves nothing.
+  const chevron = n.fold && n.children.length > 0 && (
+    <Box key={`fold:${n.key}`} position="absolute" top={0} right={0} display="none" hover={{ scope, display: 'flex' }}>
+      {kit.control(`toggle:${n.key}`, r.open ? 'chevron-down' : 'chevron-right', ROLES.muted.hex, r.open ? 'Fold' : 'Open', () => toggle(n.key, r.open))}
+    </Box>
+  )
+  // The terminal draws a tree row's icon in a box that joins the elbow (`├─[✓] `), and the review button just after it.
+  const boxed = r.lasts.length > 0
+  const lead = (
+    <Box key={`lead:${n.key}`} flexDirection="row" flexShrink={0}>
+      {boxed ? <Text><Text color={ROLES.muted.hex} mono>─[</Text>{glyph(n.icon, ui.surface, ui.t, n.role)}<Text color={ROLES.muted.hex} mono>]</Text></Text> : glyph(n.icon, ui.surface, ui.t, n.role)}
+      <Text> </Text>
+      {n.review && <kit.Button key={`open:${n.key}`} plain label={n.review.label} onPress={() => open(n.review!.target)}>{kit.pressable('‹›')}</kit.Button>}
+      {n.review && <Text> </Text>}
+    </Box>
+  )
+  const title = (
+    <Text color={color} dimColor={n.tone === 'dim'} weight={n.strong ? 'medium' : undefined}>
+      {ref && !termLink && <Text dimColor={n.tone !== 'you'}>{ref}</Text>}
+      {ref && !termLink ? ` ${soft(n.title)}` : soft(n.title)}
+      {n.count && <Text dimColor weight="regular">{` · ${n.count}`}</Text>}
+    </Text>
+  )
+  const heading = termLink ? (
+    <Box key={`ref:${n.key}`} flexDirection="row" flexWrap="wrap" columnGap={1}>
+      <kit.Button key={`link:${n.key}`} plain label={n.ref!.text} onPress={() => open(['open', href!])}>{kit.pressable(n.ref!.text)}</kit.Button>
+      {title}
+    </Box>
+  ) : title
   return (
-    <Box key={rowKey} flexDirection="row" alignItems="flex-start" columnGap={1} position="relative" overflow="hidden"
-      marginTop={r.gap ? 1 : 0} paddingLeft={desktop ? r.depth : 0} hover={desktop ? { scope, backgroundColor: kit.theme.hover } : undefined}>
-      {desktop ? kit.guides(n.key, r.guides) : r.lasts.length > 0 && <Text color="subtle" mono>{gutter(r.lasts)}</Text>}
+    <Box key={rowKey} flexDirection="row" alignItems={desktop ? 'flex-start' : 'stretch'} columnGap={desktop ? 1 : 0} position="relative" overflow="hidden"
+      marginTop={r.gap ? 1 : 0} paddingLeft={desktop ? r.depth : 0} hover={desktop && n.action?.icon !== 'refresh' ? { scope, backgroundColor: kit.theme.hover } : undefined}>
+      {desktop ? kit.guides(n.key, r.guides) : r.lasts.length > 0 && edge(n.key, r.lasts, ui.t)}
       {chevron}
-      {glyph(n.icon, ui.surface, ui.t, n.role)}
+      {desktop ? glyph(n.icon, ui.surface, ui.t, n.role) : lead}
+      {desktop && n.review && (
+        <Box key={`review:${n.key}`} position="relative" flexShrink={0}>
+          {glyph('review', ui.surface, ui.t)}
+          <Box position="absolute" top={0} left={0}>
+            <kit.Button key={`open:${n.key}`} plain onPress={() => open(n.review!.target)}><Text color="transparent">{' '}</Text></kit.Button>
+          </Box>
+        </Box>
+      )}
       <Box flexDirection="column" flexGrow={1} flexShrink={1} minWidth={0}>
-        <Text color={color} dimColor={n.tone === 'dim'} weight={n.strong ? 'medium' : undefined}>
-          {ref && <Text dimColor={n.tone !== 'you'}>{ref}</Text>}
-          {ref ? ` ${soft(n.title)}` : soft(n.title)}
-          {n.count && <Text dimColor weight="regular">{` · ${n.count}`}</Text>}
-        </Text>
+        {n.counts && n.counts.length > 0 ? (
+          <Box key={`head:${n.key}`} flexDirection="row" flexWrap="wrap" columnGap={1} alignItems="center">
+            {heading}
+            {n.counts.map(c => (
+              <Box key={`count:${n.key}:${c.icon}`} flexDirection="row" columnGap={1} alignItems="center">
+                {glyph(c.icon, ui.surface, ui.t, c.role)}
+                <Text dimColor>{c.text}</Text>
+              </Box>
+            ))}
+          </Box>
+        ) : heading}
         {n.note && n.note.split('\n').map((l, i) => <Text key={`note:${n.key}:${i}`} dimColor>{soft(l)}</Text>)}
         {n.signal && signalLine(n.key, n.signal, ui)}
       </Box>
-      {n.action && HoverReveal(kit, `action:${n.key}`, scope, n.action.always,
+      {!desktop && n.action && <Text> </Text>}
+      {n.action && n.action.press && n.action.icon === 'refresh' && desktop ? (
+        <Box key={`action:${n.key}`} borderStyle="round" borderColor={kit.theme.border} paddingX={1} flexShrink={0}>
+          <kit.Button key={`refresh:${n.key}`} plain label={n.action.label} onPress={n.action.press} />
+        </Box>
+      ) : n.action && HoverReveal(kit, `action:${n.key}`, scope, n.action.always,
         kit.control(`${n.action.icon ?? 'editor'}:${n.key}`, n.action.icon ?? 'open-in-editor',
           n.action.icon === 'refresh' ? ROLES.muted.hex : n.action.always ? ROLES.you.hex : ROLES.muted.hex, n.action.label,
           () => (n.action!.press ? n.action!.press() : n.action!.target && open(n.action!.target))))}
     </Box>
   )
+}
+
+// The rule under an open step's title; the tree's trunk starts on it.
+const ruleLine = (r: Flat, ui: Ui): RenderElement => {
+  const { Box, Text } = ui.t
+  const kit = makeKit(ui.t, ui.surface)
+  // A 1 px line drawn wide and clipped by the row, so it runs the pane's whole width.
+  return kit.desktop
+    ? (
+      <Box key={`rule:${r.n.key}`} flexDirection="row" overflow="hidden">
+        <kit.Svg source={`<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1"><rect width="1600" height="1" fill="${kit.theme.border}"/></svg>`} alt="" width={1600} height={1} />
+      </Box>
+    )
+    : <Text key={`rule:${r.n.key}`} color={ROLES.muted.hex} mono>{`┬${'─'.repeat(30)}`}</Text>
 }
 
 // Below the tree, one section per change being built: every rule in full, ticked off as the build goes.
@@ -399,11 +512,12 @@ export const tracker = (state: LensState, view: View, ui: Ui, opts: {
   folds?: Record<string, boolean>; toggle?: (key: string, open: boolean) => unknown
 } = {}): RenderElement => {
   const { Box } = ui.t
-  const rows = withGuides(flatten(nodes(state, view, opts.editor, opts.signals, opts.refresh), opts.folds ?? {}))
+  const tree = nodes(state, view, opts.editor, opts.signals, opts.refresh)
+  const rows = withGuides(flatten(foldReviews(tree), opts.folds ?? {}))
   const toggle = opts.toggle ?? (() => undefined)
   return (
     <Box flexDirection="column" rowGap={0}>
-      {rows.map(r => line(r, ui, opts.open ?? (() => undefined), toggle))}
+      {rows.map(r => (r.rule ? ruleLine(r, ui) : line(r, ui, opts.open ?? (() => undefined), toggle)))}
       {building(view, ui)}
     </Box>
   )

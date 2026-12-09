@@ -50,7 +50,7 @@ The person calls only `forge`. Every other skill is internal (`user-invocable: f
 
 ## State
 
-One file per ticket, `~/.claude/forge/<parent-key>.json`, printed by `registry.py where <parent-key>`. Every write goes through `scripts/registry.py` under its lock.
+One file per ticket, `~/.forge/<parent-key>.json`, printed by `registry.py where <parent-key>`. Every write goes through `scripts/registry.py` under its lock.
 
 | Part | Written by | Holds |
 |---|---|---|

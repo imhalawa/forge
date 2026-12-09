@@ -51,7 +51,7 @@ A missing piece found later goes back to Plan: forge works out the gap, fits it 
 - Never removes a worktree or branch with work that isn't committed and pushed.
 - No AI attribution in commits, pull requests or comments.
 
-State lives in `~/.claude/forge/<ticket>.json`, one file per ticket.
+State lives in `~/.forge/<ticket>.json`, one file per ticket.
 
 ## Inside
 

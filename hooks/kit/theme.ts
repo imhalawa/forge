@@ -7,6 +7,6 @@ export const OUTCOMES: Record<string, { role: keyof Theme; theme: string; alt: s
   flaky: { role: 'warn', theme: 'warning', alt: 'Flaky', mark: '◐' },
   skipped: { role: 'muted', theme: 'inactive', alt: 'Skipped', mark: '–' },
   'not-run-yet': { role: 'muted', theme: 'inactive', alt: 'Not run yet', mark: '○' },
-  queued: { role: 'muted', theme: 'inactive', alt: 'Queued', mark: '◷' },
+  queued: { role: 'muted', theme: 'inactive', alt: 'Queued', mark: '◌' },
   running: { role: 'accent', theme: 'suggestion', alt: 'Running', mark: '◌' },
 }
