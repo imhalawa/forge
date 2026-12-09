@@ -113,6 +113,8 @@ export type Signal = {
   additions: number
   deletions: number
   files: number
+  mergeCommit?: string | null   // the commit a merged PR became on its base: what a deploy must contain
+  mergedAt?: string | null
 }
 
 declare module 'claude-code' {

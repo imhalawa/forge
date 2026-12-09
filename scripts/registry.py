@@ -246,11 +246,12 @@ def restack_order(registry: dict, merged_id: str) -> list[dict]:
 
 
 USAGE = (
-    "usage: registry.py where <parent-key> | <path> slots | restack <id> | upsert [<json>] | patch <id> | set-plan | fill"
+    "usage: registry.py where <parent-key> | <path> show | slots | restack <id> | upsert [<json>] | patch <id> | set-plan | fill"
     " | merge deploy|verify|cleanup|gaps|watchers | row <pr>\n"
-    "  upsert without <json>, patch, row, set-plan, fill and merge read the JSON from stdin"
+    "  upsert without <json>, patch, row, set-plan, fill and merge read the JSON from stdin\n"
+    "  <path> names the run (<KEY>.json); its state lives in the forge store (forge.db) beside it"
 )
-ARITY = {"slots": (2,), "restack": (3,), "upsert": (2, 3), "patch": (3,), "set-plan": (2,), "fill": (2,), "merge": (3,), "row": (3,)}
+ARITY = {"show": (2,), "slots": (2,), "restack": (3,), "upsert": (2, 3), "patch": (3,), "set-plan": (2,), "fill": (2,), "merge": (3,), "row": (3,)}
 
 
 def read_json(text: str) -> dict:
@@ -275,28 +276,22 @@ def main(argv: list[str]) -> int:
         print(USAGE, file=sys.stderr)
         return 2
     path, command = argv[0], argv[1]
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "server"))
+    import store
+    directory = os.path.dirname(os.path.abspath(path))
+    key = os.path.basename(path)[: -len(".json")] if path.endswith(".json") else os.path.basename(path)
     try:
-        if command == "slots":
-            print(free_slots(load(path)))
-        elif command == "restack":
-            print(json.dumps(restack_order(load(path), argv[2])))
+        db = store.connect(directory)
+        store.import_json(db, directory)
+        if command == "show":
+            print(json.dumps(store.show(db, key), indent=2))
+        elif command in ("slots", "restack"):
+            print(json.dumps(store.apply(db, key, command, argv[2] if len(argv) == 3 else None, None)))
         else:
             payload = read_json(argv[2] if command == "upsert" and len(argv) == 3 else sys.stdin.read())
-            with locked(path):
-                registry = load(path)
-                if command == "upsert":
-                    upsert(registry, payload)
-                elif command == "patch":
-                    patch(registry, argv[2], payload)
-                elif command == "fill":
-                    print(json.dumps(fill(registry, payload)))
-                elif command == "merge":
-                    merge(registry, argv[2], payload)
-                elif command == "row":
-                    patch_row(registry, argv[2], payload)
-                else:
-                    set_plan(registry, payload)
-                save(path, registry)
+            result = store.apply(db, key, command, argv[2] if len(argv) == 3 and command != "upsert" else None, payload)
+            if command == "fill":
+                print(json.dumps(result))
     except (ValueError, OSError) as error:
         print(str(error), file=sys.stderr)
         return 1
