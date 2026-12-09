@@ -15,6 +15,13 @@ def run(*args, stdin=None, cwd=None, env=None):
     return subprocess.run([sys.executable, SCRIPT, *args], input=stdin, capture_output=True, text=True,
                           cwd=cwd, env={**os.environ, **(env or {})})
 
+def cli_load(path):
+    """What the command line holds for the run beside `path`: the store, not the file."""
+    result = run(path, "show")
+    assert result.returncode == 0, result.stderr
+    return json.loads(result.stdout)
+
+
 REG = {
     "parent": "PROJ-123",
     "maxLanes": 4,
@@ -76,7 +83,23 @@ class RegistryTests(unittest.TestCase):
                 for n in range(1, 9)
             ]
             self.assertEqual([proc.wait() for proc in procs], [0] * 8)
-            self.assertEqual(sorted(lane["id"] for lane in load(path)["lanes"]), [f"wt-{n}" for n in range(1, 9)])
+            self.assertEqual(sorted(lane["id"] for lane in cli_load(path)["lanes"]), [f"wt-{n}" for n in range(1, 9)])
+
+    def test_the_command_line_keeps_the_run_in_the_store_not_in_the_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "PROJ-1.json")
+            run(path, "upsert", stdin=json.dumps({"id": "wt-1", "state": "building"}))
+            self.assertFalse(os.path.exists(path))
+            self.assertTrue(os.path.exists(os.path.join(tmp, "forge.db")))
+            self.assertEqual(cli_load(path)["lanes"], [{"id": "wt-1", "state": "building"}])
+
+    def test_a_run_still_in_a_json_file_moves_into_the_store_on_first_use(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "PROJ-1.json")
+            save(path, REG)
+            run(path, "patch", "wt-1", stdin='{"state": "review"}')
+            self.assertTrue(os.path.exists(path + ".imported"))
+            self.assertEqual(cli_load(path)["lanes"][0]["state"], "review")
 
     def test_path(self):
         self.assertEqual(registry_path("/r/.git", "PROJ-123"), "/r/.git/forge/PROJ-123.json")
@@ -114,7 +137,7 @@ class RegistryTests(unittest.TestCase):
                 proc.stdin.write(json.dumps({f"field{n}": n}))
                 proc.stdin.close()
             self.assertEqual([proc.wait() for proc in procs], [0] * 8)
-            lane = load(path)["lanes"][0]
+            lane = cli_load(path)["lanes"][0]
             self.assertEqual({key: lane[key] for key in lane if key.startswith("field")}, {f"field{n}": n for n in range(8)})
             self.assertEqual(lane["state"], "building")
 
@@ -125,7 +148,7 @@ class RegistryTests(unittest.TestCase):
             finding = {"summary": "The client's retry already exists", "options": ["keep it, don't add one"]}
             result = run(path, "patch", "wt-1", stdin=json.dumps({"state": "stopped", "finding": finding}))
             self.assertEqual(result.returncode, 0, result.stderr)
-            self.assertEqual(load(path)["lanes"][0]["finding"], finding)
+            self.assertEqual(cli_load(path)["lanes"][0]["finding"], finding)
 
     def test_patch_cli_unknown_id_fails(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -140,7 +163,7 @@ class RegistryTests(unittest.TestCase):
             path = os.path.join(tmp, "r.json")
             result = run(path, "upsert", stdin=json.dumps({"id": "wt-1", "finding": "it's red"}))
             self.assertEqual(result.returncode, 0, result.stderr)
-            self.assertEqual(load(path)["lanes"], [{"id": "wt-1", "finding": "it's red"}])
+            self.assertEqual(cli_load(path)["lanes"], [{"id": "wt-1", "finding": "it's red"}])
 
     def test_set_plan_writes_the_plan_and_keeps_the_lanes(self):
         plan = {"prs": [{"pr": "S1\u00b71", "subTask": "PROJ-124", "base": "main", "criteria": ["Given a 503, when sent, then it's retried"], "dependsOn": []}]}
@@ -149,7 +172,7 @@ class RegistryTests(unittest.TestCase):
             save(path, REG)
             result = run(path, "set-plan", stdin=json.dumps(plan))
             self.assertEqual(result.returncode, 0, result.stderr)
-            saved = load(path)
+            saved = cli_load(path)
             self.assertEqual(saved["plan"], plan)
             self.assertEqual(saved["lanes"], REG["lanes"])
 
@@ -214,7 +237,7 @@ class RegistryTests(unittest.TestCase):
             result = run(path, "fill", stdin=json.dumps({"trackerUrl": "https://example.atlassian.net"}))
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertEqual(json.loads(result.stdout), ["trackerUrl"])
-            self.assertEqual(load(path)["plan"]["trackerUrl"], "https://example.atlassian.net")
+            self.assertEqual(cli_load(path)["plan"]["trackerUrl"], "https://example.atlassian.net")
 
     def test_merge_keeps_other_sub_tasks_and_environments(self):
         reg = {"lanes": []}
@@ -285,7 +308,7 @@ class RegistryTests(unittest.TestCase):
             save(path, {"lanes": []})
             result = run(path, "merge", "cleanup", stdin=json.dumps({"pruned": True}))
             self.assertEqual(result.returncode, 0, result.stderr)
-            self.assertEqual(load(path)["cleanup"], {"pruned": True})
+            self.assertEqual(cli_load(path)["cleanup"], {"pruned": True})
 
     def test_set_plan_keeps_the_done_criteria(self):
         plan = {"prs": [], "done": [{"criterion": "No service calls the API", "by": "forge", "source": "datadog", "how": "APM spans for 7 days"}]}

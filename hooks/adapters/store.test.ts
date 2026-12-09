@@ -1,0 +1,56 @@
+import { expect, test } from 'claude-code/testing'
+
+import { callStore, type Call, storeOver } from './store'
+
+type Raw = { content: { type: string; text: string }[]; isError: boolean }
+const ok = (value: unknown): Raw => ({ content: [{ type: 'text', text: JSON.stringify(value) }], isError: false })
+
+test('a tool result is its first text block, read as JSON', async () => {
+  const mcp = { call: async () => ok({ held: true }) }
+  expect(await callStore(mcp, 'lease', { name: 'poll' })).toEqual({ held: true })
+})
+
+test('a result with no value reads as null', async () => {
+  const mcp = { call: async () => ({ content: [], isError: false }) }
+  expect(await callStore(mcp, 'refresh')).toBeNull()
+})
+
+test('a tool error throws its text', async () => {
+  const mcp = { call: async () => ({ content: [{ type: 'text', text: 'unknown lane wt-9' }], isError: true }) }
+  await expect(callStore(mcp, 'registry_apply')).rejects.toThrow('unknown lane wt-9')
+})
+
+test('the plugin server is tried by its listed name, then by its plain one', async () => {
+  const seen: string[] = []
+  const mcp = { call: async (server: string) => { seen.push(server); if (server === 'plugin:forge:forge') throw new Error('no such server'); return ok(1) } }
+  expect(await callStore(mcp, 'runs')).toBe(1)
+  expect(await callStore(mcp, 'runs')).toBe(1)
+  expect(seen).toEqual(['plugin:forge:forge', 'forge', 'forge'])
+})
+
+test('a store that answers nowhere throws', async () => {
+  const mcp = { call: async () => { throw new Error('down') } }
+  await expect(callStore(mcp, 'runs')).rejects.toThrow('down')
+})
+
+test('the store client maps each method to its tool and arguments', async () => {
+  const calls: [string, unknown][] = []
+  const call: Call = async (tool, args) => { calls.push([tool, args]); return [] }
+  const store = storeOver(call)
+  await store.runs()
+  await store.factsPut('u', 'github', { a: 1 })
+  await store.factsPut('u', 'github', null, 'unreachable')
+  await store.events()
+  await store.eventsSeen([1, 2])
+  await store.lease('poll', 'me', 90)
+  await store.refresh('PROJ-1')
+  expect(calls).toEqual([
+    ['runs', undefined],
+    ['facts_put', { pr_url: 'u', adapter: 'github', facet: { a: 1 }, ok: true }],
+    ['facts_put', { pr_url: 'u', adapter: 'github', ok: false, why: 'unreachable' }],
+    ['events', undefined],
+    ['events_seen', { ids: [1, 2] }],
+    ['lease', { name: 'poll', owner: 'me', ttl: 90 }],
+    ['refresh', { key: 'PROJ-1' }],
+  ])
+})

@@ -3,7 +3,7 @@ import type { Role } from '../../views/design'
 
 export type { Reviewer, Signal }
 
-export const FIELDS = 'reviewDecision,latestReviews,reviewRequests,statusCheckRollup,mergeable,isDraft,state,additions,deletions,changedFiles'
+export const FIELDS = 'reviewDecision,latestReviews,reviewRequests,statusCheckRollup,mergeable,isDraft,state,additions,deletions,changedFiles,mergeCommit,mergedAt'
 const FAILED = new Set(['FAILURE', 'ERROR', 'TIMED_OUT', 'CANCELLED', 'ACTION_REQUIRED', 'STARTUP_FAILURE'])
 
 type Check = { status?: string; conclusion?: string; state?: string }
@@ -46,6 +46,8 @@ export const parseSignal = (text: string): Signal | null => {
     additions: num('additions'),
     deletions: num('deletions'),
     files: num('changedFiles'),
+    mergeCommit: isObj(v.mergeCommit) && typeof v.mergeCommit.oid === 'string' ? v.mergeCommit.oid : null,
+    mergedAt: typeof v.mergedAt === 'string' ? v.mergedAt : null,
   }
 }
 

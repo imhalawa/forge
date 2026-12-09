@@ -109,6 +109,18 @@ class Script(unittest.TestCase):
         self.assertEqual(context["hookEventName"], "SessionStart")
         self.assertIn("PROJ-1", context["additionalContext"])
 
+    def test_a_run_kept_in_the_store_is_found_too(self):
+        with tempfile.TemporaryDirectory() as home, tempfile.TemporaryDirectory() as repo:
+            registry = {**UNDER_PLACE, "lanes": [lane("wt-2", "S2·1", "PROJ-3", "building", repo=repo)]}
+            path = os.path.join(home, "PROJ-1.json")
+            subprocess.run([sys.executable, os.path.join(os.path.dirname(SCRIPT), "registry.py"), path, "set-plan"],
+                           input=json.dumps(registry["plan"]), text=True, check=True)
+            subprocess.run([sys.executable, os.path.join(os.path.dirname(SCRIPT), "registry.py"), path, "upsert"],
+                           input=json.dumps(registry["lanes"][0]), text=True, check=True)
+            out = subprocess.run([sys.executable, SCRIPT], input=json.dumps({"cwd": repo}), capture_output=True, text=True,
+                                 env={**os.environ, "FORGE_REGISTRY_DIR": home})
+        self.assertIn("PROJ-1", json.loads(out.stdout)["hookSpecificOutput"]["additionalContext"])
+
     def test_prints_nothing_when_no_run_matches_or_the_input_is_bad(self):
         self.assertEqual(self.run_script(json.dumps({"cwd": "/nowhere"}), {"PROJ-1": UNDER_PLACE}).stdout, "")
         bad = self.run_script("not json", {"PROJ-1": UNDER_PLACE})

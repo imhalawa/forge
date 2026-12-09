@@ -6,5 +6,13 @@
     "name": "Mohamed Halawa",
     "email": "imhalawa@outlook.com"
   },
-  "types": "./types/index.d.ts"
+  "types": "./types/index.d.ts",
+  "mcpServers": {
+    "forge": {
+      "command": "python3",
+      "args": [
+        "${CLAUDE_PLUGIN_ROOT}/server/main.py"
+      ]
+    }
+  }
 }

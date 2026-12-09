@@ -95,20 +95,18 @@ def resume_line(registries, place, branch):
 
 
 def read_registries():
-    found = {}
+    """Every run in the forge store, as {key: (mtime, registry)}; a registry still in a JSON file is moved in first."""
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "server"))
+    import store
     directory = home_dir()
-    for name in os.listdir(directory) if os.path.isdir(directory) else []:
-        if not name.endswith(".json"):
-            continue
-        path = os.path.join(directory, name)
-        try:
-            with open(path) as handle:
-                registry = json.load(handle)
-            if isinstance(registry, dict):
-                found[name[:-5]] = (os.path.getmtime(path), registry)
-        except (OSError, ValueError):
-            continue
-    return found
+    if not os.path.isdir(directory):
+        return {}
+    try:
+        db = store.connect(directory)
+        store.import_json(db, directory)
+        return {r["key"]: (r["mtimeMs"] / 1000, r["registry"]) for r in store.runs(db)}
+    except (OSError, ValueError):
+        return {}
 
 
 def git(cwd, *args):
