@@ -1,6 +1,6 @@
 // The seam between forge and an outside system. An adapter reads one thing about one PR and never throws.
 
-export type Why = 'unmapped' | 'unauthorised' | 'unreachable' | 'unknown'
+export type Why = 'unmapped' | 'notoken' | 'unauthorised' | 'unreachable' | 'unknown'
 export type Result<F> = { ok: true; facet: F } | { ok: false; why: Why; detail?: string }
 
 import type { Fact } from '../../types'

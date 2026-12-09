@@ -69,14 +69,14 @@ test('the token is the read-only one for that server, sent as a bearer', async (
   expect(seen[0]).toMatchObject({ Authorization: 'Bearer tok', Accept: 'application/json' })
 })
 
-test('no token, or a refused one, is unauthorised and names the variable', async () => {
-  expect(await teamcity.read(pr(), setup(happy, { token: undefined }).ctx())).toMatchObject({ ok: false, why: 'unauthorised', detail: expect.stringContaining('TEAMCITY_TOKEN_WORKLOADS') })
+test('no token is notoken and names the variable; a refused one is unauthorised', async () => {
+  expect(await teamcity.read(pr(), setup(happy, { token: undefined }).ctx())).toMatchObject({ ok: false, why: 'notoken', detail: expect.stringContaining('TEAMCITY_TOKEN_WORKLOADS') })
   expect(await teamcity.read(pr(), setup(() => ({ status: 401 })).ctx())).toMatchObject({ ok: false, why: 'unauthorised' })
 })
 
 test('a server forge has no token variable for is unauthorised', async () => {
   const pipes: Pipelines = { 'payments-api': [{ server: 'tc.example.org', project: 'Pay', environments: IDS }] }
-  expect(await teamcity.read(pr(), setup(happy).ctx(pipes))).toMatchObject({ ok: false, why: 'unauthorised', detail: expect.stringContaining('tc.example.org') })
+  expect(await teamcity.read(pr(), setup(happy).ctx(pipes))).toMatchObject({ ok: false, why: 'notoken', detail: expect.stringContaining('tc.example.org') })
 })
 
 test('a server that fails or does not answer is unreachable', async () => {

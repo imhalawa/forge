@@ -47,7 +47,7 @@ type Adapter<F> = {
   // How soon to read again, given what it just found.
   next: (facet: F | undefined) => number            // ms
 }
-type Result<F> = { ok: true; facet: F } | { ok: false; why: 'unmapped' | 'unauthorised' | 'unreachable' | 'unknown'; detail?: string }
+type Result<F> = { ok: true; facet: F } | { ok: false; why: 'unmapped' | 'notoken' | 'unauthorised' | 'unreachable' | 'unknown'; detail?: string }
 type PrRef = { url: string; repo: string; number: number; github?: GithubFacet }
 type Ctx = { $: Host; map: Pipelines; now: number }
 ```
