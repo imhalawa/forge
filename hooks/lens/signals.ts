@@ -52,7 +52,7 @@ export const parseSignal = (text: string): Signal | null => {
 // Whose move it is on an open pull request, in words and a role: on-my-watch's order of precedence.
 export const waitingOn = (s: Signal): readonly [string, Role] | null => {
   if (s.state === 'MERGED') return null
-  if (s.state === 'CLOSED') return ['Closed', 'muted']
+  if (s.state === 'CLOSED') return ['Closed', 'failed']
   if (s.conflicts) return ['Conflicts', 'failed']
   if (s.review === 'CHANGES_REQUESTED') return ['Changes requested', 'failed']
   if (s.draft) return ['Draft', 'muted']

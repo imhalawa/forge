@@ -13,7 +13,7 @@ export function Switcher(s: Surface, group: string, options: readonly (readonly 
       {options.map(([value, label]) => {
         const isChosen = value === chosen
         const button = <Button key={`${group}:${value}`} plain={isChosen && !desktop ? undefined : true} variant={isChosen && !desktop ? 'primary' : undefined}
-          dimColor={desktop && !isChosen ? true : undefined} hotkey={hotkey(`${group}:${value}`)} label={label} onPress={() => set(value)} />
+          dimColor={desktop && !isChosen ? true : undefined} hotkey={hotkey(`${group}:${value}`)} label={label} onPress={() => set(value)}>{!desktop && !isChosen ? s.pressable(label) : undefined}</Button>
         return isChosen && desktop
           ? <Box key={`chosen:${group}`} backgroundColor={s.theme.surface}>{button}</Box>
           : button

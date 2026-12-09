@@ -59,7 +59,7 @@ export const ICONS: Record<State, Icon> = {
     '<path d="M7 11v8a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1v-7a1 1 0 0 1 1 -1h3a4 4 0 0 0 4 -4v-1a2 2 0 0 1 4 0v5h3a2 2 0 0 1 2 2l-1 5a2 3 0 0 1 -2 2h-7a3 3 0 0 1 -3 -3"/>',
     '+', 'success'),
   merged: row('git-merge',
-    dot(7, 18) + dot(7, 6) + dot(17, 12) + '<path d="M7 8l0 8"/><path d="M7 8a4 4 0 0 0 4 4h4"/>', '⊕', 'success'),
+    dot(7, 18) + dot(7, 6) + dot(17, 12) + '<path d="M7 8l0 8"/><path d="M7 8a4 4 0 0 0 4 4h4"/>', '●', 'success'),
   rebased: row('git-branch',
     dot(7, 18) + dot(7, 6) + dot(17, 6) + '<path d="M7 8l0 8"/><path d="M9 18h6a2 2 0 0 0 2 -2v-5"/><path d="M14 14l3 -3l3 3"/>',
     '⑂', 'neutral'),
@@ -69,7 +69,7 @@ export const ICONS: Record<State, Icon> = {
 
 // The terminal's colour names follow the person's theme; the drawings need a fixed stroke.
 // Accent means "needs you", drawn amber: the one colour that asks for attention.
-const THEME = { neutral: 'inactive', accent: 'warning', success: 'success', danger: 'error' } as const
+const THEME = { neutral: '#8A8984', accent: '#C77D0A', success: '#2B8A3E', danger: '#C23A50' } as const
 const STROKE = { neutral: '#6b7280', accent: '#d97706', success: '#16a34a', danger: '#dc2626' } as const
 
 type Table = Pick<ElementTable<'terminal'>, 'Text'> & Partial<Pick<ElementTable<'desktop'>, 'Svg'>>

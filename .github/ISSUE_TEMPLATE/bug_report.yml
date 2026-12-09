@@ -34,5 +34,5 @@ body:
     id: state
     attributes:
       label: State file
-      description: The part of ~/.claude/forge/<ticket>.json that matters, with private values replaced.
+      description: The part of ~/.forge/<ticket>.json that matters, with private values replaced.
       render: json

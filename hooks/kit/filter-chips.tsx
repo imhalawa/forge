@@ -14,7 +14,7 @@ export function FilterChips(s: Surface, chips: Chip[]) {
         <Box key={`filter:${c.key}`} flexDirection="row" alignItems="center" columnGap={SPACE.gap} paddingX={SPACE.inset} flexShrink={0}
           position="relative" backgroundColor={s.desktop && c.active ? s.theme.selection : undefined}>
           {c.icon}
-          <Button key={`filter-button:${c.key}`} plain variant={c.active && !s.desktop ? 'primary' : undefined} label={c.label} onPress={c.onToggle} />
+          <Button key={`filter-button:${c.key}`} plain variant={c.active && !s.desktop ? 'primary' : undefined} label={c.label} onPress={c.onToggle}>{!s.desktop && !c.active ? s.pressable(c.label) : undefined}</Button>
           {c.active && ActiveMark(s, `filter:${c.key}`)}
         </Box>
       ))}

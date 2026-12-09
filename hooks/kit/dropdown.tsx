@@ -30,7 +30,7 @@ export function Dropdown(s: Surface, p: DropdownProps) {
   const label = chosen?.label ?? p.value
   if (!s.desktop) {
     const next = p.options[(p.options.findIndex(o => o.value === p.value) + 1) % p.options.length]
-    return { trigger: <Button key={p.key} plain label={`${label} ▸`} onPress={() => next && p.onPick(next.value)} />, menu: null }
+    return { trigger: <Button key={p.key} plain label={`${label} ▸`} onPress={() => next && p.onPick(next.value)}>{s.pressable(`${label} ▸`)}</Button>, menu: null }
   }
   const trigger = (
     <Box key={`dropdown:${p.key}`} flexDirection="row" alignItems="center" columnGap={SPACE.gap} paddingX={SPACE.inset} flexShrink={1} minWidth={0}

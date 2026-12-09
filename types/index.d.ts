@@ -73,6 +73,7 @@ export type Registry = {
     prs: PlanRow[]
     parent?: { key: string; title?: string; type?: 'story' | 'bug' | 'task' }
     trackerUrl?: string         // "https://example.atlassian.net"
+    environments?: Environment[] // where a sub-task deploys, in order; the last is "live"
     done?: DoneCriterion[]      // what must hold in production, and how it is checked
     tasks?: { key: string; title?: string; status?: string }[] // sub-tasks with no pull request, from the tracker
   }
@@ -84,7 +85,7 @@ export type Registry = {
   watchers?: { deploy?: { kind: string; id: string } | null }        // the session that follows deploys
 }
 
-export type Environment = 'testing' | 'acceptance' | 'production'
+export type Environment = string   // the plan's own names; `plan.environments` lists them in order, else testing, acceptance, production
 // A missing piece found after planning: what it is, which step found it, and the sub-tasks that fill it.
 export type Gap = { gap: string; found?: 'implement' | 'deploy' | 'verify'; state: 'planning' | 'planned'; subTasks?: string[] }
 export type StepState = 'pending' | 'running' | 'done' | 'failed' | 'passed' | 'waiting' // waiting: merged, and nobody started its deploy
@@ -93,7 +94,7 @@ export type CleanupState = { worktrees?: boolean; branches?: boolean; sessions?:
 
 // Every registry of the repo the session runs in, by parent key, as last read.
 export type Registries = {
-  dirs?: string[]               // where registries are read: ~/.claude/forge, then the repo's legacy <common>/forge
+  dirs?: string[]               // where registries are read: ~/.forge, then ~/.claude/forge (older), then the repo's legacy <common>/forge
   place?: string                // the session's repo root, else its folder: what a run must touch to be shown
   remote?: string | null        // origin's URL
   branch?: string               // the session's branch

@@ -19,7 +19,7 @@ def registry_path(common_dir: str, key: str) -> str:
 
 def home_dir() -> str:
     """Where every ticket's registry lives, whatever folder or repo the session runs in."""
-    return os.environ.get("FORGE_REGISTRY_DIR") or os.path.join(os.path.expanduser("~"), ".claude", "forge")
+    return os.environ.get("FORGE_REGISTRY_DIR") or os.path.join(os.path.expanduser("~"), ".forge")
 
 
 def legacy_path(key: str, cwd: str | None = None) -> str | None:

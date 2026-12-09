@@ -29,7 +29,7 @@ test('table matches the spec', () => {
   expect(ICONS.changes).toMatchObject({ tabler: 'message-exclamation', glyph: '?', tone: 'neutral' })
   expect(ICONS.fixed).toMatchObject({ tabler: 'message-check', glyph: '✓', tone: 'neutral' })
   expect(ICONS.approved).toMatchObject({ tabler: 'thumb-up', glyph: '+', tone: 'success' })
-  expect(ICONS.merged).toMatchObject({ tabler: 'git-merge', glyph: '⊕', tone: 'success' })
+  expect(ICONS.merged).toMatchObject({ tabler: 'git-merge', glyph: '●', tone: 'success' })
   expect(ICONS.rebased).toMatchObject({ tabler: 'git-branch', glyph: '⑂', tone: 'neutral' })
   expect(ICONS.done).toMatchObject({ tabler: 'flag', glyph: '⚑', tone: 'success' })
   expect(ICONS.confirmed).toMatchObject({ tabler: 'circle-check', glyph: '✓', tone: 'success' })
@@ -44,7 +44,7 @@ test('every svg is Tabler outline markup', () => {
   }
 })
 
-test('terminal draws a glyph', () => expect(textOf(icon('merged', 'terminal', h))).toBe('⊕'))
+test('terminal draws a glyph', () => expect(textOf(icon('merged', 'terminal', h))).toBe('●'))
 
 test('desktop, vscode and mobile draw an Svg', () => {
   for (const surface of ['desktop', 'vscode', 'mobile'] as const) {

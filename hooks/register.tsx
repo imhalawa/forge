@@ -165,6 +165,18 @@ const watch = async ($: any, interactive = true) => {
     refreshNow = async () => {
       const again = await scan(io, { ...NO_REGISTRIES, ...await discover(io).catch(() => ({})) }).catch(() => null)
       if (again) await update($, registries, () => again)
+      // Deploy state comes from TeamCity, which only the run's deploy watcher reads: ask it to check now.
+      // No watcher (never started, or its session is gone) is said, since the pane cannot know deploys by itself.
+      for (const [key, file] of relevant(again ?? await read($, registries))) {
+        const reg = file.registry
+        const merged = reg.lanes.some(l => l.state === 'merged')
+        const watcher = reg.watchers?.deploy
+        if (watcher?.kind === 'session') {
+          await $.session.send({ to: { sessionId: watcher.id }, text: `Refresh pressed in the forge pane: check ${key}'s deploys now.` }).catch(() => undefined)
+        } else if (merged) {
+          $.ui.toast(`${key}: no deploy watcher is running, so Deploy cannot update. Ask forge to watch the deploys.`)
+        }
+      }
       await ask().catch(() => undefined)
       $.ui.invalidate('ui.render')
     }
@@ -192,6 +204,8 @@ export const register: Register = on => {
   // follows it at once, before any report, so it never shows another ticket's run.
   on('prompt.submit', async ($, e, next) => {
     const text = (e as { text?: string }).text ?? ''
+    // The /forge command always shows the pane: opening one already open changes nothing.
+    if (/^\s*\/forge(\s|$)/u.test(text)) await openPane($).catch(() => undefined)
     const key = namedRun(await read($, registries), text)
     if (key) {
       const before = await read($, lens)

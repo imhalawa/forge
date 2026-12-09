@@ -33,7 +33,7 @@ These hold for this skill and for every skill you call.
 
 ## Each run
 
-1. **Find the ticket.** Reduce the argument to its parent key (a sub-task's key becomes its parent's). Without one, take the key in the current branch name (`keys.py branch "$(git branch --show-current)"`), else the one run in `~/.claude/forge/` whose repos include this folder. If none, ask which ticket, and stop.
+1. **Find the ticket.** Reduce the argument to its parent key (a sub-task's key becomes its parent's). Without one, take the key in the current branch name (`keys.py branch "$(git branch --show-current)"`), else the one run in `~/.forge/` whose repos include this folder. If none, ask which ticket, and stop.
 2. **Read the state.** The ticket, its sub-tasks with their status and links, from the tracker. The state file. Every repo the plan names (`git -C <repo>`): its `<parent-key>-*` branches and worktrees, and the PRs from them. For each PR in work, whether its session still runs: the session list shows it running or idle; anything else, or an agent this session did not start, is gone. On the first read of a run, send the `started` report.
 3. **Repair the state**, without asking:
    - Sub-tasks exist but the state file is missing or has no `plan`: rebuild it with `plan rebuild`.

@@ -41,6 +41,7 @@ export const parseRegistry = (text: string): Registry | undefined => {
     parent: isStr(value.parent) ? value.parent : null, plan, lanes,
     deploy: record<Registry['deploy']>(value.deploy), verify: record<Registry['verify']>(value.verify),
     cleanup: record<Registry['cleanup']>(value.cleanup), gaps: record<Registry['gaps']>(value.gaps),
+    watchers: record<Registry['watchers']>(value.watchers),
   }
 }
 
@@ -49,12 +50,12 @@ const git = async (io: Io, args: string[]): Promise<string | undefined> => {
   return out && out.exitCode === 0 ? out.stdout.trim() || undefined : undefined
 }
 
-// Where registries live, and where the session is: every ticket's registry sits in ~/.claude/forge,
-// whatever folder the conductor ran in; an older one may still sit in the repo's git common dir.
+// Where registries live, and where the session is: every ticket's registry sits in ~/.forge (an older one may still sit in ~/.claude/forge),
+// whatever folder the conductor ran in; or in the repo's git common dir.
 export const discover = async (io: Io): Promise<Omit<Registries, 'files'>> => {
   const home = await io.home().catch(() => undefined)
   const common = await git(io, ['rev-parse', '--path-format=absolute', '--git-common-dir'])
-  const dirs = [home && `${home}/.claude/forge`, common && `${common}/forge`].filter((d): d is string => !!d)
+  const dirs = [home && `${home}/.forge`, home && `${home}/.claude/forge`, common && `${common}/forge`].filter((d): d is string => !!d)
   const branch = common ? await git(io, ['branch', '--show-current']) : undefined
   const repo = common ? await io.session.repo().catch(() => null) : null
   const place = repo?.root ?? await io.cwd().catch(() => undefined)

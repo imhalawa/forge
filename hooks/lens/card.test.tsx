@@ -1,5 +1,6 @@
 import { expect, test } from 'claude-code/testing'
 
+import { ROLES } from './design'
 import type { ForgeReport } from '../../types'
 import { ACCENT } from './band'
 import { card } from './card'
@@ -124,7 +125,7 @@ test('no Text in a card truncates', () => {
 
 test('only the accent and the icon carry colour', () => {
   const coloured = find(card(asking(5), uiTerminal), n => n.props.color !== undefined || n.props.borderColor !== undefined)
-  for (const n of coloured) expect([ACCENT, 'suggestion', 'warning']).toContain(n.props.color ?? n.props.borderColor)
+  for (const n of coloured) expect([ACCENT, 'suggestion', 'warning', ...Object.values(ROLES).map(r => r.theme)]).toContain(n.props.color ?? n.props.borderColor)
 })
 
 test('every scenario report draws a card on both tables', () => {
