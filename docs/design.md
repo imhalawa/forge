@@ -72,4 +72,4 @@ The side pane is a tree of the five steps and their stages, drawn from the state
 | Folder | Holds | Lose it and |
 |---|---|---|
 | `~/.forge/config/` | Your settings: `pipelines.json`, the map from repo to TeamCity project. | You redo them by hand. Back this one up. |
-| `~/.forge/` | One state file per ticket: `<KEY>.json`, later `<KEY>.status.json`. | A run in flight is rebuilt from the tracker. |
+| `~/.forge/` | One state file per ticket: `<KEY>.json`. Planned: replaced by `forge.db` (`docs/store-and-mcp.md`). | A run in flight is rebuilt from the tracker. |
