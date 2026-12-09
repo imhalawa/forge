@@ -1,8 +1,8 @@
 import { expect, test } from 'claude-code/testing'
 
 import type { Registries, Registry } from '../../types'
-import { REGISTRY } from './fixtures'
-import { githubRepo, prUrl, ticketUrl } from './links'
+import { REGISTRY } from '../views/fixtures'
+import { githubRepo, prUrl, ticketUrl } from '../views/links'
 import {
   keysIn, namedRun,
   current, type Io, isActive, NO_REGISTRIES, nameOf, parseRegistry, relevant, scan, transitions,

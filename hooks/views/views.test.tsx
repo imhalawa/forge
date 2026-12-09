@@ -4,10 +4,10 @@ import type { ForgeReport, LensState } from '../../types'
 import { conductor, lane, laneOf, REGISTRY, SCENARIOS } from './fixtures'
 import { ROLES } from './design'
 import { pane } from './pane'
-import { apply, EMPTY } from './state'
-import { ciOf, parseSignal, type Signal, waitingOn } from './signals'
+import { apply, EMPTY } from '../state/report'
+import { ciOf, parseSignal, type Signal, waitingOn } from '../adapters/github/parse'
 import { breakable, editorCommand, splitPrefix } from './tracker'
-import { tree, type View } from './tree'
+import { tree, type View } from '../state/tree'
 
 // A table of plain-data elements, so a view's tree can be read without a surface.
 // A drawn tree (`ui.drawn()`) carries its children beside the props instead.

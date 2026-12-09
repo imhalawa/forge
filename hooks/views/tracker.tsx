@@ -5,9 +5,9 @@ import { HoverReveal, makeKit, scopeOf, type Guide } from '../kit'
 import type { Ui } from './band'
 import { avatarSvg, glyph, type IconName, ROLES, type Role } from './design'
 import { ticketUrl } from './links'
-import { humanize } from './registry'
-import { CI_ROLE, type Signal, waitingOn } from './signals'
-import { manualDone, type PrNode, tree, type View } from './tree'
+import { humanize } from '../state/registry'
+import { CI_ROLE, type Signal, waitingOn } from '../adapters/github/parse'
+import { manualDone, type PrNode, tree, type View } from '../state/tree'
 
 type State = NonNullable<ForgeReport['state']>
 

@@ -52,7 +52,7 @@ type PrRef = { url: string; repo: string; number: number; github?: GithubFacet }
 type Ctx = { $: Host; map: Pipelines; now: number }
 ```
 
-`Host` is the narrow set of calls an adapter may use (`process.run`, `mcp.call`, `http.fetch`, `fs`). Tests pass a fake `Host`. This is the same trick `Io` uses in `hooks/lens/registry.ts`.
+`Host` is the narrow set of calls an adapter may use (`process.run`, `mcp.call`, `http.fetch`, `fs`). Tests pass a fake `Host`. This is the same trick `Io` uses in `hooks/state/registry.ts`.
 
 ## The TeamCity adapter
 
@@ -149,7 +149,7 @@ Transitions drive three things:
 
 ## File layout
 
-Today `hooks/lens/` mixes three jobs: reading state, reading GitHub, drawing. Adapters would be a fourth. Split by job, one direction of dependency: `adapters → state → views`.
+Before the move, `hooks/lens/` mixed three jobs: reading state, reading GitHub, drawing. Adapters would be a fourth. Split by job, one direction of dependency: `adapters → state → views`.
 
 ```
 hooks/

@@ -65,4 +65,11 @@ A PR's states: `pending` (waits on a base PR or a free slot) → `building` → 
 
 ## forge-lens
 
-The side pane is a tree of the five steps and their stages, drawn from the state file; it opens by itself where a run is in flight. Calls and reports are cards in the chat, each drawn from a fixed template (`skills/forge/templates.md`, `hooks/lens/templates.tsx`): forge fills in the blanks, the mod writes the words. What needs the person is amber; nothing else is. The design system is `hooks/lens/design.ts`; the layout is the devkit UI kit in `hooks/kit`.
+The side pane is a tree of the five steps and their stages, drawn from the state file; it opens by itself where a run is in flight. Calls and reports are cards in the chat, each drawn from a fixed template (`skills/forge/templates.md`, `hooks/views/templates.tsx`): forge fills in the blanks, the mod writes the words. What needs the person is amber; nothing else is. The design system is `hooks/views/design.ts`; the layout is the devkit UI kit in `hooks/kit`.
+
+## Folders
+
+| Folder | Holds | Lose it and |
+|---|---|---|
+| `~/.forge/config/` | Your settings: `pipelines.json`, the map from repo to TeamCity project. | You redo them by hand. Back this one up. |
+| `~/.forge/` | One state file per ticket: `<KEY>.json`, later `<KEY>.status.json`. | A run in flight is rebuilt from the tracker. |

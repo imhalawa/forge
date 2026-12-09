@@ -1,7 +1,7 @@
 import type { ForgeReport, Lane, LensState, Registry } from '../../types'
-import { prUrl, ticketUrl } from './links'
+import { prUrl, ticketUrl } from '../views/links'
 import { NEEDS_YOU, prsOf } from './registry'
-import { STATES } from './state'
+import { STATES } from './report'
 
 type State = NonNullable<ForgeReport['state']>
 

@@ -2,15 +2,15 @@ import { atom, read, update } from 'claude-code'
 import type { Register } from 'claude-code'
 
 import type { ForgeReport, LensState, Registries } from '../types'
-import { card } from './lens/card'
-import { pane, PANE } from './lens/pane'
+import { card } from './views/card'
+import { pane, PANE } from './views/pane'
 import {
   changed, current, discover, type Io, namedRun, NO_REGISTRIES, POLL_MS, relevant, scan, transitions,
-} from './lens/registry'
-import { accepts, apply, clean, EMPTY, KINDS, STATES } from './lens/state'
-import { complete, TEMPLATES } from './lens/templates'
-import { FIELDS as SIGNAL_FIELDS, parseSignal, type Signal } from './lens/signals'
-import type { View } from './lens/tree'
+} from './state/registry'
+import { accepts, apply, clean, EMPTY, KINDS, STATES } from './state/report'
+import { complete, TEMPLATES } from './views/templates'
+import { FIELDS as SIGNAL_FIELDS, parseSignal, type Signal } from './adapters/github/parse'
+import type { View } from './state/tree'
 
 const TOOL = 'mcp__forge__forge_report'
 export const COMMAND = 'forge-pane'
