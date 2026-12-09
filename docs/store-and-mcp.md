@@ -110,3 +110,10 @@ Each task ends with its tests green and is its own PR.
 | Server language | Python, stdlib |
 | Poller location | The mod, with the lease. Move it into the server only if you want polling with no session open. |
 | Old JSON files | Keep as `.imported` for one release, then delete |
+
+## Rulings made while building
+
+- The registry stays one JSON document per run inside the store; `scripts/registry.py` stays where it is and is now a CLI shim over the store, so every skill command works unchanged.
+- The mod polls the adapters and holds a 90 s lease named `poll`; the server makes no network calls.
+- Each PR carries its own deploy line and note. There is no pane-wide deploy chip.
+- Forge never writes discovered environments back to `pipelines.json`; the user maps them.

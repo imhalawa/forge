@@ -252,7 +252,7 @@ def runs(db) -> list[dict]:
         marks = ",".join("?" * len(urls))
         newest = db.execute(f"select max(read_at) m from facts where pr_url in ({marks})", urls).fetchone()["m"] if urls else None
         out.append({"key": r["key"], "mtimeMs": max(r["at"], newest or 0) * 1000, "registry": status_["registry"],
-                    "facts": status_["facts"], "live": status_["live"]})
+                    "facts": status_["facts"], "live": status_["live"], "refreshAt": status_["refreshAt"]})
     return out
 
 

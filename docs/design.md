@@ -8,7 +8,7 @@ Forge takes one ticket from planning to a clean, verified finish. The person typ
 |---|---|---|---|
 | 1. Plan | Investigate: the current state, what "done" means, and how each part of "done" is verified · Break down: the approach, the sub-tasks in order, their PRs, the tickets in Jira | Forge investigates; the person confirms the problem, the approach and the sub-tasks | The sub-tasks exist in Jira and the plan is in the registry |
 | 2. Implement | Per sub-task, in order: build test first · review and stage · open the PR · follow checks and reviews · merge | Forge builds, commits what the person staged, opens, follows and merges; the person reviews and stages in their editor, and approves opening and merging | Every PR is merged |
-| 3. Deploy | Per sub-task, as soon as its own PRs are merged: testing · acceptance · production, checked every 3 minutes by a watcher session | Forge follows the TeamCity pipeline, which runs the environments in a chain; it never approves, starts or re-runs a deploy | Every sub-task is live in production |
+| 3. Deploy | Per sub-task, as soon as its own PRs are merged: testing · acceptance · production, read live from TeamCity by the mod and drawn under each PR | Forge follows the TeamCity pipeline, which runs the environments in a chain; it never approves, starts or re-runs a deploy | Every sub-task is live in production |
 | 4. Verify | Per done criterion | Forge checks Datadog post-deploy events when Plan named a source; the person answers when nothing can prove it | Every done criterion holds |
 | 5. Clean up | Worktrees · local and remote branches · stale refs · sessions · sub-tasks and ticket left in the done status | Forge, once the person says yes | Nothing of the run is left |
 
@@ -24,7 +24,7 @@ The person calls only `forge`. Every other skill is internal (`user-invocable: f
 | `plan` | Plan, and a gap | The person's session |
 | `implement` | Implement: start a sub-task's worktrees, and build each PR test first | The person's session starts; a background session per PR builds |
 | `ship` | Implement: review and stage, open, follow, merge | The person's session asks, opens and merges; the PR's session follows checks and reviews |
-| `deploy` | Deploy | The person's session reads it; a watcher session checks the pipeline every 3 minutes |
+| `deploy` | Deploy | Reads where each sub-task is from the forge store; the mod follows the pipelines |
 | `verify` | Verify | The person's session |
 | `cleanup` | Clean up | The person's session |
 
