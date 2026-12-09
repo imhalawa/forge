@@ -26,7 +26,7 @@ const setup = (route: Route, opts: { token?: string | undefined; git?: (argv: re
       const status = r.status ?? 200
       return { status, ok: status < 400, text: JSON.stringify(r.body ?? {}) }
     },
-    env: async name => (name === 'TEAMCITY_TOKEN_WORKLOADS' ? ('token' in opts ? opts.token : 'tok') : undefined),
+    token: async server => (server === SERVER ? ('token' in opts ? opts.token : 'tok') : undefined),
   }
   const ctx = (pipelines: Pipelines = PIPES): Ctx => ({ host, now: Date.parse(MERGED_AT) + 5 * 60_000, pipelines, fetched: new Set(), cache: new Map() })
   return { ctx, urls, git }
@@ -72,6 +72,11 @@ test('the token is the read-only one for that server, sent as a bearer', async (
 test('no token, or a refused one, is unauthorised and names the variable', async () => {
   expect(await teamcity.read(pr(), setup(happy, { token: undefined }).ctx())).toMatchObject({ ok: false, why: 'unauthorised', detail: expect.stringContaining('TEAMCITY_TOKEN_WORKLOADS') })
   expect(await teamcity.read(pr(), setup(() => ({ status: 401 })).ctx())).toMatchObject({ ok: false, why: 'unauthorised' })
+})
+
+test('a server forge has no token variable for is unauthorised', async () => {
+  const pipes: Pipelines = { 'payments-api': [{ server: 'tc.example.org', project: 'Pay', environments: IDS }] }
+  expect(await teamcity.read(pr(), setup(happy).ctx(pipes))).toMatchObject({ ok: false, why: 'unauthorised', detail: expect.stringContaining('tc.example.org') })
 })
 
 test('a server that fails or does not answer is unreachable', async () => {

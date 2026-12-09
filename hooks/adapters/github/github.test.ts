@@ -5,7 +5,7 @@ import { github } from './github'
 
 const URL = 'https://github.com/o/r/pull/7'
 const pr: PrRef = { url: URL, run: 'PROJ-1', facts: {} }
-const host = (run: Host['run']): Ctx => ({ host: { run, fetch: async () => ({ status: 200, ok: true, text: '' }), env: async () => undefined }, now: 0, pipelines: {}, fetched: new Set(), cache: new Map() })
+const host = (run: Host['run']): Ctx => ({ host: { run, fetch: async () => ({ status: 200, ok: true, text: '' }), token: async () => undefined }, now: 0, pipelines: {}, fetched: new Set(), cache: new Map() })
 const next = (f?: Fact) => github.next(f, pr, 0)
 const fact = (facet: unknown): Fact => ({ facet, readAt: 0, ok: true, why: null })
 

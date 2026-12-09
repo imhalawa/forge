@@ -3,8 +3,8 @@
 export type Why = 'unmapped' | 'unauthorised' | 'unreachable' | 'unknown'
 export type Result<F> = { ok: true; facet: F } | { ok: false; why: Why; detail?: string }
 
-// What the store holds for one (PR, adapter): the last good facet, when it was read, and why the last read failed.
-export type Fact = { facet: unknown; readAt: number; ok: boolean; why: string | null }
+import type { Fact } from '../../types'
+export type { Fact }
 
 // A PR, as the poller hands it to an adapter: its link, where its repo is cloned, and what each adapter found before.
 export type PrRef = { url: string; run: string; repo?: string; facts: Record<string, Fact | undefined> }
@@ -13,7 +13,8 @@ export type PrRef = { url: string; run: string; repo?: string; facts: Record<str
 export type Host = {
   run: (argv: readonly string[], opts?: { env?: Record<string, string> }) => Promise<{ exitCode: number; stdout: string }>
   fetch: (url: string, init?: { headers?: Record<string, string> }) => Promise<{ status: number; ok: boolean; text: string }>
-  env: (name: string) => Promise<string | undefined>
+  // The read-only token for a TeamCity server; the host spells each variable it reads, so a name is never passed in.
+  token: (server: string) => Promise<string | undefined>
 }
 
 // `fetched` and `cache` live for one poll cycle: a repo is fetched once, a URL read once.

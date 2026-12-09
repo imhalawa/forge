@@ -1,4 +1,4 @@
-import type { Lane, Registries, Registry } from '../../types'
+import type { Lane, Registries, Registry, Signal } from '../../types'
 
 export const POLL_MS = 5000
 export const NO_REGISTRIES: Registries = { files: {} }
@@ -88,6 +88,29 @@ export const scan = async (io: Io, prev: Registries): Promise<Registries> => {
   }
   return { ...prev, files }
 }
+
+// The same read from the forge store: every run, with what the adapters last read about its PRs. A run keeps its copy
+// while its change stamp holds. Throws when the store cannot be reached, so the caller can read the state files instead.
+export const scanStore = async (store: { runs: () => Promise<{ key: string; mtimeMs: number; registry: unknown; facts: NonNullable<Registries['files'][string]['facts']> }[]> }, prev: Registries): Promise<Registries> => {
+  const files: Registries['files'] = {}
+  for (const run of await store.runs()) {
+    const path = `db:${run.key}`
+    const before = prev.files[run.key]
+    if (before && before.path === path && before.mtimeMs === run.mtimeMs) {
+      files[run.key] = before
+      continue
+    }
+    const registry = parseRegistry(JSON.stringify(run.registry))
+    if (registry) files[run.key] = { path, mtimeMs: run.mtimeMs, registry, facts: run.facts }
+    else if (before) files[run.key] = before
+  }
+  return { ...prev, files }
+}
+
+// What GitHub last said about each PR, from the facts: what the pane draws under a PR.
+export const signalsOf = (regs: Registries): Record<string, Signal> =>
+  Object.fromEntries(Object.values(regs.files).flatMap(f =>
+    Object.entries(f.facts ?? {}).flatMap(([url, by]) => (by.github?.facet ? [[url, by.github.facet as Signal] as const] : []))))
 
 const same = (a: Registries, b: Registries) =>
   a.dirs?.join() === b.dirs?.join() && a.place === b.place && a.branch === b.branch && a.remote === b.remote

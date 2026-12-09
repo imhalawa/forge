@@ -91,6 +91,29 @@ class Import(Base):
         self.assertFalse(os.path.exists(path))
         self.assertEqual(store.import_json(self.db, self.tmp.name), [])
 
+    def test_a_run_already_in_the_store_is_not_overwritten_by_a_late_file(self):
+        store.apply(self.db, "PROJ-5", "upsert", None, lane("wt-1", "S1.1", "PROJ-6", URL1, state="review"))
+        path = os.path.join(self.tmp.name, "PROJ-5.json")
+        with open(path, "w") as h:
+            json.dump({"parent": "PROJ-5", "maxLanes": 4, "lanes": [lane("wt-1", "S1.1", "PROJ-6", URL1, state="building")]}, h)
+        self.assertEqual(store.import_json(self.db, self.tmp.name), [])
+        self.assertEqual(store.show(self.db, "PROJ-5")["lanes"][0]["state"], "review")
+        self.assertTrue(os.path.exists(path + ".imported"))
+
+    def test_a_file_another_process_already_moved_is_no_error(self):
+        path = os.path.join(self.tmp.name, "PROJ-5.json")
+        with open(path, "w") as h:
+            json.dump({"parent": "PROJ-5", "maxLanes": 4, "lanes": []}, h)
+        original = os.replace
+        def race(src, dst):
+            original(src, dst)   # the other process wins the rename
+            return original(src, dst)
+        os.replace = race
+        try:
+            self.assertEqual(store.import_json(self.db, self.tmp.name), ["PROJ-5"])
+        finally:
+            os.replace = original
+
     def test_a_corrupt_file_is_left_alone(self):
         path = os.path.join(self.tmp.name, "PROJ-5.json")
         with open(path, "w") as handle:

@@ -266,12 +266,25 @@ def import_json(db, directory: str) -> list[str]:
         try:
             with open(path) as handle:
                 registry = json.load(handle)
+            mtime = os.path.getmtime(path)
         except (OSError, ValueError):
             continue
         if not isinstance(registry, dict) or not isinstance(registry.get("lanes"), list):
             continue
-        if db.execute("select 1 from runs where key=?", (key,)).fetchone() is None:
-            _save(db, key, registry, os.path.getmtime(path))
-        os.replace(path, path + ".imported")
-        done.append(key)
+        # Checked and written under one lock, so two processes starting together import a run once.
+        db.execute("begin immediate")
+        try:
+            fresh = db.execute("select 1 from runs where key=?", (key,)).fetchone() is None
+            if fresh:
+                _save(db, key, registry, mtime)
+            db.execute("commit")
+        except BaseException:
+            db.execute("rollback")
+            raise
+        try:
+            os.replace(path, path + ".imported")
+        except FileNotFoundError:
+            pass
+        if fresh:
+            done.append(key)
     return done

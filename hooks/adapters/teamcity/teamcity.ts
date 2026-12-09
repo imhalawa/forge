@@ -2,12 +2,12 @@ import type { Adapter, Ctx, PipelineEntry, PrRef, Result, Why } from '../adapter
 import type { Signal } from '../github/parse'
 import { type Build, type DeployFacet, deployFacet, type TrackBuilds } from './rule'
 
-// A server's read-only token, by the names the Hosting & Deployment page sets up. Any other server: TEAMCITY_TOKEN_<HOST>.
+// The variable that holds each server's read-only token, as the Hosting & Deployment page sets them up. The host reads
+// them (register.tsx spells each name); this is only what an error says.
 const TOKENS: Record<string, string> = {
   'teamcity.tooling.aws.cool.blue': 'TEAMCITY_TOKEN_WORKLOADS',
   'teamcity.coolblue.eu': 'TEAMCITY_TOKEN_LEGACY',
 }
-const tokenName = (server: string) => TOKENS[server] ?? `TEAMCITY_TOKEN_${server.toUpperCase().replace(/[^A-Z0-9]+/gu, '_')}`
 
 const ENVIRONMENTS = ['testing', 'acceptance', 'production']
 const DAY = 86_400_000
@@ -100,9 +100,8 @@ export const teamcity: Adapter = {
         (await ctx.host.run(['git', '-C', pr.repo!, 'merge-base', '--is-ancestor', sha, revision]).catch(() => ({ exitCode: 1 }))).exitCode === 0
       const tracks: TrackBuilds[] = []
       for (const entry of entries) {
-        const variable = tokenName(entry.server)
-        const token = await ctx.host.env(variable)
-        if (!token) throw new Refused('unauthorised', `set ${variable} to a read-only TeamCity token`)
+        const token = await ctx.host.token(entry.server)
+        if (!token) throw new Refused('unauthorised', TOKENS[entry.server] ? `set ${TOKENS[entry.server]} to a read-only TeamCity token` : `forge has no token variable for ${entry.server}`)
         const ids = await configurations(ctx, entry, token, repo)
         const envs: Record<string, Build[]> = {}
         for (const [env, id] of Object.entries(ids)) envs[env] = await buildsOf(ctx, entry, token, id)
