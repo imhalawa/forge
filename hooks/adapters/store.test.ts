@@ -40,6 +40,7 @@ test('the store client maps each method to its tool and arguments', async () => 
   await store.runs()
   await store.factsPut('u', 'github', { a: 1 })
   await store.factsPut('u', 'github', null, 'unreachable')
+  await store.factsPut('u', 'teamcity', null, 'notoken', 'https://tc/profile.html?item=accessTokens')
   await store.events()
   await store.eventsSeen([1, 2])
   await store.lease('poll', 'me', 90)
@@ -48,6 +49,7 @@ test('the store client maps each method to its tool and arguments', async () => 
     ['runs', undefined],
     ['facts_put', { pr_url: 'u', adapter: 'github', facet: { a: 1 }, ok: true }],
     ['facts_put', { pr_url: 'u', adapter: 'github', ok: false, why: 'unreachable' }],
+    ['facts_put', { pr_url: 'u', adapter: 'teamcity', ok: false, why: 'notoken', link: 'https://tc/profile.html?item=accessTokens' }],
     ['events', undefined],
     ['events_seen', { ids: [1, 2] }],
     ['lease', { name: 'poll', owner: 'me', ttl: 90 }],

@@ -93,7 +93,7 @@ export type DoneCriterion = { criterion: string; by: 'forge' | 'you'; source?: s
 export type CleanupState = { worktrees?: boolean; branches?: boolean; sessions?: boolean; closed?: boolean }
 
 // What an adapter last read about one PR: the last good facet, when (seconds), and why the last read failed.
-export type Fact = { facet: unknown; readAt: number; ok: boolean; why: string | null }
+export type Fact = { facet: unknown; readAt: number; ok: boolean; why: string | null; link?: string | null }
 
 // Every registry of the repo the session runs in, by parent key, as last read.
 export type Registries = {

@@ -4,7 +4,7 @@ import type { CleanupState, Environment, ForgeReport, LensState, StepState } fro
 import { HoverReveal, makeKit, scopeOf, type Guide } from '../kit'
 import type { Ui } from './band'
 import { avatarSvg, glyph, type IconName, ROLES, type Role } from './design'
-import { type Chip, deployOf } from './deploy'
+import { type Chip, type Deploy, deployOf } from './deploy'
 import { ticketUrl } from './links'
 import { humanize } from '../state/registry'
 import { CI_ROLE, type Signal, waitingOn } from '../adapters/github/parse'
@@ -40,7 +40,7 @@ export type Node = {
   action?: { label: string; target?: string[]; press?: () => unknown; icon?: 'open-in-editor' | 'refresh'; always: boolean }
   signal?: Signal
   // A merged PR's deploy line: each environment's state, and a sentence when something needs saying.
-  deploy?: { chips: Chip[]; note?: string }
+  deploy?: Deploy
   // A sub-task's "review" rows fold into one icon button before its key (an eye on the desktop, `‹›` in the terminal); it opens the first worktree.
   review?: { label: string; target: string[] }
   children: Node[]
@@ -363,7 +363,12 @@ const deployLine = (k: string, d: NonNullable<Node['deploy']>, ui: Ui, open: (co
   const waiting = d.chips.some(c => c.state === 'waiting')
   return [
     ...(d.chips.length ? [chips] : []),
-    ...(d.note ? [<Text key={`deploy-note:${k}`} color={waiting ? ROLES.you.theme : undefined} dimColor={!waiting}>{d.note}</Text>] : []),
+    ...(d.note ? [
+      <Box key={`deploy-note:${k}`} flexDirection="row" flexWrap="wrap" columnGap={1}>
+        <Text color={waiting ? ROLES.you.theme : undefined} dimColor={!waiting}>{d.note}</Text>
+        {d.action && (kit.desktop && Link ? <Link href={d.action.url}>{d.action.label}</Link>
+          : <kit.Button key={`link:token:${k}`} plain label={d.action.label} onPress={() => open(['open', d.action!.url])}>{kit.pressable(d.action.label)}</kit.Button>)}
+      </Box>] : []),
   ]
 }
 

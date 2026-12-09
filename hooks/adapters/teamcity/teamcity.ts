@@ -12,8 +12,11 @@ const TOKENS: Record<string, string> = {
 const ENVIRONMENTS = ['testing', 'acceptance', 'production']
 const DAY = 86_400_000
 
+// Where a person makes a read-only token on a TeamCity server.
+const tokenPage = (server: string) => `https://${server}/profile.html?item=accessTokens`
+
 class Refused extends Error {
-  constructor(readonly why: Why, readonly detail?: string) { super(detail ?? why) }
+  constructor(readonly why: Why, readonly detail?: string, readonly link?: string) { super(detail ?? why) }
 }
 
 const merge = (pr: PrRef) => {
@@ -49,7 +52,7 @@ const get = (ctx: Ctx, server: string, token: string, path: string): Promise<unk
   const read = (async () => {
     const res = await ctx.host.fetch(url, { headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' } })
       .catch(() => { throw new Refused('unreachable', `${server} did not answer`) })
-    if (res.status === 401 || res.status === 403) throw new Refused('unauthorised', `${server} refused the token`)
+    if (res.status === 401 || res.status === 403) throw new Refused('unauthorised', `${server} refused the token`, tokenPage(server))
     if (!res.ok) throw new Refused('unreachable', `${server} answered ${res.status}`)
     try { return JSON.parse(res.text) } catch { throw new Refused('unknown', `${server} sent something that is not JSON`) }
   })()
@@ -101,7 +104,7 @@ export const teamcity: Adapter = {
       const tracks: TrackBuilds[] = []
       for (const entry of entries) {
         const token = await ctx.host.token(entry.server)
-        if (!token) throw new Refused('notoken', TOKENS[entry.server] ? `set ${TOKENS[entry.server]} to a read-only TeamCity token` : `forge has no token variable for ${entry.server}`)
+        if (!token) throw new Refused('notoken', TOKENS[entry.server] ? `set ${TOKENS[entry.server]} to a read-only TeamCity token` : `forge has no token variable for ${entry.server}`, tokenPage(entry.server))
         const ids = await configurations(ctx, entry, token, repo)
         const envs: Record<string, Build[]> = {}
         for (const [env, id] of Object.entries(ids)) envs[env] = await buildsOf(ctx, entry, token, id)
@@ -109,7 +112,7 @@ export const teamcity: Adapter = {
       }
       return { ok: true, facet: await deployFacet(tracks, { sha: m.sha, at: Number.isNaN(m.at) ? ctx.now : m.at }, contains, ctx.now) }
     } catch (error) {
-      return error instanceof Refused ? { ok: false, why: error.why, detail: error.detail } : { ok: false, why: 'unknown' }
+      return error instanceof Refused ? { ok: false, why: error.why, detail: error.detail, ...(error.link ? { link: error.link } : {}) } : { ok: false, why: 'unknown' }
     }
   },
   next: (fact, pr, now) => {

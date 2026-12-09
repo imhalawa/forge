@@ -43,8 +43,9 @@ export const createPoller = (p: PollerParts) => {
           reads++
           const facet = result.ok ? result.facet : null
           const why = result.ok ? undefined : result.why
-          await p.store.factsPut(pr.url, a.id, facet, why).catch(() => undefined)
-          const fresh: Fact = { facet: facet ?? last?.facet ?? null, readAt: ctx.now / 1000, ok: result.ok, why: why ?? null }
+          const link = result.ok ? undefined : ('link' in result ? result.link : undefined)
+          await p.store.factsPut(pr.url, a.id, facet, why, link).catch(() => undefined)
+          const fresh: Fact = { facet: facet ?? last?.facet ?? null, readAt: ctx.now / 1000, ok: result.ok, why: why ?? null, link: link ?? null }
           pr.facts[a.id] = fresh
         }
       }
