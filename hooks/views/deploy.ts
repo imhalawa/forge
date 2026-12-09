@@ -24,7 +24,9 @@ const across = (cells: Cell[]): Chip['state'] => {
   return 'pending'
 }
 
-export const deployOf = (fact: Fact | undefined): { chips: Chip[]; note?: string } => {
+export type Deploy = { chips: Chip[]; note?: string; action?: { label: string; url: string } }
+
+export const deployOf = (fact: Fact | undefined): Deploy => {
   if (!fact) return { chips: [] }
   const tracks = (fact.facet as DeployFacet | null)?.tracks ?? []
   const envs = [...new Set(tracks.flatMap(t => Object.keys(t.env)))]
@@ -36,5 +38,6 @@ export const deployOf = (fact: Fact | undefined): { chips: Chip[]; note?: string
   const waiting = chips.find(c => c.state === 'waiting')
   const note = !fact.ok ? WHY[fact.why ?? 'unknown'] ?? WHY.unknown
     : waiting ? `No deploy has started in ${waiting.label}: start it in TeamCity` : undefined
-  return note ? { chips, note } : { chips }
+  const action = !fact.ok && fact.link && (fact.why === 'notoken' || fact.why === 'unauthorised') ? { label: 'Create a token', url: fact.link } : undefined
+  return { chips, ...(note ? { note } : {}), ...(action ? { action } : {}) }
 }

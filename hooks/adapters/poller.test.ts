@@ -14,7 +14,7 @@ const fake = (rows: RunRow[], opts: { held?: boolean; events?: StoreEvent[] } = 
   const log: unknown[][] = []
   const store: Store = {
     runs: async () => rows,
-    factsPut: async (url, adapter, facet, why) => { log.push(['put', url, adapter, facet, why]) },
+    factsPut: async (url, adapter, facet, why, link) => { log.push(['put', url, adapter, facet, why]); if (link) log.push(['link', url, adapter, link]) },
     events: async () => opts.events ?? [],
     eventsSeen: async ids => { log.push(['seen', ids]) },
     lease: async () => ({ held: opts.held ?? true, owner: 'x', until: 0 }),
@@ -111,6 +111,13 @@ test('an adapter that does not apply to a PR is not asked', async () => {
   const { a, seen } = adapter('teamcity', { ok: true, facet: {} }, () => 0, () => false)
   await make([run()], [a]).poller.cycle()
   expect(seen).toEqual([])
+})
+
+test('a failed read hands its link to the store, and the next read already has it', async () => {
+  const bad = adapter('teamcity', { ok: false, why: 'notoken', link: 'https://tc/profile.html?item=accessTokens' })
+  const { poller, log } = make([run()], [bad.a])
+  await poller.cycle()
+  expect(log).toContainEqual(['link', 'https://github.com/o/r/pull/1', 'teamcity', 'https://tc/profile.html?item=accessTokens'])
 })
 
 test('a failed read stores why, with no facet, and a read that throws is unknown', async () => {

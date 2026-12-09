@@ -156,12 +156,30 @@ class Facts(Base):
 
     def test_a_fact_is_stored_with_its_read_time(self):
         store.facts_put(self.db, URL1, "github", {"ci": "passing"}, now=100)
-        self.assertEqual(store.fact(self.db, URL1, "github"), {"facet": {"ci": "passing"}, "readAt": 100, "ok": True, "why": None})
+        self.assertEqual(store.fact(self.db, URL1, "github"), {"facet": {"ci": "passing"}, "readAt": 100, "ok": True, "why": None, "link": None})
 
     def test_a_failed_read_keeps_the_last_facet_and_says_why(self):
         store.facts_put(self.db, URL1, "github", {"ci": "passing"}, now=100)
         store.facts_put(self.db, URL1, "github", None, ok=False, why="unreachable", now=200)
-        self.assertEqual(store.fact(self.db, URL1, "github"), {"facet": {"ci": "passing"}, "readAt": 200, "ok": False, "why": "unreachable"})
+        self.assertEqual(store.fact(self.db, URL1, "github"), {"facet": {"ci": "passing"}, "readAt": 200, "ok": False, "why": "unreachable", "link": None})
+
+    def test_a_failed_read_can_carry_a_link_to_fix_it(self):
+        store.facts_put(self.db, URL1, "teamcity", None, ok=False, why="notoken", link="https://tc/profile.html?item=accessTokens", now=100)
+        self.assertEqual(store.fact(self.db, URL1, "teamcity")["link"], "https://tc/profile.html?item=accessTokens")
+        store.facts_put(self.db, URL1, "teamcity", {"tracks": []}, now=200)
+        self.assertIsNone(store.fact(self.db, URL1, "teamcity")["link"])
+
+    def test_a_store_made_before_links_gets_the_column(self):
+        import sqlite3
+        d = tempfile.mkdtemp()
+        old = sqlite3.connect(os.path.join(d, "forge.db"))
+        old.execute("create table facts (pr_url text not null, adapter text not null, facet text, read_at real not null, ok integer not null, why text, primary key (pr_url, adapter))")
+        old.execute("insert into facts values ('u','github',null,1,0,'unknown')")
+        old.commit(); old.close()
+        db = store.connect(d)
+        self.assertEqual(store.fact(db, "u", "github")["link"], None)
+        store.facts_put(db, "u", "github", None, ok=False, why="notoken", link="x", now=2)
+        self.assertEqual(store.fact(db, "u", "github")["link"], "x")
 
 
 class Events(Base):

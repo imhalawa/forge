@@ -290,6 +290,16 @@ test('a deploy nobody started, and a pipeline that could not be read, are said u
   expect(lines(pane(EMPTY, uiTerminal, { ...VIEW, registry: merged41, facts: unmapped } as never)).join('\n')).toContain('No pipeline is mapped for this repo')
 })
 
+test('a missing or refused TeamCity token says so, with a link to create one', () => {
+  const link = 'https://tc.example/profile.html?item=accessTokens'
+  const facts = { [URL41]: { teamcity: { facet: null, readAt: 1, ok: false, why: 'notoken', link } } }
+  const desktop = pane(EMPTY, ui, { ...VIEW, registry: merged41, facts } as never)
+  expect(find(desktop, n => n.type === 'Link' && n.props.href === link).map(n => inline(n))).toEqual(['Create a token'])
+  const terminal = pane(EMPTY, uiTerminal, { ...VIEW, registry: merged41, facts } as never)
+  expect(find(terminal, n => n.type === 'Button' && String(n.props.key).startsWith('link:token:')).map(n => n.props.label)).toEqual(['Create a token'])
+  expect(lines(terminal).join('\n')).toContain('No TeamCity token is set')
+})
+
 test("the environments in a deploy line are the ones the pipeline has, not a fixed list", () => {
   const facts = deployFact([{ env: { staging: { state: 'done' }, production: { state: 'pending' } } }])
   const l = lines(pane(EMPTY, uiTerminal, { ...VIEW, registry: merged41, facts } as never)).join('\n')

@@ -42,6 +42,14 @@ test('a read that failed says why in plain words, and keeps the last chips', () 
   expect(deployOf(fact(null, { ok: false, why: 'unknown' })).note).toBe('TeamCity answered something forge could not read')
 })
 
+test('a token problem carries the link that makes a new token, and nothing else does', () => {
+  const link = 'https://tc/profile.html?item=accessTokens'
+  expect(deployOf(fact(null, { ok: false, why: 'notoken', link })).action).toEqual({ label: 'Create a token', url: link })
+  expect(deployOf(fact(null, { ok: false, why: 'unauthorised', link })).action).toEqual({ label: 'Create a token', url: link })
+  expect(deployOf(fact(null, { ok: false, why: 'unreachable', link })).action).toBeUndefined()
+  expect(deployOf(fact(null, { ok: false, why: 'notoken' })).action).toBeUndefined()
+})
+
 test('a deploy nobody started is said, in the environment it waits for', () => {
   const f = fact({ tracks: [track({ testing: { state: 'waiting' }, production: { state: 'pending' } })] })
   expect(deployOf(f).note).toBe('No deploy has started in Test: start it in TeamCity')

@@ -16,7 +16,7 @@ ENVIRONMENTS = ["testing", "acceptance", "production"]
 SCHEMA = """
 create table if not exists runs (key text primary key, registry text not null, at real not null);
 create table if not exists facts (pr_url text not null, adapter text not null, facet text, read_at real not null,
-  ok integer not null, why text, primary key (pr_url, adapter));
+  ok integer not null, why text, link text, primary key (pr_url, adapter));
 create table if not exists deploys (pr_url text not null, track text not null, env text not null, state text not null,
   build_number text, build_url text, since real not null, primary key (pr_url, track, env));
 create table if not exists events (id integer primary key autoincrement, run text not null, ts real not null,
@@ -37,6 +37,8 @@ def connect(directory: str | None = None) -> sqlite3.Connection:
     db.row_factory = sqlite3.Row
     db.execute("pragma journal_mode=wal")
     db.executescript(SCHEMA)
+    if "link" not in [c["name"] for c in db.execute("pragma table_info(facts)")]:   # a store made before links
+        db.execute("alter table facts add column link text")
     return db
 
 
@@ -143,7 +145,7 @@ def show(db, key: str) -> dict:
 
 def fact(db, url: str, adapter: str) -> dict | None:
     r = db.execute("select * from facts where pr_url=? and adapter=?", (url, adapter)).fetchone()
-    return r and {"facet": json.loads(r["facet"]) if r["facet"] else None, "readAt": r["read_at"], "ok": bool(r["ok"]), "why": r["why"]}
+    return r and {"facet": json.loads(r["facet"]) if r["facet"] else None, "readAt": r["read_at"], "ok": bool(r["ok"]), "why": r["why"], "link": r["link"]}
 
 
 def _facts(db, registry: dict) -> dict:
@@ -180,15 +182,16 @@ def _say(name: str, env: str, state: str, last: bool) -> str | None:
     return None
 
 
-def facts_put(db, url: str, adapter: str, facet, ok: bool = True, why: str | None = None, now: float | None = None) -> None:
+def facts_put(db, url: str, adapter: str, facet, ok: bool = True, why: str | None = None, link: str | None = None, now: float | None = None) -> None:
     now = time.time() if now is None else now
     db.execute("begin immediate")
     try:
         old = db.execute("select facet from facts where pr_url=? and adapter=?", (url, adapter)).fetchone()
         kept = facet if facet is not None else (json.loads(old["facet"]) if old and old["facet"] else None)
-        db.execute("insert into facts values(?,?,?,?,?,?) on conflict(pr_url, adapter) do update set facet=excluded.facet, "
-                   "read_at=excluded.read_at, ok=excluded.ok, why=excluded.why",
-                   (url, adapter, json.dumps(kept) if kept is not None else None, now, int(ok), why))
+        db.execute("insert into facts(pr_url, adapter, facet, read_at, ok, why, link) values(?,?,?,?,?,?,?) "
+                   "on conflict(pr_url, adapter) do update set facet=excluded.facet, "
+                   "read_at=excluded.read_at, ok=excluded.ok, why=excluded.why, link=excluded.link",
+                   (url, adapter, json.dumps(kept) if kept is not None else None, now, int(ok), why, link))
         if adapter == "teamcity" and facet is not None:
             _sync_deploys(db, url, facet, now)
         db.execute("commit")

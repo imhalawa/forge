@@ -45,9 +45,9 @@ export type Store = ReturnType<typeof storeOver>
 
 export const storeOver = (call: Call) => ({
   runs: () => call('runs') as Promise<RunRow[]>,
-  factsPut: (url: string, adapter: string, facet: unknown, why?: string) =>
+  factsPut: (url: string, adapter: string, facet: unknown, why?: string, link?: string) =>
     call('facts_put', facet === null || facet === undefined
-      ? { pr_url: url, adapter, ok: false, ...(why ? { why } : {}) }
+      ? { pr_url: url, adapter, ok: false, ...(why ? { why } : {}), ...(link ? { link } : {}) }
       : { pr_url: url, adapter, facet, ok: true }),
   events: () => call('events') as Promise<StoreEvent[]>,
   eventsSeen: (ids: number[]) => call('events_seen', { ids }),

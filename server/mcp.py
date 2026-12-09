@@ -24,8 +24,8 @@ TOOLS = {
                schema(key="string"), lambda db, a: store.status(db, a["key"])),
     "facts_put": ("Store what an adapter read for one PR URL. A deploy fact from `teamcity` updates the PR's deploys and may raise an event. "
                   "A failed read has no facet and says why.",
-                  schema(pr_url="string", adapter="string", facet=OBJ, ok="boolean", why="string"),
-                  lambda db, a: store.facts_put(db, a["pr_url"], a["adapter"], a.get("facet"), a.get("ok", True), a.get("why"))),
+                  schema(pr_url="string", adapter="string", facet=OBJ, ok="boolean", why="string", link="string"),
+                  lambda db, a: store.facts_put(db, a["pr_url"], a["adapter"], a.get("facet"), a.get("ok", True), a.get("why"), a.get("link"))),
     "events": ("Events not yet seen: what to tell the person once.", schema(since="integer"), lambda db, a: store.events(db, a.get("since", 0))),
     "events_seen": ("Mark events as seen.", schema(ids={"type": "array", "items": {"type": "integer"}}), lambda db, a: store.events_seen(db, a["ids"])),
     "lease": ("Take or renew a named lease for `ttl` seconds; only one owner holds it at a time. Used so one session polls.",
