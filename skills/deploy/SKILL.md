@@ -9,7 +9,7 @@ Deploy follows each sub-task to production. The pipelines run testing, acceptanc
 
 A sub-task is in an environment only when every one of its merged PRs is deployed there, on every deploy track its repo has. Deploy counts sub-tasks, never PRs. A sub-task with no PR has no deploy: it is done when the tracker says so.
 
-**Where each repo deploys from** is the user's own map, `~/.forge/pipelines.json`, never a guess or a search by name:
+**Where each repo deploys from** is the user's own map, `~/.forge/config/pipelines.json`, never a guess or a search by name:
 
 ```json
 { "<repo folder name>": [ { "server": "<the TeamCity tools' server>", "project": "<project id>", "track": "<name, when the repo has more than one>", "note": "<how to find the project, when it differs per app>" } ] }

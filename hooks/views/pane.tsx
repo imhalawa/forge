@@ -3,9 +3,9 @@ import type { RenderElement } from 'claude-code'
 import type { ForgeReport, LensState } from '../../types'
 import { ACCENT, calls, type Ui } from './band'
 import { icon } from './icons'
-import { counts } from './state'
+import { counts } from '../state/report'
 import { tracker } from './tracker'
-import type { View } from './tree'
+import type { View } from '../state/tree'
 
 export const PANE = 'forge'
 

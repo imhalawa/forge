@@ -1,7 +1,7 @@
 import { expect, test } from 'claude-code/testing'
 
 import { ICONS, icon } from './icons'
-import { STATES } from './state'
+import { STATES } from '../state/report'
 
 type Node = { type: string; props: Record<string, unknown> }
 const make = (type: string) => (props: Record<string, unknown>) => ({ type, props }) as never

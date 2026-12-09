@@ -4,7 +4,7 @@ import type { ForgeReport, LensState } from '../../types'
 import { card } from './card'
 import { SCENARIOS } from './fixtures'
 import { pane } from './pane'
-import { apply, EMPTY } from './state'
+import { apply, EMPTY } from '../state/report'
 
 // A table of plain-data elements, so a view's tree can be read without a surface.
 type Node = { type: string; props: Record<string, unknown>; children?: unknown }

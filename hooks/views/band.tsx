@@ -1,7 +1,7 @@
 import type { ElementTable, RenderSurface } from 'claude-code'
 
 import type { ForgeReport, LensState } from '../../types'
-import { CONDUCTOR } from './state'
+import { CONDUCTOR } from '../state/report'
 
 // The theme's blue: the one accent, and it means "your call".
 export const ACCENT = 'suggestion'

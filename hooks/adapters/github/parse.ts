@@ -1,5 +1,5 @@
-import type { Reviewer, Signal } from '../../types'
-import type { Role } from './design'
+import type { Reviewer, Signal } from '../../../types'
+import type { Role } from '../../views/design'
 
 export type { Reviewer, Signal }
 

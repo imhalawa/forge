@@ -1,7 +1,7 @@
 import { expect, test } from 'claude-code/testing'
 
 import type { ForgeReport } from '../../types'
-import { apply, counts, EMPTY } from './state'
+import { apply, counts, EMPTY } from './report'
 
 type State = NonNullable<ForgeReport['state']>
 

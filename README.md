@@ -58,8 +58,8 @@ State lives in `~/.forge/<ticket>.json`, one file per ticket.
 | Part | Where |
 |---|---|
 | The skills: `forge`, the only one you call, and `plan`, `implement`, `ship`, `deploy`, `verify`, `cleanup` | `skills/` |
-| The card templates | `skills/forge/templates.md`, drawn by `hooks/lens/templates.tsx` |
-| The pane and the cards | `hooks/register.tsx`, `hooks/lens/` |
+| The card templates | `skills/forge/templates.md`, drawn by `hooks/views/templates.tsx` |
+| The pane and the cards | `hooks/register.tsx`, `hooks/views/` |
 | The UI kit, shared with the author's other mods | `hooks/kit/` |
 | The state file | `scripts/registry.py` |
 | The design | [docs/design.md](docs/design.md) |
