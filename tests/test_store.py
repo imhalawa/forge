@@ -216,6 +216,12 @@ class Runs(Base):
         self.assertEqual(len(run["registry"]["lanes"]), 2)
         self.assertIsInstance(run["mtimeMs"], (int, float))
 
+    def test_runs_carry_the_refresh_request_the_poller_answers(self):
+        self.seed()
+        self.assertIsNone(store.runs(self.db)[0]["refreshAt"])
+        store.refresh(self.db, "PROJ-1", now=500)
+        self.assertEqual(store.runs(self.db)[0]["refreshAt"], 500)
+
     def test_a_fact_changes_the_stamp_of_its_run(self):
         self.seed()
         before = store.runs(self.db)[0]["mtimeMs"]
