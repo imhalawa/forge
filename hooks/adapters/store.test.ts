@@ -28,6 +28,17 @@ test('the plugin server is tried by its listed name, then by its plain one', asy
   expect(seen).toEqual(['plugin:forge:forge', 'forge', 'forge'])
 })
 
+test('a server that answers with plain error text, not JSON, is skipped for the next name', async () => {
+  const text = (t: string): Raw => ({ content: [{ type: 'text', text: t }], isError: false })
+  const mcp = { call: async (server: string) => (server === 'forge' ? text('Error: no MCP server named forge') : ok([1])) }
+  expect(await callStore(mcp, 'runs')).toEqual([1])
+})
+
+test('when no server answers JSON, the error carries what the last one said', async () => {
+  const mcp = { call: async () => ({ content: [{ type: 'text', text: 'Error: server not connected' }], isError: false }) }
+  await expect(callStore(mcp, 'runs')).rejects.toThrow('Error: server not connected')
+})
+
 test('a store that answers nowhere throws', async () => {
   const mcp = { call: async () => { throw new Error('down') } }
   await expect(callStore(mcp, 'runs')).rejects.toThrow('down')
