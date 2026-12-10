@@ -112,7 +112,7 @@ const now = (state: LensState, ui: Ui): RenderElement | null => {
   )
 }
 
-export const pane = (state: LensState, ui: Ui, view?: View, opts?: Parameters<typeof tracker>[3]): RenderElement => {
+export const pane = (state: LensState, ui: Ui, view?: View, opts?: Parameters<typeof tracker>[3] & { storeError?: string }): RenderElement => {
   const { Box, Text } = ui.t
   if (view && (view.registry.plan?.prs.length || view.registry.lanes.length)) return tracker(state, view, ui, opts)
   if (!state.ticket) return <Box flexDirection="column"><Text dimColor>No forge run in this session</Text></Box>
@@ -124,6 +124,7 @@ export const pane = (state: LensState, ui: Ui, view?: View, opts?: Parameters<ty
         <Text bold>{state.title ? `${state.ticket} · ${state.title}` : state.ticket}</Text>
         {head(state) ? <Text dimColor>{head(state)}</Text> : null}
       </Box>
+      {opts?.storeError ? <Text color="red">{`Forge cannot read its store: ${opts.storeError}`}</Text> : null}
       {now(state, ui)}
       <Box flexDirection="column" gap={1}>
         {rows.map(r => row(r, ui))}

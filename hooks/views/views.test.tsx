@@ -106,6 +106,13 @@ test('a lane without a PR shows its base and step', () =>
 test('the pane with no run', () =>
   expect(lines(pane(EMPTY, ui))).toEqual(['No forge run in this session']))
 
+test('a pane that cannot read the forge store says so, and why, above the lens rows', () => {
+  const state = fold(SCENARIOS[11])
+  const text = lines(pane(state, ui, undefined, { storeError: 'no server answered forge' } as never)).join('\n')
+  expect(text).toContain('Forge cannot read its store: no server answered forge')
+  expect(lines(pane(state, ui)).join('\n')).not.toContain('cannot read its store')
+})
+
 test('the pane once delivered', () =>
   expect(lines(pane(fold(SCENARIOS[11]), ui))[1]).toBe('4 of 4 merged · delivered'))
 
