@@ -5,7 +5,7 @@ import { REGISTRY } from '../views/fixtures'
 import { githubRepo, prUrl, ticketUrl } from '../views/links'
 import {
   keysIn, namedRun,
-  current, type Io, isActive, NO_REGISTRIES, nameOf, parseRegistry, relevant, scan, transitions,
+  current, type Io, isActive, NO_REGISTRIES, nameOf, parseRegistry, relevant, scan, scanStore, transitions,
 } from './registry'
 
 const regs = (registry: Registry, mtimeMs = 1): Registries =>
@@ -194,4 +194,12 @@ test('ticketUrl accepts a bare base', () => {
 
 test('ticketUrl rejects a non-https base', () => {
   expect(ticketUrl('http://x.atlassian.net', 'PAY-1')).toBeNull()
+})
+
+test('a store that fails is remembered in the registries so the pane can say why, and clears when it answers', async () => {
+  const bad = { runs: async () => { throw new Error('no server answered forge') } }
+  const prev = { files: {} } as never
+  await expect(scanStore(bad as never, prev)).rejects.toThrow('no server answered forge')
+  const ok = await scanStore({ runs: async () => [] } as never, { files: {}, storeError: 'old' } as never)
+  expect(ok.storeError).toBeUndefined()
 })

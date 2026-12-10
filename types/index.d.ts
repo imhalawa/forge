@@ -101,6 +101,7 @@ export type Registries = {
   place?: string                // the session's repo root, else its folder: what a run must touch to be shown
   remote?: string | null        // origin's URL
   branch?: string               // the session's branch
+  storeError?: string           // why the forge store could not be read, while the state files stand in
   files: Record<string, { path: string; mtimeMs: number; registry: Registry; facts?: Record<string, Record<string, Fact>> }>
 }
 

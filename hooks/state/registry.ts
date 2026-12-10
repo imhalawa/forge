@@ -104,7 +104,7 @@ export const scanStore = async (store: { runs: () => Promise<{ key: string; mtim
     if (registry) files[run.key] = { path, mtimeMs: run.mtimeMs, registry, facts: run.facts }
     else if (before) files[run.key] = before
   }
-  return { ...prev, files }
+  return { ...prev, files, storeError: undefined }
 }
 
 // What GitHub last said about each PR, from the facts: what the pane draws under a PR.

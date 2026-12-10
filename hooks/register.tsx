@@ -133,7 +133,10 @@ const watch = async ($: any, interactive = true) => {
   const store = storeOver((tool, args) => callStore({ call: (server, t, a) => $.mcp.call(server, t, a) }, tool, args))
   const load = async (prev: Registries): Promise<Registries> => {
     const found = { ...prev, ...await discover(io).catch(() => ({})) }
-    return scanStore(store, found).catch(() => scan(io, found)).catch(() => NO_REGISTRIES)
+    return scanStore(store, found).catch(async (error: unknown) => {
+      const storeError = error instanceof Error ? error.message : String(error)
+      return { ...await scan(io, found).catch(() => NO_REGISTRIES), storeError }
+    })
   }
   const keep = async (regs: Registries) => {
     await update($, registries, () => regs)
@@ -271,7 +274,9 @@ export const register: Register = on => {
   on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {
     if (!watching) void watch($, false).catch(() => { watching = false })
     const state = await read($, lens)
-    return pane(state, { surface: e.surface, t: $.ui.resolve(e) }, viewOf(await read($, registries), state), {
+    const regs = await read($, registries)
+    return pane(state, { surface: e.surface, t: $.ui.resolve(e) }, viewOf(regs, state), {
+      storeError: regs.storeError,
       signals: await read($, signals),
       // The review action: the editor's URL through the system opener.
       open: (command: string[]) => $.process.run(command, { env: { PATH: TOOL_PATH } }).catch(() => undefined),
