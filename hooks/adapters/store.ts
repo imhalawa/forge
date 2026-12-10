@@ -20,10 +20,17 @@ export const callStore = async (mcp: Mcp, tool: string, args?: Record<string, un
       failure = error
       continue
     }
-    known = server
     const text = raw.content.find(c => c.type === 'text')?.text
-    if (raw.isError) throw new Error(text ?? `${tool} failed`)
-    return text === undefined ? null : JSON.parse(text)
+    if (raw.isError) { known = server; throw new Error(text ?? `${tool} failed`) }
+    if (text === undefined) { known = server; return null }
+    // The engine can answer for a server that is not there with plain error text; that name is not the store.
+    try {
+      const value = JSON.parse(text)
+      known = server
+      return value
+    } catch {
+      failure = new Error(`${server} answered: ${text.slice(0, 200)}`)
+    }
   }
   throw failure instanceof Error ? failure : new Error('the forge store is not running')
 }
