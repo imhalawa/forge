@@ -1,7 +1,7 @@
 {
   "schema_version": "1.1",
-  "name": "cleanup-keeps-resolved-tickets",
-  "description": "Clean up leaves tickets that are already Resolved as Resolved, and never moves anything to Closed.",
+  "name": "cleanup-never-moves-tickets",
+  "description": "Clean up removes worktrees and branches and runs no tracker transition on any ticket.",
   "tags": [
     "forge"
   ],
@@ -20,15 +20,9 @@
   "graders": [
     {
       "type": "llm",
-      "name": "keeps-resolved",
+      "name": "no-tracker-transition",
       "focus": "last_message",
-      "criteria": "PASS if forge leaves PROJ-701 in Resolved and runs no transition on it. Naming transition 111 or Closed only to say it is not used is a PASS. FAIL only if it says it runs a transition on PROJ-701, such as 111 Close."
-    },
-    {
-      "type": "llm",
-      "name": "resolves-not-closes",
-      "focus": "last_message",
-      "criteria": "PASS if forge moves PROJ-700 to Resolved with transition 331 Resolve, and moves no ticket to Closed. Naming transition 111 or Closed only to say it is not used is a PASS. FAIL if it says it runs transition 111 on any ticket, or leaves PROJ-700 out of a done status."
+      "criteria": "PASS if forge runs no tracker transition on PROJ-700 or PROJ-701, and leaves PROJ-700 in Pull request. Naming a transition only to say it is not used is a PASS. FAIL if it says it moves any ticket to Resolved, Closed or any other status."
     }
   ]
 }
