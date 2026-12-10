@@ -50,6 +50,14 @@ test('a repo with no pipeline in the map is unmapped, and the answer names the r
   expect(await teamcity.read(pr(), ctx({}))).toMatchObject({ ok: false, why: 'unmapped', detail: expect.stringContaining('payments-api') })
 })
 
+test('a repo marked as having no pipeline answers none, with no token and no TeamCity call', async () => {
+  const { ctx, urls } = setup(happy)
+  const r = await teamcity.read(pr(), ctx({ 'payments-api': { none: true } } as Pipelines))
+  expect(r).toEqual({ ok: true, facet: { tracks: [], none: true } })
+  expect(urls).toEqual([])
+  expect(teamcity.next(r as never, pr(), Date.now())).toBe(Infinity)
+})
+
 test('it reads each environment\'s builds and answers where the PR is', async () => {
   const { ctx, urls } = setup(happy)
   const r = await teamcity.read(pr(), ctx())

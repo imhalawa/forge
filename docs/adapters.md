@@ -103,6 +103,7 @@ Under each merged PR, one line:
 - `✓` done, `◐` running, `…` queued, `✗` failed, `◌` pending, `!` waiting (amber: nobody started it).
 - Each state is a link to the build.
 - A PR not yet merged shows no deploy line.
+- A repo marked `{ "none": true }` in `pipelines.json` has no CI/CD: the read answers `none` without calling TeamCity, and the pane says there is no deploy to follow.
 - A repo with no mapping shows `no pipeline mapped` and a button that opens `pipelines.json`.
 - The Deploy section leaves the pane and the card templates. The `deploy-failed` card stays.
 

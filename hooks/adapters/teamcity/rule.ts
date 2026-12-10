@@ -12,7 +12,7 @@ export type Build = {
 export type Merge = { sha: string; at: number }   // the commit the PR became, and when (ms)
 export type CellState = 'done' | 'running' | 'queued' | 'failed' | 'waiting' | 'pending'
 export type Cell = { state: CellState; build?: { number: string; url?: string } }
-export type DeployFacet = { tracks: { name?: string; env: Record<string, Cell> }[] }
+export type DeployFacet = { tracks: { name?: string; env: Record<string, Cell> }[]; none?: true }
 // Is `sha` the revision, or one of its ancestors?
 export type Contains = (sha: string, revision: string) => Promise<boolean>
 

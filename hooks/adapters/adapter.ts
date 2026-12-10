@@ -31,4 +31,6 @@ export type Adapter = {
 
 // ~/.forge/config/pipelines.json: where each repo deploys from.
 export type PipelineEntry = { server: string; project: string; track?: string; note?: string; environments?: Record<string, string> }
-export type Pipelines = Record<string, PipelineEntry[] | PipelineEntry>
+// A repo with no CI/CD: `{ "none": true }` says there is no deploy to follow, so forge neither asks nor reads TeamCity.
+export type NoPipeline = { none: true; note?: string }
+export type Pipelines = Record<string, PipelineEntry[] | PipelineEntry | NoPipeline>

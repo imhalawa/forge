@@ -28,6 +28,7 @@ export type Deploy = { chips: Chip[]; note?: string; action?: { label: string; u
 
 export const deployOf = (fact: Fact | undefined): Deploy => {
   if (!fact) return { chips: [] }
+  if (fact.ok && (fact.facet as DeployFacet | null)?.none) return { chips: [], note: 'No pipeline: forge has no deploy to follow for this repo' }
   const tracks = (fact.facet as DeployFacet | null)?.tracks ?? []
   const envs = [...new Set(tracks.flatMap(t => Object.keys(t.env)))]
   const chips: Chip[] = envs.map(env => {

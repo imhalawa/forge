@@ -54,3 +54,8 @@ test('a deploy nobody started is said, in the environment it waits for', () => {
   const f = fact({ tracks: [track({ testing: { state: 'waiting' }, production: { state: 'pending' } })] })
   expect(deployOf(f).note).toBe('No deploy has started in Test: start it in TeamCity')
 })
+
+test('a repo with no pipeline says so, with no chips and no token link', () => {
+  const d = deployOf({ facet: { tracks: [], none: true }, readAt: 1, ok: true, why: null } as never)
+  expect(d).toEqual({ chips: [], note: 'No pipeline: forge has no deploy to follow for this repo' })
+})
