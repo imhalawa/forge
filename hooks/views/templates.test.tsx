@@ -94,7 +94,7 @@ export const FILLS: Record<TemplateName, Record<string, unknown>> = {
     criteria: [{ ...CRITERIA[0], state: 'failed' }, CRITERIA[1]],
   },
   cleanup: {
-    ticket: 'PROJ-200', sessions: 2, closes: ['PROJ-201', 'PROJ-202', 'PROJ-200'],
+    ticket: 'PROJ-200', sessions: 2, closes: [],
     removes: [{ repo: 'orders-api', worktrees: [{ name: 'PROJ-200-quantity-rule', what: 'Worktree, its branch here and on GitHub' }] }],
     keeps: [{ repo: 'checkout-web', worktrees: [{ name: 'PROJ-200-send-quantity', why: '2 changed files not committed' }] }],
   },
@@ -143,6 +143,12 @@ test('review: the rules in full; nothing staged says so', () => {
   for (const r of RULES) expect(l.some(x => x.includes(r))).toBe(true)
   expect(lines(card(report('review', { ...FILLS.review, nothingStaged: true }), terminal)))
     .toContain('Nothing is staged yet for the quantity rule in orders-api.')
+})
+
+test('cleanup removes things and touches no ticket: no Marks done section, no promise to resolve', () => {
+  const l = lines(card(report('cleanup', { ...FILLS.cleanup, closes: [] }), terminal)).join('\n')
+  expect(l).not.toContain('Marks done')
+  expect(l).not.toContain('in the tracker')
 })
 
 test('commit: a tree from the PR to each staged file with its lines', () => {
