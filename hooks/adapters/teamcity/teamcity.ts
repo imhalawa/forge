@@ -96,6 +96,7 @@ export const teamcity: Adapter = {
     const repo = (pr.repo ?? '').split('/').filter(Boolean).at(-1)
     const mapped = repo ? ctx.pipelines[repo] : undefined
     if (!repo || !mapped) return { ok: false, why: 'unmapped', detail: `no pipeline is mapped for ${repo ?? 'this repo'}: add it to ~/.forge/config/pipelines.json` }
+    if ('none' in mapped) return { ok: true, facet: { tracks: [], none: true } }
     const entries = Array.isArray(mapped) ? mapped : [mapped]
     try {
       await syncRepo(ctx, pr.repo!)
@@ -117,6 +118,7 @@ export const teamcity: Adapter = {
   },
   next: (fact, pr, now) => {
     if (!fact) return 0
+    if ((fact.facet as DeployFacet | null)?.none) return Infinity
     const at = (pr.facts.github?.facet as Partial<Signal> | undefined)?.mergedAt
     if (at && now - Date.parse(at) > 3 * DAY) return Infinity
     if (!fact.ok) return 60_000
