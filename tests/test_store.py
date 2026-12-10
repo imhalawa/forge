@@ -247,5 +247,14 @@ class Runs(Base):
         self.assertGreater(store.runs(self.db)[0]["mtimeMs"], before)
 
 
+class Stamps(Base):
+    def test_run_stamps_are_small_and_follow_the_runs_stamp(self):
+        self.seed()
+        [stamp] = store.run_stamps(self.db)
+        self.assertEqual(set(stamp), {"key", "mtimeMs"})
+        self.assertEqual(stamp["key"], "PROJ-1")
+        self.assertEqual(stamp["mtimeMs"], store.runs(self.db)[0]["mtimeMs"])
+
+
 if __name__ == "__main__":
     unittest.main()

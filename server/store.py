@@ -247,6 +247,17 @@ def refresh(db, key: str, now: float | None = None) -> None:
     db.execute("insert into refreshes values(?,?) on conflict(key) do update set at=excluded.at", (key, time.time() if now is None else now))
 
 
+def run_stamps(db) -> list[dict]:
+    """Each run's key and change stamp, small enough to list in one answer."""
+    out = []
+    for r in db.execute("select key, at from runs order by key").fetchall():
+        urls = list(status(db, r["key"])["facts"])
+        marks = ",".join("?" * len(urls))
+        newest = db.execute(f"select max(read_at) m from facts where pr_url in ({marks})", urls).fetchone()["m"] if urls else None
+        out.append({"key": r["key"], "mtimeMs": max(r["at"], newest or 0) * 1000})
+    return out
+
+
 def runs(db) -> list[dict]:
     out = []
     for r in db.execute("select key, at from runs order by key").fetchall():
