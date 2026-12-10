@@ -218,6 +218,26 @@ test('typing /forge opens the pane; other prompts and /forge-pane typed as a pro
   expect(seen.opened).toEqual(['forge'])
 })
 
+test('the plugin-qualified /forge:forge opens the pane too', async ($, on) => {
+  const seen = watch(on)
+  engineStart(on)
+  ;(on as (event: string, hook: (...a: any[]) => unknown) => void)('prompt.submit', (_$: unknown, e: { text: string }) => ({ text: e.text }))
+  await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
+  await $.prompt.submit({ text: '/forge:forge PROJ-1' } as never)
+  expect(seen.opened).toEqual(['forge'])
+})
+
+test('the model starting forge through the Skill tool opens the pane; another skill does not', async ($, on) => {
+  const seen = watch(on)
+  engineStart(on)
+  on('tool.call', { tool: 'Skill' } as never, (() => ({ result: 'ok' })) as never)
+  await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
+  await $.tool.call({ tool: 'Skill', skill: 'superpowers:brainstorming' } as never)
+  expect(seen.opened).toEqual([])
+  await $.tool.call({ tool: 'Skill', skill: 'forge:forge' } as never)
+  expect(seen.opened).toEqual(['forge'])
+})
+
 test('the pane opens again when the ticket changes', async ($, on) => {
   const seen = watch(on)
   await report($, conductor('started', 'A'))

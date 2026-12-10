@@ -216,7 +216,7 @@ export const register: Register = on => {
   on('prompt.submit', async ($, e, next) => {
     const text = (e as { text?: string }).text ?? ''
     // The /forge command always shows the pane: opening one already open changes nothing.
-    if (/^\s*\/forge(\s|$)/u.test(text)) await openPane($).catch(() => undefined)
+    if (/^\s*\/forge(:forge)?(\s|$)/u.test(text)) await openPane($).catch(() => undefined)
     const key = namedRun(await read($, registries), text)
     if (key) {
       const before = await read($, lens)
@@ -234,6 +234,13 @@ export const register: Register = on => {
     else await refreshNow?.().catch(() => undefined)
     const opened = await openPane($)
     return { text: (opened as { isPlaced?: boolean }).isPlaced === false ? 'The forge pane waits for room.' : 'Forge pane opened.' }
+  })
+
+  // The model starting forge itself, through the Skill tool, shows the pane as the /forge command does.
+  on('tool.call', { tool: 'Skill' }, async ($, e, next) => {
+    const skill = (e as unknown as { skill?: string }).skill
+    if (skill === 'forge' || skill === 'forge:forge') await openPane($).catch(() => undefined)
+    return next(e)
   })
 
   on('tool.call', { tool: TOOL }, async ($, e) => {
