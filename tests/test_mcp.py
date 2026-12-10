@@ -53,6 +53,11 @@ class Server(unittest.TestCase):
         self.data("registry_apply", key="P-1", command="set-plan", payload={"prs": []})
         self.assertEqual([r["key"] for r in self.data("runs")], ["P-1"])
 
+    def test_run_stamps_tool_lists_keys_without_the_registries(self):
+        self.data("registry_apply", key="P-1", command="set-plan", payload={"prs": []})
+        [stamp] = self.data("run_stamps")
+        self.assertEqual(set(stamp), {"key", "mtimeMs"})
+
     def test_facts_events_lease_and_refresh_tools(self):
         self.data("registry_apply", key="P-1", command="upsert", payload={"id": "wt-1", "pr": "S1.1", "subTask": "P-2", "branch": "b", "base": "main", "state": "merged", "prUrl": URL})
         cell = lambda s: {"tracks": [{"name": None, "env": {"production": {"state": s}}}]}

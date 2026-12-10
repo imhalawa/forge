@@ -3,7 +3,9 @@ import type { Fact } from './adapter'
 
 // What a tool result looks like from `$.mcp.call`.
 type Raw = { content: { type: string; text?: string }[]; isError?: boolean }
-export type Mcp = { call: (server: string, tool: string, args?: Record<string, unknown>) => Promise<Raw> }
+export type Mcp = {
+  call: (server: string, tool: string, args?: Record<string, unknown>) => Promise<Raw>
+}
 
 // The engine lists a plugin's own server as `plugin:forge:forge`; the plain name is the fallback.
 const SERVERS = ['plugin:forge:forge', 'forge']
@@ -51,7 +53,11 @@ export type Lease = { held: boolean; owner: string; until: number }
 export type Store = ReturnType<typeof storeOver>
 
 export const storeOver = (call: Call) => ({
-  runs: () => call('runs') as Promise<RunRow[]>,
+  // One answer per run: the engine refuses a tool result past its size limit, and every run in one answer passes it.
+  runs: async (): Promise<RunRow[]> => {
+    const stamps = await call('run_stamps') as { key: string; mtimeMs: number }[]
+    return Promise.all(stamps.map(async ({ key, mtimeMs }) => ({ key, mtimeMs, ...(await call('status', { key }) as Omit<RunRow, 'key' | 'mtimeMs'>) })))
+  },
   factsPut: (url: string, adapter: string, facet: unknown, why?: string, link?: string) =>
     call('facts_put', facet === null || facet === undefined
       ? { pr_url: url, adapter, ok: false, ...(why ? { why } : {}), ...(link ? { link } : {}) }

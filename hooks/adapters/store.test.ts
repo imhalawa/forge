@@ -44,6 +44,20 @@ test('a store that answers nowhere throws', async () => {
   await expect(callStore(mcp, 'runs')).rejects.toThrow('down')
 })
 
+test('runs are read as a list of stamps, then each run by its status, so no one answer is large', async () => {
+  const calls: string[] = []
+  const call: Call = async (tool, args) => {
+    calls.push(tool === 'status' ? `status ${(args as { key: string }).key}` : tool)
+    return tool === 'run_stamps' ? [{ key: 'A-1', mtimeMs: 5 }, { key: 'B-2', mtimeMs: 7 }]
+      : { registry: { lanes: [] }, live: ['s'], facts: { u: {} }, refreshAt: 9 }
+  }
+  expect(await storeOver(call).runs()).toEqual([
+    { key: 'A-1', mtimeMs: 5, registry: { lanes: [] }, live: ['s'], facts: { u: {} }, refreshAt: 9 },
+    { key: 'B-2', mtimeMs: 7, registry: { lanes: [] }, live: ['s'], facts: { u: {} }, refreshAt: 9 },
+  ])
+  expect(calls).toEqual(['run_stamps', 'status A-1', 'status B-2'])
+})
+
 test('the store client maps each method to its tool and arguments', async () => {
   const calls: [string, unknown][] = []
   const call: Call = async (tool, args) => { calls.push([tool, args]); return [] }
@@ -57,7 +71,7 @@ test('the store client maps each method to its tool and arguments', async () => 
   await store.lease('poll', 'me', 90)
   await store.refresh('PROJ-1')
   expect(calls).toEqual([
-    ['runs', undefined],
+    ['run_stamps', undefined],
     ['facts_put', { pr_url: 'u', adapter: 'github', facet: { a: 1 }, ok: true }],
     ['facts_put', { pr_url: 'u', adapter: 'github', ok: false, why: 'unreachable' }],
     ['facts_put', { pr_url: 'u', adapter: 'teamcity', ok: false, why: 'notoken', link: 'https://tc/profile.html?item=accessTokens' }],

@@ -19,7 +19,8 @@ TOOLS = {
                        "`arg` is the lane id, row id, record name or merged lane; `payload` is the JSON object.",
                        schema(key="string", command="string", arg="string", payload=OBJ),
                        lambda db, a: store.apply(db, a["key"], a["command"], a.get("arg"), a.get("payload"))),
-    "runs": ("Every run with its registry, facts and live sub-tasks, and a change stamp.", schema(), lambda db, a: store.runs(db)),
+    "run_stamps": ("Every run's key and change stamp. Read each run with `status`; `runs` is too large for one answer.", schema(), lambda db, a: store.run_stamps(db)),
+    "runs": ("Every run with its registry, facts and live sub-tasks, and a change stamp. Large: past a few runs the engine refuses the answer.", schema(), lambda db, a: store.runs(db)),
     "status": ("One run: registry, the sub-tasks live in the last environment, adapter facts per PR, and the last refresh request.",
                schema(key="string"), lambda db, a: store.status(db, a["key"])),
     "facts_put": ("Store what an adapter read for one PR URL. A deploy fact from `teamcity` updates the PR's deploys and may raise an event. "

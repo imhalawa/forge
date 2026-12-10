@@ -716,7 +716,7 @@ const store = (on: On, rows: Row[], opts: { events?: unknown[]; held?: boolean; 
   let told = false   // the real store lists an event until it is marked seen; the fake marks it by answering once
   on('mcp.call', (_, e) => {
     calls.push([e.tool, e.args])
-    const out = e.tool === 'runs' ? rows : e.tool === 'events' ? (told ? [] : (told = true, opts.events ?? [])) : e.tool === 'lease' ? { held: opts.held ?? true, owner: 'x', until: 0 } : null
+    const out = e.tool === 'run_stamps' ? rows.map(r => ({ key: r.key, mtimeMs: r.mtimeMs })) : e.tool === 'status' ? rows.find(r => r.key === (e.args as { key: string }).key) : e.tool === 'events' ? (told ? [] : (told = true, opts.events ?? [])) : e.tool === 'lease' ? { held: opts.held ?? true, owner: 'x', until: 0 } : null
     return { value: { content: [{ type: 'text', text: JSON.stringify(out) }], isError: false } } as never
   })
   on('process.run', (_, e) => {
