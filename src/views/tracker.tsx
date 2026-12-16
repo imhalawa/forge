@@ -2,7 +2,7 @@ import type { RenderElement } from 'claude-code'
 
 import type { LensState } from '../../types'
 import type { Ui } from './band'
-import { ICON_META } from '../kit'
+import { type AvatarReview, ICON_META } from '../kit'
 import { glyph, type IconName, KIT_ROLE, kitOf, roleColor } from './roles'
 
 export { kitOf }
@@ -32,12 +32,12 @@ const signalLine = (nodeKey: string, signal: Signal, ui: Ui): RenderElement => {
   const more = signal.reviewers.length - shown.length
   return (
     <Box key={`signal:${nodeKey}`} flexDirection="row" flexWrap="wrap" columnGap={1} alignItems="center">
-      {status && (signal.state === 'CLOSED' && desktop
+      {status && (signal.state === 'closed' && desktop
         ? kitOf(ui).Tag({ id: `closed:${nodeKey}`, text: status[0], tone: 'danger' })
         : <Text color={roleColor(ui, status[1])} weight="medium">{withBreakPoints(status[0])}</Text>)}
       {signal.ci && glyph('dot', ui.surface, ui.t, CI_ROLE[signal.ci])}
       {desktop
-        ? shown.map(reviewer => kitOf(ui).Avatar({ id: `who:${nodeKey}:${reviewer.login}`, login: reviewer.login, review: reviewer.review }))
+        ? shown.map(reviewer => kitOf(ui).Avatar({ id: `who:${nodeKey}:${reviewer.login}`, login: reviewer.login, review: reviewer.review as AvatarReview }))
         : shown.filter(reviewer => reviewer.review !== 'pending').map(reviewer => <Text key={`who:${nodeKey}:${reviewer.login}`} dimColor>{`${reviewer.review === 'approved' ? '✓' : '✗'}${reviewer.login}`}</Text>)}
       {more > 0 && <Text dimColor>{`+${more}`}</Text>}
       {signal.files > 0 && <Text dimColor>{`${signal.files} file${signal.files === 1 ? '' : 's'}`}</Text>}

@@ -5,6 +5,7 @@ import { finishedWithoutPr, type PullRequest, type View, type WorkItem, workItem
 import { type Deploy, deployOf } from './deploy'
 import type { IconName, Role } from './roles'
 import { outcomeOf } from '../adapters/tests/runner'
+import { stateReader } from '../state/vendor-states'
 import { childrenOf, type LinkedPullRequest, type Tracking } from '../adapters/tracking'
 import { ticketUrl } from './links'
 import { editorCommand, gherkin, type GherkinStep, plural, splitPrefix } from './text'
@@ -114,7 +115,7 @@ const pullRequestRow = (pullRequest: PullRequest, view: View, only: boolean, edi
     return { key: pullRequest.pr, icon: 'waiting', ref, title: name, tone: 'dim', note: heldBecause, signal, children: [] }
   }
 
-  const closed = signal?.state === 'CLOSED'
+  const closed = signal?.state === 'closed'
   const ruleTexts = planRow?.rules ?? planRow?.criteria ?? []
   const allRules = lane && pullRequest.state !== 'merged'
     ? ruleRows(pullRequest.pr, ruleTexts, planRow?.steps ?? [], lane.rules, planRow?.tests ?? [], view.tests?.[pullRequest.pr] ?? {})
@@ -213,7 +214,7 @@ const workItemRow = (item: WorkItem, view: View, criteria: DoneCriterion[], last
   const cleaned = typeof cleanup === 'object' && !!cleanup.worktrees && !!cleanup.branches && !!cleanup.closed
 
   if (item.manual) {
-    const done = finishedWithoutPr(item)
+    const done = finishedWithoutPr(item, stateReader(view.states ?? {}))
     const verify = owned.length ? [verifyStage(`${item.key}:verify`, 'Verify', owned, registry, done)] : []
     return { ...heading, icon: done && everyDone(verify) ? 'done' : 'pending', count: 'no pull request', tone: done ? undefined : 'dim', children: verify }
   }
@@ -281,7 +282,7 @@ export const ticketTree = (state: LensState, view: View, editor = 'vscode', sign
 }
 
 const TYPE_ICON: Record<string, IconName> = { Story: 'story', Bug: 'bug', Task: 'task', 'Sub-task': 'task', Subtask: 'task', Epic: 'ticket' }
-const CATEGORY_ICON: Record<string, IconName> = { done: 'done', indeterminate: 'progress', new: 'pending' }
+const CATEGORY_ICON: Record<string, IconName> = { done: 'done', progress: 'progress', todo: 'pending' }
 const PULL_REQUEST_ICON: Record<string, IconName> = { merged: 'merged', closed: 'closed', open: 'pr' }
 
 const pullRequestNode = (pullRequest: LinkedPullRequest): Node => ({

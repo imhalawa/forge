@@ -1,4 +1,5 @@
 import type { Fact } from '../adapters/adapter'
+import type { StateReader, States } from './vendor-states'
 import type { ForgeReport, Lane, LensState, Registry, TestRuns } from '../../types'
 import { prUrl, ticketUrl } from '../views/links'
 import { NEEDS_YOU, prsOf } from './registry'
@@ -10,6 +11,7 @@ export type View = {
   key: string; registry: Registry; remote?: string | null; place?: string
   facts?: Record<string, Record<string, Fact>>
   tests?: TestRuns
+  states?: States
 }
 
 export type PullRequest = {
@@ -78,6 +80,4 @@ export const workItems = (view: View, lens: LensState): WorkItem[] => {
   return [...subs.values()]
 }
 
-const FINISHED_STATUSES: ReadonlySet<string> = new Set(['done', 'closed', 'resolved'])
-
-export const finishedWithoutPr = (item: WorkItem): boolean => !!item.manual && FINISHED_STATUSES.has((item.manual.status ?? '').toLowerCase())
+export const finishedWithoutPr = (item: WorkItem, read: StateReader): boolean => !!item.manual && read('jira', 'status', item.manual.status) === 'done'

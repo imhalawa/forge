@@ -20,6 +20,7 @@ import type { View } from './state/tree'
 import { mention, type Mentions, NO_MENTIONS, onBranch, promote, toOpen, WEIGHT } from './state/mentions'
 import { childrenOf, fetchItems, fetchPullRequests, jiraSourceOf, NO_TRACKING, siteOf, type Tracking, workItemsOf } from './adapters/tracking'
 import { trackedRoots } from './views/pane'
+import { type Found, githubValues, type States, stateReader, type Unmapped, withUnmapped } from './state/vendor-states'
 
 const FORGE_COMMAND = /^\s*\/forge(:forge)?(\s|$)/u
 const JIRA_TOOL = /^mcp__.+__.*jira/iu
@@ -97,12 +98,34 @@ export const signals = atom({ plugin: 'forge', key: 'signals' } as const, {} as 
 export const folds = atom({ plugin: 'forge', key: 'folds' } as const, {} as Record<string, boolean>)
 export const mentions = atom({ plugin: 'forge', key: 'mentions' } as const, NO_MENTIONS)
 export const tracking = atom({ plugin: 'forge', key: 'tracking' } as const, NO_TRACKING)
+export const states = atom({ plugin: 'forge', key: 'states' } as const, {} as States)
+
+const STATES_FILE = '.forge/config/states.json'
+
+const statesPath = async ($: any) => `${await $.env.get('HOME').catch(() => '')}/${STATES_FILE}`
+
+const loadStates = async ($: any): Promise<States> => {
+  try { return JSON.parse(await $.fs.read(await statesPath($))) as States } catch { return {} }
+}
+
+const unseen: Found[] = []
+
+const noteUnmapped: Unmapped = (vendor, field, raw) => { unseen.push({ vendor, field, raw }) }
+
+const saveStates = async ($: any, found: readonly Found[] = []) => {
+  const before = await loadStates($)
+  const after = withUnmapped(before, [...found, ...unseen.splice(0)])
+  if (after !== before) await $.fs.write(await statesPath($), `${JSON.stringify(after, null, 2)}\n`)
+  await update($, states, () => after)
+}
+
+const readerOf = async ($: any) => stateReader(await loadStates($), noteUnmapped)
 
 const CYCLE_MS = 15_000
 
-const viewOf = (regs: Registries, state: LensState): View | undefined => {
+const viewOf = (regs: Registries, state: LensState, known: States): View | undefined => {
   const run = current(regs, state.ticket)
-  return run && { ...run, remote: regs.remote, place: regs.place, facts: regs.files[run.key]?.facts, tests: regs.files[run.key]?.tests }
+  return run && { ...run, remote: regs.remote, place: regs.place, facts: regs.files[run.key]?.facts, tests: regs.files[run.key]?.tests, states: known }
 }
 
 const inLane = (regs: Registries) =>
@@ -125,10 +148,12 @@ const storeOf = ($: any) =>
 
 const recordTests = async ($: any, lane: { key: string; pr: string }, folder: string, agent?: string) => {
   const entries = await $.fs.list(folder).catch(() => []) as { name: string }[]
+  const reader = await readerOf($)
   const results = (await Promise.all(entries.map(async entry =>
-    parseResults(entry.name, await $.fs.read(`${folder}/${entry.name}`).catch(() => ''))))).flat()
+    parseResults(entry.name, await $.fs.read(`${folder}/${entry.name}`).catch(() => ''), reader)))).flat()
   await $.process.run(['rm', '-rf', folder]).catch(() => undefined)
   if (results.length > 0) await storeOf($).testsPut(lane.key, lane.pr, results, agent)
+  await saveStates($)
 }
 
 const track = async ($: any) => {
@@ -136,11 +161,13 @@ const track = async ($: any) => {
   const before = await read($, tracking)
   const keys = Object.keys(scores)
   if (!before.source || keys.length === 0) return
-  const found = await fetchItems((server, tool, input) => $.mcp.call(server, tool, input), before.source, keys)
+  const reader = await readerOf($)
+  const found = await fetchItems((server, tool, input) => $.mcp.call(server, tool, input), before.source, keys, reader)
   const items = { ...before.items, ...Object.fromEntries(found.map(item => [item.key, item])) }
   const linkedKeys = [...new Set([...keys, ...keys.flatMap(key => childrenOf(items, key).map(child => child.key))])]
-  const pullRequests = await fetchPullRequests(argv => $.process.run(argv, { env: { PATH: TOOL_PATH } }), linkedKeys)
+  const pullRequests = await fetchPullRequests(argv => $.process.run(argv, { env: { PATH: TOOL_PATH } }), linkedKeys, reader)
   await update($, tracking, current => ({ ...current, items: { ...current.items, ...items }, pullRequests, readAt: Date.now() }))
+  await saveStates($)
   $.ui.invalidate('ui.render')
 }
 
@@ -186,6 +213,7 @@ const watch = async ($: any) => {
   }
   const regs = await load(NO_REGISTRIES)
   await keep(regs)
+  void githubValues(argv => $.process.run(argv, { env: { PATH: TOOL_PATH } })).then(found => saveStates($, found)).catch(() => undefined)
   if (regs.dirs?.length) {
     stopWatch?.()
     const timer = $.clock.every(POLL_MS, () => {
@@ -214,7 +242,7 @@ const watch = async ($: any) => {
       try { return JSON.parse(await $.fs.read(`${home}/.forge/config/pipelines.json`)) } catch { return {} }
     }
     const poller = createPoller({
-      store, adapters: [github, teamcity], host, pipelines, owner: Math.random().toString(36).slice(2),
+      store, adapters: [github, teamcity], host, pipelines, states: () => loadStates($), unmapped: noteUnmapped, owner: Math.random().toString(36).slice(2),
       now: () => Date.now(),
       notify: (text, key) => { void $.ui.notify(text, { title: `Forge · ${key}` }).catch(() => undefined) },
     })
@@ -225,6 +253,7 @@ const watch = async ($: any) => {
     }
     const ask = async () => {
       const { reads } = await poller.cycle()
+      await saveStates($).catch(() => undefined)
       if (reads > 0) {
         await keep(await load(await read($, registries)))
         $.ui.invalidate('ui.render')
@@ -308,12 +337,13 @@ export const register: Register = on => {
     const source = jiraSourceOf(String(raw.tool), input)
     const result = await next(event)
     const answer = (result as { result?: unknown }).result
-    const found = workItemsOf(answer)
+    const found = workItemsOf(answer, await readerOf($))
     const site = siteOf(answer)
     await update($, tracking, current => ({
       ...current, ...(source && !current.source ? { source } : {}), ...(site && !current.site ? { site } : {}),
       items: { ...current.items, ...Object.fromEntries(found.map(item => [item.key, item])) },
     })).catch(() => undefined)
+    await saveStates($).catch(() => undefined)
     await noticed($, before => mention(before, JSON.stringify(input), WEIGHT.tool)).catch(() => undefined)
     return result
   })
@@ -346,7 +376,7 @@ export const register: Register = on => {
     if (!watching) void watch($).catch(() => { watching = false })
     const state = await read($, lens)
     const regs = await read($, registries)
-    return pane(state, { surface: event.surface, t: $.ui.resolve(event) }, viewOf(regs, state), {
+    return pane(state, { surface: event.surface, t: $.ui.resolve(event) }, viewOf(regs, state, await read($, states)), {
       storeError: regs.storeError,
       signals: await read($, signals),
       open: (command: string[]) => $.process.run(command, { env: { PATH: TOOL_PATH } }).catch(() => undefined),

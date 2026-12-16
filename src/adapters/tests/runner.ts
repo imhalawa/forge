@@ -1,4 +1,6 @@
-export type Outcome = 'passed' | 'failed' | 'skipped'
+import type { StateReader } from '../../state/vendor-states'
+
+export type Outcome = string
 export type TestResult = { name: string; outcome: Outcome }
 
 type Runner = { invocation: RegExp; alreadySet: RegExp; extension: string; flags: (target: string) => string }
@@ -52,13 +54,10 @@ const attribute = (tag: string, name: string): string | undefined => {
   return value === undefined ? undefined : decode(value)
 }
 
-const trxOutcome = (outcome: string | undefined): Outcome =>
-  outcome === 'Passed' ? 'passed' : outcome === 'Failed' ? 'failed' : 'skipped'
-
-const fromTrx = (text: string): TestResult[] =>
+const fromTrx = (text: string, read: StateReader): TestResult[] =>
   [...text.matchAll(TRX_RESULT)].flatMap(([tag]) => {
     const name = attribute(tag, 'testName')
-    return name ? [{ name, outcome: trxOutcome(attribute(tag, 'outcome')) }] : []
+    return name ? [{ name, outcome: read('tests', 'trx', attribute(tag, 'outcome')) }] : []
   })
 
 const junitOutcome = (body: string): Outcome =>
@@ -74,17 +73,14 @@ const fromJunit = (text: string): TestResult[] =>
 
 type JestReport = { testResults?: { assertionResults?: { fullName?: string; status?: string }[] }[] }
 
-const jestOutcome = (status: string | undefined): Outcome =>
-  status === 'passed' ? 'passed' : status === 'failed' ? 'failed' : 'skipped'
-
-const fromJest = (text: string): TestResult[] =>
+const fromJest = (text: string, read: StateReader): TestResult[] =>
   ((JSON.parse(text) as JestReport).testResults ?? []).flatMap(file => (file.assertionResults ?? [])
-    .flatMap(test => (test.fullName ? [{ name: test.fullName, outcome: jestOutcome(test.status) }] : [])))
+    .flatMap(test => (test.fullName ? [{ name: test.fullName, outcome: read('tests', 'jest', test.status) }] : [])))
 
-export const parseResults = (file: string, text: string): TestResult[] => {
+export const parseResults = (file: string, text: string, read: StateReader): TestResult[] => {
   try {
-    if (file.endsWith('.trx')) return fromTrx(text)
-    if (file.endsWith('.json')) return fromJest(text)
+    if (file.endsWith('.trx')) return fromTrx(text, read)
+    if (file.endsWith('.json')) return fromJest(text, read)
     if (file.endsWith('.xml')) return fromJunit(text)
   } catch {
     return []
@@ -101,5 +97,5 @@ export const outcomeOf = (wanted: string, results: Record<string, { outcome: str
   const found = Object.entries(results).filter(([name]) => matches(name, wanted)).map(([, result]) => result.outcome)
   if (found.length === 0) return undefined
   if (found.includes('failed')) return 'failed'
-  return found.includes('passed') ? 'passed' : 'skipped'
+  return found.includes('passed') ? 'passed' : found[0]
 }

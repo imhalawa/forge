@@ -2,6 +2,7 @@ export type Why = 'unmapped' | 'notoken' | 'unauthorised' | 'unreachable' | 'unk
 export type Result<F> = { ok: true; facet: F } | { ok: false; why: Why; detail?: string; link?: string }
 
 import type { Fact } from '../../types'
+import type { StateReader } from '../state/vendor-states'
 export type { Fact }
 
 export type PrRef = { url: string; run: string; repo?: string; facts: Record<string, Fact | undefined> }
@@ -12,7 +13,7 @@ export type Host = {
   token: (server: string) => Promise<string | undefined>
 }
 
-export type Ctx = { host: Host; now: number; pipelines: Pipelines; fetched: Set<string>; cache: Map<string, Promise<unknown>> }
+export type Ctx = { host: Host; now: number; pipelines: Pipelines; read: StateReader; fetched: Set<string>; cache: Map<string, Promise<unknown>> }
 
 export type Adapter = {
   id: string

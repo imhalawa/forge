@@ -1,3 +1,4 @@
+import { type States, stateReader, type Unmapped } from '../state/vendor-states'
 import type { Adapter, Ctx, Fact, Host, Pipelines, PrRef } from './adapter'
 import type { RunRow, Store } from './store'
 
@@ -6,6 +7,8 @@ export type PollerParts = {
   adapters: Adapter[]
   host: Host
   pipelines: () => Promise<Pipelines>
+  states: () => Promise<States>
+  unmapped?: Unmapped
   owner: string
   now: () => number
   notify: (text: string, run: string) => void
@@ -26,7 +29,7 @@ export const createPoller = (p: PollerParts) => {
     const lease = await p.store.lease(LEASE, p.owner, LEASE_SECONDS).catch(() => null)
     if (!lease?.held) return { held: false, reads: 0 }
     const rows = (await p.store.runs().catch(() => [] as RunRow[])).filter(pollable)
-    const ctx: Ctx = { host: p.host, now: p.now(), pipelines: await p.pipelines().catch(() => ({})), fetched: new Set(), cache: new Map() }
+    const ctx: Ctx = { host: p.host, now: p.now(), pipelines: await p.pipelines().catch(() => ({})), read: stateReader(await p.states().catch(() => ({})), p.unmapped), fetched: new Set(), cache: new Map() }
     let reads = 0
     for (const row of rows) {
       for (const pr of refsOf(row)) {

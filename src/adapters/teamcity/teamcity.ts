@@ -1,5 +1,6 @@
 import type { Adapter, Ctx, PipelineEntry, PrRef, Result, Why } from '../adapter'
 import type { Signal } from '../github/parse'
+import { type StateReader, UNMAPPED } from '../../state/vendor-states'
 import { type Build, type DeployFacet, deployFacet, type TrackBuilds } from './rule'
 
 const TOKENS: Record<string, string> = {
@@ -18,7 +19,7 @@ class Refused extends Error {
 
 const merge = (pr: PrRef) => {
   const g = pr.facts.github?.facet as Partial<Signal> | undefined
-  return g?.state === 'MERGED' && g.mergeCommit ? { sha: g.mergeCommit, at: g.mergedAt ? Date.parse(g.mergedAt) : NaN } : undefined
+  return g?.state === 'merged' && g.mergeCommit ? { sha: g.mergeCommit, at: g.mergedAt ? Date.parse(g.mergedAt) : NaN } : undefined
 }
 
 const TEAMCITY_DATE = /^(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)(\d\d)([+-]\d\d)(\d\d)$/u
@@ -30,12 +31,13 @@ const tcDate = (text: unknown): number | undefined => {
 
 type Raw = { id?: unknown; number?: unknown; state?: unknown; status?: unknown; webUrl?: unknown; queuedDate?: unknown; revisions?: { revision?: { version?: string }[] } }
 
-const toBuild = (b: Raw): Build | null => {
-  const state = b.state === 'queued' || b.state === 'running' || b.state === 'finished' ? b.state : null
-  if (!state || (state === 'finished' && b.status === 'UNKNOWN')) return null
+const toBuild = (b: Raw, read: StateReader): Build | null => {
+  const state = read('teamcity', 'state', b.state)
+  const status = read('teamcity', 'status', b.status)
+  if (!state || state === UNMAPPED || (state === 'finished' && status === 'unknown')) return null
   return {
     id: String(b.id), number: String(b.number ?? b.id), state,
-    ...(typeof b.status === 'string' ? { status: b.status } : {}),
+    ...(status ? { status } : {}),
     ...(b.revisions?.revision?.[0]?.version ? { revision: b.revisions.revision[0].version } : {}),
     ...(typeof b.webUrl === 'string' ? { url: b.webUrl } : {}),
     ...(tcDate(b.queuedDate) !== undefined ? { queuedAt: tcDate(b.queuedDate)! } : {}),
@@ -75,7 +77,7 @@ const buildsOf = async (ctx: Ctx, entry: PipelineEntry, token: string, id: strin
   const fields = 'build(id,number,state,status,webUrl,queuedDate,revisions(revision(version)))'
   const queue = (await get(ctx, entry.server, token, `buildQueue?locator=buildType:(id:${id})&fields=${fields}`)) as { build?: Raw[] }
   const done = (await get(ctx, entry.server, token, `builds?locator=buildType:(id:${id}),running:any,canceled:any,count:30&fields=${fields}`)) as { build?: Raw[] }
-  return [...(queue.build ?? []), ...(done.build ?? [])].flatMap(b => toBuild(b) ?? [])
+  return [...(queue.build ?? []), ...(done.build ?? [])].flatMap(b => toBuild(b, ctx.read) ?? [])
 }
 
 const syncRepo = async (ctx: Ctx, repo: string) => {
