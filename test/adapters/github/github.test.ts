@@ -2,20 +2,21 @@ import { expect, test } from 'claude-code/testing'
 
 import type { Ctx, Fact, Host, PrRef } from '../../../src/adapters/adapter'
 import { github } from '../../../src/adapters/github/github'
+import { read } from '../../fixtures/states'
 
 const URL = 'https://github.com/o/r/pull/7'
 const pr: PrRef = { url: URL, run: 'PROJ-1', facts: {} }
-const host = (run: Host['run']): Ctx => ({ host: { run, fetch: async () => ({ status: 200, ok: true, text: '' }), token: async () => undefined }, now: 0, pipelines: {}, fetched: new Set(), cache: new Map() })
+const host = (run: Host['run']): Ctx => ({ host: { run, fetch: async () => ({ status: 200, ok: true, text: '' }), token: async () => undefined }, now: 0, pipelines: {}, read, fetched: new Set(), cache: new Map() })
 const next = (f?: Fact) => github.next(f, pr, 0)
 const fact = (facet: unknown): Fact => ({ facet, readAt: 0, ok: true, why: null })
 
 test('it reads a PR with gh and answers the signal with its merge commit', async () => {
   const seen: string[][] = []
-  const out = JSON.stringify({ state: 'MERGED', mergeCommit: { oid: 'abc123' }, mergedAt: '2026-12-01T10:00:00Z', statusCheckRollup: [], latestReviews: [], reviewRequests: [] })
+  const out = JSON.stringify({ mergeCommit: { oid: 'abc123' }, mergedAt: '2026-12-01T10:00:00Z', statusCheckRollup: [], latestReviews: [], reviewRequests: [] })
   const r = await github.read(pr, host(async argv => { seen.push([...argv]); return { exitCode: 0, stdout: out } }))
   expect(seen[0]!.slice(0, 4)).toEqual(['gh', 'pr', 'view', URL])
   expect(seen[0]).toContain('--json')
-  expect(r).toMatchObject({ ok: true, facet: { state: 'MERGED', mergeCommit: 'abc123', mergedAt: '2026-12-01T10:00:00Z' } })
+  expect(r).toMatchObject({ ok: true, facet: { state: 'merged', mergeCommit: 'abc123', mergedAt: '2026-12-01T10:00:00Z' } })
 })
 
 test('a gh that fails is unreachable, and output that is not a PR is unknown', async () => {
@@ -35,8 +36,8 @@ test('every PR is read, even a merged one, for its merge commit', () => {
 
 test('an open PR is read again in a minute; a merged one once it has its commit; a closed one never', () => {
   expect(next(undefined)).toBe(0)
-  expect(next(fact({ state: 'OPEN' }))).toBe(60_000)
-  expect(next(fact({ state: 'MERGED', mergeCommit: 'abc' }))).toBe(Infinity)
-  expect(next(fact({ state: 'MERGED', mergeCommit: null }))).toBe(60_000)
-  expect(next(fact({ state: 'CLOSED' }))).toBe(Infinity)
+  expect(next(fact({ state: 'open' }))).toBe(60_000)
+  expect(next(fact({ state: 'merged', mergeCommit: 'abc' }))).toBe(Infinity)
+  expect(next(fact({ state: 'merged', mergeCommit: null }))).toBe(60_000)
+  expect(next(fact({ state: 'closed' }))).toBe(Infinity)
 })

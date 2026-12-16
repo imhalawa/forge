@@ -2,10 +2,11 @@ import { expect, test } from 'claude-code/testing'
 
 import type { Ctx, Fact, Host, Pipelines, PrRef } from '../../../src/adapters/adapter'
 import { teamcity } from '../../../src/adapters/teamcity/teamcity'
+import { read } from '../../fixtures/states'
 
 const SERVER = 'teamcity.example.com'
 const MERGED_AT = '2026-12-01T10:00:00Z'
-const merged = (sha = 'm1'): Fact => ({ facet: { state: 'MERGED', mergeCommit: sha, mergedAt: MERGED_AT }, readAt: 0, ok: true, why: null })
+const merged = (sha = 'm1'): Fact => ({ facet: { state: 'merged', mergeCommit: sha, mergedAt: MERGED_AT }, readAt: 0, ok: true, why: null })
 const pr = (over: Partial<PrRef> = {}): PrRef => ({ url: 'https://github.com/o/r/pull/1', run: 'PROJ-1', repo: '/w/payments-api', facts: { github: merged() }, ...over })
 
 const IDS = { testing: 'Pay_DeployTesting', acceptance: 'Pay_DeployAcceptance', production: 'Pay_DeployProduction' }
@@ -28,7 +29,7 @@ const setup = (route: Route, opts: { token?: string | undefined; git?: (argv: re
     },
     token: async server => (server === SERVER ? ('token' in opts ? opts.token : 'tok') : undefined),
   }
-  const ctx = (pipelines: Pipelines = PIPES): Ctx => ({ host, now: Date.parse(MERGED_AT) + 5 * 60_000, pipelines, fetched: new Set(), cache: new Map() })
+  const ctx = (pipelines: Pipelines = PIPES): Ctx => ({ host, now: Date.parse(MERGED_AT) + 5 * 60_000, pipelines, read, fetched: new Set(), cache: new Map() })
   return { ctx, urls, git }
 }
 
@@ -41,8 +42,8 @@ const happy: Route = url => {
 test('it has something to say only about a merged PR whose merge commit is known', () => {
   expect(teamcity.applies(pr())).toBe(true)
   expect(teamcity.applies(pr({ facts: {} }))).toBe(false)
-  expect(teamcity.applies(pr({ facts: { github: { ...merged(), facet: { state: 'OPEN' } } } }))).toBe(false)
-  expect(teamcity.applies(pr({ facts: { github: { ...merged(), facet: { state: 'MERGED', mergeCommit: null } } } }))).toBe(false)
+  expect(teamcity.applies(pr({ facts: { github: { ...merged(), facet: { state: 'open' } } } }))).toBe(false)
+  expect(teamcity.applies(pr({ facts: { github: { ...merged(), facet: { state: 'merged', mergeCommit: null } } } }))).toBe(false)
 })
 
 test('a repo with no pipeline in the map is unmapped, and the answer names the repo', async () => {

@@ -1,4 +1,5 @@
 import { keysIn } from '../state/registry'
+import type { StateReader } from '../state/vendor-states'
 
 import type { JiraSource, LinkedPullRequest, TrackedItem as WorkItem, Tracking } from '../../types'
 
@@ -29,8 +30,8 @@ const parsed = (text: string): unknown => {
 
 const named = (value: unknown): string => (value as { name?: string } | null)?.name ?? ''
 
-const workItemsIn = (value: unknown, found: WorkItem[] = []): WorkItem[] => {
-  if (Array.isArray(value)) { for (const entry of value) workItemsIn(entry, found); return found }
+const workItemsIn = (value: unknown, read: StateReader, found: WorkItem[] = []): WorkItem[] => {
+  if (Array.isArray(value)) { for (const entry of value) workItemsIn(entry, read, found); return found }
   if (!value || typeof value !== 'object') return found
   const candidate = value as { key?: unknown; fields?: Record<string, unknown> }
   if (typeof candidate.key === 'string' && keysIn(candidate.key)[0] === candidate.key && candidate.fields) {
@@ -38,15 +39,15 @@ const workItemsIn = (value: unknown, found: WorkItem[] = []): WorkItem[] => {
     const parent = (fields.parent as { key?: string } | undefined)?.key
     found.push({
       key: candidate.key, summary: String(fields.summary ?? ''), type: named(fields.issuetype), status: named(fields.status),
-      category: (fields.status as { statusCategory?: { key?: string } } | undefined)?.statusCategory?.key ?? '',
+      category: read('jira', 'category', (fields.status as { statusCategory?: { key?: string } } | undefined)?.statusCategory?.key),
       ...(parent ? { parent } : {}),
     })
   }
-  for (const entry of Object.values(value)) if (entry && typeof entry === 'object') workItemsIn(entry, found)
+  for (const entry of Object.values(value)) if (entry && typeof entry === 'object') workItemsIn(entry, read, found)
   return found
 }
 
-export const workItemsOf = (result: unknown): WorkItem[] => workItemsIn(parsed(textOf(result)))
+export const workItemsOf = (result: unknown, read: StateReader): WorkItem[] => workItemsIn(parsed(textOf(result)), read)
 
 const selfIn = (value: unknown): string | undefined => {
   if (!value || typeof value !== 'object') return undefined
@@ -66,15 +67,15 @@ type Run = (argv: string[]) => Promise<{ exitCode: number; stdout: string }>
 
 const FIELDS = ['summary', 'status', 'issuetype', 'parent']
 
-const search = async (call: Call, source: JiraSource, jql: string): Promise<WorkItem[]> =>
-  workItemsOf(await call(source.server, 'searchJiraIssuesUsingJql', { ...(source.cloudId ? { cloudId: source.cloudId } : {}), jql, fields: FIELDS, maxResults: 100 }))
+const search = async (call: Call, source: JiraSource, jql: string, read: StateReader): Promise<WorkItem[]> =>
+  workItemsOf(await call(source.server, 'searchJiraIssuesUsingJql', { ...(source.cloudId ? { cloudId: source.cloudId } : {}), jql, fields: FIELDS, maxResults: 100 }), read)
 
-export const fetchItems = async (call: Call, source: JiraSource, keys: string[]): Promise<WorkItem[]> => {
+export const fetchItems = async (call: Call, source: JiraSource, keys: string[], read: StateReader): Promise<WorkItem[]> => {
   const list = keys.join(', ')
-  const first = await search(call, source, `key in (${list}) OR parent in (${list})`)
+  const first = await search(call, source, `key in (${list}) OR parent in (${list})`, read)
   const epics = first.filter(item => item.type === 'Epic').map(item => item.key)
   const stories = first.filter(item => item.parent && epics.includes(item.parent)).map(item => item.key)
-  return stories.length === 0 ? first : [...first, ...await search(call, source, `parent in (${stories.join(', ')})`)]
+  return stories.length === 0 ? first : [...first, ...await search(call, source, `parent in (${stories.join(', ')})`, read)]
 }
 
 const PULL_REQUEST_FIELDS = 'number,title,state,url,repository'
@@ -89,13 +90,13 @@ const searchPullRequests = async (run: Run, keys: string[]): Promise<SearchRow[]
   return out && out.exitCode === 0 ? (parsed(out.stdout) ?? []) as SearchRow[] : []
 }
 
-export const fetchPullRequests = async (run: Run, keys: string[]): Promise<Record<string, LinkedPullRequest[]>> => {
+export const fetchPullRequests = async (run: Run, keys: string[], read: StateReader): Promise<Record<string, LinkedPullRequest[]>> => {
   const groups = Array.from({ length: Math.ceil(keys.length / KEYS_PER_SEARCH) }, (slot, index) => keys.slice(index * KEYS_PER_SEARCH, (index + 1) * KEYS_PER_SEARCH))
   const rows = (await Promise.all(groups.map(group => searchPullRequests(run, group)))).flat()
   const linked: Record<string, LinkedPullRequest[]> = {}
   for (const row of rows) {
     for (const key of keysIn(row.title).filter(found => keys.includes(found))) {
-      (linked[key] ??= []).push({ number: row.number, title: row.title, state: row.state, url: row.url, repository: row.repository?.nameWithOwner ?? '' })
+      (linked[key] ??= []).push({ number: row.number, title: row.title, state: read('github', 'pullRequest', row.state), url: row.url, repository: row.repository?.nameWithOwner ?? '' })
     }
   }
   return linked

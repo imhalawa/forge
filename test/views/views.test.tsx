@@ -5,6 +5,7 @@ import { conductor, lane, laneOf, REGISTRY, SCENARIOS } from './fixtures'
 import { pane } from '../../src/views/pane'
 import { apply, EMPTY } from '../../src/state/report'
 import { ciOf, parseSignal, type Signal, waitingOn } from '../../src/adapters/github/parse'
+import { read, STATES } from '../fixtures/states'
 import { withBreakPoints, editorCommand, splitPrefix } from '../../src/views/text'
 import { type View, workItems } from '../../src/state/tree'
 
@@ -411,29 +412,36 @@ test('a ticket with no sub-tasks is its own work item: its stages sit directly u
 test('a PR row carries on-my-watch signals: whose move, checks, reviewers, size', () => {
   const url = 'https://github.com/o/r/pull/41'
   const registry = { ...REGISTRY, lanes: REGISTRY.lanes.map(l => (l.id === 'wt-1' ? { ...l, state: 'passed', prUrl: url } : l)) }
-  const signals = { [url]: { ci: 'passing', review: 'APPROVED', reviewers: [{ login: 'sam', review: 'approved' }], conflicts: false, draft: false, state: 'OPEN', additions: 90, deletions: 109, files: 17 } as const }
+  const signals = { [url]: { ci: 'passed', review: 'approved', reviewers: [{ login: 'sam', review: 'approved' }], conflicts: false, draft: false, state: 'open', additions: 90, deletions: 109, files: 17 } as const }
   const l = lines(pane(EMPTY, uiTerminal, { ...VIEW, registry }, { signals: signals as never }))
   expect(l.join('\n')).toContain('Ready to merge ● ✓sam 17 files +90 −109')
 })
 
 test('waiting on: conflicts first, then changes, then ready, then who is asked', () => {
-  const base: Signal = { ci: 'passing', review: null, reviewers: [], conflicts: false, draft: false, state: 'OPEN', additions: 0, deletions: 0, files: 0 }
-  expect(waitingOn({ ...base, conflicts: true, review: 'APPROVED' })).toEqual(['Conflicts', 'failed'])
-  expect(waitingOn({ ...base, review: 'APPROVED' })).toEqual(['Ready to merge', 'done'])
+  const base: Signal = { ci: 'passed', review: null, reviewers: [], conflicts: false, draft: false, state: 'open', additions: 0, deletions: 0, files: 0 }
+  expect(waitingOn({ ...base, conflicts: true, review: 'approved' })).toEqual(['Conflicts', 'failed'])
+  expect(waitingOn({ ...base, review: 'approved' })).toEqual(['Ready to merge', 'done'])
   expect(waitingOn({ ...base, reviewers: [{ login: 'payments-team', review: 'pending' }] })).toEqual(['Waiting on payments-team', 'muted'])
-  expect(waitingOn({ ...base, ci: 'failing', review: 'APPROVED' })).toEqual(['Checks failing', 'failed'])
+  expect(waitingOn({ ...base, ci: 'failed', review: 'approved' })).toEqual(['Checks failing', 'failed'])
 })
 
 test('gh output reads into a signal', () => {
   const s = parseSignal(JSON.stringify({
     reviewDecision: 'APPROVED', latestReviews: [{ author: { login: 'sam' }, state: 'APPROVED' }],
     reviewRequests: [{ slug: 'payments-team' }], statusCheckRollup: [{ status: 'COMPLETED', conclusion: 'SUCCESS' }],
-    mergeable: 'MERGEABLE', isDraft: false, state: 'OPEN', additions: 3, deletions: 1, changedFiles: 2,
-  }))
-  expect(s).toMatchObject({ ci: 'passing', review: 'APPROVED', files: 2 })
+    mergeable: 'MERGEABLE', isDraft: false, closed: false, additions: 3, deletions: 1, changedFiles: 2,
+  }), read)
+  expect(s).toMatchObject({ ci: 'passed', review: 'approved', state: 'open', files: 2 })
   expect(s?.reviewers).toEqual([{ login: 'sam', review: 'approved' }, { login: 'payments-team', review: 'pending' }])
-  expect(ciOf([{ status: 'IN_PROGRESS' }])).toBe('running')
-  expect(ciOf([{ status: 'COMPLETED', conclusion: 'FAILURE' }])).toBe('failing')
+  const check = (raw: unknown) => read('github', 'check', raw)
+  expect(ciOf([{ status: 'IN_PROGRESS' }], check)).toBe('running')
+  expect(ciOf([{ status: 'COMPLETED', conclusion: 'FAILURE' }], check)).toBe('failed')
+})
+
+test('a vendor value with no meaning in states.json is named on the PR row, not guessed', () => {
+  const s = parseSignal(JSON.stringify({ statusCheckRollup: [{ conclusion: 'BRAND_NEW' }], closed: false }), read)
+  expect(s).toMatchObject({ ci: 'unmapped', unmapped: ['BRAND_NEW'] })
+  expect(waitingOn(s!)).toEqual(['No meaning for BRAND_NEW in states.json', 'you'])
 })
 
 test('the editor opens the whole worktree as a project, never one file', () => {
@@ -590,7 +598,7 @@ test('a sub-task with no pull request shows, and holds Implement open and Verify
   expect(l).toContain('no pull request')
   expect(l).not.toContain('Verify 0 of')
   const doneReg = { ...(registry as object), plan: { ...plan, tasks: [{ key: 'PROJ-9', title: 'Archive the pipeline', status: 'Done' }] } } as never
-  expect(lines(pane(EMPTY, uiTerminal, { ...VIEW, registry: doneReg })).join('\n')).toContain('No done criteria yet')
+  expect(lines(pane(EMPTY, uiTerminal, { ...VIEW, registry: doneReg, states: STATES })).join('\n')).toContain('No done criteria yet')
 })
 
 test('a held pull request waits and says why, not amber', () => {
@@ -666,7 +674,7 @@ test('a step with a failure inside opens', () => {
 test('a merged pull request shows no checks, reviewers or size', () => {
   const url = 'https://github.com/o/r/pull/41'
   const registry = { ...REGISTRY, lanes: REGISTRY.lanes.map(l => (l.id === 'wt-1' ? { ...l, prUrl: url } : l)) }
-  const signals = { [url]: { ci: 'passing', review: 'APPROVED', reviewers: [], conflicts: false, draft: false, state: 'MERGED', additions: 1, deletions: 2, files: 3 } }
+  const signals = { [url]: { ci: 'passed', review: 'approved', reviewers: [], conflicts: false, draft: false, state: 'merged', additions: 1, deletions: 2, files: 3 } }
   expect(lines(pane(EMPTY, uiTerminal, { ...VIEW, registry }, { signals: signals as never })).join('\n')).not.toContain('3 files')
 })
 
@@ -689,14 +697,14 @@ test('on the desktop a folding row has a chevron that folds it', () => {
 })
 
 test('a closed pull request waits on nobody and is red', () => {
-  const base: Signal = { ci: 'passing', review: null, reviewers: [], conflicts: false, draft: false, state: 'CLOSED', additions: 0, deletions: 0, files: 0 }
+  const base: Signal = { ci: 'passed', review: null, reviewers: [], conflicts: false, draft: false, state: 'closed', additions: 0, deletions: 0, files: 0 }
   expect(waitingOn(base)).toEqual(['Closed', 'failed'])
 })
 
 test('a closed pull request row carries the failed cross, not the lane state', () => {
   const url = 'https://github.com/o/r/pull/41'
   const registry = { ...REGISTRY, lanes: REGISTRY.lanes.map(l => (l.id === 'wt-1' ? { ...l, state: 'passed', prUrl: url } : l)) }
-  const signals = { [url]: { ci: 'passing', review: null, reviewers: [], conflicts: false, draft: false, state: 'CLOSED', additions: 0, deletions: 0, files: 0 } as const }
+  const signals = { [url]: { ci: 'passed', review: null, reviewers: [], conflicts: false, draft: false, state: 'closed', additions: 0, deletions: 0, files: 0 } as const }
   const l = lines(pane(EMPTY, uiTerminal, { ...VIEW, registry }, { signals: signals as never })).join('\n')
   expect(l).toContain('[✗] #41')
   expect(l).not.toContain('✓ #41')
@@ -718,7 +726,7 @@ test('on the desktop the refresh control is one refresh icon button, always show
 test('on the desktop a closed pull request says Closed in a danger tag', () => {
   const url = 'https://github.com/o/r/pull/41'
   const registry = { ...REGISTRY, lanes: REGISTRY.lanes.map(l => (l.id === 'wt-1' ? { ...l, state: 'passed', prUrl: url } : l)) }
-  const signals = { [url]: { ci: null, review: null, reviewers: [], conflicts: false, draft: false, state: 'CLOSED', additions: 0, deletions: 0, files: 0 } as const }
+  const signals = { [url]: { ci: null, review: null, reviewers: [], conflicts: false, draft: false, state: 'closed', additions: 0, deletions: 0, files: 0 } as const }
   const tag = find(pane(EMPTY, ui, { ...VIEW, registry }, { signals: signals as never }), n => String(n.props.key).startsWith('closed:'))
   expect(tag).toHaveLength(1)
   expect(text(tag[0])).toContain('Closed')
@@ -732,7 +740,7 @@ test('on the desktop a folding row shows no chevron until hovered', () => {
 test('a closed pull request does not turn its step red', () => {
   const url = 'https://github.com/o/r/pull/41'
   const registry = { ...REGISTRY, lanes: REGISTRY.lanes.map(l => (l.id === 'wt-1' ? { ...l, state: 'passed', prUrl: url } : l)) }
-  const signals = { [url]: { ci: null, review: null, reviewers: [], conflicts: false, draft: false, state: 'CLOSED', additions: 0, deletions: 0, files: 0 } as const }
+  const signals = { [url]: { ci: null, review: null, reviewers: [], conflicts: false, draft: false, state: 'closed', additions: 0, deletions: 0, files: 0 } as const }
   const l = lines(pane(EMPTY, uiTerminal, { ...VIEW, registry }, { signals: signals as never }))
   expect(l).toContain('├─[◐] PROJ-2 Remove config')
   expect(l.join('\n')).toContain('[✗] #41 Remove the config')
@@ -805,7 +813,7 @@ test('the poller reads each PR with gh and hands the answer to the store', async
   watch(on)
   engineStart(on)
   const clock = mock.clock(on)
-  const gh = JSON.stringify({ state: 'OPEN', statusCheckRollup: [], latestReviews: [], reviewRequests: [], mergeCommit: null })
+  const gh = JSON.stringify({ closed: false, statusCheckRollup: [], latestReviews: [], reviewRequests: [], mergeCommit: null })
   const calls = store(on, [row(withUrl)], { gh })
   await $.session.start({ cwd: '/w', surface: 'desktop', isInteractive: true })
   await clock.advance(15_000)
@@ -839,7 +847,7 @@ test('Refresh asks the store for every run and reads now', async ($, on) => {
   watch(on)
   engineStart(on)
   const clock = mock.clock(on)
-  const calls = store(on, [row(withUrl)], { gh: JSON.stringify({ state: 'OPEN' }) })
+  const calls = store(on, [row(withUrl)], { gh: JSON.stringify({ closed: false }) })
   await $.session.start({ cwd: '/w', surface: 'desktop', isInteractive: true })
   await clock.advance(15_000)
   const before = factsPut(calls).length
@@ -920,9 +928,9 @@ test('with no run, the pane shows each tracked item: the main one open with its 
   const tracking = {
     site: 'https://acme.atlassian.net',
     items: {
-      'PROJ-12': { key: 'PROJ-12', summary: 'Retire the card readers', type: 'Story', status: 'In Progress', category: 'indeterminate' },
+      'PROJ-12': { key: 'PROJ-12', summary: 'Retire the card readers', type: 'Story', status: 'In Progress', category: 'progress' },
       'PROJ-13': { key: 'PROJ-13', summary: 'Drop the flag', type: 'Sub-task', status: 'Done', category: 'done', parent: 'PROJ-12' },
-      'PROJ-90': { key: 'PROJ-90', summary: 'Fix the receipt', type: 'Bug', status: 'To Do', category: 'new' },
+      'PROJ-90': { key: 'PROJ-90', summary: 'Fix the receipt', type: 'Bug', status: 'To Do', category: 'todo' },
     },
     pullRequests: { 'PROJ-13': [{ number: 41, title: 'PROJ-13 Drop the flag', state: 'merged', url: 'https://github.com/acme/acme-api/pull/41', repository: 'acme/acme-api' }] },
   }

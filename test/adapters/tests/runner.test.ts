@@ -1,6 +1,7 @@
 import { expect, test } from 'claude-code/testing'
 
 import { outcomeOf, parseResults, withReporters } from '../../../src/adapters/tests/runner'
+import { read } from '../../fixtures/states'
 
 const FOLDER = '/home/me/.forge/tests/call-1'
 
@@ -34,7 +35,7 @@ test('a TRX file reads into each test and its outcome', () => {
     + '<UnitTestResult outcome="Failed" testName="Refunds.RetryTests.Gives_up(times: 3)" testId="2">'
     + '<UnitTestResult testName="Refunds.RetryTests.Later" outcome="NotExecuted" />'
     + '</Results></TestRun>'
-  expect(parseResults('a.trx', trx)).toEqual([
+  expect(parseResults('a.trx', trx, read)).toEqual([
     { name: 'Refunds.RetryTests.Retries_on_503', outcome: 'passed' },
     { name: 'Refunds.RetryTests.Gives_up(times: 3)', outcome: 'failed' },
     { name: 'Refunds.RetryTests.Later', outcome: 'skipped' },
@@ -47,7 +48,7 @@ test('a JUnit file reads each case under its suite', () => {
     + '<testcase name="gives up &amp; logs" classname="refunds"><failure message="no">trace</failure></testcase>'
     + '<testcase name="later" classname="refunds"><skipped /></testcase>'
     + '</testsuite></testsuites>'
-  expect(parseResults('0.xml', junit)).toEqual([
+  expect(parseResults('0.xml', junit, read)).toEqual([
     { name: 'refunds.retries on a 503', outcome: 'passed' },
     { name: 'refunds.gives up & logs', outcome: 'failed' },
     { name: 'refunds.later', outcome: 'skipped' },
@@ -56,8 +57,8 @@ test('a JUnit file reads each case under its suite', () => {
 
 test('a jest report reads each test by its full name, and a broken file reads as none', () => {
   const report = JSON.stringify({ testResults: [{ assertionResults: [{ fullName: 'refunds retries', status: 'passed' }, { fullName: 'refunds later', status: 'pending' }] }] })
-  expect(parseResults('0.json', report)).toEqual([{ name: 'refunds retries', outcome: 'passed' }, { name: 'refunds later', outcome: 'skipped' }])
-  expect(parseResults('0.json', '{ half')).toEqual([])
+  expect(parseResults('0.json', report, read)).toEqual([{ name: 'refunds retries', outcome: 'passed' }, { name: 'refunds later', outcome: 'skipped' }])
+  expect(parseResults('0.json', '{ half', read)).toEqual([])
 })
 
 test("a rule's test matches by its full name or its last part, and any failing case fails it", () => {

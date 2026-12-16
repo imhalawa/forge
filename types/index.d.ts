@@ -105,14 +105,17 @@ export type Registries = {
   files: Record<string, { path: string; mtimeMs: number; registry: Registry; facts?: Record<string, Record<string, Fact>>; tests?: TestRuns }>
 }
 
-export type Reviewer = { login: string; review: 'approved' | 'changes' | 'pending' }
+export type States = Record<string, Record<string, Record<string, string>>>
+
+export type Reviewer = { login: string; review: string }
 export type Signal = {
-  ci: 'passing' | 'failing' | 'running' | null
-  review: 'APPROVED' | 'CHANGES_REQUESTED' | 'REVIEW_REQUIRED' | null
+  ci: string | null
+  review: string | null
   reviewers: Reviewer[]
   conflicts: boolean
   draft: boolean
-  state: 'OPEN' | 'MERGED' | 'CLOSED'
+  state: string
+  unmapped?: string[]
   additions: number
   deletions: number
   files: number
@@ -128,6 +131,6 @@ export type Tracking = { source?: JiraSource; site?: string; items: Record<strin
 
 declare module 'claude-code' {
   interface PluginState {
-    forge: { lens: LensState; registries: Registries; signals: Record<string, Signal>; folds: Record<string, boolean>; mentions: Mentions; tracking: Tracking }
+    forge: { lens: LensState; registries: Registries; signals: Record<string, Signal>; folds: Record<string, boolean>; mentions: Mentions; tracking: Tracking; states: States }
   }
 }

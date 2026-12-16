@@ -1,7 +1,7 @@
 export type Build = {
   id: string
   number: string
-  state: 'queued' | 'running' | 'finished'
+  state: string
   status?: string
   revision?: string
   url?: string
@@ -25,7 +25,7 @@ export const cellOf = async (builds: Build[], merge: Merge, contains: Contains, 
       : b.state === 'queued' && (b.queuedAt ?? 0) >= merge.at
     if (carries) carrying.push(b)
   }
-  const done = carrying.filter(b => b.state === 'finished' && b.status === 'SUCCESS').at(-1)
+  const done = carrying.filter(b => b.state === 'finished' && b.status === 'passed').at(-1)
   if (done) return { state: 'done', build: tag(done) }
   const newest = carrying[0]
   if (newest?.state === 'running') return { state: 'running', build: tag(newest) }

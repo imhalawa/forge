@@ -39,6 +39,7 @@ const make = (rows: RunRow[], adapters: Adapter[], opts: Parameters<typeof fake>
     store: f.store, adapters, owner: 'me', now: () => NOW * 1000, notify,
     host: { run: async () => ({ exitCode: 0, stdout: '' }), fetch: async () => ({ status: 200, ok: true, text: '' }), token: async () => undefined },
     pipelines: async () => ({}),
+    states: async () => ({}),
   })
   return { ...f, poller }
 }
@@ -54,7 +55,7 @@ test('only the session that holds the lease reads', async () => {
 test('a store that is down is a cycle with nothing read, not a crash', async () => {
   const { a } = adapter('github', { ok: true, facet: {} })
   const down = { ...fake([run()]).store, lease: async () => { throw new Error('down') } }
-  const poller = createPoller({ store: down, adapters: [a], owner: 'me', now: () => NOW * 1000, notify: () => {}, host: {} as never, pipelines: async () => ({}) })
+  const poller = createPoller({ store: down, adapters: [a], owner: 'me', now: () => NOW * 1000, notify: () => {}, host: {} as never, pipelines: async () => ({}), states: async () => ({}) })
   expect(await poller.cycle()).toEqual({ held: false, reads: 0 })
 })
 

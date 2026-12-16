@@ -4,7 +4,7 @@ import { cellOf, deployFacet, type Build, type Merge } from '../../../src/adapte
 
 const MERGE: Merge = { sha: 'm1', at: Date.parse('2026-12-01T10:00:00Z') }
 const MIN = 60_000
-const build = (over: Partial<Build>): Build => ({ id: '1', number: '7', state: 'finished', status: 'SUCCESS', revision: 'm1', url: 'https://tc/7', ...over })
+const build = (over: Partial<Build>): Build => ({ id: '1', number: '7', state: 'finished', status: 'passed', revision: 'm1', url: 'https://tc/7', ...over })
 const after = (...revs: string[]) => async (_sha: string, rev: string) => revs.includes(rev)
 const cell = (builds: Build[], now = MERGE.at + 5 * MIN, contains = after()) => cellOf(builds, MERGE, contains, now)
 
@@ -30,7 +30,7 @@ test('a queued build with no revision that was queued before the merge does not 
 })
 
 test('a failed build that carries the merge is failed, unless a retry runs or an earlier one succeeded', async () => {
-  const failed = build({ status: 'FAILURE', number: '9' })
+  const failed = build({ status: 'failed', number: '9' })
   expect((await cell([failed])).state).toBe('failed')
   expect((await cell([build({ state: 'running', status: undefined, number: '10' }), failed])).state).toBe('running')
   expect((await cell([failed, build({ number: '8' })])).state).toBe('done')
