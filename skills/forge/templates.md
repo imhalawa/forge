@@ -146,6 +146,7 @@ Sent when a done criterion is the user's to check in production.
 | Icon | needs you (amber) |
 | Title | Check in production: done criterion {n} of {total} |
 | Paragraph | the criterion, in full |
+| Section | **Scenario**: the criterion's Gherkin `steps`, GIVEN / WHEN / AND / THEN, one bullet each (left out when the plan has none) |
 | Section | **How to check**: the steps from the plan's `how`, one bullet each, links kept |
 | Section | **Done criteria**: every criterion with its state icon, "checked by forge in {source}" or "yours"; only the one waiting is amber |
 | Question | Does done criterion {n} hold in production? · It holds · It doesn't |
@@ -161,6 +162,7 @@ Sent when forge's own production check of a done criterion fails.
 | Icon | needs you (amber) |
 | Title | Doesn't hold in production: done criterion {n} of {total} |
 | Paragraph | the criterion, in full |
+| Section | **Scenario**: the criterion's Gherkin `steps`, GIVEN / WHEN / AND / THEN, one bullet each (left out when the plan has none) |
 | Section | **What forge found**: the result in plain numbers since the production deploy, with a link to the source ("Open in Datadog"); never the query |
 | Section | **Done criteria**: every criterion with its state icon and who checks it |
 | Question | Done criterion {n} doesn't hold. What next? · Plan a fix · Accept it |
@@ -227,11 +229,11 @@ missing: {
   envs: { obj: { testing: ['done', 'running', 'failed', 'pending'], acceptance: ['done', 'running', 'failed', 'pending'], production: ['done', 'running', 'failed', 'pending'] } },
 },
 'verify-ask': {
-  n: 'num', total: 'num', criterion: 'str', steps: { arr: 'str' },
+  n: 'num', total: 'num', criterion: 'str', steps: { arr: 'str' }, scenario: { arr: 'str', opt: true },
   criteria: { arr: { text: 'str', state: ['passed', 'failed', 'pending'], by: 'str' } },
 },
 'verify-failed': {
-  n: 'num', total: 'num', criterion: 'str', found: 'str', source: 'str', link: 'str?',
+  n: 'num', total: 'num', criterion: 'str', found: 'str', source: 'str', link: 'str?', scenario: { arr: 'str', opt: true },
   criteria: { arr: { text: 'str', state: ['passed', 'failed', 'pending'], by: 'str' } },
 },
 cleanup: {

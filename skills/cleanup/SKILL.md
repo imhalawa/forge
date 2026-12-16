@@ -14,6 +14,6 @@ On "Clean up", for each PR in the state file, in its repo (`git -C <repo>`), nev
 
 Also remove any `<parent-key>-*` worktree or branch the state file does not name, with the same checks, and name each one. Then `git remote prune origin` and `git worktree prune` in every repo. Never run a tracker transition here, on any issue.
 
-Write what is done with `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/registry.py" <state file> merge cleanup`: `{"<sub-task>": {"worktrees": true, "branches": true, "sessions": true, "closed": true}}` per sub-task whose PRs are all cleaned, and `{"pruned": true}`. Reply with what was removed and what was kept, one line each.
+Write what is done with `bun "${CLAUDE_PLUGIN_ROOT}/src/scripts/registry.ts" <state file> merge cleanup`: `{"<sub-task>": {"worktrees": true, "branches": true, "sessions": true, "closed": true}}` per sub-task whose PRs are all cleaned, and `{"pruned": true}`. Reply with what was removed and what was kept, one line each.
 
 On "Keep them", change nothing and stop.

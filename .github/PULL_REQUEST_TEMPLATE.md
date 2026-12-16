@@ -9,7 +9,7 @@
 ## Checks
 
 - [ ] A test covers the change.
-- [ ] `python3 -B -m unittest discover -s tests` passes.
+- [ ] `bun test test/scripts test/server` passes.
 - [ ] `claude plugin test .` passes.
 - [ ] `claude plugin validate .` passes.
 - [ ] A changed skill keeps its evals passing (`claude plugin eval .`).

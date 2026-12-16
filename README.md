@@ -28,7 +28,7 @@ A missing piece found later goes back to Plan: forge works out the gap, fits it 
 
 - Claude Code with mods (the desktop app shows the pane and the cards).
 - `git`, and [`gh`](https://cli.github.com) signed in with `gh auth login`.
-- Python 3, for the state scripts. They use only the standard library.
+- [Bun](https://bun.sh), for the hooks and the store server. `bun` must be on the PATH of the app that starts Claude Code: a Dock-launched desktop app may not see `~/.bun/bin`.
 - A tracker connected to Claude Code, for tickets and sub-tasks. Jira is the one forge is used with.
 - For Deploy, the TeamCity tools in Claude Code. For Verify by forge, the Datadog tools. Without them, forge asks you instead.
 - VS Code, where you review and stage each change.
@@ -58,18 +58,17 @@ State lives in `~/.forge/<ticket>.json`, one file per ticket.
 | Part | Where |
 |---|---|
 | The skills: `forge`, the only one you call, and `plan`, `implement`, `ship`, `deploy`, `verify`, `cleanup` | `skills/` |
-| The card templates | `skills/forge/templates.md`, drawn by `hooks/views/templates.tsx` |
-| The pane and the cards | `hooks/register.tsx`, `hooks/views/` |
-| The UI kit, shared with the author's other mods | `hooks/kit/` |
-| The state file | `scripts/registry.py` |
-| The design | [docs/design.md](docs/design.md) |
+| The card templates | `skills/forge/templates.md`, drawn by `src/views/templates.tsx` |
+| The pane and the cards | `src/register.tsx`, `src/views/` |
+| The UI kit, shared with the author's other mods | `src/kit/` |
+| The state file | `src/scripts/registry.ts` |
 
 `cq-dotnet` and `capture-rule` are the C# code rules forge follows when it writes C#, and a skill that adds a rule you state to them.
 
 ## Checks
 
 ```bash
-python3 -B -m unittest discover -s tests
+bun test test/scripts test/server
 claude plugin test .
 claude plugin validate .
 claude plugin eval . --runs 1

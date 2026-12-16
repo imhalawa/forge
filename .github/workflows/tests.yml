@@ -15,10 +15,8 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.x'
-      - run: python -B -m unittest discover -s tests
+      - uses: oven-sh/setup-bun@v2
+      - run: bun test test/scripts test/server
 
   plugin:
     name: Plugin
