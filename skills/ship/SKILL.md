@@ -5,7 +5,7 @@ argument-hint: review <lane id> | follow <lane id> | merge <lane id> | merged <l
 user-invocable: false
 ---
 
-Ship takes a built change to a merged pull request. Follow `forge:forge`'s rules for everything the user sees. The scripts run as `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/<name>"` (in a brief, as absolute paths). Change a PR in work only with `registry.py <state file> patch <lane id>`, the changed fields as JSON on stdin through a quoted heredoc.
+Ship takes a built change to a merged pull request. Follow `forge:forge`'s rules for everything the user sees. The scripts run as `bun "${CLAUDE_PLUGIN_ROOT}/src/scripts/<name>.ts"` (in a brief, as absolute paths). Change a PR in work only with `registry.ts <state file> patch <lane id>`, the changed fields as JSON on stdin through a quoted heredoc.
 
 Never push to `upstream`. Never reply to, comment on or resolve a review thread. Never bypass a merge rule (`--admin`, a skipped check). No AI attribution in a commit, title or body.
 
@@ -22,7 +22,7 @@ The same holds when the user answers "Open PR", says they staged, or a commit fi
 1. Commit exactly what is staged, never `-a`: `git -C <worktree> commit -m "<parent-key> <what the change does, in the repo's commit style>"`.
 2. Fetch, then rebase with `--autostash`: `git -C <worktree> rebase --onto <target> <baseSha>` when a base PR's branch was rewritten (`git merge-base --is-ancestor <baseSha> <target>` exits 1), else `git -C <worktree> rebase <target>`. Set `baseSha` to `git rev-parse <target>`. A conflict: `rebase --abort`, and a finding (the files; choices "I'll resolve it" and "Leave it").
 3. Build and run the full suite. Red: patch `state: building` and send the failing tests to the PR's session to fix (`implement restart <lane>` with them as the answer).
-4. Check every subject starts with the parent key and no body credits an AI (`keys.py check <parent-key>` on `git log <baseSha>..HEAD --format=%s`); reword any that fail without an editor.
+4. Check every subject starts with the parent key and no body credits an AI (`keys.ts check <parent-key>` on `git log <baseSha>..HEAD --format=%s`); reword any that fail without an editor.
 5. Push to `origin` (`--force-with-lease` only over a rewrite). Open the PR with its title `<parent-key> <name in the repo's PR style>` and a body from the repo's PR template: what changed and why, the parent ticket and sub-task, and each criterion with its test. By shape:
    - same repo: `gh pr create --base <default or base branch> --head <branch>`;
    - fork, not built on another: `gh pr create --repo <upstream> --base <default> --head <fork-owner>:<branch>`;
@@ -47,7 +47,7 @@ Its brief carries the PR number, repo, worktree, branch, base, `baseSha`, state 
 
 Read the review state first (forge's **Review state** rule), and use it in the card: who approved which commit, who is still needed. Check the plan row: a `hold` means stop, and say in one line that it is held and why. A `mergeAfter` means stop until `deploy.<the other PR's sub-task>.<deployedTo>` is `done`; say in one line what it waits on. Then check the rules again from the PR and the branch protection. Any not met: say which and what is missing, and stop. All met: send the `merge` card (`${CLAUDE_PLUGIN_ROOT}/skills/forge/templates.md`): each rule met with its numbers, and what merging does next. Ask "Merge the <name>?" with "Merge" and "Later". On "Merge":
 1. Merge with the method the repo allows and its history shows (squash, merge commit or rebase), without `--delete-branch`. If the repo deletes branches on merge, first point each PR built on this one at this one's base (`gh pr edit --base`).
-2. Patch `state: merged`. For each PR built on it (`registry.py restack <lane id>`): rebase its own commits onto the new base (`git rebase --onto <remote>/<newBase> <baseSha>`), push with `--force-with-lease`, point its PR at the new base (a fork draft: drop its "Depends on" line and mark it ready), patch `base`, `baseRef`, `baseSha`, `dependsOn` and `state: ci`, and tell its session. A dirty worktree or a conflict: point its PR at the new base anyway, then a finding.
+2. Patch `state: merged`. For each PR built on it (`registry.ts restack <lane id>`): rebase its own commits onto the new base (`git rebase --onto <remote>/<newBase> <baseSha>`), push with `--force-with-lease`, point its PR at the new base (a fork draft: drop its "Depends on" line and mark it ready), patch `base`, `baseRef`, `baseSha`, `dependsOn` and `state: ci`, and tell its session. A dirty worktree or a conflict: point its PR at the new base anyway, then a finding.
 3. Move the sub-task to the done status (forge's **Done status** rule) once all its PRs are merged, and run `deploy <parent key>`: it reads where the sub-task is; the mod follows the pipelines on its own. Send the `merged` card (`${CLAUDE_PLUGIN_ROOT}/skills/forge/templates.md`): each step done, or the conflict with its files and the question.
 
 ## Merged outside forge (`merged <lane id>`)

@@ -1,0 +1,29 @@
+import type { ColorRole } from '../../tokens'
+
+export type TreeRowProps = {
+  id: string
+  name: string
+  /** A work-item key before the name, drawn dim as a link. */
+  ref?: { text: string; href: string; /** Terminal only: a button that calls this with `href`, since a terminal Link prints the URL after its text. Absent, the terminal draws a Link. */ onOpen?: (href: string) => unknown }
+  /** A dim count after the name, such as the number of children. */
+  count?: string
+  /** Small count chips after the name: an icon and a figure each, such as 3 passed, 1 failed. */
+  counts?: { icon: string; role: ColorRole; text: string; alt?: string; glyph?: string }[]
+  /** Nesting level: 0, 1, 2. */
+  depth: number
+  /** Per ancestor level, outermost first: whether that ancestor was its parent's last child, so its line stops there. */
+  last?: boolean[]
+  selected: boolean
+  /** Left out for a static row: the name is plain text and takes no press. */
+  onSelect?: () => unknown
+  /** Parents only; leaves keep the column empty so their icon sits under the parent's icon. */
+  chevron?: { open: boolean; onToggle: () => unknown }
+  /** Status icon before the name. */
+  leading?: any
+  /** A second line under the name: why it failed. */
+  detail?: any
+  /** A time or count, right-aligned in a fixed column; left out when narrow. */
+  meta?: string
+  /** An action shown on hover, or always when pinned. */
+  reveal?: { pinned: boolean; children: any }
+}

@@ -5,7 +5,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/detect_rule.py\"",
+            "command": "bun \"${CLAUDE_PLUGIN_ROOT}/src/scripts/detect-rule.ts\"",
             "timeout": 10
           }
         ]
@@ -17,7 +17,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/route.py\"",
+            "command": "bun \"${CLAUDE_PLUGIN_ROOT}/src/scripts/route.ts\"",
             "timeout": 10
           }
         ]
@@ -28,7 +28,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/resume.py\"",
+            "command": "bun \"${CLAUDE_PLUGIN_ROOT}/src/scripts/resume.ts\"",
             "timeout": 10
           }
         ]
@@ -36,6 +36,6 @@
     ]
   },
   "modules": [
-    "./register.tsx"
+    "../src/register.tsx"
   ]
 }

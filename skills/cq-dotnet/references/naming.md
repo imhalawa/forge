@@ -1,6 +1,7 @@
 # Naming
 
 - Name every identifier for the domain concept it holds or does, never for its type, position, or step in the flow.
+- A domain concept keeps the name its type and the codebase already give it: `invoiceLine` for an `InvoiceLine`. Never a coined term like `callerLine` or `serviceFlags`.
 - Full descriptive names, never abbreviations or single letters. Match the naming of sibling members.
 - Plain everyday words: `IsEligibleAsync`, `CheckAsync`, `GetRatesAsync`. Never a heavy word like `Judge`, `Adjudicate` or `Ascertain`.
 - A command type whose `Execute` takes an input and changes state is an agent noun: `InvoiceSender`, `IInvoiceSender`. Never a verb phrase.

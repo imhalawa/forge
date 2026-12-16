@@ -2,7 +2,7 @@
 
 Please report security problems privately, not in a public issue.
 
-Send it through the [contact page](https://traceintime.com/contact/) with:
+Send it through the [contact page](https://mohamedhalawa.com/contact/) with:
 
 - What the problem is and what it could expose.
 - How to reproduce it.

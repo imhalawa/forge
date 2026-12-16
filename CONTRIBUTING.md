@@ -12,20 +12,19 @@ Thanks for helping. forge is young, so bug reports are as welcome as code.
 ## Change the code
 
 1. Fork the repository and create a branch from `main`.
-2. Read [the design](docs/design.md) for how the parts fit.
-3. Write a failing test first, then the change that makes it pass.
-4. Run every check:
+2. Write a failing test first, then the change that makes it pass.
+3. Run every check:
    ```bash
-   python3 -B -m unittest discover -s tests
+   bun test test/scripts test/server
    claude plugin test .
    claude plugin validate .
    ```
-5. Open a pull request against `main` and fill in the template.
+4. Open a pull request against `main` and fill in the template.
 
 ## Keep it small
 
 - One change per pull request.
-- No new dependencies unless there is no other way. The scripts use only the Python standard library.
+- No new dependencies unless there is no other way. Everything is TypeScript on Bun.
 - Example data stays made up: `acme/*` repositories, `PROJ-123` tickets and plain first names.
 
 ## Conduct

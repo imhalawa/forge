@@ -1,0 +1,68 @@
+import { Action } from './components/action'
+import { Avatar } from './components/avatar'
+import { Card } from './components/card'
+import { Chips } from './components/chips'
+import { Divider } from './components/divider'
+import { Dropdown } from './components/dropdown'
+import { IconButton } from './components/icon-button'
+import { Meter } from './components/meter'
+import { Notice } from './components/notice'
+import { ScrollArea } from './components/scroll-area'
+import { SearchField } from './components/search-field'
+import { StatusBar } from './components/status-bar'
+import { Switcher } from './components/switcher'
+import { Tag } from './components/tag'
+import { TreeRow } from './components/tree-row'
+import { Vendor } from './components/vendor'
+import { Cell } from './primitives/cell'
+import { Hoverable } from './primitives/hoverable'
+import { Icon } from './primitives/icon'
+import { Pressable } from './primitives/pressable'
+import { Shape } from './primitives/shape'
+import { surfaceOf, type Options, type Surface } from './surface'
+
+
+export { scopeOf } from './hover-scope'
+export { ICONS, ICON_META, RUN_STATES, type IconName } from './icons'
+export { PALETTE, TOKENS, type ColorRole, type Tokens, type TokenOverrides, type Tone } from './tokens'
+export type { Options, Surface } from './surface'
+export type { Breakpoint, Density, Emphasis } from './tokens'
+export type { ActionProps } from './components/action'
+export type { AvatarProps, AvatarReview } from './components/avatar'
+export type { CardAction, CardProps } from './components/card'
+export type { Chip, ChipsProps } from './components/chips'
+export type { DividerProps } from './components/divider'
+export type { DropdownOption, DropdownProps } from './components/dropdown'
+export type { IconButtonProps } from './components/icon-button'
+export type { MeterKind, MeterProps, Segment } from './components/meter'
+export type { NoticeProps } from './components/notice'
+export type { ScrollAreaProps } from './components/scroll-area'
+export type { SearchFieldProps } from './components/search-field'
+export type { StatusBarProps, StatusItem } from './components/status-bar'
+export type { SwitcherOption, SwitcherProps } from './components/switcher'
+export type { TagProps } from './components/tag'
+export type { TreeRowProps } from './components/tree-row'
+export type { VendorProps } from './components/vendor'
+export type { VendorId } from './vendors'
+export type { CellProps } from './primitives/cell'
+export type { HoverableProps } from './primitives/hoverable'
+export type { IconProps } from './primitives/icon'
+export type { PressableProps } from './primitives/pressable'
+export type { ShapeProps } from './primitives/shape'
+
+const PARTS = {
+  Icon, Shape, Pressable, Hoverable, Cell,
+  Tag, Notice, Divider, Card, Meter, StatusBar, ScrollArea,
+  Action, Avatar, IconButton, Chips, Switcher, Dropdown, SearchField, TreeRow, Vendor,
+}
+
+type Bound = { [N in keyof typeof PARTS]: (p: Parameters<(typeof PARTS)[N]>[1]) => ReturnType<(typeof PARTS)[N]> }
+
+export type Kit = Surface & Bound
+
+/** One kit per surface: host elements, capabilities, tokens, and every part bound to the surface, usable as a JSX tag. */
+export function makeKit(ui: any, surface: string, options: Options = {}): Kit {
+  const k = surfaceOf(ui, surface, options)
+  const bound = Object.fromEntries(Object.entries(PARTS).map(([name, part]) => [name, (p: any) => (part as any)(k, p)])) as Bound
+  return { ...k, ...bound }
+}

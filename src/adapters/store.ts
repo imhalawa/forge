@@ -1,0 +1,68 @@
+import type { Registry, TestRuns } from '../../types'
+import type { TestResult } from './tests/runner'
+import type { Fact } from './adapter'
+
+type Raw = { content: { type: string; text?: string }[]; isError?: boolean }
+export type Mcp = {
+  call: (server: string, tool: string, args?: Record<string, unknown>) => Promise<Raw>
+}
+
+const SERVERS = ['plugin:forge:forge', 'forge']
+let known: string | undefined
+
+export const callStore = async (mcp: Mcp, tool: string, args?: Record<string, unknown>): Promise<unknown> => {
+  let failure: unknown
+  for (const server of new Set(known ? [known, ...SERVERS] : SERVERS)) {
+    let raw: Raw
+    try {
+      raw = await mcp.call(server, tool, args)
+    } catch (error) {
+      failure = error
+      continue
+    }
+    const text = raw.content.find(c => c.type === 'text')?.text
+    if (raw.isError) { known = server; throw new Error(text ?? `${tool} failed`) }
+    if (text === undefined) { known = server; return null }
+    try {
+      const value = JSON.parse(text)
+      known = server
+      return value
+    } catch {
+      failure = new Error(`${server} answered: ${text.slice(0, 200)}`)
+    }
+  }
+  throw failure instanceof Error ? failure : new Error('the forge store is not running')
+}
+
+export type Call = (tool: string, args?: Record<string, unknown>) => Promise<unknown>
+
+export type RunRow = {
+  key: string
+  mtimeMs: number
+  registry: Registry
+  facts: Record<string, Record<string, Fact>>
+  tests?: TestRuns
+  live: string[]
+  refreshAt: number | null
+}
+export type StoreEvent = { id: number; run: string; kind: string; text: string }
+export type Lease = { held: boolean; owner: string; until: number }
+
+export type Store = ReturnType<typeof storeOver>
+
+export const storeOver = (call: Call) => ({
+  runs: async (): Promise<RunRow[]> => {
+    const stamps = await call('run_stamps') as { key: string; mtimeMs: number }[]
+    return Promise.all(stamps.map(async ({ key, mtimeMs }) => ({ key, mtimeMs, ...(await call('status', { key }) as Omit<RunRow, 'key' | 'mtimeMs'>) })))
+  },
+  factsPut: (url: string, adapter: string, facet: unknown, why?: string, link?: string) =>
+    call('facts_put', facet === null || facet === undefined
+      ? { pr_url: url, adapter, ok: false, ...(why ? { why } : {}), ...(link ? { link } : {}) }
+      : { pr_url: url, adapter, facet, ok: true }),
+  events: () => call('events') as Promise<StoreEvent[]>,
+  eventsSeen: (ids: number[]) => call('events_seen', { ids }),
+  lease: (name: string, owner: string, ttl: number) => call('lease', { name, owner, ttl }) as Promise<Lease>,
+  refresh: (key: string) => call('refresh', { key }),
+  testsPut: (key: string, pr: string, results: TestResult[], agent?: string) =>
+    call('tests_put', { key, pr, results, ...(agent ? { agent } : {}) }),
+})

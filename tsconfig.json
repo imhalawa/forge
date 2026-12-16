@@ -1,3 +1,5 @@
 {
-  "extends": "./.claude-plugin/types/tsconfig.json"
+  "extends": "./.claude-plugin/types/tsconfig.json",
+  "include": [".claude-plugin/types", "src", "test", "types"],
+  "exclude": ["src/scripts", "src/server", "test/scripts", "test/server"]
 }
