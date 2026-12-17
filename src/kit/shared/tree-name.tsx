@@ -21,10 +21,10 @@ export function nameTail(k: Surface, p: TreeRowProps, px?: { gap: number; chip: 
   ]
 }
 
-export const keyText = (k: Surface, p: TreeRowProps, key = `ref-text:${p.id}`) => {
+export const keyText = (k: Surface, p: TreeRowProps) => {
   const role = p.ref!.role
   const strong = p.refEmphasis === 'strong'
-  return <k.Text key={key} underline={!!p.ref!.onOpen} color={k.tokens.color[strong ? 'text' : role ?? 'muted']} {...(strong ? (k.can.draw ? { weight: 'semibold' } : { bold: true }) : role && { bold: true })}>{p.ref!.text}</k.Text>
+  return <k.Text key={`ref-text:${p.id}`} color={k.tokens.color[strong ? 'text' : role ?? 'muted']} {...(strong ? (k.can.draw ? { weight: 'semibold' } : { bold: true }) : role && { bold: true })}>{p.ref!.text}</k.Text>
 }
 
 export function refInline(k: Surface, p: TreeRowProps) {
@@ -36,8 +36,8 @@ export function refButton(k: Surface, p: TreeRowProps) {
   const { href, onOpen } = p.ref
   // The host Button takes only Text children, so a role colours a Text inside it.
   return p.ref.role
-    ? <k.Button key={`ref:${p.id}`} plain label={p.ref.text} onPress={() => onOpen(href)}><k.Text underline color={k.tokens.color[p.ref.role]}>{p.ref.text}</k.Text></k.Button>
-    : <k.Button key={`ref:${p.id}`} plain dimColor label={p.ref.text} onPress={() => onOpen(href)}><k.Text underline>{p.ref.text}</k.Text></k.Button>
+    ? <k.Button key={`ref:${p.id}`} plain label={p.ref.text} onPress={() => onOpen(href)}><k.Text color={k.tokens.color[p.ref.role]}>{p.ref.text}</k.Text></k.Button>
+    : <k.Button key={`ref:${p.id}`} plain dimColor label={p.ref.text} onPress={() => onOpen(href)} />
 }
 
 export function refColumn(k: Surface, p: TreeRowProps, node: any) {

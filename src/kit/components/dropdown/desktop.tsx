@@ -5,9 +5,6 @@ import type { DropdownOption, DropdownProps } from './types'
 import { scopeOf } from '../../hover-scope'
 import { controlRow, edge, FILL } from '../../shared/control'
 import { press } from '../../shared/press'
-import { spacer } from '../../shared/spacer'
-
-const OPTION = 20
 
 export function desktop(k: Surface, p: DropdownProps) {
   const { color, size, space } = k.tokens
@@ -38,19 +35,18 @@ export function desktop(k: Surface, p: DropdownProps) {
   const menu = (
     <k.Box key={`menu:${p.id}`} position="absolute" top={p.at?.top ?? 2} {...place} flexDirection="column" padding={space.gap}
       borderStyle="round" borderColor={color.borderStrong} backgroundColor={color.surface}>
-      {p.options.flatMap((o, i) => {
+      {p.options.map(o => {
         const picked = o.value === p.value
-        return [
-          i > 0 && spacer(k, `option-gap:${p.id}:${o.value}`, 1, size.gap),
+        return (
           <k.Box key={`option:${p.id}:${o.value}`}>
             {press(k, `pick:${p.id}:${o.value}`, { label: o.label, pressed: picked, group: `menu:${p.id}`, onDismiss: p.onToggle, onPress: () => p.onPick(o.value) },
               controlRow(k, `option:${p.id}:${o.value}`, [
                 glyph(`option:${p.id}:${o.value}`, o),
                 <k.Box key={`label:${p.id}:${o.value}`} flexGrow={1} minWidth={0}><k.Text color={picked ? color.accent : color.text} weight={picked ? 'semibold' : undefined} wrap="truncate-end">{o.label}</k.Text></k.Box>,
                 o.meta && Tag(k, { id: `meta:${p.id}:${o.value}`, text: o.meta, tone: 'muted', emphasis: 'count' }),
-              ], { content: OPTION }), { flexGrow: 1 })}
-          </k.Box>,
-        ]
+              ]), { flexGrow: 1 })}
+          </k.Box>
+        )
       })}
     </k.Box>
   )
