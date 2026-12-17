@@ -15,9 +15,10 @@ export function nameTail(k: Surface, p: TreeRowProps) {
   ]
 }
 
-const keyText = (k: Surface, p: TreeRowProps) => {
+export const keyText = (k: Surface, p: TreeRowProps) => {
   const role = p.ref!.role
-  return <k.Text key={`ref-text:${p.id}`} color={k.tokens.color[role ?? 'muted']} {...(role && { bold: true })}>{p.ref!.text}</k.Text>
+  const strong = p.refEmphasis === 'strong'
+  return <k.Text key={`ref-text:${p.id}`} color={k.tokens.color[strong ? 'text' : role ?? 'muted']} {...(strong ? (k.can.draw ? { weight: 'semibold' } : { bold: true }) : role && { bold: true })}>{p.ref!.text}</k.Text>
 }
 
 export function refInline(k: Surface, p: TreeRowProps) {
@@ -31,4 +32,9 @@ export function refButton(k: Surface, p: TreeRowProps) {
   return p.ref.role
     ? <k.Button key={`ref:${p.id}`} plain label={p.ref.text} onPress={() => onOpen(href)}><k.Text color={k.tokens.color[p.ref.role]}>{p.ref.text}</k.Text></k.Button>
     : <k.Button key={`ref:${p.id}`} plain dimColor label={p.ref.text} onPress={() => onOpen(href)} />
+}
+
+export function refColumn(k: Surface, p: TreeRowProps, node: any) {
+  if (!node || !p.refWidth) return node
+  return <k.Box key={`ref-column:${p.id}`} width={p.refWidth} flexShrink={0} flexDirection="row" justifyContent="flex-end">{node}</k.Box>
 }
