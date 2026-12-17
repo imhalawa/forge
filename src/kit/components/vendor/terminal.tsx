@@ -2,7 +2,6 @@ import type { Surface } from '../../surface'
 import { toneOf } from '../../vendors'
 import type { VendorProps } from './types'
 
-/** `ACME-123 title [state]`: the code in the accent, the state in its tone. */
 export function terminal(k: Surface, p: VendorProps) {
   const { color, space, tone } = k.tokens
   return (

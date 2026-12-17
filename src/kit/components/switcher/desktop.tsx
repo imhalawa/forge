@@ -1,8 +1,8 @@
 import type { Surface } from '../../surface'
 import type { SwitcherProps } from './types'
-import { lined } from '../../shared/lined'
+import { controlRow, edge } from '../../shared/control'
+import { press } from '../../shared/press'
 
-/** No track: options `space.insetX` apart; the chosen one takes one `accent` outline, accent text, the others are muted. No fill. The options wrap on a narrow site. */
 export function desktop(k: Surface, p: SwitcherProps) {
   const { color, space } = k.tokens
   return (
@@ -12,9 +12,9 @@ export function desktop(k: Surface, p: SwitcherProps) {
         const chosen = o.value === p.value
         return (
           <k.Box key={`option:${p.id}:${o.value}`} flexShrink={0} {...(chosen ? { borderStyle: 'round' as const, borderColor: color.accent } : {})}>
-            <k.Button key={`${p.id}:${o.value}`} plain fill label={o.label} pressed={chosen} onPress={() => p.onChange(o.value)}>
-              {lined(k, `${p.id}:${o.value}`, <k.Box paddingX={space.inset}><k.Text color={chosen ? color.accent : color.muted}>{o.label}</k.Text></k.Box>)}
-            </k.Button>
+            {(chosen ? (x: any) => x : (x: any) => edge(k, `${p.id}:${o.value}`, x))(
+              press(k, `${p.id}:${o.value}`, { label: o.label, pressed: chosen, onPress: () => p.onChange(o.value) },
+                controlRow(k, `${p.id}:${o.value}`, [<k.Text key={`text:${p.id}:${o.value}`} color={chosen ? color.accent : color.muted}>{o.label}</k.Text>])))}
           </k.Box>
         )
       })}

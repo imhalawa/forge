@@ -2,7 +2,6 @@ import { TONE_ICON } from '../../shared/card'
 import type { Surface } from '../../surface'
 import type { NoticeProps } from './types'
 
-/** The tone glyph in its colour, a bold title and the text at full strength. */
 export function terminal(k: Surface, p: NoticeProps) {
   const { color, space, type, tone } = k.tokens
   const t = p.tone ?? 'info'

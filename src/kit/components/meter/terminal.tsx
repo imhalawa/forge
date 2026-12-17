@@ -2,7 +2,6 @@ import type { Surface } from '../../surface'
 import { alloc, done, figures, hasBar, label, parts } from '../../shared/meter'
 import type { MeterProps } from './types'
 
-/** One line: label, a `█░` bar of `size.bar.cells` (wide only; a split is one toned run per segment), then the figures. Finished is a `●` in place of both. */
 export function terminal(k: Surface, p: MeterProps) {
   const { color, size, space } = k.tokens
   const all = parts(k, p)

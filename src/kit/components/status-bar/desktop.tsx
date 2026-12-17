@@ -1,7 +1,6 @@
 import type { Surface } from '../../surface'
 import type { StatusBarProps } from './types'
 
-/** Items, then the note at the far end, in a `border` outline (no fill), 30px high so a 24px toggle has 2px of air. The note truncates from medium down and is left out on a narrow site. */
 export function desktop(k: Surface, p: StatusBarProps) {
   const { color, space } = k.tokens
   return (

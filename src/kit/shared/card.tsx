@@ -10,7 +10,6 @@ export const TONE_ICON: Record<Tone, { name: string; glyph: string }> = {
   info: { name: 'info', glyph: 'i' }, muted: { name: 'exclude', glyph: '–' },
 }
 
-/** The status row: the title (a noun: what is measured), a rule, the counts (an icon and a number each), then the actions at the far end. A narrow site puts the actions on their own row. */
 export function header(k: Surface, p: CardProps, title: any) {
   const { space } = k.tokens
   const narrow = k.breakpoint === 'narrow'
@@ -27,7 +26,6 @@ export function header(k: Surface, p: CardProps, title: any) {
 
 const TONE_NAME: Record<Tone, string> = { danger: 'Failed', warning: 'Warning', success: 'Passed', info: 'Info', muted: 'Skipped' }
 
-/** An icon in its tone and a number. */
 export function counted(k: Surface, p: { id: string }, c: { tone: Tone; count: number }) {
   const { color, space, tone } = k.tokens
   const ink = tone[c.tone].text
@@ -40,7 +38,6 @@ export function counted(k: Surface, p: { id: string }, c: { tone: Tone; count: n
   )
 }
 
-/** Problems-panel rows, aligned in columns: tone icon, the message on one truncated line, then the rule id and where it is, dim, a rule between them. A narrow site moves the id and place under the message. */
 export function issues(k: Surface, p: CardProps) {
   const { color, space, type, tone } = k.tokens
   const t = p.tone ?? 'danger'
@@ -74,7 +71,6 @@ export function issues(k: Surface, p: CardProps) {
   })
 }
 
-/** Actions in a row; the first (or the one marked) is primary. */
 function actions(k: Surface, p: CardProps) {
   const { space } = k.tokens
   const list = p.actions ?? []

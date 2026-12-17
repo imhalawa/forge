@@ -6,7 +6,6 @@ const SIZE = 18
 const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
 const WORDS = { approved: 'approved', changes: 'requested changes', pending: 'review pending' }
 
-/** An 18px outline circle with the login's first letter in the text color. A review adds a solid badge at the lower right, white check or cross on the tone, so the state also differs by shape. */
 export function desktop(k: Surface, p: AvatarProps) {
   const { ink } = k.tokens
   const letter = (p.login.trim()[0] ?? '?').toUpperCase().replace(/[&<>"]/g, '?')

@@ -23,13 +23,13 @@ import { Hoverable } from './primitives/hoverable'
 import { Icon } from './primitives/icon'
 import { Pressable } from './primitives/pressable'
 import { Shape } from './primitives/shape'
-import { surfaceOf, type Options, type Surface } from './surface'
+import { surfaceOf, type Options, type Surface, type SurfaceName } from './surface'
 
 
 export { scopeOf } from './hover-scope'
 export { ICONS, ICON_META, RUN_STATES, type IconName } from './icons'
 export { PALETTE, TOKENS, type ColorRole, type Tokens, type TokenOverrides, type Tone } from './tokens'
-export type { Options, Surface } from './surface'
+export type { Options, Surface, SurfaceName } from './surface'
 export type { Breakpoint, Density, Emphasis } from './tokens'
 export type { ActionProps } from './components/action'
 export type { AvatarProps, AvatarReview } from './components/avatar'
@@ -69,8 +69,7 @@ type Bound = { [N in keyof typeof PARTS]: (p: Parameters<(typeof PARTS)[N]>[1]) 
 
 export type Kit = Surface & Bound
 
-/** One kit per surface: host elements, capabilities, tokens, and every part bound to the surface, usable as a JSX tag. */
-export function makeKit(ui: any, surface: string, options: Options = {}): Kit {
+export function makeKit(ui: any, surface: SurfaceName, options: Options = {}): Kit {
   const k = surfaceOf(ui, surface, options)
   const bound = Object.fromEntries(Object.entries(PARTS).map(([name, part]) => [name, (p: any) => (part as any)(k, p)])) as Bound
   return { ...k, ...bound }

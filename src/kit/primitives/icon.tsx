@@ -2,10 +2,8 @@ import { ICON_META, icon, type IconName } from '../icons'
 import type { Surface } from '../surface'
 import type { ColorRole } from '../tokens'
 
-/** `alt`, `role` and `glyph` default to the icon's `ICON_META` entry when it has one. */
 export type IconProps = { id: string; name: string; alt?: string; role?: ColorRole; glyph?: string }
 
-/** An SVG icon where the surface draws, a colored glyph (or nothing) where it doesn't. */
 export function Icon(k: Surface, p: IconProps) {
   const meta = ICON_META[p.name as IconName]
   const role = p.role ?? meta?.role ?? 'muted'

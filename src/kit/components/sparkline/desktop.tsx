@@ -4,7 +4,6 @@ import type { SparklineProps } from './types'
 
 const PAD = 3
 
-/** A 1.5px line over the values, runs split at gaps, a ring on the last value, the threshold dashed. Strokes only, no area fill. */
 export function desktop(k: Surface, p: SparklineProps) {
   const { ink } = k.tokens
   const W = p.width ?? 80

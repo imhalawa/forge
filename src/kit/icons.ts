@@ -1,6 +1,6 @@
 import type { ColorRole } from './tokens'
 
-/** Outline icons, 16px. `hammer` to `delivered` are drawn from Tabler Icons (MIT, see LICENSE-tabler); the rest are Veneer's own. */
+/** `hammer` to `delivered` are from Tabler Icons (MIT, see LICENSE-tabler). */
 export const ICONS = {
   "bell": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 11V7.5a4 4 0 0 1 8 0V11l1 1.5H3z\"/><path d=\"M6.5 14h3\"/></svg>",
   "bell-off": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 11V7.5c0-.8.2-1.500.6-2.100M6.200 3.500A4 4 0 0 1 12 7.500V11l1 1.500H5\"/><path d=\"M6.500 14h3\"/><path d=\"M2.500 2.500l11 11\"/></svg>",
@@ -95,7 +95,6 @@ export const icon = (source: string, hex: string) => source.replaceAll('currentC
 
 export type IconName = keyof typeof ICONS
 
-/** What a surface that cannot draw shows for an icon, and how to name and color it: a glyph, the alt text a screen reader says, and a default color role. An icon not listed here has none: pass its own. */
 export const ICON_META: Partial<Record<IconName, { glyph: string; alt: string; role: ColorRole }>> = {
   story: { glyph: "▮", alt: "Story", role: 'success' },
   bug: { glyph: "✱", alt: "Bug", role: 'danger' },
@@ -155,7 +154,6 @@ export const ICON_META: Partial<Record<IconName, { glyph: string; alt: string; r
   dot: { glyph: '●', alt: 'Checks', role: 'muted' },
 }
 
-/** A run's state, in forge's lane states: the icon, its terminal glyph, its words and its color role. */
 export const RUN_STATES = {
   pending: { icon: 'pending', glyph: '○', alt: 'Not started', role: 'muted' },
   building: { icon: 'hammer', glyph: '◐', alt: 'Building', role: 'muted' },

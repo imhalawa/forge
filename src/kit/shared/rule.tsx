@@ -1,8 +1,8 @@
 import type { Surface } from '../surface'
 
-const LONG = 4000 // px: longer than any pane; the Box clips it
+const LONG = 4000
 
-/** A 1px line across the whole width of its parent: a full-width column Box that clips a long drawing and is as high as that drawing (a Box height is in cells, not px). */
+// A Box height is in cells, not px, so the Svg sizes the Box.
 export function rule(k: Surface, id: string, color: string) {
   const { rule: thickness } = k.tokens.size
   return (

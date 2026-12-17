@@ -2,7 +2,6 @@ import { ICON_META, type IconName } from '../../icons'
 import type { Surface } from '../../surface'
 import type { SectionProps } from './types'
 
-/** The same outline in cells: the icon's glyph and the title, the trailing slot at the end, then the children. */
 export function terminal(k: Surface, p: SectionProps) {
   const { color, space, type } = k.tokens
   const glyph = p.icon ? ICON_META[p.icon as IconName]?.glyph : undefined

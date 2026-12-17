@@ -2,7 +2,6 @@ import type { Surface } from '../../surface'
 import { IconButton } from '../icon-button'
 import type { SearchFieldProps } from './types'
 
-/** The input is the only box. A clear button sits in a reserved slot, so the input never resizes. */
 export function desktop(k: Surface, p: SearchFieldProps) {
   const { space } = k.tokens
   return (

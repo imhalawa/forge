@@ -1,7 +1,6 @@
 import type { Surface } from '../../surface'
 import type { StatusBarProps } from './types'
 
-/** Items, then the note at the far end; on a narrow site the note is left out. */
 export function terminal(k: Surface, p: StatusBarProps) {
   const { space } = k.tokens
   return (

@@ -4,7 +4,6 @@ import { toneOf, VENDORS } from '../../vendors'
 import { Tag } from '../tag'
 import type { VendorProps } from './types'
 
-/** The vendor's icon, its code as the link (never broken across lines), the state as a tone tag, and the title (it wraps) last, so the tag sits in the same place on every row. */
 export function desktop(k: Surface, p: VendorProps) {
   const { color, space, type } = k.tokens
   return (

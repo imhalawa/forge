@@ -4,21 +4,16 @@ export const PALETTE = {
   amber: '#926600', amberTint: '#FBF5E6', green: '#267A37', steel: '#8F8C84', blue: '#1D5FB8',
 } as const
 
-// Fill roles (panel … onFill) are retired: Veneer parts draw no backgrounds, except the `count` chip's `brandFill`. They stay for mods that still use them.
-// Roles, not colors. `color` holds host theme keys where one exists, so a theme set with $.theme.set restyles veneer.
 export type ColorRole =
   | 'text' | 'muted' | 'accent' | 'info' | 'success' | 'danger' | 'warning' | 'brand' | 'border' | 'borderStrong'
   | 'brandFill' | 'surface' | 'panel' | 'bar' | 'chip' | 'selection' | 'hover' | 'dangerFill' | 'warningFill' | 'successFill' | 'onFill'
 
 export type Tone = 'danger' | 'warning' | 'success' | 'info' | 'muted'
 
-/** How loud a toned part is: `outline` (default) borders it in the tone, `plain` colors the text only, `count` is the one tinted chip: brand text on a light brand tint, for numbers. `soft` and `solid` are retired (no fills) and draw as `outline`. */
 export type Emphasis = 'outline' | 'plain' | 'count'
 
-/** `compact` for dense developer tools, `comfortable` for consumer screens. */
 export type Density = 'compact' | 'comfortable'
 
-/** Room across the site, from `viewport.columns`: below `size.breakpoint.medium` is narrow, from `size.breakpoint.wide` wide. */
 export type Breakpoint = 'narrow' | 'medium' | 'wide'
 
 // shortcut: plain string, as the `claude-code` types don't resolve in this repo; use its `Color` and `TextProps` once they do.
@@ -28,11 +23,11 @@ type Step = number | 'xs' | 'sm' | 'md' | 'lg' | 'xl'
 
 export type Tokens = {
   color: Record<ColorRole, Color>
-  // Svg is drawn as an isolated image and mods can't read the active theme, so SVG markup needs hex.
+  // SVG markup needs hex: mods cannot read the active theme.
   ink: Record<ColorRole, string>
   tone: Record<Tone, { text: ColorRole; fill: ColorRole }>
   space: { gap: Step; inset: Step; insetX: Step; insetY: Step; indent: number; track: number; mark: number }
-  size: { icon: number; /** Vertical padding, in lines, that makes every bordered control 24px: chips, switcher, actions, dropdown, search. */ control: number; rule: number; edge: number; divider: number; guide: number; bar: { width: number; height: number; cells: number }; breakpoint: { medium: number; wide: number } }
+  size: { icon: number; control: number; pad: number; gap: number; rule: number; edge: number; divider: number; guide: number; bar: { width: number; height: number; cells: number }; breakpoint: { medium: number; wide: number } }
   type: { body: TextStyle; strong: TextStyle; title: TextStyle; label: TextStyle; caption: TextStyle; meta: TextStyle; code: TextStyle }
 }
 
@@ -65,7 +60,7 @@ export const TOKENS: Tokens = {
     muted: { text: 'muted', fill: 'chip' },
   },
   space: SPACE.compact,
-  size: { icon: 16, control: 2 / 18, rule: 1, edge: 3, divider: 18, guide: 400, bar: { width: 40, height: 6, cells: 10 }, breakpoint: { medium: 60, wide: 100 } },
+  size: { icon: 16, control: 2 / 18, pad: 8, gap: 8, rule: 1, edge: 3, divider: 18, guide: 400, bar: { width: 40, height: 6, cells: 10 }, breakpoint: { medium: 60, wide: 100 } },
   type: {
     body: {}, strong: { weight: 'bold' }, title: { weight: 'semibold' }, label: { size: 'caption', weight: 'semibold' },
     caption: { size: 'caption' }, meta: { dimColor: true, tabular: true }, code: { mono: true },
@@ -75,7 +70,6 @@ export const TOKENS: Tokens = {
 export function mergeTokens(over: TokenOverrides = {}, density: Density = 'compact'): Tokens {
   const base = { ...TOKENS, space: SPACE[density] }
   const merged = Object.fromEntries(Object.entries(base).map(([g, v]) => [g, { ...v, ...over[g as keyof Tokens] }])) as Tokens
-  // A hex color override is a real color, so SVG parts take it too; an explicit ink override still wins.
   const hex = Object.entries(over.color ?? {}).filter(([, v]) => typeof v === 'string' && v.startsWith('#'))
   merged.ink = { ...TOKENS.ink, ...Object.fromEntries(hex), ...over.ink }
   return merged
