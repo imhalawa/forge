@@ -121,6 +121,8 @@ export type Signal = {
   files: number
   mergeCommit?: string | null
   mergedAt?: string | null
+  checks?: { passed: number; total: number }
+  openThreads?: number
 }
 
 export type Mentions = { scores: Record<string, number>; main?: string; opened: string[]; branch?: string }
