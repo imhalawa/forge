@@ -978,12 +978,13 @@ test('every last child in the desktop tree draws its line in a box with an in-fl
   }
 })
 
-test('every chevron press target in the desktop tree is centred on its column by flex', () => {
+test('every chevron press target in the desktop tree reaches equally past both sides of its column', () => {
   const tree = pane(EMPTY, ui, VIEW)
-  const targets = find(tree, node => String(node.props.key ?? '').startsWith('chevron-press:'))
+  const targets = find(tree, node => node.type === 'Box' && kids(node).some(child => isNode(child) && String(child.props.key).startsWith('chevron:')))
   expect(targets.length).toBeGreaterThan(0)
   for (const target of targets) {
-    expect([target.props.position, target.props.top, target.props.bottom, target.props.left, target.props.right]).toEqual(['absolute', 0, 0, 0, 0])
-    expect([target.props.alignItems, target.props.justifyContent]).toEqual(['center', 'center'])
+    expect(target.props.position).toBe('absolute')
+    expect(target.props.left).toBe(target.props.right)
+    expect([target.props.top, target.props.bottom]).toEqual([0, 0])
   }
 })
