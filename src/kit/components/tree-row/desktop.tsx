@@ -4,8 +4,8 @@ import { Shape } from '../../primitives/shape'
 import { inset } from '../../shared/lined'
 import { spacer } from '../../shared/spacer'
 import { rule } from '../../shared/rule'
-import { nameTail, refInline } from '../../shared/tree-name'
-import { FILLER } from '../../shared/press'
+import { keyText, nameTail, refColumn, refInline } from '../../shared/tree-name'
+import { FILLER, press } from '../../shared/press'
 import type { Surface } from '../../surface'
 import { isInline } from './types'
 import type { TreeRowProps } from './types'
@@ -77,6 +77,14 @@ function lead(k: Surface, p: TreeRowProps) {
   )
 }
 
+function refTarget(k: Surface, p: TreeRowProps) {
+  const open = p.ref?.onOpen
+  const text = open ? keyText(k, p) : refInline(k, p)
+  const target = <k.Box key={`ref-target:${p.id}`} height={ROW} flexDirection="row" alignItems="center">{text}</k.Box>
+  if (!open) return target
+  return press(k, `ref:${p.id}`, { label: p.ref!.text, onPress: () => open(p.ref!.href) }, target)
+}
+
 export function desktop(k: Surface, p: TreeRowProps) {
   const { color, space, type } = k.tokens
   const scope = scopeOf(p.id)
@@ -96,7 +104,7 @@ export function desktop(k: Surface, p: TreeRowProps) {
           <k.Box key={`chevron-press:${p.id}`} position="absolute" top={0} bottom={0} left={0} right={0} alignItems="center" justifyContent="center">
             <k.Box key={`chevron-target:${p.id}`} height={ROW} flexShrink={0} position="relative">
               {space_(k, `chevron-width:${p.id}:target`, TARGET)}
-              <k.Box position="absolute" top={0} bottom={0} left={0} right={0}>
+              <k.Box position="absolute" top={0} bottom={0} left={0} right={0} overflow="hidden">
                 <k.Button key={`chevron:${p.id}`} plain fill role="disclosure" label={p.chevron.open ? `Close ${p.name}` : `Open ${p.name}`} expanded={p.chevron.open} onPress={p.chevron.onToggle}><k.Text color="transparent">{FILLER}</k.Text></k.Button>
               </k.Box>
             </k.Box>
@@ -106,15 +114,16 @@ export function desktop(k: Surface, p: TreeRowProps) {
       </k.Box>
       <k.Box key={`name:${p.id}`} flexShrink={1} flexGrow={inline ? 0 : 1} minWidth={inline ? NAME_FLOOR : 0} width={inline ? p.nameWidth : undefined}>
         {(() => {
-          const title = p.ref
-            ? <k.Text>{refInline(k, p)}{' '}<k.Text color={p.selected ? color.accent : undefined}>{p.name}</k.Text></k.Text>
-            : <k.Text color={p.selected ? color.accent : undefined}>{p.name}</k.Text>
+          const name = <k.Text color={p.selected ? color.accent : undefined}>{p.name}</k.Text>
+          const column = !!p.ref && !!p.refWidth
+          const title = p.ref && !column ? <k.Text>{refInline(k, p)}{' '}{name}</k.Text> : name
           // The host Button keeps only Text children.
           const press = p.onSelect
             ? <k.Button key={`select:${p.id}`} plain fill role="row" label={p.name} pressed={p.selected} onPress={p.onSelect}>{title}</k.Button>
             : title
           return padded(k, `name:${p.id}`, (
             <k.Box key={`label:${p.id}`} flexDirection="row" flexWrap="wrap" alignItems="center" columnGap={space.gap}>
+              {column && refColumn(k, p, refTarget(k, p))}
               {press}
               {nameTail(k, p)}
             </k.Box>

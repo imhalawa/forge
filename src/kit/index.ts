@@ -11,6 +11,7 @@ import { Notice } from './components/notice'
 import { ScrollArea } from './components/scroll-area'
 import { SearchField } from './components/search-field'
 import { Section } from './components/section'
+import { Level } from './components/level'
 import { Sparkline } from './components/sparkline'
 import { StatusBar } from './components/status-bar'
 import { Switcher } from './components/switcher'
@@ -41,6 +42,7 @@ export type { DividerProps } from './components/divider'
 export type { DropdownOption, DropdownProps } from './components/dropdown'
 export type { FieldProps } from './components/field'
 export type { SectionProps } from './components/section'
+export type { LevelProps } from './components/level'
 export type { SparklineProps } from './components/sparkline'
 export type { TextFieldProps } from './components/text-field'
 export type { IconButtonProps } from './components/icon-button'
@@ -64,7 +66,7 @@ const PARTS = {
   Icon, Shape, Pressable, Hoverable, Cell,
   Tag, Notice, Divider, Card, Meter, StatusBar, ScrollArea,
   Action, Avatar, IconButton, Chips, Switcher, Dropdown, SearchField, TreeRow, Vendor,
-  Section, Field, TextField, Sparkline,
+  Section, Field, TextField, Sparkline, Level,
 }
 
 type Bound = { [N in keyof typeof PARTS]: (p: Styled<Parameters<(typeof PARTS)[N]>[1]>) => ReturnType<(typeof PARTS)[N]> }

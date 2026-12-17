@@ -1,7 +1,7 @@
 import { scopeOf } from '../../hover-scope'
 import { Cell } from '../../primitives/cell'
 import { Hoverable } from '../../primitives/hoverable'
-import { nameTail, refButton, refInline } from '../../shared/tree-name'
+import { nameTail, refButton, refColumn, refInline } from '../../shared/tree-name'
 import type { Surface } from '../../surface'
 import { isInline } from './types'
 import type { TreeRowProps } from './types'
@@ -33,7 +33,7 @@ export function terminal(k: Surface, p: TreeRowProps) {
           : p.depth === 0 && <k.Box key={`indent:${p.id}`} width={space.indent} flexShrink={0} />}
         {p.leading}
       </k.Box>
-      {refButton(k, p) || refInline(k, p)}
+      {refColumn(k, p, refButton(k, p) || refInline(k, p))}
       {Cell(k, {
         id: `name:${p.id}`, clip: true,
         children: p.onSelect

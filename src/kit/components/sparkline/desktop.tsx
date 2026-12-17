@@ -14,12 +14,19 @@ export function desktop(k: Surface, p: SparklineProps) {
   const lo = Math.min(...nums, p.threshold ?? Infinity)
   const x = (i: number) => (p.values.length < 2 ? W / 2 : PAD + (i / (p.values.length - 1)) * (W - 2 * PAD)).toFixed(1)
   const y = (v: number) => (hi === lo ? H / 2 : PAD + (1 - (v - lo) / (hi - lo)) * (H - 2 * PAD)).toFixed(1)
-  const stroke = ink[p.role ?? 'muted']
-  const runs: string[][] = [[]]
-  p.values.forEach((v, i) => (v === null ? runs.push([]) : runs[runs.length - 1]!.push(`${x(i)},${y(v)}`)))
-  const lines = runs.filter(r => r.length > 1).map(r => `<polyline points="${r.join(' ')}" fill="none" stroke="${stroke}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>`).join('')
+  const zones = p.zones ?? []
+  const reached = (v: number, from: number) => (p.direction === 'below' ? v <= from : v >= from)
+  const severity = (v: number) => zones.reduce((top, z, i) => (reached(v, z.from) ? i : top), -1)
+  const inkAt = (level: number) => ink[level < 0 ? p.role ?? 'muted' : zones[level]!.role]
+  const segments = p.values.flatMap((v, i) => {
+    const before = p.values[i - 1]
+    if (v === null || before === undefined || before === null) return []
+    const stroke = inkAt(Math.max(severity(v), severity(before)))
+    return [`<path d="M${x(i - 1)} ${y(before)}L${x(i)} ${y(v)}" fill="none" stroke="${stroke}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>`]
+  }).join('')
   const lastAt = p.values.length - 1 - [...p.values].reverse().findIndex(v => v !== null)
-  const last = `<circle cx="${x(lastAt)}" cy="${y(p.values[lastAt] as number)}" r="2" fill="none" stroke="${stroke}" stroke-width="1.5"/>`
+  const lastValue = p.values[lastAt] as number
+  const last = `<circle cx="${x(lastAt)}" cy="${y(lastValue)}" r="2" fill="none" stroke="${inkAt(severity(lastValue))}" stroke-width="1.5"/>`
   const limit = p.threshold === undefined ? '' : `<line x1="${PAD}" x2="${W - PAD}" y1="${y(p.threshold)}" y2="${y(p.threshold)}" stroke="${ink.muted}" stroke-width="1" stroke-dasharray="3 3"/>`
-  return Shape(k, { id: `spark:${p.id}`, width: W, height: H, alt: p.alt, markup: limit + lines + last })
+  return Shape(k, { id: `spark:${p.id}`, width: W, height: H, alt: p.alt, markup: limit + segments + last })
 }

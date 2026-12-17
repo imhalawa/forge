@@ -14,6 +14,8 @@ export type TreeRowProps = {
   leading?: any
   detail?: any
   nameWidth?: number
+  refWidth?: number
+  refEmphasis?: 'strong'
   detailPlacement?: 'inline' | 'below'
   /** Deprecated: use `detailPlacement: 'inline'`. */
   detailInline?: boolean
