@@ -2,7 +2,7 @@ import { Icon } from '../../primitives/icon'
 import { edge } from '../../shared/control'
 import { inset, lined } from '../../shared/lined'
 import { spacer } from '../../shared/spacer'
-import { reach } from '../../shared/press'
+import { press } from '../../shared/press'
 import type { Surface } from '../../surface'
 import { Tag } from '../tag'
 import type { IconButtonProps } from './types'
@@ -23,14 +23,9 @@ export function desktop(k: Surface, p: IconButtonProps) {
   const target = p.badge
     ? inset(k, `icon-button:${p.id}`, content, 1 / 18, { wrap: 'lined', top: 'lined-top', bottom: 'lined-bottom' })
     : lined(k, `icon-button:${p.id}`, content)
-  return (
-    <k.Box key={`icon-button:${p.id}`} position="relative" flexShrink={0} alignSelf="flex-start"
+  return press(k, p.id, { label: p.alt, pressed: p.pressed, onPress: p.onPress },
+    <k.Box key={`icon-button:${p.id}`} flexShrink={0} alignSelf="flex-start"
       {...(p.pressed ? { borderStyle: 'round' as const, borderColor: color.accent } : {})}>
       {p.pressed ? target : edge(k, `icon-button:${p.id}`, target)}
-      {/* An unlabelled press target over the icon: the Svg itself can't take presses. */}
-      <k.Box position="absolute" top={0} left={0} right={0} bottom={0} overflow="hidden">
-        {reach(k, p.id, { label: p.alt, pressed: p.pressed, onPress: p.onPress })}
-      </k.Box>
-    </k.Box>
-  )
+    </k.Box>, { flexShrink: 0, alignSelf: 'flex-start' })
 }

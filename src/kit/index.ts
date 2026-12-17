@@ -13,7 +13,13 @@ import { ScrollArea } from './components/scroll-area'
 import { SearchField } from './components/search-field'
 import { Section } from './components/section'
 import { Lanes } from './components/lanes'
+import { Budget } from './components/budget'
+import { Chart } from './components/chart'
 import { Flow } from './components/flow'
+import { Gauge } from './components/gauge'
+import { StatusTimeline } from './components/status-timeline'
+import { TopList } from './components/top-list'
+import { Histogram } from './components/histogram'
 import { Level } from './components/level'
 import { Connector } from './components/connector'
 import { Mark } from './components/mark'
@@ -50,7 +56,13 @@ export type { DropdownOption, DropdownProps } from './components/dropdown'
 export type { FieldProps } from './components/field'
 export type { SectionProps } from './components/section'
 export type { LanePoint, LaneRole, LanesProps, LaneSpan } from './components/lanes'
+export type { BudgetProps } from './components/budget'
+export type { ChartProps } from './components/chart'
+export type { StatusState, StatusTimelineProps } from './components/status-timeline'
+export type { TopListItem, TopListProps } from './components/top-list'
 export type { FlowProps, FlowStep } from './components/flow'
+export type { GaugeProps } from './components/gauge'
+export type { HistogramProps } from './components/histogram'
 export type { LevelProps } from './components/level'
 export type { ConnectorBranch, ConnectorKind, ConnectorProps } from './components/connector'
 export type { MarkProps, MarkState } from './components/mark'
@@ -79,7 +91,7 @@ const PARTS = {
   Icon, Shape, Pressable, Hoverable, Cell,
   Tag, Notice, Divider, Card, Meter, StatusBar, ScrollArea,
   Action, Avatar, IconButton, Chips, Switcher, Dropdown, SearchField, TreeRow, Vendor,
-  Section, Field, TextField, Sparkline, Level, Mark, Connector, Flow, Bars, Trace, Lanes,
+  Section, Field, TextField, Sparkline, Level, Mark, Connector, Flow, Chart, Histogram, Gauge, StatusTimeline, Budget, TopList, Bars, Trace, Lanes,
 }
 
 type Bound = { [N in keyof typeof PARTS]: (p: Styled<Parameters<(typeof PARTS)[N]>[1]>) => ReturnType<(typeof PARTS)[N]> }
