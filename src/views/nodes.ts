@@ -130,12 +130,11 @@ const stageRows = (pullRequest: PullRequest, view: View): Node[] => {
   const stages: Node[] = deploy.chips.map(chip => ({
     key: `${pullRequest.pr}:stage:${chip.env}`, icon: CHIP_ICON[chip.state]!, title: chip.url ? '' : chip.label,
     ...(chip.url ? { ref: { text: chip.label, href: chip.url } } : {}),
-    tone: deploy.failed || chip.state === 'pending' ? 'dim' : chip.state === 'waiting' ? 'you' : undefined, children: [],
+    tone: chip.state === 'pending' ? 'dim' : chip.state === 'waiting' ? 'you' : undefined, children: [],
   }))
   const note: Node[] = deploy.note ? [{
     key: `${pullRequest.pr}:deploy-note`, icon: deploy.failed ? 'you' : deploy.chips.some(chip => chip.state === 'waiting') ? 'you' : 'pending',
     title: deploy.note, ...(deploy.failed ? { tone: 'you' as const, strong: true } : {}),
-    ...(deploy.failed && stages.length ? { note: 'The stages above are its last answer, not current.' } : {}),
     ...(deploy.action ? { deploy: { chips: [], action: deploy.action } } : {}), children: [],
   }] : []
   return [...stages, ...note]
@@ -229,6 +228,18 @@ const scenarioRow = ([criterion, index]: OwnedCriterion, registry: Registry, liv
 }
 
 
+const criteriaRow = (key: string, verify: Node[]): Node[] => {
+  if (!verify.length) return []
+  const met = verify.filter(row => row.icon === 'done').length
+  const failed = anyFailed(verify)
+  const waiting = verify.some(row => row.icon === 'you')
+  const allMet = met === verify.length
+  return [{
+    key: `${key}:criteria`, icon: failed ? 'fail' : allMet ? 'done' : waiting ? 'you' : 'pending', title: 'Acceptance criteria',
+    count: `${met} of ${verify.length} met`, ...(failed || allMet || waiting ? {} : { tone: 'dim' as const }), fold: { open: !allMet }, children: verify,
+  }]
+}
+
 const workItemRow = (item: WorkItem, view: View, criteria: DoneCriterion[], lastEnvironment: Environment, editor: string, signals: Signals): Node => {
   const registry = view.registry
   const firstLive = item.prs.find(pullRequest => !pullRequest.dropped)
@@ -243,14 +254,14 @@ const workItemRow = (item: WorkItem, view: View, criteria: DoneCriterion[], last
   if (item.manual) {
     const done = finishedWithoutPr(item, stateReader(view.states ?? {}))
     const verify = owned.map(criterion => scenarioRow(criterion, registry, done))
-    return { ...heading, icon: done && everyDone(verify) ? 'done' : 'pending', count: 'no pull request', tone: done ? undefined : 'dim', children: verify }
+    return { ...heading, icon: done && everyDone(verify) ? 'done' : 'pending', count: 'no pull request', tone: done ? undefined : 'dim', children: criteriaRow(item.key, verify) }
   }
 
   const pullRequests = item.prs.filter(pullRequest => !pullRequest.dropped)
   const merged = pullRequests.length > 0 && pullRequests.every(pullRequest => pullRequest.state === 'merged')
   const shipped = registry.deploy?.[item.key]?.[lastEnvironment] === 'done'
   const verify = owned.map(criterion => scenarioRow(criterion, registry, shipped))
-  const tail = [...verify, ...(cleaned || cleanup ? [stageRow(`${item.key}:cleanup`, 'Clean up', cleaned, false)] : [])]
+  const tail = [...criteriaRow(item.key, verify), ...(cleaned || cleanup ? [stageRow(`${item.key}:cleanup`, 'Clean up', cleaned, false)] : [])]
   const rows = pullRequests.map((pullRequest, index) =>
     pullRequestRow(pullRequest, view, pullRequests.length === 1, editor, signals, index === pullRequests.length - 1 ? tail : []))
   const active = anyInProgress(rows) || pullRequests.some(pullRequest => pullRequest.needsYou || pullRequest.lane)
@@ -279,7 +290,7 @@ const closeRows = (view: View, criteria: DoneCriterion[], everyItemDone: boolean
   if (!ticketCriteria.length && !everyItemDone && !pruned) return []
 
   const verify = ticketCriteria.map(criterion => scenarioRow(criterion, registry, everyItemDone))
-  const rows = [...verify, ...(registry.cleanup ? [plainRow('close:prune', 'Stale refs pruned', pruned)] : [])]
+  const rows = [...criteriaRow('close', verify), ...(registry.cleanup ? [plainRow('close:prune', 'Stale refs pruned', pruned)] : [])]
   if (!ticketCriteria.length && everyItemDone && !criteria.length) {
     rows.unshift({ key: 'close:none', icon: 'you', title: 'No done criteria yet: Plan settles them', tone: 'you', children: [] })
   }
