@@ -25,6 +25,7 @@ export type Node = {
   icon: IconName
   role?: Role
   ref?: { text: string; href?: string | null }
+  type?: IconName
   title: string
   tone?: 'you' | 'dim'
   strong?: boolean
@@ -229,7 +230,7 @@ const workItemRow = (item: WorkItem, view: View, criteria: DoneCriterion[], last
   const registry = view.registry
   const firstLive = item.prs.find(pullRequest => !pullRequest.dropped)
   const heading = {
-    key: item.key, ref: { text: item.key, href: item.url },
+    key: item.key, ref: { text: item.key, href: item.url }, type: 'task' as IconName,
     ...splitTitle(item.title || (firstLive && pullRequestName(view, firstLive.pr, item.prs))),
   }
   const owned = criteria.flatMap((criterion, index): OwnedCriterion[] => (criterion.subTask === item.key ? [[criterion, index]] : []))
@@ -251,7 +252,7 @@ const workItemRow = (item: WorkItem, view: View, criteria: DoneCriterion[], last
     pullRequestRow(pullRequest, view, pullRequests.length === 1, editor, signals, index === pullRequests.length - 1 ? tail : []))
   const active = anyInProgress(rows) || pullRequests.some(pullRequest => pullRequest.needsYou || pullRequest.lane)
   return stageRow(item.key, heading.title, merged && shipped && everyDone(verify), active, {
-    ref: heading.ref, note: heading.note, children: rows.length ? rows : tail,
+    ref: heading.ref, type: heading.type, note: heading.note, children: rows.length ? rows : tail,
     count: pullRequests.length > 1 ? `${pullRequests.filter(pullRequest => pullRequest.state === 'merged').length} of ${pullRequests.length} merged` : undefined,
   })
 }
@@ -295,7 +296,7 @@ export const ticketTree = (state: LensState, view: View, editor = 'vscode', sign
   const close = closeRows(view, criteria, items.length > 0 && itemsDone === itemRows.length)
   const heading = splitPrefix(state.title ?? registry.plan?.parent?.title ?? '')
   return {
-    key: view.key, icon: registry.plan?.parent?.type ?? 'story', ref: { text: view.key, href: ticketUrl(registry.plan?.trackerUrl, view.key) },
+    key: view.key, icon: registry.plan?.parent?.type ?? 'story', type: registry.plan?.parent?.type ?? 'story', ref: { text: view.key, href: ticketUrl(registry.plan?.trackerUrl, view.key) },
     title: heading.rest, strong: true,
     count: itemRows.length > 1 ? `${itemsDone} of ${itemRows.length} work items done` : undefined,
     action: refresh ? { label: 'Refresh', press: refresh, icon: 'refresh', always: true } : undefined,
@@ -319,7 +320,7 @@ const trackedNode = (key: string, tracking: Tracking, depth: number): Node => {
   const pullRequests = (tracking.pullRequests[key] ?? []).map(pullRequestNode)
   const done = children.filter(child => child.icon === 'done').length
   return {
-    key: `tracked:${key}`,
+    key: `tracked:${key}`, type: TYPE_ICON[item?.type ?? ''],
     icon: depth === 0 ? TYPE_ICON[item?.type ?? ''] ?? 'ticket' : CATEGORY_ICON[item?.category ?? ''] ?? 'pending',
     ref: { text: key, href: ticketUrl(tracking.site, key) },
     title: item ? `${item.summary}` : 'Not read from Jira yet',

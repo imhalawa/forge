@@ -1,7 +1,7 @@
 import { scopeOf } from '../../hover-scope'
 import { Hoverable } from '../../primitives/hoverable'
 import { Shape } from '../../primitives/shape'
-import { nameTail, refLink } from '../../shared/tree-name'
+import { nameTail, refInline } from '../../shared/tree-name'
 import type { Surface } from '../../surface'
 import type { TreeRowProps } from './types'
 
@@ -112,12 +112,13 @@ export function desktop(k: Surface, p: TreeRowProps) {
         </k.Box>}
         {p.leading && <k.Box key={`leading:${p.id}`} height={ROW} flexShrink={0} alignItems="center">{p.leading}</k.Box>}
       </k.Box>
-      {p.ref && padded(k, `ref:${p.id}`, refLink(k, p), { flexShrink: 0 })}
       <k.Box key={`name:${p.id}`} flexShrink={1} flexGrow={inline ? 0 : 1} minWidth={0}>
         {(() => {
           const label = (
             <k.Box key={`label:${p.id}`} flexDirection="row" flexWrap="wrap" alignItems="center" columnGap={space.gap}>
-              <k.Text color={p.selected ? color.accent : undefined}>{p.name}</k.Text>
+              {p.ref
+                ? <k.Text>{refInline(k, p)}{' '}<k.Text color={p.selected ? color.accent : undefined}>{p.name}</k.Text></k.Text>
+                : <k.Text color={p.selected ? color.accent : undefined}>{p.name}</k.Text>}
               {nameTail(k, p)}
             </k.Box>
           )

@@ -3,8 +3,8 @@ import type { ColorRole } from '../../tokens'
 export type TreeRowProps = {
   id: string
   name: string
-  /** A work-item key before the name, drawn dim as a link. */
-  ref?: { text: string; href: string; /** Terminal only: a button that calls this with `href`, since a terminal Link prints the URL after its text. Absent, the terminal draws a Link. */ onOpen?: (href: string) => unknown }
+  /** A work-item key at the start of the title line, as a link: the key and the name are one wrapping line of text, so a wrapped line starts under the key. Dim unless `role` is given, then bold in that role (`info` is a blue, 4.5:1 on white and paper). */
+  ref?: { text: string; role?: ColorRole; href: string; /** Terminal only: a button that calls this with `href`, since a terminal Link prints the URL after its text. Absent, the terminal draws a Link. */ onOpen?: (href: string) => unknown }
   /** A dim count after the name, such as the number of children. */
   count?: string
   /** Small count chips after the name: an icon and a figure each, such as 3 passed, 1 failed. */
