@@ -1,6 +1,7 @@
 import { scopeOf } from '../../hover-scope'
 import { Hoverable } from '../../primitives/hoverable'
 import { Shape } from '../../primitives/shape'
+import { rule } from '../../shared/rule'
 import { nameTail, refInline } from '../../shared/tree-name'
 import type { Surface } from '../../surface'
 import type { TreeRowProps } from './types'
@@ -14,7 +15,7 @@ const CHEVRON = 16 // px: the column, and the press target's width
 const TARGET = 24 // px: the chevron's press target, the full row tall and centred on the column by flex, so it reaches the same distance each side
 const STOP = 4 // px: the elbow ends this far before the chevron's slot, on chevron rows and leaf rows alike
 const GAP = 8 // px: chevron to icon
-const TIME = 6 // cells: 48px
+const META = 48 // px: the time column
 const SLOT = 24 / 8 // 24px, the IconButton: always reserved so the time column lines up
 const PAD = (ROW - 1) / 2 // 1/6 line: what centres one line of text in a row. Spaced with a Box height, never padding: the real host rounds a fractional padding down (about 2px of 3.33 at a 20px line), but takes a fractional height exactly
 
@@ -95,7 +96,7 @@ export function desktop(k: Surface, p: TreeRowProps) {
     <k.Box key={p.id} flexDirection="column" flexShrink={0} position="relative" overflow="hidden" hover={{ scope }}>
       {guides(k, p)}
       {p.selected && Shape(k, { id: `selected:${p.id}`, width: 2, height: k.tokens.size.guide, alt: '', at: { top: 0, left: 0 }, markup: `<path d="M1 0v${k.tokens.size.guide}" stroke="${k.tokens.ink.accent}" stroke-width="2" fill="none" shape-rendering="crispEdges"/>` })}
-      <k.Box key={`line:${p.id}`} flexDirection="row" alignItems="flex-start" columnGap={space.gap} minHeight={ROW} paddingRight={0.5}>
+      <k.Box key={`line:${p.id}`} flexDirection="row" alignItems="flex-start" columnGap={space.gap} minHeight={ROW}>
       <k.Box key={`lead:${p.id}`} flexDirection="row" alignItems="flex-start" flexShrink={0}>
         {lead(k, p)}
         {p.chevron && <k.Box key={`chevron-col:${p.id}`} height={ROW} flexShrink={0} position="relative" alignItems="center" justifyContent="center">
@@ -129,15 +130,23 @@ export function desktop(k: Surface, p: TreeRowProps) {
         })()}
       </k.Box>
       {inline && <k.Box key={`detail-inline:${p.id}`} height={ROW} flexShrink={1} flexGrow={1} minWidth={0} flexDirection="row" alignItems="center">{p.detail}</k.Box>}
-      {!narrow && (
-        padded(k, `meta:${p.id}`, <k.Box key={`meta:${p.id}`} justifyContent="flex-end">{p.meta !== undefined && <k.Text {...type.meta} wrap="truncate-end">{p.meta}</k.Text>}</k.Box>, { width: TIME, flexShrink: 0 })
+      {!narrow && (p.meta !== undefined || p.reserve?.meta !== false) && (
+        // A fixed px width (a spacer), so it is the same on any host cell; the text sits in it, centred by flex, and truncates inside it.
+        <k.Box key={`meta:${p.id}`} height={ROW} flexShrink={0} position="relative">
+          {space_(k, `meta-width:${p.id}`, p.spacing?.meta ?? META)}
+          <k.Box key={`meta-text:${p.id}`} position="absolute" top={0} bottom={0} left={0} right={0} alignItems="center" justifyContent="flex-end">
+            {p.meta !== undefined && <k.Text {...type.meta} wrap="truncate-end">{p.meta}</k.Text>}
+          </k.Box>
+        </k.Box>
       )}
-      <k.Box key={`slot:${p.id}`} width={SLOT} height={ROW} flexShrink={0} alignItems="center" justifyContent="flex-end">
-        {p.reveal && Hoverable(k, { id: `reveal:${p.id}`, scope, pinned: p.reveal.pinned || p.selected, children: p.reveal.children })}
-      </k.Box>
+      {(p.reveal || p.reserve?.slot !== false) && (
+        <k.Box key={`slot:${p.id}`} minWidth={SLOT * (p.reveal?.slots ?? 1)} height={ROW} flexShrink={0} alignItems="center" justifyContent="flex-end">
+          {p.reveal && Hoverable(k, { id: `reveal:${p.id}`, scope, pinned: p.reveal.pinned || p.selected, children: p.reveal.children })}
+        </k.Box>
+      )}
       </k.Box>
       {p.detail && !inline && (
-        <k.Box key={`detail:${p.id}`} flexDirection="row" minWidth={0} paddingRight={SLOT}>
+        <k.Box key={`detail:${p.id}`} flexDirection="row" minWidth={0} paddingRight={SLOT * (p.reveal?.slots ?? 1)}>
           {space_(k, `detail-indent:${p.id}`, INSET + PITCH * p.depth + CHEVRON + GAP + 16)}
           <k.Box key={`detail-body:${p.id}`} minWidth={0} flexShrink={1} paddingLeft={space.gap}>{p.detail}</k.Box>
         </k.Box>
@@ -145,12 +154,7 @@ export function desktop(k: Surface, p: TreeRowProps) {
       {p.detail && !inline && (
         <k.Box key={`detail-end:${p.id}`} height={PAD} flexShrink={0} />
       )}
-      {base && (
-        // The row's width, as high as its 1px drawing (a Box height is in cells, not px): a clipped line, so it spans whatever the pane is. The next row's trunk starts at its top edge, directly under this one.
-        <k.Box key={`base:${p.id}`} flexDirection="column" flexShrink={0} minWidth={0} overflow="hidden">
-          <k.Svg source={`<svg xmlns="http://www.w3.org/2000/svg" width="${k.tokens.size.guide}" height="1"><path d="M0 0.5H${k.tokens.size.guide}" stroke="${k.tokens.ink.muted}" stroke-width="${k.tokens.size.rule}" fill="none" shape-rendering="crispEdges"/></svg>`} alt="" width={k.tokens.size.guide} height={1} />
-        </k.Box>
-      )}
+      {base && rule(k, `base:${p.id}`, k.tokens.ink.muted)}
     </k.Box>
   )
 }

@@ -1025,3 +1025,9 @@ test('in the terminal a work item key is coloured by its type too', () => {
   expect(colourOf('PROJ-1')).toBe(mergeTokens().color.success)
   expect(colourOf('PROJ-2')).toBe(mergeTokens().color.info)
 })
+
+test('a tree row draws no empty time column or action slot', () => {
+  const tree = pane(EMPTY, ui, VIEW)
+  expect(find(tree, node => String(node.props.key ?? '').startsWith('meta:'))).toHaveLength(0)
+  expect(find(tree, node => String(node.props.key ?? '').startsWith('slot:')).length).toBeLessThanOrEqual(find(tree, node => String(node.props.key ?? '').startsWith('reveal:')).length)
+})
