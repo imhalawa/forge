@@ -8,8 +8,8 @@ const TOKENS: Record<string, string> = {
   'teamcity.coolblue.eu': 'TEAMCITY_TOKEN_LEGACY',
 }
 
-const ENVIRONMENTS = ['testing', 'acceptance', 'production']
 const DAY = 86_400_000
+const STEPS_MS = 6 * 3_600_000
 
 const tokenPage = (server: string) => `https://${server}/profile.html?item=accessTokens`
 
@@ -59,18 +59,37 @@ const get = (ctx: Ctx, server: string, token: string, path: string): Promise<unk
   return read
 }
 
+type BuildType = { id: string; name: string; 'snapshot-dependencies'?: { 'snapshot-dependency'?: { 'source-buildType'?: { id?: string } }[] } }
+
+export const stepsOf = (types: BuildType[]): Record<string, string> => {
+  const ids = new Set(types.map(type => type.id))
+  const needs = new Map(types.map(type => [type.id,
+    (type['snapshot-dependencies']?.['snapshot-dependency'] ?? []).flatMap(dependency => dependency['source-buildType']?.id ?? []).filter(id => ids.has(id))]))
+  const chained = new Set([...needs].flatMap(([id, sources]) => (sources.length ? [id, ...sources] : [])))
+  const kept = chained.size ? types.filter(type => chained.has(type.id)) : types
+  const depth = (id: string, seen: Set<string> = new Set()): number =>
+    seen.has(id) ? 0 : Math.max(-1, ...(needs.get(id) ?? []).map(source => depth(source, new Set([...seen, id])))) + 1
+  const ordered = kept.map((type, index) => ({ type, index, depth: depth(type.id) })).sort((a, b) => a.depth - b.depth || a.index - b.index)
+  return Object.fromEntries(ordered.map(({ type }) => [type.name, type.id]))
+}
+
+const projectSteps = (ctx: Ctx, entry: PipelineEntry, token: string): Promise<Record<string, string>> => {
+  const key = `steps:${entry.server}/${entry.project}`
+  const kept = ctx.lasting?.get(key)
+  if (kept && ctx.now - kept.at < STEPS_MS) return kept.value as Promise<Record<string, string>>
+  const fields = 'buildType(id,name,snapshot-dependencies(snapshot-dependency(source-buildType(id))))'
+  const value = get(ctx, entry.server, token, `projects/id:${entry.project}/buildTypes?fields=${fields}`)
+    .then(found => stepsOf((found as { buildType?: BuildType[] }).buildType ?? []))
+  ctx.lasting?.set(key, { at: ctx.now, value })
+  value.catch(() => ctx.lasting?.delete(key))
+  return value
+}
+
 const configurations = async (ctx: Ctx, entry: PipelineEntry, token: string, repo: string): Promise<Record<string, string>> => {
+  const steps = await projectSteps(ctx, entry, token)
+  if (Object.keys(steps).length) return steps
   if (entry.environments) return entry.environments
-  const found = (await get(ctx, entry.server, token, `projects/id:${entry.project}/buildTypes?fields=buildType(id,name)`)) as { buildType?: { id: string; name: string }[] }
-  const types = found.buildType ?? []
-  const out: Record<string, string> = {}
-  for (const env of ENVIRONMENTS) {
-    const hits = types.filter(t => t.name.toLowerCase().includes(env))
-    if (hits.length > 1) throw new Refused('unmapped', `several build configurations of ${entry.project} name ${env} (${hits.map(h => h.id).join(', ')}): set environments for ${repo} in pipelines.json`)
-    if (hits[0]) out[env] = hits[0].id
-  }
-  if (!Object.keys(out).length) throw new Refused('unmapped', `no build configuration of ${entry.project} names testing, acceptance or production: set environments for ${repo} in pipelines.json`)
-  return out
+  throw new Refused('unmapped', `TeamCity lists no build configuration in ${entry.project}: fix the project for ${repo} in pipelines.json`)
 }
 
 const buildsOf = async (ctx: Ctx, entry: PipelineEntry, token: string, id: string): Promise<Build[]> => {
