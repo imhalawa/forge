@@ -341,7 +341,7 @@ test("the environments under a PR are the ones the pipeline has, not a fixed lis
   expect(l).not.toContain('Acceptance')
 })
 
-test('a work item\'s criteria sit straight under its last PR and ask you for yours once it is live, with no Verify row', () => {
+test('a work item\'s criteria sit under one Acceptance criteria row on its last PR, which counts the met ones and asks you for yours once it is live', () => {
   const registry = {
     ...REGISTRY,
     plan: { ...REGISTRY.plan!, done: [
@@ -353,9 +353,10 @@ test('a work item\'s criteria sit straight under its last PR and ask you for you
   } as never
   const l = lines(pane(EMPTY, uiTerminal, { ...VIEW, registry }))
   expect(l).toContain('│ └─[○] Remove the config docs')
-  expect(l).toContain('│   ├─[✓] No service calls the scope')
-  expect(l).toContain('│   │   Forge checks it in Datadog')
-  expect(l).toContain('│   └─[!] The settings page still loads')
+  expect(l).toContain('│   └─[!] Acceptance criteria 1 of 2 met')
+  expect(l).toContain('│     ├─[✓] No service calls the scope')
+  expect(l).toContain('│     │   Forge checks it in Datadog')
+  expect(l).toContain('│     └─[!] The settings page still loads')
   expect(l.join('\n')).not.toContain('Verify')
 })
 
@@ -1030,12 +1031,12 @@ test('a tree row draws no empty time column or action slot', () => {
   expect(find(tree, node => String(node.props.key ?? '').startsWith('slot:')).length).toBeLessThanOrEqual(find(tree, node => String(node.props.key ?? '').startsWith('reveal:')).length)
 })
 
-test('when TeamCity does not answer, the PR flags it for you and says its stages are the last answer', () => {
+test('when TeamCity does not answer, the PR flags it for you and shows no stale steps', () => {
   const facts = { [URL41]: { teamcity: { facet: { tracks: [{ env: { testing: { state: 'done' }, production: { state: 'done' } } }] }, readAt: 1, ok: false, why: 'unreachable' } } }
   const l = lines(pane(EMPTY, uiTerminal, { ...VIEW, registry: merged41, facts } as never)).join('\n')
   expect(l).toContain('[!] TeamCity did not answer')
-  expect(l).toContain('The stages above are its last answer, not current.')
-  expect(l).toContain('[✓] Test')
+  expect(l).not.toContain('Test')
+  expect(l).not.toContain('Production')
 })
 
 const planning = (registry: Record<string, unknown>): View => ({ ...VIEW, registry: { ...REGISTRY, ...registry } as never })

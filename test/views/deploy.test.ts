@@ -31,10 +31,10 @@ test('several tracks: an environment is done only when every track is, a failure
   expect(two('done', 'pending')).toBe('pending')
 })
 
-test('a read that failed says why in plain words, and keeps the last chips', () => {
+test('a read that failed says why in plain words, and shows no stale chips', () => {
   const f = fact({ tracks: [track({ testing: { state: 'done' } })] }, { ok: false, why: 'unauthorised' })
   const out = deployOf(f)
-  expect(out.chips).toHaveLength(1)
+  expect(out.chips).toHaveLength(0)
   expect(out.note).toBe('TeamCity refused the token: replace it with a valid read-only one')
   expect(deployOf(fact(null, { ok: false, why: 'notoken' })).note).toBe('No TeamCity token is set: set TEAMCITY_TOKEN (or TEAMCITY_TOKEN_SECOND) to a read-only one')
   expect(deployOf(fact(null, { ok: false, why: 'unmapped' }))).toEqual({ chips: [], note: 'No pipeline is mapped for this repo: add it to pipelines.json', failed: true })
