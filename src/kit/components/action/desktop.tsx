@@ -7,7 +7,7 @@ import { lined } from '../../shared/lined'
 export function desktop(k: Surface, p: ActionProps) {
   const { color, space, type } = k.tokens
   const tint = p.primary ? color.accent : color.borderStrong
-  const role = p.primary ? 'accent' : 'text'
+  const role = p.primary ? 'accent' : 'muted'
   const box = {
     key: `action:${p.id}`, flexShrink: 0, alignSelf: 'flex-start' as const, flexDirection: 'row' as const, alignItems: 'center' as const, borderStyle: 'round' as const, borderColor: tint,
     paddingX: space.inset, hover: k.can.hover ? { borderColor: p.primary ? color.accent : color.text } : undefined,
