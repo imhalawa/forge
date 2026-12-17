@@ -7,7 +7,7 @@ const label = (env: string) => (env === 'testing' ? 'Test' : env.charAt(0).toUpp
 
 const WHY: Record<string, string> = {
   unmapped: 'No pipeline is mapped for this repo: add it to pipelines.json',
-  notoken: 'No TeamCity token is set: set TEAMCITY_TOKEN (or TEAMCITY_TOKEN_SECOND) to a read-only one',
+  notoken: 'Claude has no TeamCity token: add TEAMCITY_TOKEN (or TEAMCITY_TOKEN_SECOND) under env in ~/.claude/settings.json',
   unauthorised: 'TeamCity refused the token: replace it with a valid read-only one',
   unreachable: 'TeamCity did not answer',
   unknown: 'TeamCity answered something forge could not read',
