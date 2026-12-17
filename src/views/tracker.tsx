@@ -41,7 +41,7 @@ const signalLine = (nodeKey: string, signal: Signal, ui: Ui): RenderElement => {
   )
 }
 
-const CHIP_ICON: Record<Chip['state'], IconName> = { done: 'done', running: 'progress', failed: 'fail', waiting: 'you', pending: 'pending' }
+const CHIP_ICON: Record<Chip['state'], IconName> = { done: 'done', running: 'progress', queued: 'queue', failed: 'fail', waiting: 'you', pending: 'pending' }
 
 const deployLine = (nodeKey: string, deploy: NonNullable<Node['deploy']>, ui: Ui, open: (command: string[]) => unknown): RenderElement[] => {
   const { Box, Text, Link } = ui.t
@@ -90,7 +90,7 @@ const detailOf = (node: Node, ui: Ui, open: (command: string[]) => unknown): Ren
 const leadOf = (node: Node, depth: number, ui: Ui, open: (command: string[]) => unknown): RenderElement => {
   const { Box, Text } = ui.t
   const kit = kitOf(ui)
-  const icon = node.avatar && kit.can.draw ? kit.Avatar({ id: `who:${node.key}`, login: node.avatar.login, review: node.avatar.review as AvatarReview }) : glyph(node.icon, ui.surface, ui.t, node.role)
+  const icon = node.avatar && kit.can.draw ? kit.Avatar({ id: `who:${node.key}`, login: node.avatar.login, review: node.avatar.review as AvatarReview }) : glyph(kit.can.draw && node.kind ? node.kind : node.icon, ui.surface, ui.t, node.role)
   const editorTarget = node.action?.icon !== 'refresh' ? node.action?.target : undefined
   const opener = node.review ?? (editorTarget && { label: node.action!.label, target: editorTarget })
   if (kit.can.draw) {

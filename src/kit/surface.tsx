@@ -1,4 +1,5 @@
 import { ICONS } from './icons'
+import { SHAPES } from './marks/shapes'
 import { mergeTokens, type Breakpoint, type Density, type TokenOverrides } from './tokens'
 
 export type Options = {
@@ -49,6 +50,6 @@ export function surfaceOf(ui: any, surface: SurfaceName, options: Options = {}) 
   const breakpoint: Breakpoint = c === undefined || c >= wide ? 'wide' : c >= medium ? 'medium' : 'narrow'
   return {
     Box, Text, Button, Link, Input, Select, Svg, Markdown, Code,
-    can, tokens, breakpoint, columns: c ?? wide, icons: { ...ICONS, ...options.icons } as Record<string, string>, hotkey,
+    can, tokens, breakpoint, columns: c ?? wide, icons: { ...ICONS, ...options.icons } as Record<string, string>, shapes: SHAPES, hotkey,
   }
 }

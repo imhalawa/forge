@@ -29,7 +29,7 @@ const tcDate = (text: unknown): number | undefined => {
   return m ? Date.parse(`${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}:${m[6]}${m[7]}:${m[8]}`) : undefined
 }
 
-type Raw = { id?: unknown; number?: unknown; state?: unknown; status?: unknown; webUrl?: unknown; queuedDate?: unknown; revisions?: { revision?: { version?: string }[] } }
+type Raw = { id?: unknown; number?: unknown; state?: unknown; status?: unknown; webUrl?: unknown; queuedDate?: unknown; startDate?: unknown; finishDate?: unknown; revisions?: { revision?: { version?: string }[] } }
 
 const toBuild = (b: Raw, read: StateReader): Build | null => {
   const state = read('teamcity', 'state', b.state)
@@ -41,6 +41,8 @@ const toBuild = (b: Raw, read: StateReader): Build | null => {
     ...(b.revisions?.revision?.[0]?.version ? { revision: b.revisions.revision[0].version } : {}),
     ...(typeof b.webUrl === 'string' ? { url: b.webUrl } : {}),
     ...(tcDate(b.queuedDate) !== undefined ? { queuedAt: tcDate(b.queuedDate)! } : {}),
+    ...(tcDate(b.startDate) !== undefined ? { startedAt: tcDate(b.startDate)! } : {}),
+    ...(tcDate(b.finishDate) !== undefined ? { finishedAt: tcDate(b.finishDate)! } : {}),
   }
 }
 
@@ -93,7 +95,7 @@ const configurations = async (ctx: Ctx, entry: PipelineEntry, token: string, rep
 }
 
 const buildsOf = async (ctx: Ctx, entry: PipelineEntry, token: string, id: string): Promise<Build[]> => {
-  const fields = 'build(id,number,state,status,webUrl,queuedDate,revisions(revision(version)))'
+  const fields = 'build(id,number,state,status,webUrl,queuedDate,startDate,finishDate,revisions(revision(version)))'
   const queue = (await get(ctx, entry.server, token, `buildQueue?locator=buildType:(id:${id})&fields=${fields}`)) as { build?: Raw[] }
   const done = (await get(ctx, entry.server, token, `builds?locator=buildType:(id:${id}),running:any,canceled:any,count:30&fields=${fields}`)) as { build?: Raw[] }
   return [...(queue.build ?? []), ...(done.build ?? [])].flatMap(b => toBuild(b, ctx.read) ?? [])

@@ -2,7 +2,7 @@ import type { DoneCriterion, Environment, ForgeReport, LensState, Registry, Step
 import type { Signal } from '../adapters/github/parse'
 import { humanize } from '../state/registry'
 import { finishedWithoutPr, type PullRequest, type View, type WorkItem, workItems } from '../state/tree'
-import { type Deploy, deployOf } from './deploy'
+import { type Chip, type Deploy, deployOf } from './deploy'
 import type { IconName, Role } from './roles'
 import { outcomeOf } from '../adapters/tests/runner'
 import { stateReader } from '../state/vendor-states'
@@ -24,6 +24,7 @@ export type Node = {
   key: string
   icon: IconName
   role?: Role
+  kind?: IconName
   ref?: { text: string; href?: string | null }
   type?: IconName
   title: string
@@ -97,7 +98,14 @@ const pullRequestName = (view: View, pr: string, pullRequests: PullRequest[]) =>
 
 const CHECK_ICON: Record<string, IconName> = { passed: 'done', failed: 'fail', running: 'progress' }
 const REVIEW_ICON: Record<string, IconName> = { approved: 'done', changes: 'fail' }
-const CHIP_ICON: Record<string, IconName> = { done: 'done', running: 'progress', failed: 'fail', waiting: 'you', pending: 'pending' }
+const STEP_ROLE: Record<Chip['state'], Role> = { done: 'done', running: 'progress', queued: 'muted', failed: 'failed', waiting: 'you', pending: 'muted' }
+const STEP_ICON: Record<Chip['state'], IconName> = { done: 'done', running: 'progress', queued: 'queue', failed: 'fail', waiting: 'you', pending: 'pending' }
+const STEP_WORD: Record<Chip['state'], string> = { done: 'passed', running: 'running', queued: 'queued', failed: 'failed', waiting: 'waiting for you', pending: 'not started' }
+
+const stepKind = (name: string): IconName => {
+  const words = name.toLowerCase()
+  return words.includes('deploy') ? 'deploy' : words.includes('build') ? 'hammer' : 'ci'
+}
 
 const signalRows = (key: string, signal: Signal | undefined): Node[] => {
   if (!signal || signal.state !== 'open') return []
@@ -128,7 +136,8 @@ const stageRows = (pullRequest: PullRequest, view: View): Node[] => {
   const deploy = pullRequest.state === 'merged' && pullRequest.url ? deployOf(view.facts?.[pullRequest.url]?.teamcity) : undefined
   if (!deploy) return []
   const stages: Node[] = deploy.chips.map(chip => ({
-    key: `${pullRequest.pr}:stage:${chip.env}`, icon: CHIP_ICON[chip.state]!, title: chip.url ? '' : chip.label,
+    key: `${pullRequest.pr}:stage:${chip.env}`, icon: STEP_ICON[chip.state], kind: stepKind(chip.label), role: STEP_ROLE[chip.state], title: chip.url ? '' : chip.label,
+    count: chip.number ? `${STEP_WORD[chip.state]} #${chip.number}` : STEP_WORD[chip.state],
     ...(chip.url ? { ref: { text: chip.label, href: chip.url } } : {}),
     tone: chip.state === 'pending' ? 'dim' : chip.state === 'waiting' ? 'you' : undefined, children: [],
   }))
