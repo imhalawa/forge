@@ -2,7 +2,6 @@ import { Pressable } from '../../primitives/pressable'
 import type { Surface } from '../../surface'
 import type { ChipsProps } from './types'
 
-/** Pressable words that wrap; the active chip is a primary button. */
 export function terminal(k: Surface, p: ChipsProps) {
   const { space } = k.tokens
   return (

@@ -3,7 +3,6 @@ import type { Surface } from '../../surface'
 import { header, issues, TONE_ICON } from '../../shared/card'
 import type { CardProps } from './types'
 
-/** The title is a plain noun ("Tests", "Build"); the counts, each an icon and a number, say how it went. The tone icon leads the title only when there are no counts. Two messages, two rows: the status (title, counts, actions) and, under it, the issues. Outlined, no fill; under the pointer the outline takes the tone. */
 export function desktop(k: Surface, p: CardProps) {
   const { color, space, type, tone } = k.tokens
   const t = p.tone ?? 'danger'

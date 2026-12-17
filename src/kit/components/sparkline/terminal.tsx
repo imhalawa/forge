@@ -3,7 +3,6 @@ import type { SparklineProps } from './types'
 
 const BLOCKS = '▁▂▃▄▅▆▇█'
 
-/** One block glyph per value, scaled between the lowest and highest (the threshold counts); a gap is a space. */
 export function terminal(k: Surface, p: SparklineProps) {
   const nums = p.values.filter((v): v is number => v !== null)
   const hi = Math.max(...nums, p.threshold ?? -Infinity)

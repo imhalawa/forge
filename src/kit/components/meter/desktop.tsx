@@ -4,7 +4,6 @@ import type { Surface } from '../../surface'
 import { alloc, done, figures, hasBar, label, parts } from '../../shared/meter'
 import type { MeterProps } from './types'
 
-/** One line: label, a bar column (wide only, empty when the meter has no bar so the figures line up), then the figures. A single part is an outlined track with a solid line; a split is its segments with a hairline gap, no track. Finished is a filled circle in place of both. */
 export function desktop(k: Surface, p: MeterProps) {
   const { space, size, ink } = k.tokens
   const { width, height } = size.bar

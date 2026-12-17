@@ -3,7 +3,6 @@ import type { AvatarProps } from './types'
 
 const BADGE = { approved: { glyph: '✓', role: 'success' }, changes: { glyph: '✗', role: 'danger' } } as const
 
-/** The login's first letter, with a `✓` or `✗` after it for a review. */
 export function terminal(k: Surface, p: AvatarProps) {
   const { color } = k.tokens
   const letter = (p.login.trim()[0] ?? '?').toUpperCase()

@@ -5,16 +5,14 @@ export type Options = {
   letters?: Record<string, string>
   tokens?: TokenOverrides
   icons?: Record<string, string>
-  /** `e.viewport?.columns` of the render event: parts change layout with it. Absent, every part draws wide. */
   columns?: number
   density?: Density
-  /** The host draws Button's extras (`fill`, `pressed`, `expanded`, `group`, `onDismiss`, any `role`, and non-Text children), as Storybook's adapter does. Absent, Button takes only what Claude Code's `ButtonProps` have. */
+  /** Absent, Button takes only Claude Code's `ButtonProps`: no `fill`, `pressed`, `group`, `onDismiss`, `role` or non-Text children. */
   richButton?: boolean
 }
 
 const HOST_BUTTON = ['key', 'label', 'hotkey', 'action', 'plain', 'dimColor', 'variant', 'role', 'autoFocus', 'hover', 'onPress']
 
-/** Text and strings under `node`, any wrapper dropped: a host Button's children can only be those. */
 function textOnly(node: any): any[] {
   if (node === null || node === undefined || typeof node === 'boolean') return []
   if (Array.isArray(node)) return node.flatMap(textOnly)
@@ -23,7 +21,6 @@ function textOnly(node: any): any[] {
   return textOnly(node.props?.children ?? node.children)
 }
 
-/** A Button with only the props and children Claude Code's host accepts; a refused one draws nothing. */
 function hostButton(Button: any) {
   return (props: any) => {
     const { children, ...rest } = props
@@ -34,7 +31,9 @@ function hostButton(Button: any) {
 
 export type Surface = ReturnType<typeof surfaceOf>
 
-export function surfaceOf(ui: any, surface: string, options: Options = {}) {
+export type SurfaceName = 'desktop' | 'terminal' | 'mobile' | 'vscode'
+
+export function surfaceOf(ui: any, surface: SurfaceName, options: Options = {}) {
   const { Box, Text, Link, Markdown, Code } = ui
   const Button = options.richButton ? ui.Button : hostButton(ui.Button)
   const draw = 'Svg' in ui && surface !== 'terminal'

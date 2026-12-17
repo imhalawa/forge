@@ -3,7 +3,6 @@ import { TONE_ICON } from '../../shared/card'
 import type { Surface } from '../../surface'
 import type { NoticeProps } from './types'
 
-/** A message that has to be seen: a solid tone icon, an optional bold title, and the text at full strength, inside a 1px neutral outline; the tone is on the icon. No fill. */
 export function desktop(k: Surface, p: NoticeProps) {
   const { color, space, type, tone } = k.tokens
   const t = p.tone ?? 'info'

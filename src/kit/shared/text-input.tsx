@@ -1,7 +1,6 @@
 import type { Surface } from '../surface'
 import type { TextFieldProps } from '../components/text-field/types'
 
-/** The host's Input in a box of `width` cells, then the unit. SearchField's input without its clear slot. */
 export function textInput(k: Surface, p: TextFieldProps) {
   const { color, space } = k.tokens
   return (

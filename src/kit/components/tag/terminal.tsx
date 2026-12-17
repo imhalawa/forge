@@ -1,7 +1,6 @@
 import type { Surface } from '../../surface'
 import type { TagProps } from './types'
 
-/** Colored text; every emphasis but `plain` and `count` brackets it: a border would add two rows. */
 export function terminal(k: Surface, p: TagProps) {
   const { color, space, tone, type } = k.tokens
   const count = p.emphasis === 'count'

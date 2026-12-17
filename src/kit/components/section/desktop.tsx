@@ -2,7 +2,6 @@ import { Icon } from '../../primitives/icon'
 import type { Surface } from '../../surface'
 import type { SectionProps } from './types'
 
-/** A container with a 1px outline: a header (icon, title, trailing slot at the end) over its children. */
 export function desktop(k: Surface, p: SectionProps) {
   const { color, space, type } = k.tokens
   return (

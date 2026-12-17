@@ -1,6 +1,5 @@
 import type { Tone } from './tokens'
 
-/** The tools a tech team lives in. Each has an icon (`src/icons.ts`) and the tone of every state it reports. */
 export const VENDORS = {
   jira: { name: 'Jira', states: { todo: 'muted', 'in progress': 'info', 'in review': 'warning', blocked: 'danger', done: 'success' } },
   github: { name: 'GitHub', states: { draft: 'muted', open: 'success', merged: 'info', closed: 'danger', passing: 'success', failing: 'danger', pending: 'warning' } },
@@ -15,5 +14,4 @@ export const VENDORS = {
 
 export type VendorId = keyof typeof VENDORS
 
-/** The tone of a vendor's state; a state the table doesn't know is `muted`. */
 export const toneOf = (vendor: VendorId, state?: string): Tone => (VENDORS[vendor].states as Record<string, Tone>)[state ?? ''] ?? 'muted'

@@ -2,7 +2,6 @@ import type { Surface } from '../../surface'
 import { header, issues, TONE_ICON } from '../../shared/card'
 import type { CardProps } from './types'
 
-/** Two rows, never filled: the status (glyph and title in the tone, counts, actions) and the issues. */
 export function terminal(k: Surface, p: CardProps) {
   const { color, space, type, tone } = k.tokens
   const t = p.tone ?? 'danger'
