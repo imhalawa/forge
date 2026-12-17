@@ -23,12 +23,14 @@ import { Hoverable } from './primitives/hoverable'
 import { Icon } from './primitives/icon'
 import { Pressable } from './primitives/pressable'
 import { Shape } from './primitives/shape'
+import { combine, type Defaults, type Layout, type Styled } from './style'
 import { surfaceOf, type Options, type Surface, type SurfaceName } from './surface'
 
 
 export { scopeOf } from './hover-scope'
 export { ICONS, ICON_META, RUN_STATES, type IconName } from './icons'
 export { PALETTE, TOKENS, type ColorRole, type Tokens, type TokenOverrides, type Tone } from './tokens'
+export type { Defaults, Layout, Styled } from './style'
 export type { Options, Surface, SurfaceName } from './surface'
 export type { Breakpoint, Density, Emphasis } from './tokens'
 export type { ActionProps } from './components/action'
@@ -65,12 +67,24 @@ const PARTS = {
   Section, Field, TextField, Sparkline,
 }
 
-type Bound = { [N in keyof typeof PARTS]: (p: Parameters<(typeof PARTS)[N]>[1]) => ReturnType<(typeof PARTS)[N]> }
+type Bound = { [N in keyof typeof PARTS]: (p: Styled<Parameters<(typeof PARTS)[N]>[1]>) => ReturnType<(typeof PARTS)[N]> }
 
 export type Kit = Surface & Bound
 
-export function makeKit(ui: any, surface: SurfaceName, options: Options = {}): Kit {
-  const k = surfaceOf(ui, surface, options)
-  const bound = Object.fromEntries(Object.entries(PARTS).map(([name, part]) => [name, (p: any) => (part as any)(k, p)])) as Bound
+export type KitOptions = Options & { components?: Defaults<Bound> }
+
+const isNode = (x: unknown): x is object => !!x && typeof x === 'object' && !('trigger' in x)
+
+export function makeKit(ui: any, surface: SurfaceName, options: KitOptions = {}): Kit {
+  const { components = {}, ...rest } = options
+  const k = surfaceOf(ui, surface, rest)
+  const place = (id: string, layout: Layout | undefined, node: any) =>
+    layout ? h(k.Box, { key: `layout:${id}`, ...layout }, node) : node
+  const bound = Object.fromEntries(Object.entries(PARTS).map(([name, part]) => [name, (given: any) => {
+    const { layout, tokens, ...props } = { ...(components as Record<string, object>)[name], ...given }
+    const out = (part as any)(tokens ? surfaceOf(ui, surface, { ...rest, tokens: combine(rest.tokens, tokens) }) : k, props)
+    if (!layout) return out
+    return isNode(out) ? place(props.id ?? name, layout, out) : { ...out, trigger: place(props.id ?? name, layout, out.trigger) }
+  }])) as Bound
   return { ...k, ...bound }
 }
