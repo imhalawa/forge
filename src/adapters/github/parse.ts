@@ -17,6 +17,20 @@ export const ciOf = (rollup: Check[] | null | undefined, meaning: (raw: unknown)
   return 'passed'
 }
 
+export const checksOf = (rollup: Check[] | null | undefined, meaning: (raw: unknown) => string): Signal['checks'] =>
+  rollup?.length
+    ? { passed: rollup.filter(check => meaning(check.conclusion || check.state || check.status) === 'passed').length, total: rollup.length }
+    : undefined
+
+export const THREADS_QUERY = 'query($owner:String!,$name:String!,$number:Int!){repository(owner:$owner,name:$name){pullRequest(number:$number){reviewThreads(first:100){nodes{isResolved isOutdated}}}}}'
+
+export const openThreadsOf = (text: string): number | undefined => {
+  try {
+    const nodes = JSON.parse(text)?.data?.repository?.pullRequest?.reviewThreads?.nodes
+    return Array.isArray(nodes) ? nodes.filter(node => node && !node.isResolved && !node.isOutdated).length : undefined
+  } catch { return undefined }
+}
+
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null
 
 export const parseSignal = (text: string, read: StateReader): Signal | null => {
@@ -42,8 +56,10 @@ export const parseSignal = (text: string, read: StateReader): Signal | null => {
   }
   const num = (k: string) => (typeof v[k] === 'number' ? v[k] as number : 0)
   const mergedAt = typeof v.mergedAt === 'string' ? v.mergedAt : null
+  const rollup = Array.isArray(v.statusCheckRollup) ? v.statusCheckRollup as Check[] : null
+  const checks = checksOf(rollup, meaningIn('check'))
   const signal: Signal = {
-    ci: ciOf(Array.isArray(v.statusCheckRollup) ? v.statusCheckRollup as Check[] : null, meaningIn('check')),
+    ci: ciOf(rollup, meaningIn('check')),
     review: reviewMeaning(v.reviewDecision) || null,
     reviewers,
     conflicts: meaningIn('mergeable')(v.mergeable) === 'conflicts',
@@ -54,6 +70,7 @@ export const parseSignal = (text: string, read: StateReader): Signal | null => {
     files: num('changedFiles'),
     mergeCommit: isObj(v.mergeCommit) && typeof v.mergeCommit.oid === 'string' ? v.mergeCommit.oid : null,
     mergedAt,
+    ...(checks ? { checks } : {}),
   }
   return unmapped.length ? { ...signal, unmapped } : signal
 }

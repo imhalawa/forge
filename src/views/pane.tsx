@@ -48,7 +48,7 @@ export const signals = (r: ForgeReport): string => {
     pr?.fixed ? plural(pr.fixed, 'comment fixed', 'comments fixed') : undefined,
     r.step,
     r.session && `session ${r.session}`,
-  ].filter(Boolean).join(' · ')
+  ].filter(Boolean).join(', ')
 }
 
 const head = (state: LensState): string => {
@@ -58,7 +58,7 @@ const head = (state: LensState): string => {
     c.building > 0 && `${c.building} building`,
     c.needsYou > 0 && `${c.needsYou} needs you`,
     state.delivered && 'delivered',
-  ].filter(Boolean).join(' · ')
+  ].filter(Boolean).join(', ')
 }
 
 type Row = { key: string; name: string; word: string; state: State; needsYou: boolean; branch?: string; signals?: string }
@@ -87,7 +87,8 @@ const row = (r: Row, ui: Ui): RenderElement => {
     <Box key={`row:${r.key}`} flexDirection="column" {...frame}>
       <Box flexDirection="row" gap={1}>
         {runIcon(r.state, ui)}
-        <Text>{`${r.name} · ${r.word}`}</Text>
+        <Text>{r.name}</Text>
+        <Text>{r.word}</Text>
       </Box>
       {r.branch && <Text>{r.branch}</Text>}
       {r.signals && <Text dimColor>{r.signals}</Text>}
@@ -151,7 +152,7 @@ export const pane = (state: LensState, ui: Ui, view?: View, opts?: Parameters<ty
   return (
     <Box flexDirection="column" gap={1}>
       <Box flexDirection="column">
-        <Text bold>{state.title ? `${state.ticket} · ${state.title}` : state.ticket}</Text>
+        <Box flexDirection="row" gap={1}><Text bold>{state.ticket}</Text>{state.title ? <Text bold>{state.title}</Text> : null}</Box>
         {head(state) ? <Text dimColor>{head(state)}</Text> : null}
       </Box>
       {opts?.storeError ? <Text color="red">{storeProblem(opts.storeError)}</Text> : null}

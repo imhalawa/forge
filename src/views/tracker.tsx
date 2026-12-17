@@ -9,7 +9,7 @@ export { kitOf }
 import { type Chip } from './deploy'
 import { groupReviews, type Node, ticketTree } from './nodes'
 import { withBreakPoints } from './text'
-import { CI_ROLE, type Signal, waitingOn } from '../adapters/github/parse'
+import { type Signal, waitingOn } from '../adapters/github/parse'
 import { type View } from '../state/tree'
 
 type Flat = { node: Node; last: boolean[]; open: boolean }
@@ -25,21 +25,13 @@ const flatten = (node: Node, folds: Record<string, boolean>, last: boolean[] = [
 
 const signalLine = (nodeKey: string, signal: Signal, ui: Ui): RenderElement => {
   const { Box, Text } = ui.t
-  const Svg = ui.t.Svg!
   const desktop = ui.surface !== 'terminal' && !!ui.t.Svg
   const status = waitingOn(signal)
-  const shown = signal.reviewers.slice(0, 4)
-  const more = signal.reviewers.length - shown.length
   return (
     <Box key={`signal:${nodeKey}`} flexDirection="row" flexWrap="wrap" columnGap={1} alignItems="center">
       {status && (signal.state === 'closed' && desktop
         ? kitOf(ui).Tag({ id: `closed:${nodeKey}`, text: status[0], tone: 'danger' })
         : <Text color={roleColor(ui, status[1])} weight="medium">{withBreakPoints(status[0])}</Text>)}
-      {signal.ci && glyph('dot', ui.surface, ui.t, CI_ROLE[signal.ci])}
-      {desktop
-        ? shown.map(reviewer => kitOf(ui).Avatar({ id: `who:${nodeKey}:${reviewer.login}`, login: reviewer.login, review: reviewer.review as AvatarReview }))
-        : shown.filter(reviewer => reviewer.review !== 'pending').map(reviewer => <Text key={`who:${nodeKey}:${reviewer.login}`} dimColor>{`${reviewer.review === 'approved' ? '✓' : '✗'}${reviewer.login}`}</Text>)}
-      {more > 0 && <Text dimColor>{`+${more}`}</Text>}
       {signal.files > 0 && <Text dimColor>{`${signal.files} file${signal.files === 1 ? '' : 's'}`}</Text>}
       {signal.files > 0 && <Text color={roleColor(ui, 'done')}>{`+${signal.additions}`}</Text>}
       {signal.files > 0 && <Text color={roleColor(ui, 'failed')}>{`−${signal.deletions}`}</Text>}
@@ -96,7 +88,7 @@ const detailOf = (node: Node, ui: Ui, open: (command: string[]) => unknown): Ren
 const leadOf = (node: Node, depth: number, ui: Ui, open: (command: string[]) => unknown): RenderElement => {
   const { Box, Text } = ui.t
   const kit = kitOf(ui)
-  const icon = glyph(node.icon, ui.surface, ui.t, node.role)
+  const icon = node.avatar && kit.can.draw ? kit.Avatar({ id: `who:${node.key}`, login: node.avatar.login, review: node.avatar.review as AvatarReview }) : glyph(node.icon, ui.surface, ui.t, node.role)
   const editorTarget = node.action?.icon !== 'refresh' ? node.action?.target : undefined
   const opener = node.review ?? (editorTarget && { label: node.action!.label, target: editorTarget })
   if (kit.can.draw) {
