@@ -13,6 +13,7 @@ import { ScrollArea } from './components/scroll-area'
 import { SearchField } from './components/search-field'
 import { Section } from './components/section'
 import { Lanes } from './components/lanes'
+import { Flow } from './components/flow'
 import { Level } from './components/level'
 import { Connector } from './components/connector'
 import { Mark } from './components/mark'
@@ -49,6 +50,7 @@ export type { DropdownOption, DropdownProps } from './components/dropdown'
 export type { FieldProps } from './components/field'
 export type { SectionProps } from './components/section'
 export type { LanePoint, LaneRole, LanesProps, LaneSpan } from './components/lanes'
+export type { FlowProps, FlowStep } from './components/flow'
 export type { LevelProps } from './components/level'
 export type { ConnectorBranch, ConnectorKind, ConnectorProps } from './components/connector'
 export type { MarkProps, MarkState } from './components/mark'
@@ -77,7 +79,7 @@ const PARTS = {
   Icon, Shape, Pressable, Hoverable, Cell,
   Tag, Notice, Divider, Card, Meter, StatusBar, ScrollArea,
   Action, Avatar, IconButton, Chips, Switcher, Dropdown, SearchField, TreeRow, Vendor,
-  Section, Field, TextField, Sparkline, Level, Mark, Connector, Bars, Trace, Lanes,
+  Section, Field, TextField, Sparkline, Level, Mark, Connector, Flow, Bars, Trace, Lanes,
 }
 
 type Bound = { [N in keyof typeof PARTS]: (p: Styled<Parameters<(typeof PARTS)[N]>[1]>) => ReturnType<(typeof PARTS)[N]> }
@@ -85,8 +87,6 @@ type Bound = { [N in keyof typeof PARTS]: (p: Styled<Parameters<(typeof PARTS)[N
 export type Kit = Surface & Bound
 
 export type KitOptions = Options & { components?: Defaults<Bound> }
-
-const isNode = (x: unknown): x is object => !!x && typeof x === 'object' && !('trigger' in x)
 
 export function makeKit(ui: any, surface: SurfaceName, options: KitOptions = {}): Kit {
   const { components = {}, ...rest } = options
@@ -96,8 +96,7 @@ export function makeKit(ui: any, surface: SurfaceName, options: KitOptions = {})
   const bound = Object.fromEntries(Object.entries(PARTS).map(([name, part]) => [name, (given: any) => {
     const { layout, tokens, ...props } = { ...(components as Record<string, object>)[name], ...given }
     const out = (part as any)(tokens ? surfaceOf(ui, surface, { ...rest, tokens: combine(rest.tokens, tokens) }) : k, props)
-    if (!layout) return out
-    return isNode(out) ? place(props.id ?? name, layout, out) : { ...out, trigger: place(props.id ?? name, layout, out.trigger) }
+    return layout ? place(props.id ?? name, layout, out) : out
   }])) as Bound
   return { ...k, ...bound }
 }

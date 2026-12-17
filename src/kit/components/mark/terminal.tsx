@@ -12,7 +12,7 @@ export function terminal(k: Surface, p: MarkProps) {
       <k.Box height={FOOTPRINT.rows} flexShrink={0}>
         <k.Text color={color[state.role]} dimColor={p.state === 'optional'}>{SHAPES[p.shape].glyph}</k.Text>
       </k.Box>
-      {p.label && <k.Text color={color[state.role]} wrap="truncate-end">{p.label + tick}</k.Text>}
+      {p.label && <k.Text color={color[state.role]} wrap={p.compact ? 'wrap' : 'truncate-end'}>{p.label + tick}</k.Text>}
     </k.Box>
   )
 }
