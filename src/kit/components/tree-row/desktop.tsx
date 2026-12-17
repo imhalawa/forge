@@ -28,6 +28,8 @@ const padded = (k: Surface, id: string, child: any, extra: Record<string, unknow
 
 const space_ = spacer
 
+const bare = (p: TreeRowProps) => p.depth === 0 && !p.chevron && p.reserve?.chevron === false
+
 const chevron = (k: Surface, id: string, open: boolean, alt: string) => (
   <k.Box key={`chevron-icon:${id}`} position="absolute" top={0} bottom={0} left={0} right={0} alignItems="center" justifyContent="center">
     <k.Svg
@@ -72,7 +74,7 @@ function lead(k: Surface, p: TreeRowProps) {
     <k.Box key={`elbow-row:${p.id}`} flexDirection="row" alignItems="center" height={ROW} flexShrink={0}>
       {space_(k, `indent:${p.id}`, p.depth === 0 ? to : from)}
       {p.depth > 0 && <k.Svg key={`elbow:${p.id}`} source={`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="1"><path d="M0 0.5H${w}" stroke="${k.tokens.ink.muted}" stroke-width="${k.tokens.size.rule}" fill="none" shape-rendering="crispEdges"/></svg>`} alt="" width={w} height={1} />}
-      {!p.chevron && space_(k, `chevron:${p.id}`, start + CHEVRON + GAP - to)}
+      {!p.chevron && !bare(p) && space_(k, `chevron:${p.id}`, start + CHEVRON + GAP - to)}
     </k.Box>
   )
 }
@@ -105,7 +107,7 @@ export function desktop(k: Surface, p: TreeRowProps) {
             <k.Box key={`chevron-target:${p.id}`} height={ROW} flexShrink={0} position="relative">
               {space_(k, `chevron-width:${p.id}:target`, TARGET)}
               <k.Box position="absolute" top={0} bottom={0} left={0} right={0} overflow="hidden">
-                <k.Button key={`chevron:${p.id}`} plain fill role="disclosure" label={p.chevron.open ? `Close ${p.name}` : `Open ${p.name}`} expanded={p.chevron.open} onPress={p.chevron.onToggle}><k.Text color="transparent">{FILLER}</k.Text></k.Button>
+                <k.Button key={`chevron:${p.id}`} plain fill role="disclosure" label={p.chevron.open ? `Close ${p.name}` : `Open ${p.name}`} expanded={p.chevron.open} onPress={p.chevron.onToggle}><k.Text color="transparent" wrap="wrap">{FILLER}</k.Text></k.Button>
               </k.Box>
             </k.Box>
           </k.Box>
@@ -147,8 +149,8 @@ export function desktop(k: Surface, p: TreeRowProps) {
       </k.Box>
       {p.detail && !inline && (
         <k.Box key={`detail:${p.id}`} flexDirection="row" minWidth={0} paddingRight={SLOT * (p.reveal?.slots ?? 1)}>
-          {space_(k, `detail-indent:${p.id}`, INSET + PITCH * p.depth + CHEVRON + GAP + 16)}
-          <k.Box key={`detail-body:${p.id}`} minWidth={0} flexShrink={1} paddingLeft={space.gap}>{p.detail}</k.Box>
+          {space_(k, `detail-indent:${p.id}`, INSET + PITCH * p.depth + (bare(p) ? 0 : CHEVRON) + GAP + (p.detailAlign === 'start' ? 0 : 16))}
+          <k.Box key={`detail-body:${p.id}`} minWidth={0} flexShrink={1} paddingLeft={p.detailAlign === 'start' ? 0 : space.gap}>{p.detail}</k.Box>
         </k.Box>
       )}
       {p.detail && !inline && (

@@ -8,7 +8,7 @@ export function press(k: Surface, key: string, buttonProps: Record<string, unkno
     <k.Box key={`press:${key}`} position="relative" flexDirection="column" {...extra}>
       {content}
       <k.Box key={`press-area:${key}`} position="absolute" top={0} bottom={0} left={0} right={0} overflow="hidden">
-        <k.Button key={key} plain fill {...buttonProps}><k.Text color="transparent">{FILLER}</k.Text></k.Button>
+        <k.Button key={key} plain fill {...buttonProps}><k.Text color="transparent" wrap="wrap">{FILLER}</k.Text></k.Button>
       </k.Box>
     </k.Box>
   )

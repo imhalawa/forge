@@ -30,7 +30,7 @@ export function terminal(k: Surface, p: TreeRowProps) {
         {p.depth > 0 && <k.Text key={`trunk:${p.id}`} color={color.muted}>{trunk(p)}</k.Text>}
         {p.chevron
           ? <k.Button key={`chevron:${p.id}`} plain dimColor label={p.chevron.open ? '▾' : '▸'} onPress={p.chevron.onToggle} />
-          : p.depth === 0 && <k.Box key={`indent:${p.id}`} width={space.indent} flexShrink={0} />}
+          : p.depth === 0 && p.reserve?.chevron !== false && <k.Box key={`indent:${p.id}`} width={space.indent} flexShrink={0} />}
         {p.leading}
       </k.Box>
       {refColumn(k, p, refButton(k, p) || refInline(k, p))}
@@ -49,7 +49,7 @@ export function terminal(k: Surface, p: TreeRowProps) {
       {p.detail && !inline && (
         <k.Box key={`detail:${p.id}`} flexDirection="row">
           <k.Text key={`detail-trunk:${p.id}`} color={color.muted}>{trunkBelow(p)}</k.Text>
-          <k.Box key={`detail-body:${p.id}`} minWidth={0} paddingLeft={p.depth === 0 ? 3 : p.chevron ? 2 : 1}>{p.detail}</k.Box>
+          <k.Box key={`detail-body:${p.id}`} minWidth={0} paddingLeft={p.detailAlign === 'start' ? 0 : p.depth === 0 ? 3 : p.chevron ? 2 : 1}>{p.detail}</k.Box>
         </k.Box>
       )}
       {p.base && p.depth === 0 && (
