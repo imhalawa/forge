@@ -11,8 +11,8 @@ import { isInline } from './types'
 import type { TreeRowProps } from './types'
 
 const METRICS = {
-  regular: { inset: 4, step: 40, lead: 8, col: 16, afterCol: 0, afterIcon: 0, chevronStop: 0, leafStop: 4 },
-  compact: { inset: 0, step: 24, lead: 0, col: 8, afterCol: 4, afterIcon: 6, chevronStop: 2, leafStop: 2 },
+  regular: { inset: 4, step: 40, lead: 8, col: 16, afterCol: 0, afterIcon: 0, chipGap: 0, chevronStop: 0, leafStop: 4 },
+  compact: { inset: 0, step: 24, lead: 0, col: 8, afterCol: 4, afterIcon: 6, chipGap: 4, chevronStop: 2, leafStop: 2 },
 }
 type Metrics = (typeof METRICS)['regular']
 const metrics = (p: TreeRowProps): Metrics => (p.compact ? METRICS.compact : METRICS.regular)
@@ -108,7 +108,7 @@ export function desktop(k: Surface, p: TreeRowProps) {
         {p.chevron && <k.Box key={`chevron-col:${p.id}`} height={ROW} flexShrink={0} position="relative" alignItems="center" justifyContent="center">
           {space_(k, `chevron-width:${p.id}`, m.col)}
           {chevron(k, p.id, p.chevron.open, '')}
-          <k.Box key={`chevron-press:${p.id}`} position="absolute" top={0} bottom={0} left={0} right={0} alignItems="center" justifyContent="center">
+          <k.Box key={`chevron-press:${p.id}`} position="absolute" top={0} bottom={0} left={0} right={0} alignItems="center" justifyContent={p.compact && p.depth === 0 ? 'flex-start' : 'center'}>
             <k.Box key={`chevron-target:${p.id}`} height={ROW} flexShrink={0} position="relative">
               {space_(k, `chevron-width:${p.id}:target`, TARGET)}
               <k.Box position="absolute" top={0} bottom={0} left={0} right={0} overflow="hidden">
@@ -131,10 +131,10 @@ export function desktop(k: Surface, p: TreeRowProps) {
             ? <k.Button key={`select:${p.id}`} plain fill role="row" label={p.name} pressed={p.selected} onPress={p.onSelect}>{title}</k.Button>
             : title
           return padded(k, `name:${p.id}`, (
-            <k.Box key={`label:${p.id}`} flexDirection="row" flexWrap="wrap" alignItems="center" columnGap={space.gap}>
+            <k.Box key={`label:${p.id}`} flexDirection="row" flexWrap="wrap" alignItems="center" columnGap={p.compact ? 0 : space.gap}>
               {column && refColumn(k, p, refTarget(k, p))}
-              {press}
-              {nameTail(k, p)}
+              {column && p.compact ? <k.Box key={`name-gap:${p.id}`} flexDirection="row" alignItems="center">{space_(k, `ref-gap:${p.id}`, GAP)}{press}</k.Box> : press}
+              {nameTail(k, p, p.compact ? { gap: GAP, chip: m.chipGap } : undefined)}
             </k.Box>
           ))
         })()}
