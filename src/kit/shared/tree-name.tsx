@@ -31,5 +31,8 @@ export function refInline(k: Surface, p: TreeRowProps) {
 export function refButton(k: Surface, p: TreeRowProps) {
   if (!p.ref?.onOpen || k.can.draw) return null
   const { href, onOpen } = p.ref
-  return <k.Button key={`ref:${p.id}`} plain dimColor={!p.ref.role} label={p.ref.text} onPress={() => onOpen(href)} />
+  // The host Button takes no colour prop, only Text children, so a role colours a Text inside it; without one it stays dim.
+  return p.ref.role
+    ? <k.Button key={`ref:${p.id}`} plain label={p.ref.text} onPress={() => onOpen(href)}><k.Text color={k.tokens.color[p.ref.role]}>{p.ref.text}</k.Text></k.Button>
+    : <k.Button key={`ref:${p.id}`} plain dimColor label={p.ref.text} onPress={() => onOpen(href)} />
 }
