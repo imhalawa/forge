@@ -122,19 +122,25 @@ const signalRows = (key: string, signal: Signal | undefined): Node[] => {
   return [...checks, ...approvals, ...comments]
 }
 
-const deployRows = (pullRequest: PullRequest, view: View): Node[] => {
+const stageRows = (pullRequest: PullRequest, view: View): Node[] => {
   const deploy = pullRequest.state === 'merged' && pullRequest.url ? deployOf(view.facts?.[pullRequest.url]?.teamcity) : undefined
-  if (!deploy || !(deploy.chips.length || deploy.note)) return []
-  const states = deploy.chips.map(chip => chip.state)
-  const state = states.includes('failed') ? 'failed' : states.includes('waiting') ? 'waiting' : states.includes('running') ? 'running'
-    : states.length && states.every(chipState => chipState === 'done') ? 'done' : 'pending'
-  return [{ key: `${pullRequest.pr}:deploy`, icon: CHIP_ICON[state]!, title: 'Deploy', tone: state === 'pending' ? 'dim' : undefined, deploy, children: [] }]
+  if (!deploy) return []
+  const stages: Node[] = deploy.chips.map(chip => ({
+    key: `${pullRequest.pr}:stage:${chip.env}`, icon: CHIP_ICON[chip.state]!, title: chip.url ? '' : chip.label,
+    ...(chip.url ? { ref: { text: chip.label, href: chip.url } } : {}),
+    tone: chip.state === 'pending' ? 'dim' : chip.state === 'waiting' ? 'you' : undefined, children: [],
+  }))
+  const note: Node[] = deploy.note ? [{
+    key: `${pullRequest.pr}:deploy-note`, icon: deploy.chips.some(chip => chip.state === 'waiting') ? 'you' : 'pending', title: deploy.note,
+    ...(deploy.action ? { deploy: { chips: [], action: deploy.action } } : {}), children: [],
+  }] : []
+  return [...stages, ...note]
 }
 
 const pullRequestRow = (pullRequest: PullRequest, view: View, only: boolean, editor: string, signals: Signals, tail: Node[]): Node => {
   const signal = pullRequest.url ? signals[pullRequest.url] : undefined
   const head = pullRequestHead(pullRequest, view, only, editor, signal)
-  const children = [...head.children, ...signalRows(pullRequest.pr, signal), ...deployRows(pullRequest, view), ...tail]
+  const children = [...head.children, ...signalRows(pullRequest.pr, signal), ...stageRows(pullRequest, view), ...tail]
   if (!children.length) return head
   return { ...head, children, fold: { open: pullRequest.state !== 'merged' || !everyDone(children) } }
 }
@@ -218,17 +224,6 @@ const scenarioRow = ([criterion, index]: OwnedCriterion, registry: Registry, liv
   }
 }
 
-const verifyStage = (key: string, title: string, owned: OwnedCriterion[], registry: Registry, live: boolean): Node => {
-  const scenarios = owned.map(criterion => scenarioRow(criterion, registry, live))
-  const passed = owned.filter(([, index]) => registry.verify?.[String(index)] === 'passed').length
-  const needPerson = scenarios.filter(row => row.icon === 'you').length
-  const personChecks = owned.filter(([criterion]) => checkedByPerson(criterion)).length
-  const whoChecks = personChecks === 0 ? undefined : personChecks === owned.length ? 'yours to check' : `${personChecks} yours to check`
-  return stageRow(key, title, owned.length > 0 && passed === owned.length, live && passed < owned.length, {
-    count: [needPerson > 0 ? `${needPerson} needs you` : `${passed} of ${owned.length} hold`, whoChecks].filter(Boolean).join(', '),
-    children: scenarios,
-  })
-}
 
 const workItemRow = (item: WorkItem, view: View, criteria: DoneCriterion[], lastEnvironment: Environment, editor: string, signals: Signals): Node => {
   const registry = view.registry
@@ -243,14 +238,14 @@ const workItemRow = (item: WorkItem, view: View, criteria: DoneCriterion[], last
 
   if (item.manual) {
     const done = finishedWithoutPr(item, stateReader(view.states ?? {}))
-    const verify = owned.length ? [verifyStage(`${item.key}:verify`, 'Verify', owned, registry, done)] : []
+    const verify = owned.map(criterion => scenarioRow(criterion, registry, done))
     return { ...heading, icon: done && everyDone(verify) ? 'done' : 'pending', count: 'no pull request', tone: done ? undefined : 'dim', children: verify }
   }
 
   const pullRequests = item.prs.filter(pullRequest => !pullRequest.dropped)
   const merged = pullRequests.length > 0 && pullRequests.every(pullRequest => pullRequest.state === 'merged')
   const shipped = registry.deploy?.[item.key]?.[lastEnvironment] === 'done'
-  const verify = owned.length ? [verifyStage(`${item.key}:verify`, 'Verify', owned, registry, shipped)] : []
+  const verify = owned.map(criterion => scenarioRow(criterion, registry, shipped))
   const tail = [...verify, ...(cleaned || cleanup ? [stageRow(`${item.key}:cleanup`, 'Clean up', cleaned, false)] : [])]
   const rows = pullRequests.map((pullRequest, index) =>
     pullRequestRow(pullRequest, view, pullRequests.length === 1, editor, signals, index === pullRequests.length - 1 ? tail : []))
@@ -275,19 +270,18 @@ const planStage = (registry: Registry, items: WorkItem[]): Node => {
   })
 }
 
-const closeStage = (view: View, criteria: DoneCriterion[], everyItemDone: boolean): Node | undefined => {
+const closeRows = (view: View, criteria: DoneCriterion[], everyItemDone: boolean): Node[] => {
   const registry = view.registry
   const ticketCriteria = criteria.flatMap((criterion, index): OwnedCriterion[] => (criterion.subTask ? [] : [[criterion, index]]))
   const pruned = registry.cleanup?.pruned === true
-  if (!ticketCriteria.length && !everyItemDone && !pruned) return undefined
+  if (!ticketCriteria.length && !everyItemDone && !pruned) return []
 
-  const verify = ticketCriteria.length ? [verifyStage('close:verify', 'Ticket criteria', ticketCriteria, registry, everyItemDone)] : []
+  const verify = ticketCriteria.map(criterion => scenarioRow(criterion, registry, everyItemDone))
   const rows = [...verify, ...(registry.cleanup ? [plainRow('close:prune', 'Stale refs pruned', pruned)] : [])]
   if (!ticketCriteria.length && everyItemDone && !criteria.length) {
     rows.unshift({ key: 'close:none', icon: 'you', title: 'No done criteria yet: Plan settles them', tone: 'you', children: [] })
   }
-  const done = everyItemDone && rows.length > 0 && everyDone(rows)
-  return stageRow('close', 'Close', done, everyItemDone && !done, { children: rows })
+  return rows
 }
 
 export const ticketTree = (state: LensState, view: View, editor = 'vscode', signals: Signals = {}, refresh?: () => unknown): Node => {
@@ -298,14 +292,14 @@ export const ticketTree = (state: LensState, view: View, editor = 'vscode', sign
   const itemRows = items.map(item => workItemRow(item, view, criteria, lastEnvironment, editor, signals))
   const ticketIsItsOwnWorkItem = items.length === 1 && items[0]!.key === view.key
   const itemsDone = itemRows.filter(row => row.icon === 'done').length
-  const close = closeStage(view, criteria, items.length > 0 && itemsDone === itemRows.length)
+  const close = closeRows(view, criteria, items.length > 0 && itemsDone === itemRows.length)
   const heading = splitPrefix(state.title ?? registry.plan?.parent?.title ?? '')
   return {
     key: view.key, icon: registry.plan?.parent?.type ?? 'story', ref: { text: view.key, href: ticketUrl(registry.plan?.trackerUrl, view.key) },
     title: heading.rest, strong: true,
     count: itemRows.length > 1 ? `${itemsDone} of ${itemRows.length} work items done` : undefined,
     action: refresh ? { label: 'Refresh', press: refresh, icon: 'refresh', always: true } : undefined,
-    children: [planStage(registry, items), ...(ticketIsItsOwnWorkItem ? itemRows[0]!.children : itemRows), ...(close ? [close] : [])],
+    children: [planStage(registry, items), ...(ticketIsItsOwnWorkItem ? itemRows[0]!.children : itemRows), ...close],
   }
 }
 

@@ -125,7 +125,7 @@ export type Signal = {
   openThreads?: number
 }
 
-export type Mentions = { scores: Record<string, number>; main?: string; opened: string[]; branch?: string }
+export type Mentions = { scores: Record<string, number>; main?: string; opened: string[]; branch?: string; confirmed?: string[] }
 export type TrackedItem = { key: string; summary: string; type: string; status: string; category: string; parent?: string }
 export type LinkedPullRequest = { number: number; title: string; state: string; url: string; repository: string }
 export type JiraSource = { server: string; cloudId?: string }

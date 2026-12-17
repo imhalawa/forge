@@ -59,7 +59,7 @@ const deployLine = (nodeKey: string, deploy: NonNullable<Node['deploy']>, ui: Ui
   const waiting = deploy.chips.some(chip => chip.state === 'waiting')
   return [
     ...(deploy.chips.length ? [chips] : []),
-    ...(deploy.note ? [
+    ...(deploy.note || deploy.action ? [
       <Box key={`deploy-note:${nodeKey}`} flexDirection="row" flexWrap="wrap" columnGap={1}>
         <Text color={waiting ? roleColor(ui, 'you') : undefined} dimColor={!waiting}>{deploy.note}</Text>
         {deploy.action && (kit.can.draw && Link ? <Link href={deploy.action.url}>{deploy.action.label}</Link>
