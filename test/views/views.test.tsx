@@ -1031,3 +1031,11 @@ test('a tree row draws no empty time column or action slot', () => {
   expect(find(tree, node => String(node.props.key ?? '').startsWith('meta:'))).toHaveLength(0)
   expect(find(tree, node => String(node.props.key ?? '').startsWith('slot:')).length).toBeLessThanOrEqual(find(tree, node => String(node.props.key ?? '').startsWith('reveal:')).length)
 })
+
+test('when TeamCity does not answer, the PR flags it for you and says its stages are the last answer', () => {
+  const facts = { [URL41]: { teamcity: { facet: { tracks: [{ env: { testing: { state: 'done' }, production: { state: 'done' } } }] }, readAt: 1, ok: false, why: 'unreachable' } } }
+  const l = lines(pane(EMPTY, uiTerminal, { ...VIEW, registry: merged41, facts } as never)).join('\n')
+  expect(l).toContain('[!] TeamCity did not answer')
+  expect(l).toContain('The stages above are its last answer, not current.')
+  expect(l).toContain('[✓] Test')
+})
