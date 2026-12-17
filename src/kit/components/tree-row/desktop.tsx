@@ -33,31 +33,48 @@ const space_ = (k: Surface, id: string, width: number) => (
   <k.Svg key={`pad:${id}`} source={`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="1"/>`} alt="" width={width} height={1} />
 )
 
-/** A small chevron centred in the 16px column and, like the status icon, centred in a one-line row: 8 by 3.5 on a 16px canvas, so there is room on every side. */
+/** A small chevron centred in the 16px column and, like the status icon, centred in a one-line row: 8 by 4.8 on a 16px canvas, so there is room on every side. */
 const chevron = (k: Surface, id: string, open: boolean, alt: string) => (
   <k.Box key={`chevron-icon:${id}`} flexShrink={0} minHeight={1} alignItems="center">
     <k.Svg
-      source={`<svg xmlns="http://www.w3.org/2000/svg" width="${CHEVRON}" height="${CHEVRON}" viewBox="0 0 16 16" fill="none" stroke="${k.tokens.ink.muted}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="${open ? 'M4.5 6.25L8 9.75L11.5 6.25' : 'M6.25 4.5L9.75 8L6.25 11.5'}"/></svg>`}
+      source={`<svg xmlns="http://www.w3.org/2000/svg" width="${CHEVRON}" height="${CHEVRON}" viewBox="0 0 16 16" fill="none" stroke="${k.tokens.ink.muted}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="${open ? 'M4.8 6.4L8 9.6L11.2 6.4' : 'M6.4 4.8L9.6 8L6.4 11.2'}"/></svg>`}
       alt={alt} width={CHEVRON} height={CHEVRON} />
   </k.Box>
 )
 
-/** Tree lines at each ancestor's chevron: through while that ancestor has later siblings, and an elbow into this row at its own parent's line. */
+const lineX = (i: number) => INSET + PITCH * i + CHEVRON + GAP + 7.5 // the level-i parent's icon centre: its column start, the chevron column, the gap, half the icon, less half the 1px line
+
+/** The vertical tree lines: through while an ancestor has later siblings. The last child's own line stops at the middle of the row's first line (half a row, in cells, so it follows the cell height), where its elbow starts. */
 function guides(k: Surface, p: TreeRowProps) {
   if (p.depth === 0) return null
   const { size, ink } = k.tokens
-  const x = (i: number) => INSET + PITCH * i + CHEVRON + GAP + 7.5 // the parent's icon centre: its chevron column, the gap, half the icon, less half the 1px line
   const ends = p.last ?? []
-  const mid = 11.5
-  const reach = INSET + PITCH * p.depth + (p.chevron ? MARGIN : CHEVRON + GAP) - STOP // the elbow stops STOP px short of whatever follows it: the chevron's slot, or on a leaf the status icon
-  const d = Array.from({ length: p.depth }, (_, i) => {
-    if (i < p.depth - 1) return ends[i] ? '' : `M${x(i)} 0v${size.guide}`
-    return `M${x(i)} 0v${ends[i] ? mid : size.guide}M${x(i)} ${mid}H${reach}`
-  }).join('')
-  return Shape(k, {
-    id: `guide:${p.id}`, width: Math.ceil(reach) + 1, height: size.guide, alt: '', at: { top: 0, left: 0 },
-    markup: `<path d="${d}" stroke="${ink.muted}" stroke-width="${size.rule}" fill="none" shape-rendering="crispEdges"/>`,
-  })
+  const stroke = `stroke="${ink.muted}" stroke-width="${size.rule}" fill="none" shape-rendering="crispEdges"`
+  const d = Array.from({ length: p.depth }, (_, i) => (ends[i] ? '' : `M${lineX(i)} 0v${size.guide}`)).join('')
+  const width = Math.ceil(lineX(p.depth - 1)) + 1
+  return [
+    d && Shape(k, { id: `guide:${p.id}`, width, height: size.guide, alt: '', at: { top: 0, left: 0 }, markup: `<path d="${d}" ${stroke}/>` }),
+    ends[p.depth - 1] && (
+      <k.Box key={`corner:${p.id}`} position="absolute" top={0} left={0} height={ROW / 2} overflow="hidden">
+        <k.Svg source={`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${size.guide}"><path d="M${lineX(p.depth - 1)} 0v${size.guide}" ${stroke}/></svg>`} alt="" width={width} height={size.guide} />
+      </k.Box>
+    ),
+  ]
+}
+
+/** What comes before the status icon, all in px so it lines up at any cell width: the space to the parent's line, then the elbow, then the chevron column. The icon always starts 24px into the level, with or without a chevron. The elbow is a 2px-high drawing in a one-line row, centred like the icon, so it sits at the icon's centre at any line height. It stops STOP px short of what follows: the chevron's column (which holds an 8px glyph with STOP px each side) or, on a leaf, the icon. */
+function lead(k: Surface, p: TreeRowProps) {
+  const start = INSET + PITCH * p.depth
+  const from = p.depth === 0 ? start + CHEVRON + GAP - CHEVRON : lineX(p.depth - 1) - 0.5
+  const to = p.chevron || p.depth === 0 ? start + GAP : start + CHEVRON + GAP - STOP
+  const w = to - from
+  return (
+    <k.Box key={`elbow-row:${p.id}`} flexDirection="row" alignItems="center" height={ROW} flexShrink={0}>
+      {space_(k, `indent:${p.id}`, p.depth === 0 ? to : from)}
+      {p.depth > 0 && <k.Svg key={`elbow:${p.id}`} source={`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="2"><path d="M0 0.5H${w}" stroke="${k.tokens.ink.muted}" stroke-width="${k.tokens.size.rule}" fill="none" shape-rendering="crispEdges"/></svg>`} alt="" width={w} height={2} />}
+      {!p.chevron && space_(k, `chevron:${p.id}`, start + CHEVRON + GAP - to)}
+    </k.Box>
+  )
 }
 
 /** 24px high, one grid: chevron column, status icon, name, then time and action slot at the end. A long name wraps instead of truncating. A reason is a second line under the name. Each level steps 40px, laid out in px so the lines match the icons at any cell width: the tree line runs under the parent's icon; tree lines run through the ancestors and elbow into the row. No border, no fill: rows touch, so the tree is one piece. Selection is a 2px accent bar at the row's left edge and an accent name (the row is also `pressed`); hover reveals the action slot. */
@@ -71,16 +88,13 @@ export function desktop(k: Surface, p: TreeRowProps) {
       {p.selected && Shape(k, { id: `selected:${p.id}`, width: 2, height: k.tokens.size.guide, alt: '', at: { top: 0, left: 0 }, markup: `<path d="M1 0v${k.tokens.size.guide}" stroke="${k.tokens.ink.accent}" stroke-width="2" fill="none" shape-rendering="crispEdges"/>` })}
       <k.Box key={`line:${p.id}`} flexDirection="row" alignItems="flex-start" columnGap={space.gap} minHeight={ROW} paddingRight={0.5}>
       <k.Box key={`lead:${p.id}`} flexDirection="row" alignItems="flex-start" flexShrink={0}>
-        {space_(k, `indent:${p.id}`, INSET + PITCH * p.depth)}
-        <k.Box key={`chevron-col:${p.id}`} height={ROW} flexShrink={0} position="relative" alignItems="center" justifyContent="center">
-          {p.chevron ? chevron(k, p.id, p.chevron.open, p.chevron.open ? `Close ${p.name}` : `Open ${p.name}`) : space_(k, `chevron:${p.id}`, CHEVRON)}
-          {p.chevron && (
-            <k.Box position="absolute" top={0} left={-0.5} right={-0.5} bottom={0}>
-              <k.Button key={`chevron:${p.id}`} plain fill role="disclosure" label={p.chevron.open ? `Close ${p.name}` : `Open ${p.name}`} expanded={p.chevron.open} onPress={p.chevron.onToggle}><k.Text color="transparent">{'  '}</k.Text></k.Button>
-            </k.Box>
-          )}
-        </k.Box>
-        {space_(k, `gap:${p.id}`, GAP)}
+        {lead(k, p)}
+        {p.chevron && <k.Box key={`chevron-col:${p.id}`} height={ROW} flexShrink={0} position="relative" alignItems="center" justifyContent="center">
+          {chevron(k, p.id, p.chevron.open, p.chevron.open ? `Close ${p.name}` : `Open ${p.name}`)}
+          <k.Box position="absolute" top={0} left={-1} bottom={0}>
+            <k.Button key={`chevron:${p.id}`} plain fill role="disclosure" label={p.chevron.open ? `Close ${p.name}` : `Open ${p.name}`} expanded={p.chevron.open} onPress={p.chevron.onToggle}><k.Text color="transparent">{'  '}</k.Text></k.Button>
+          </k.Box>
+        </k.Box>}
         {p.leading && <k.Box key={`leading:${p.id}`} height={ROW} flexShrink={0} alignItems="center">{p.leading}</k.Box>}
       </k.Box>
       {p.ref && padded(k, `ref:${p.id}`, refLink(k, p), { flexShrink: 0 })}
