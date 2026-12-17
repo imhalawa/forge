@@ -1,8 +1,8 @@
 import type { Surface } from '../surface'
 
-export const FILLER = Array(2).fill(' '.repeat(300)).join('\n')
+export const FILLER = Array(100).fill('\u00a0').join(' ')
 
-// The host drops `fill`: a Button is as big as its Text. Two lines of spaces cover the press area; a line that cannot wrap is cut with a visible "…".
+// The host drops `fill`: a Button is as big as its Text. Non-breaking spaces joined by breaking ones wrap to the box width, so the host has no unbreakable run to cut with a visible "…".
 export function press(k: Surface, key: string, buttonProps: Record<string, unknown>, content: any, extra: Record<string, unknown> = {}) {
   return (
     <k.Box key={`press:${key}`} position="relative" flexDirection="column" {...extra}>

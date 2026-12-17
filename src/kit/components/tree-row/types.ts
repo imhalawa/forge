@@ -21,6 +21,7 @@ export type TreeRowProps = {
   /** Deprecated: use `detailPlacement: 'inline'`. */
   detailInline?: boolean
   base?: boolean
+  compact?: boolean
   meta?: string
   reserve?: { meta?: boolean; slot?: boolean; chevron?: boolean }
   spacing?: { meta?: number }

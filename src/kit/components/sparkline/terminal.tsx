@@ -5,8 +5,7 @@ const BLOCKS = '▁▂▃▄▅▆▇█'
 
 export function terminal(k: Surface, p: SparklineProps) {
   const nums = p.values.filter((v): v is number => v !== null)
-  const hi = Math.max(...nums, p.threshold ?? -Infinity)
-  const lo = Math.min(...nums, p.threshold ?? Infinity)
-  const glyph = (v: number | null) => (v === null ? ' ' : BLOCKS[hi === lo ? 3 : Math.round(((v - lo) / (hi - lo)) * (BLOCKS.length - 1))])
+  const [lo, hi] = p.domain ?? [Math.min(...nums, p.threshold ?? Infinity), Math.max(...nums, p.threshold ?? -Infinity)]
+  const glyph = (v: number | null) => (v === null ? ' ' : BLOCKS[hi === lo ? 3 : Math.round(Math.min(1, Math.max(0, (v - lo) / (hi - lo))) * (BLOCKS.length - 1))])
   return <k.Text key={`spark:${p.id}`} color={k.tokens.color[p.role ?? 'muted']}>{p.values.map(glyph).join('')}</k.Text>
 }
