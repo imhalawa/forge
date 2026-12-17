@@ -7,7 +7,7 @@ import { controlRow, edge, FILL } from '../../shared/control'
 import { press } from '../../shared/press'
 
 export function desktop(k: Surface, p: DropdownProps) {
-  const { color, space, type } = k.tokens
+  const { color, size, space } = k.tokens
   const glyph = (id: string, o: DropdownOption) => o.icon && Icon(k, { id, name: o.icon, alt: o.label })
   const chosen = p.options.find(o => o.value === p.value) ?? p.options[0]
   const label = chosen?.label ?? p.value
@@ -18,7 +18,7 @@ export function desktop(k: Surface, p: DropdownProps) {
     <k.Text key={`label:${p.id}`} wrap="truncate-end">{label}</k.Text>,
     k.breakpoint === 'narrow' && FILL,
     Icon(k, { id: `toggle:${p.id}`, name: 'chevron-down', alt: '', role: 'muted' }),
-  ], { extra: { flexGrow: 1, minWidth: 0 } })
+  ], { pad: k.breakpoint === 'narrow' ? size.pad / 2 : undefined, extra: { flexGrow: 1, minWidth: 0 } })
   const ring = (
     <k.Box key={`ring:${p.id}`} position="absolute" top={0} bottom={0} left={0} right={0}
       borderStyle="round" borderColor={p.open ? color.accent : color.borderStrong} hover={hover ? { scope, borderColor: color.text } : undefined} />

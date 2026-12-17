@@ -1,14 +1,20 @@
+import { spacer } from './spacer'
 import { Icon } from '../primitives/icon'
 import type { Surface } from '../surface'
 import type { TreeRowProps } from '../components/tree-row/types'
 
-export function nameTail(k: Surface, p: TreeRowProps) {
+export function nameTail(k: Surface, p: TreeRowProps, px?: { gap: number; chip: number }) {
   const { color, space } = k.tokens
+  const lead = (id: string) => px && spacer(k, `tail-gap:${id}`, px.gap)
   return [
-    p.count !== undefined && <k.Text key={`count:${p.id}`} color={color.muted}>{p.count}</k.Text>,
+    p.count !== undefined && (px
+      ? <k.Box key={`count:${p.id}`} flexDirection="row" alignItems="center">{lead(`count:${p.id}`)}<k.Text color={color.muted}>{p.count}</k.Text></k.Box>
+      : <k.Text key={`count:${p.id}`} color={color.muted}>{p.count}</k.Text>),
     ...(p.counts ?? []).map((c, i) => (
-      <k.Box key={`chip:${p.id}:${i}`} flexDirection="row" alignItems="center" columnGap={k.can.draw ? space.insetX : space.gap} flexShrink={0}>
+      <k.Box key={`chip:${p.id}:${i}`} flexDirection="row" alignItems="center" columnGap={px ? 0 : k.can.draw ? space.insetX : space.gap} flexShrink={0}>
+        {lead(`chip:${p.id}:${i}`)}
         {Icon(k, { id: `chip-icon:${p.id}:${i}`, name: c.icon, alt: c.alt ?? c.icon, role: c.role, glyph: c.glyph })}
+        {px && spacer(k, `chip-gap:${p.id}:${i}`, px.chip)}
         <k.Text color={color.muted}>{c.text}</k.Text>
       </k.Box>
     )),

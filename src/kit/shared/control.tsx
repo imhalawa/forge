@@ -4,8 +4,9 @@ import { spacer } from './spacer'
 
 export const FILL = Symbol('fill')
 
-export function controlRow(k: Surface, id: string, items: any[], options: { height?: boolean; extra?: Record<string, unknown> } = {}) {
-  const { pad, gap } = k.tokens.size
+export function controlRow(k: Surface, id: string, items: any[], options: { height?: boolean; pad?: number; extra?: Record<string, unknown> } = {}) {
+  const { gap } = k.tokens.size
+  const pad = options.pad ?? k.tokens.size.pad
   const list = items.filter(Boolean)
   const parts = [
     spacer(k, `${id}:pad-start`, pad),
