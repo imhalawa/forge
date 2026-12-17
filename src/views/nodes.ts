@@ -259,18 +259,11 @@ const workItemRow = (item: WorkItem, view: View, criteria: DoneCriterion[], last
   })
 }
 
-const planStage = (registry: Registry, items: WorkItem[]): Node => {
-  const planned = (registry.plan?.prs.length ?? 0) > 0 || items.length > 0
-  const gaps = Object.entries(registry.gaps ?? {}).sort(([a], [b]) => Number(a) - Number(b))
-  const planningAGap = gaps.some(([, gap]) => gap.state === 'planning')
-  const gapRows: Node[] = gaps.map(([index, gap]) => ({
-    key: `gap:${index}`, icon: gap.state === 'planning' ? 'progress' : 'done', title: `Missing: ${gap.gap}`,
-    note: gap.subTasks?.length ? `${plural(gap.subTasks.length, 'sub-task')} added` : undefined, children: [],
+const gapRows = (registry: Registry): Node[] => {
+  const gaps = Object.entries(registry.gaps ?? {}).filter(([, gap]) => gap.state === 'planning').sort(([a], [b]) => Number(a) - Number(b))
+  return gaps.map(([index, gap]) => ({
+    key: `gap:${index}`, icon: 'progress', strong: true, title: 'Planning a missing piece', note: gap.gap, children: [],
   }))
-  return stageRow('plan', 'Plan', planned && !planningAGap, !planned || planningAGap, {
-    counts: items.length > 0 ? [{ icon: 'breakdown', text: String(items.length), label: plural(items.length, 'work item') }] : undefined,
-    children: [plainRow('plan:investigate', 'Investigate', planned), plainRow('plan:breakdown', 'Break down', planned), ...gapRows],
-  })
 }
 
 const closeRows = (view: View, criteria: DoneCriterion[], everyItemDone: boolean): Node[] => {
@@ -302,7 +295,7 @@ export const ticketTree = (state: LensState, view: View, editor = 'vscode', sign
     title: heading.rest, strong: true,
     count: itemRows.length > 1 ? `${itemsDone} of ${itemRows.length} work items done` : undefined,
     action: refresh ? { label: 'Refresh', press: refresh, icon: 'refresh', always: true } : undefined,
-    children: [planStage(registry, items), ...(ticketIsItsOwnWorkItem ? itemRows[0]!.children : itemRows), ...close],
+    children: [...gapRows(registry), ...(ticketIsItsOwnWorkItem ? itemRows[0]!.children : itemRows), ...close],
   }
 }
 

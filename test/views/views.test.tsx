@@ -278,11 +278,10 @@ const withLane = (id: string, state: string, extra: Record<string, unknown> = {}
   ({ ...VIEW, registry: { ...REGISTRY, lanes: REGISTRY.lanes.map(l => (l.id === id ? { ...l, state, ...extra } : l)) } })
 const links = (v: unknown) => find(v, n => n.type === 'Link').map(n => n.props.href)
 
-test('the tracker shows Plan, then each work item with its PRs directly under it, all hanging off a base line under the story', () =>
+test('the tracker shows each work item with its PRs directly under it, all hanging off a base line under the story', () =>
   expect(lines(pane(EMPTY, uiTerminal, VIEW)).map(line => (line.startsWith('┬─') ? '┬─' : line))).toEqual([
     '▮ PROJ-1 Retire the old card readers 0 of 2 work items done',
     '┬─',
-    '├─[✓] Plan ≡ 2',
     '├─[◐] PROJ-2 Remove config 1 of 2 merged',
     '│ ├─[●] #41 Remove the config',
     '│ └─[○] Remove the config docs',
@@ -695,8 +694,7 @@ test('a title\'s [prefix] moves under it, and long words get break points on the
 test('a step opens and folds on the person\'s toggle', () => {
   const closed = lines(pane(EMPTY, uiTerminal, VIEW, { folds: { 'PROJ-2': false } } as never))
   expect(closed).not.toContain('│ ├─[◐] Build · 1 of 2 merged')
-  const opened = lines(pane(EMPTY, uiTerminal, VIEW, { folds: { plan: true } } as never))
-  expect(opened).toContain('│ ├─[✓] Investigate')
+  expect(lines(pane(EMPTY, uiTerminal, VIEW)).join('\n')).toContain('│ ├─[●] #41 Remove the config')
 })
 
 test('a step with a failure inside opens', () => {
@@ -1038,4 +1036,15 @@ test('when TeamCity does not answer, the PR flags it for you and says its stages
   expect(l).toContain('[!] TeamCity did not answer')
   expect(l).toContain('The stages above are its last answer, not current.')
   expect(l).toContain('[✓] Test')
+})
+
+const planning = (registry: Record<string, unknown>): View => ({ ...VIEW, registry: { ...REGISTRY, ...registry } as never })
+
+test('a missing piece being planned shows under the story with what is missing', () => {
+  const gap = lines(pane(EMPTY, uiTerminal, planning({ gaps: { 0: { gap: 'The cart page still reads the old flag', state: 'planning' }, 1: { gap: 'Done already', state: 'planned' } } }))).join('\n')
+  expect(gap).toContain('├─[◐] Planning a missing piece')
+  expect(gap).toContain('The cart page still reads the old flag')
+  expect(gap).not.toContain('Done already')
+  expect(gap).not.toContain('Plan ≡')
+  expect(gap).not.toContain('Investigate')
 })
