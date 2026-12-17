@@ -4,14 +4,18 @@ import { Card } from './components/card'
 import { Chips } from './components/chips'
 import { Divider } from './components/divider'
 import { Dropdown } from './components/dropdown'
+import { Field } from './components/field'
 import { IconButton } from './components/icon-button'
 import { Meter } from './components/meter'
 import { Notice } from './components/notice'
 import { ScrollArea } from './components/scroll-area'
 import { SearchField } from './components/search-field'
+import { Section } from './components/section'
+import { Sparkline } from './components/sparkline'
 import { StatusBar } from './components/status-bar'
 import { Switcher } from './components/switcher'
 import { Tag } from './components/tag'
+import { TextField } from './components/text-field'
 import { TreeRow } from './components/tree-row'
 import { Vendor } from './components/vendor'
 import { Cell } from './primitives/cell'
@@ -33,6 +37,10 @@ export type { CardAction, CardProps } from './components/card'
 export type { Chip, ChipsProps } from './components/chips'
 export type { DividerProps } from './components/divider'
 export type { DropdownOption, DropdownProps } from './components/dropdown'
+export type { FieldProps } from './components/field'
+export type { SectionProps } from './components/section'
+export type { SparklineProps } from './components/sparkline'
+export type { TextFieldProps } from './components/text-field'
 export type { IconButtonProps } from './components/icon-button'
 export type { MeterKind, MeterProps, Segment } from './components/meter'
 export type { NoticeProps } from './components/notice'
@@ -54,6 +62,7 @@ const PARTS = {
   Icon, Shape, Pressable, Hoverable, Cell,
   Tag, Notice, Divider, Card, Meter, StatusBar, ScrollArea,
   Action, Avatar, IconButton, Chips, Switcher, Dropdown, SearchField, TreeRow, Vendor,
+  Section, Field, TextField, Sparkline,
 }
 
 type Bound = { [N in keyof typeof PARTS]: (p: Parameters<(typeof PARTS)[N]>[1]) => ReturnType<(typeof PARTS)[N]> }

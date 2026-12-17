@@ -7,5 +7,7 @@ export type DropdownProps = {
   open: boolean
   onToggle: () => unknown
   onPick: (value: string) => unknown
+  /** Key into `options.letters`: the terminal's hotkey for the trigger. */
+  letter?: string
   at?: { top: number; left: number }
 }
