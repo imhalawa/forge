@@ -13,7 +13,7 @@ export type Host = {
   token: (server: string) => Promise<string | undefined>
 }
 
-export type Ctx = { host: Host; now: number; pipelines: Pipelines; read: StateReader; fetched: Set<string>; cache: Map<string, Promise<unknown>> }
+export type Ctx = { host: Host; now: number; pipelines: Pipelines; read: StateReader; fetched: Set<string>; cache: Map<string, Promise<unknown>>; lasting?: Map<string, { at: number; value: Promise<unknown> }> }
 
 export type Adapter = {
   id: string

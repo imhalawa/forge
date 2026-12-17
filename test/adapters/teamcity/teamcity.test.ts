@@ -1,7 +1,7 @@
 import { expect, test } from 'claude-code/testing'
 
 import type { Ctx, Fact, Host, Pipelines, PrRef } from '../../../src/adapters/adapter'
-import { teamcity } from '../../../src/adapters/teamcity/teamcity'
+import { stepsOf, teamcity } from '../../../src/adapters/teamcity/teamcity'
 import { read } from '../../fixtures/states'
 
 const SERVER = 'teamcity.example.com'
@@ -114,22 +114,41 @@ test('a repo is fetched once for all its PRs in a cycle, and a URL is read once'
   expect(s.urls.filter(u => u.includes('Pay_DeployTesting') && !u.includes('buildQueue'))).toHaveLength(1)
 })
 
-test('without the map\'s environments it finds the build configurations by their names', async () => {
+const needs = (...ids: string[]) => ({ 'snapshot-dependencies': { 'snapshot-dependency': ids.map(id => ({ 'source-buildType': { id } })) } })
+const CHAIN = { buildType: [
+  { id: 'A_PullRequest', name: 'Pull Request', ...needs() },
+  { id: 'A_Build', name: 'Build', ...needs() },
+  { id: 'A_Publish', name: 'Publish', ...needs('A_Build') },
+  { id: 'A_Acc', name: 'Deploy to Acceptance', ...needs('A_Test') },
+  { id: 'A_Test', name: 'Deploy to Testing', ...needs('A_Publish') },
+  { id: 'A_Smoke', name: 'Run Smoke Tests (Manual Trigger Only)', ...needs() },
+] }
+
+test('the steps are the project\'s build configurations in TeamCity\'s dependency order, leaving out the ones outside the chain', () =>
+  expect(Object.keys(stepsOf(CHAIN.buildType))).toEqual(['Build', 'Publish', 'Deploy to Testing', 'Deploy to Acceptance']))
+
+test('a project whose configurations have no dependencies keeps them all, in TeamCity\'s order', () =>
+  expect(Object.keys(stepsOf([{ id: 'T', name: 'Deploy to testing' }, { id: 'P', name: 'Deploy to production' }]))).toEqual(['Deploy to testing', 'Deploy to production']))
+
+test('the TeamCity steps win over the map\'s environments, and are read once until they go stale', async () => {
   const route: Route = url => {
-    if (url.includes('/projects/')) return { body: { buildType: [
-      { id: 'A_Test', name: 'Deploy Testing' }, { id: 'A_Acc', name: 'Deploy Acceptance' }, { id: 'A_Prod', name: 'Deploy Production' }, { id: 'A_Build', name: 'Build' }] } }
-    return url.includes('A_Prod') && !url.includes('buildQueue') ? { body: builds(done('3', 'm1')) } : { body: builds() }
+    if (url.includes('/projects/')) return { body: CHAIN }
+    return url.includes('A_Acc') && !url.includes('buildQueue') ? { body: builds(done('3', 'm1')) } : { body: builds() }
   }
   const { ctx, urls } = setup(route)
-  const r = await teamcity.read(pr(), ctx({ 'payments-api': [{ server: SERVER, project: 'Pay' }] }))
-  expect((r as { facet: { tracks: { env: Record<string, { state: string }> }[] } }).facet.tracks[0]!.env.production!.state).toBe('done')
-  expect(urls.some(u => u.includes('A_Build'))).toBe(false)
+  const lasting = new Map()
+  const r = await teamcity.read(pr(), { ...ctx(), lasting })
+  const env = (r as { facet: { tracks: { env: Record<string, { state: string }> }[] } }).facet.tracks[0]!.env
+  expect(Object.keys(env)).toEqual(['Build', 'Publish', 'Deploy to Testing', 'Deploy to Acceptance'])
+  expect(env['Deploy to Acceptance']!.state).toBe('done')
+  expect(urls.some(u => u.includes('A_PullRequest') || u.includes('Pay_DeployTesting'))).toBe(false)
+  await teamcity.read(pr(), { ...ctx(), lasting })
+  expect(urls.filter(u => u.includes('/projects/'))).toHaveLength(1)
 })
 
-test('several build configurations for one environment are not guessed between', async () => {
-  const route: Route = () => ({ body: { buildType: [{ id: 'T1', name: 'Deploy Topics Testing' }, { id: 'T2', name: 'Deploy Connectors Testing' }] } })
-  const r = await teamcity.read(pr(), setup(route).ctx({ 'payments-api': [{ server: SERVER, project: 'Pay' }] }))
-  expect(r).toMatchObject({ ok: false, why: 'unmapped', detail: expect.stringContaining('environments') })
+test('a project TeamCity lists empty, with no environments in the map, is unmapped', async () => {
+  const r = await teamcity.read(pr(), setup(() => ({ body: { buildType: [] } })).ctx({ 'payments-api': [{ server: SERVER, project: 'Pay' }] }))
+  expect(r).toMatchObject({ ok: false, why: 'unmapped', detail: expect.stringContaining('Pay') })
 })
 
 test('a repo with several tracks answers one track each, named', async () => {

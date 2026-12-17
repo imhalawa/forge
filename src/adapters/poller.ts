@@ -25,11 +25,12 @@ const refsOf = (row: RunRow): PrRef[] =>
     .map(l => ({ url: l.prUrl!, run: row.key, repo: l.repo, facts: { ...row.facts[l.prUrl!] } }))
 
 export const createPoller = (p: PollerParts) => {
+  const lasting = new Map<string, { at: number; value: Promise<unknown> }>()
   const cycle = async (force = false): Promise<{ held: boolean; reads: number }> => {
     const lease = await p.store.lease(LEASE, p.owner, LEASE_SECONDS).catch(() => null)
     if (!lease?.held) return { held: false, reads: 0 }
     const rows = (await p.store.runs().catch(() => [] as RunRow[])).filter(pollable)
-    const ctx: Ctx = { host: p.host, now: p.now(), pipelines: await p.pipelines().catch(() => ({})), read: stateReader(await p.states().catch(() => ({})), p.unmapped), fetched: new Set(), cache: new Map() }
+    const ctx: Ctx = { host: p.host, now: p.now(), pipelines: await p.pipelines().catch(() => ({})), read: stateReader(await p.states().catch(() => ({})), p.unmapped), fetched: new Set(), cache: new Map(), lasting }
     let reads = 0
     for (const row of rows) {
       for (const pr of refsOf(row)) {
