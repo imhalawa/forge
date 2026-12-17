@@ -967,3 +967,13 @@ test('open review threads count only unresolved, current ones, and checks count 
   expect(openThreadsOf('not json')).toBeUndefined()
   expect(checksOf([{ conclusion: 'SUCCESS' }, { conclusion: 'FAILURE' }], raw => read('github', 'check', raw))).toEqual({ passed: 1, total: 2 })
 })
+
+test('every last child in the desktop tree draws its line in a box with an in-flow width', () => {
+  const tree = pane(fold(SCENARIOS[9]), ui, VIEW as never)
+  const halves = find(tree, node => String(node.props.key ?? '').startsWith('corner-half:'))
+  expect(halves.length).toBeGreaterThan(0)
+  for (const half of halves) {
+    const inFlow = kids(half).filter(isNode).filter(child => child.props.position !== 'absolute')
+    expect(inFlow.some(child => Number(child.props.width) > 0)).toBe(true)
+  }
+})
