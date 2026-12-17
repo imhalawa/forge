@@ -86,7 +86,7 @@ export function desktop(k: Surface, p: TreeRowProps) {
       </k.Box>
       </k.Box>
       {p.detail && (
-        <k.Box key={`detail:${p.id}`} flexDirection="row" minWidth={0} paddingRight={SLOT}>
+        <k.Box key={`detail:${p.id}`} flexDirection="row" minWidth={0} paddingRight={SLOT} paddingBottom={3 / 18}>
           {space_(k, `detail-indent:${p.id}`, INSET + PITCH * p.depth + CHEVRON + GAP + 16)}
           <k.Box key={`detail-body:${p.id}`} minWidth={0} flexShrink={1} paddingLeft={space.gap}>{p.detail}</k.Box>
         </k.Box>
