@@ -9,5 +9,6 @@ export type MarkProps = {
   state?: MarkState
   alt?: string
   width?: number
+  compact?: boolean
   at?: { col: number; row: number }
 }
