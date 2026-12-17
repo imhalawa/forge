@@ -4,12 +4,12 @@ import { spacer } from './spacer'
 
 export const FILL = Symbol('fill')
 
-export function controlRow(k: Surface, id: string, items: any[], options: { height?: boolean; pad?: number; content?: number; extra?: Record<string, unknown> } = {}) {
+export function controlRow(k: Surface, id: string, items: any[], options: { height?: boolean; pad?: number; extra?: Record<string, unknown> } = {}) {
   const { gap } = k.tokens.size
   const pad = options.pad ?? k.tokens.size.pad
   const list = items.filter(Boolean)
   const parts = [
-    spacer(k, `${id}:pad-start`, pad, options.content),
+    spacer(k, `${id}:pad-start`, pad),
     ...list.flatMap((item, i) => {
       if (item === FILL) return [...(i > 0 ? [spacer(k, `${id}:gap:${i}`, gap)] : []), <k.Box key={`fill:${id}`} flexGrow={1} />]
       const near = i > 0 && list[i - 1] !== FILL

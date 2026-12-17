@@ -5,14 +5,14 @@ import { inset } from '../../shared/lined'
 import { spacer } from '../../shared/spacer'
 import { rule } from '../../shared/rule'
 import { keyText, nameTail, refColumn, refInline } from '../../shared/tree-name'
-import { press, reach } from '../../shared/press'
+import { FILLER, press } from '../../shared/press'
 import type { Surface } from '../../surface'
 import { isInline } from './types'
 import type { TreeRowProps } from './types'
 
 const METRICS = {
   regular: { inset: 4, step: 40, lead: 8, col: 16, afterCol: 0, afterIcon: 0, chipGap: 0, chevronStop: 0, leafStop: 4 },
-  compact: { inset: 0, step: 28, lead: 0, col: 8, afterCol: 4, afterIcon: 6, chipGap: 4, chevronStop: 4, leafStop: 2 },
+  compact: { inset: 0, step: 32, lead: 0, col: 8, afterCol: 8, afterIcon: 6, chipGap: 4, chevronStop: 0, leafStop: 2 },
 }
 type Metrics = (typeof METRICS)['regular']
 const metrics = (p: TreeRowProps): Metrics => (p.compact ? METRICS.compact : METRICS.regular)
@@ -78,13 +78,14 @@ function guides(k: Surface, p: TreeRowProps) {
 
 function lead(k: Surface, p: TreeRowProps) {
   const m = metrics(p)
-  const to = p.depth === 0 ? colX(m, 0) : p.chevron ? colX(m, p.depth) - m.chevronStop : iconX(m, p.depth) - m.leafStop
-  const from = p.depth === 0 ? to : lineX(m, p.depth - 1) - 0.5
+  const noElbow = p.compact && p.chevron && p.depth > 0
+  const from = p.depth === 0 ? colX(m, 0) : lineX(m, p.depth - 1) - 0.5
+  const to = p.depth === 0 || noElbow ? from : p.chevron ? colX(m, p.depth) - m.chevronStop : iconX(m, p.depth) - m.leafStop
   const w = to - from
   return (
     <k.Box key={`elbow-row:${p.id}`} flexDirection="row" alignItems="center" height={ROW} flexShrink={0}>
       {space_(k, `indent:${p.id}`, from)}
-      {p.depth > 0 && <k.Svg key={`elbow:${p.id}`} source={`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="1"><path d="M0 0.5H${w}" stroke="${k.tokens.ink.muted}" stroke-width="${k.tokens.size.rule}" fill="none" shape-rendering="crispEdges"/></svg>`} alt="" width={w} height={1} />}
+      {w > 0 && <k.Svg key={`elbow:${p.id}`} source={`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="1"><path d="M0 0.5H${w}" stroke="${k.tokens.ink.muted}" stroke-width="${k.tokens.size.rule}" fill="none" shape-rendering="crispEdges"/></svg>`} alt="" width={w} height={1} />}
       {!bare(p) && (p.chevron ? colX(m, p.depth) : iconX(m, p.depth)) - to > 0 && space_(k, `chevron:${p.id}`, (p.chevron ? colX(m, p.depth) : iconX(m, p.depth)) - to)}
     </k.Box>
   )
@@ -93,15 +94,9 @@ function lead(k: Surface, p: TreeRowProps) {
 function refTarget(k: Surface, p: TreeRowProps) {
   const open = p.ref?.onOpen
   const text = open ? keyText(k, p) : refInline(k, p)
-  const scope = scopeOf(`ref:${p.id}`)
-  const hovered = k.can.hover && (
-    <k.Box key={`ref-hover:${p.id}`} position="absolute" top={0} bottom={0} left={0} right={0} flexDirection="row" alignItems="center" backgroundColor={k.tokens.color.bar} display="none" hover={{ scope, display: 'flex' }}>
-      {keyText(k, p, `ref-hover-text:${p.id}`)}
-    </k.Box>
-  )
-  const target = <k.Box key={`ref-target:${p.id}`} height={ROW} flexDirection="row" alignItems="center" position="relative">{text}{open && hovered}</k.Box>
+  const target = <k.Box key={`ref-target:${p.id}`} height={ROW} flexDirection="row" alignItems="center">{text}</k.Box>
   if (!open) return target
-  return press(k, `ref:${p.id}`, { label: p.ref!.text, onPress: () => open(p.ref!.href) }, target, k.can.hover ? { hover: { scope } } : {})
+  return press(k, `ref:${p.id}`, { label: p.ref!.text, onPress: () => open(p.ref!.href) }, target)
 }
 
 export function desktop(k: Surface, p: TreeRowProps) {
@@ -125,7 +120,7 @@ export function desktop(k: Surface, p: TreeRowProps) {
             <k.Box key={`chevron-target:${p.id}`} height={ROW} flexShrink={0} position="relative">
               {space_(k, `chevron-width:${p.id}:target`, TARGET)}
               <k.Box position="absolute" top={0} bottom={0} left={0} right={0} overflow="hidden">
-                {reach(k, `chevron:${p.id}`, { role: 'disclosure', label: p.chevron.open ? `Close ${p.name}` : `Open ${p.name}`, expanded: p.chevron.open, onPress: p.chevron.onToggle })}
+                <k.Button key={`chevron:${p.id}`} plain fill role="disclosure" label={p.chevron.open ? `Close ${p.name}` : `Open ${p.name}`} expanded={p.chevron.open} onPress={p.chevron.onToggle}><k.Text color="transparent" wrap="wrap">{FILLER}</k.Text></k.Button>
               </k.Box>
             </k.Box>
           </k.Box>
