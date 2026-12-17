@@ -296,17 +296,17 @@ const merged41 = { ...REGISTRY, lanes: REGISTRY.lanes.map(l => (l.id === 'wt-1' 
 test('a merged PR lists each environment straight under it, with its state, and no Deploy row', () => {
   const facts = deployFact([{ env: { testing: { state: 'done', build: { number: '7', url: 'https://tc/7' } }, acceptance: { state: 'running' }, production: { state: 'pending' } } }])
   const l = lines(pane(EMPTY, uiTerminal, { ...VIEW, registry: merged41, facts } as never)).join('\n')
-  expect(l).toContain('│ ├─[●] #41 Remove the config\n│ │ ├─[✓] Test passed #7\n│ │ ├─[◐] Acceptance running\n│ │ └─[○] Production not started')
+  expect(l).toContain('│ ├─[●] #41 Remove the config\n│ │ ├─[✓] #7 Test passed\n│ │ ├─[◐] Acceptance running\n│ │ └─[○] Production not started')
 })
 
-test('a merged PR whose rows are all done folds, and the build behind an environment is its link', () => {
+test('a merged PR whose rows are all done folds, and the build number of an environment links to its build', () => {
   const facts = deployFact([{ env: { testing: { state: 'done', build: { number: '7', url: 'https://tc/7' } } } }])
   expect(lines(pane(EMPTY, uiTerminal, { ...VIEW, registry: merged41, facts } as never)).join('\n')).not.toContain('Deploy')
   const prOpen = { folds: { 'S1·1': true } } as never
   const desktop = pane(EMPTY, ui, { ...VIEW, registry: merged41, facts } as never, prOpen)
-  expect(find(desktop, n => n.type === 'Link' && n.props.href === 'https://tc/7').map(n => inline(n))).toEqual(['Test'])
+  expect(find(desktop, n => n.type === 'Link' && n.props.href === 'https://tc/7').map(n => inline(n))).toEqual(['#7'])
   const terminal = pane(EMPTY, uiTerminal, { ...VIEW, registry: merged41, facts } as never, prOpen)
-  expect(find(terminal, n => n.type === 'Button' && String(n.props.key).includes(':stage:')).map(n => n.props.label)).toEqual(['Test'])
+  expect(find(terminal, n => n.type === 'Button' && String(n.props.key).includes(':stage:')).map(n => n.props.label)).toEqual(['#7'])
 })
 
 test('a PR that is not merged has no deploy line, even if a fact exists', () => {

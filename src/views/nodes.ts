@@ -136,9 +136,9 @@ const stageRows = (pullRequest: PullRequest, view: View): Node[] => {
   const deploy = pullRequest.state === 'merged' && pullRequest.url ? deployOf(view.facts?.[pullRequest.url]?.teamcity) : undefined
   if (!deploy) return []
   const stages: Node[] = deploy.chips.map(chip => ({
-    key: `${pullRequest.pr}:stage:${chip.env}`, icon: STEP_ICON[chip.state], kind: stepKind(chip.label), role: STEP_ROLE[chip.state], title: chip.url ? '' : chip.label,
-    count: chip.number ? `${STEP_WORD[chip.state]} #${chip.number}` : STEP_WORD[chip.state],
-    ...(chip.url ? { ref: { text: chip.label, href: chip.url } } : {}),
+    key: `${pullRequest.pr}:stage:${chip.env}`, icon: STEP_ICON[chip.state], kind: stepKind(chip.label), role: STEP_ROLE[chip.state], title: chip.url && !chip.number ? '' : chip.label,
+    count: chip.number && !chip.url ? `${STEP_WORD[chip.state]} #${chip.number}` : STEP_WORD[chip.state],
+    ...(chip.url ? { ref: { text: chip.number ? `#${chip.number}` : chip.label, href: chip.url } } : {}),
     tone: chip.state === 'pending' ? 'dim' : chip.state === 'waiting' ? 'you' : undefined, children: [],
   }))
   const note: Node[] = deploy.note ? [{
