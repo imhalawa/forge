@@ -1,7 +1,7 @@
 import type { Fact } from '../adapters/adapter'
 import type { Cell, DeployFacet } from '../adapters/teamcity/rule'
 
-export type Chip = { env: string; label: string; state: 'done' | 'running' | 'failed' | 'waiting' | 'pending'; url?: string }
+export type Chip = { env: string; label: string; state: 'done' | 'running' | 'queued' | 'failed' | 'waiting' | 'pending'; url?: string; number?: string; at?: number }
 
 const label = (env: string) => (env === 'testing' ? 'Test' : env.charAt(0).toUpperCase() + env.slice(1))
 
@@ -16,7 +16,7 @@ const WHY: Record<string, string> = {
 const across = (cells: Cell[]): Chip['state'] => {
   const states = cells.map(c => c.state)
   if (states.every(s => s === 'done')) return 'done'
-  for (const [out, hit] of [['failed', ['failed']], ['running', ['running', 'queued']], ['waiting', ['waiting']]] as const) {
+  for (const [out, hit] of [['failed', ['failed']], ['running', ['running']], ['queued', ['queued']], ['waiting', ['waiting']]] as const) {
     if (states.some(s => (hit as readonly string[]).includes(s))) return out
   }
   return 'pending'
@@ -31,8 +31,9 @@ export const deployOf = (fact: Fact | undefined): Deploy => {
   const envs = [...new Set(tracks.flatMap(t => Object.keys(t.env)))]
   const chips: Chip[] = envs.map(env => {
     const cells = tracks.flatMap(t => (t.env[env] ? [t.env[env]!] : []))
-    const url = cells.find(c => c.build?.url)?.build?.url
-    return { env, label: label(env), state: across(cells), ...(url ? { url } : {}) }
+    const build = cells.find(c => c.build?.url)?.build ?? cells.find(c => c.build)?.build
+    const at = Math.max(0, ...cells.map(c => c.build?.at ?? 0))
+    return { env, label: label(env), state: across(cells), ...(build?.url ? { url: build.url } : {}), ...(build?.number ? { number: build.number } : {}), ...(at ? { at } : {}) }
   })
   const waiting = chips.find(c => c.state === 'waiting')
   const note = !fact.ok ? WHY[fact.why ?? 'unknown'] ?? WHY.unknown

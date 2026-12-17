@@ -296,7 +296,7 @@ const merged41 = { ...REGISTRY, lanes: REGISTRY.lanes.map(l => (l.id === 'wt-1' 
 test('a merged PR lists each environment straight under it, with its state, and no Deploy row', () => {
   const facts = deployFact([{ env: { testing: { state: 'done', build: { number: '7', url: 'https://tc/7' } }, acceptance: { state: 'running' }, production: { state: 'pending' } } }])
   const l = lines(pane(EMPTY, uiTerminal, { ...VIEW, registry: merged41, facts } as never)).join('\n')
-  expect(l).toContain('│ ├─[●] #41 Remove the config\n│ │ ├─[✓] Test\n│ │ ├─[◐] Acceptance\n│ │ └─[○] Production')
+  expect(l).toContain('│ ├─[●] #41 Remove the config\n│ │ ├─[✓] Test passed #7\n│ │ ├─[◐] Acceptance running\n│ │ └─[○] Production not started')
 })
 
 test('a merged PR whose rows are all done folds, and the build behind an environment is its link', () => {
@@ -317,7 +317,7 @@ test('a PR that is not merged has no deploy line, even if a fact exists', () => 
 
 test('a deploy nobody started, and a pipeline that could not be read, are said under the PR', () => {
   const waiting = deployFact([{ env: { testing: { state: 'waiting' }, production: { state: 'pending' } } }])
-  expect(lines(pane(EMPTY, uiTerminal, { ...VIEW, registry: merged41, facts: waiting } as never)).join('\n')).toContain('│ │ ├─[!] Test\n│ │ ├─[○] Production')
+  expect(lines(pane(EMPTY, uiTerminal, { ...VIEW, registry: merged41, facts: waiting } as never)).join('\n')).toContain('│ │ ├─[!] Test waiting for you\n│ │ ├─[○] Production not started')
   expect(lines(pane(EMPTY, uiTerminal, { ...VIEW, registry: merged41, facts: waiting } as never)).join('\n')).toContain('No deploy has started in Test: start it in TeamCity')
   const unmapped = { [URL41]: { teamcity: { facet: null, readAt: 1, ok: false, why: 'unmapped' } } }
   expect(lines(pane(EMPTY, uiTerminal, { ...VIEW, registry: merged41, facts: unmapped } as never)).join('\n')).toContain('No pipeline is mapped for this repo')
@@ -336,7 +336,7 @@ test('a missing or refused TeamCity token says so, with a link to create one', (
 test("the environments under a PR are the ones the pipeline has, not a fixed list", () => {
   const facts = deployFact([{ env: { staging: { state: 'done' }, production: { state: 'pending' } } }])
   const l = lines(pane(EMPTY, uiTerminal, { ...VIEW, registry: merged41, facts } as never)).join('\n')
-  expect(l).toContain('[✓] Staging')
+  expect(l).toContain('[✓] Staging passed')
   expect(l).toContain('[○] Production')
   expect(l).not.toContain('Acceptance')
 })
@@ -838,7 +838,7 @@ test('a deploy fact in the store draws under its merged PR', async ($, on) => {
   store(on, [row(withUrl, facts)])
   await $.session.start({ cwd: '/w', surface: 'terminal', isInteractive: true })
   const p = await $.ui.mount({ ...PANE, surface: 'terminal' })
-  expect(lines(await p.drawn()).join('\n')).toContain('[✓] Test')
+  expect(lines(await p.drawn()).join('\n')).toContain('[✓] Test passed')
   await p.unmount()
 })
 
@@ -996,7 +996,7 @@ test('every last child in the desktop tree draws its line in a box with an in-fl
 
 test('every chevron press target in the desktop tree reaches equally past both sides of its column', () => {
   const tree = pane(EMPTY, ui, VIEW)
-  const targets = find(tree, node => node.type === 'Box' && kids(node).some(child => isNode(child) && String(child.props.key).startsWith('chevron:')))
+  const targets = find(tree, node => node.type === 'Box' && kids(node).some(child => isNode(child) && String(child.props.key).startsWith('press-reach:chevron:')))
   expect(targets.length).toBeGreaterThan(0)
   for (const target of targets) {
     expect(target.props.position).toBe('absolute')
@@ -1055,4 +1055,15 @@ test('the story row says when GitHub or TeamCity was last read, beside the refre
   const l = lines(pane(EMPTY, uiTerminal, { ...VIEW, registry: merged41, facts } as never, { refresh: () => undefined })).join('\n')
   expect(l).toContain('Checked 10:42')
   expect(lines(pane(EMPTY, uiTerminal, VIEW)).join('\n')).not.toContain('Checked')
+})
+
+test('on desktop each pipeline step has the icon of its kind, coloured by its status, with its status in words', () => {
+  const facts = deployFact([{ env: { 'Build & Publish': { state: 'done', build: { number: '7' } }, 'Deploy to Testing': { state: 'queued' } } }])
+  const tree = pane(EMPTY, ui, { ...VIEW, registry: merged41, facts } as never)
+  const alts = find(tree, node => typeof node.props?.alt === 'string').map(node => node.props.alt)
+  expect(alts).toContain('Deploy')
+  expect(alts).toContain('Building')
+  const text = JSON.stringify(tree)
+  expect(text).toContain('passed #7')
+  expect(text).toContain('queued')
 })

@@ -4,14 +4,14 @@ import type { Fact } from '../../src/adapters/adapter'
 import { deployOf } from '../../src/views/deploy'
 
 const fact = (facet: unknown, over: Partial<Fact> = {}): Fact => ({ facet, readAt: 1, ok: true, why: null, ...over })
-const track = (env: Record<string, { state: string; build?: { number: string; url?: string } }>, name?: string) => ({ ...(name ? { name } : {}), env })
+const track = (env: Record<string, { state: string; build?: { number: string; url?: string; at?: number } }>, name?: string) => ({ ...(name ? { name } : {}), env })
 
 test('no fact draws nothing', () => expect(deployOf(undefined)).toEqual({ chips: [] }))
 
 test('one track: each environment in its order, with its state and build link', () => {
   const f = fact({ tracks: [track({ testing: { state: 'done', build: { number: '7', url: 'https://tc/7' } }, acceptance: { state: 'running' }, production: { state: 'pending' } })] })
   expect(deployOf(f)).toEqual({ chips: [
-    { env: 'testing', label: 'Test', state: 'done', url: 'https://tc/7' },
+    { env: 'testing', label: 'Test', state: 'done', url: 'https://tc/7', number: '7' },
     { env: 'acceptance', label: 'Acceptance', state: 'running' },
     { env: 'production', label: 'Production', state: 'pending' },
   ] })
@@ -26,7 +26,7 @@ test('several tracks: an environment is done only when every track is, a failure
   const two = (a: string, b: string) => deployOf(fact({ tracks: [track({ testing: { state: a } }, 'api'), track({ testing: { state: b } }, 'lambda')] })).chips[0]!.state
   expect(two('done', 'done')).toBe('done')
   expect(two('done', 'failed')).toBe('failed')
-  expect(two('done', 'queued')).toBe('running')
+  expect(two('done', 'queued')).toBe('queued')
   expect(two('done', 'waiting')).toBe('waiting')
   expect(two('done', 'pending')).toBe('pending')
 })
@@ -58,4 +58,9 @@ test('a deploy nobody started is said, in the environment it waits for', () => {
 test('a repo with no pipeline says so, with no chips and no token link', () => {
   const d = deployOf({ facet: { tracks: [], none: true }, readAt: 1, ok: true, why: null } as never)
   expect(d).toEqual({ chips: [], note: 'No pipeline: forge has no deploy to follow for this repo' })
+})
+
+test('a chip carries its build number and the newest build time across its tracks', () => {
+  const out = deployOf(fact({ tracks: [track({ testing: { state: 'done', build: { number: '7', url: 'https://tc/7', at: 1000 } } }), track({ testing: { state: 'done', build: { number: '8', at: 2000 } } })] }))
+  expect(out.chips[0]).toMatchObject({ number: '7', url: 'https://tc/7', at: 2000 })
 })

@@ -6,16 +6,21 @@ export type Build = {
   revision?: string
   url?: string
   queuedAt?: number
+  startedAt?: number
+  finishedAt?: number
 }
 export type Merge = { sha: string; at: number }
 export type CellState = 'done' | 'running' | 'queued' | 'failed' | 'waiting' | 'pending'
-export type Cell = { state: CellState; build?: { number: string; url?: string } }
+export type Cell = { state: CellState; build?: { number: string; url?: string; at?: number } }
 export type DeployFacet = { tracks: { name?: string; env: Record<string, Cell> }[]; none?: true }
 export type Contains = (sha: string, revision: string) => Promise<boolean>
 
 export const FORGOTTEN_MS = 30 * 60_000
 
-const tag = (b: Build) => ({ number: b.number, url: b.url })
+const tag = (b: Build) => {
+  const at = b.finishedAt ?? b.startedAt ?? b.queuedAt
+  return { number: b.number, url: b.url, ...(at !== undefined ? { at } : {}) }
+}
 
 export const cellOf = async (builds: Build[], merge: Merge, contains: Contains, now: number): Promise<Cell> => {
   const carrying: Build[] = []

@@ -181,3 +181,11 @@ test('a PR merged more than three days ago that is live is left alone', () => {
   const now = Date.parse(MERGED_AT) + 4 * 86_400_000
   expect(teamcity.next({ facet: { tracks: [{ env: { production: { state: 'done' } } }] }, readAt: 0, ok: true, why: null }, pr(), now)).toBe(Infinity)
 })
+
+test('a finished build carries its finish time, asked for with the start and finish dates', async () => {
+  const finished = { ...done('7', 'm1'), startDate: '20261201T100100+0000', finishDate: '20261201T100400+0000' }
+  const { ctx, urls } = setup(url => (url.includes('Pay_DeployTesting') && !url.includes('buildQueue') ? { body: builds(finished) } : { body: builds() }))
+  const r = await teamcity.read(pr(), ctx())
+  expect(r.ok && (r.facet as { tracks: { env: Record<string, { build?: { at?: number } }> }[] }).tracks[0]!.env.testing!.build!.at).toBe(Date.parse('2026-12-01T10:04:00Z'))
+  expect(urls.some(u => u.includes('startDate,finishDate'))).toBe(true)
+})
