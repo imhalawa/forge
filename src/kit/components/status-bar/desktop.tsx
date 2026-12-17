@@ -5,7 +5,7 @@ import type { StatusBarProps } from './types'
 export function desktop(k: Surface, p: StatusBarProps) {
   const { color, space } = k.tokens
   return (
-    <k.Box key={p.id} borderStyle="round" borderColor={color.borderStrong} flexShrink={0} flexDirection="row" alignItems="center" columnGap={space.gap} paddingX={space.inset} paddingY={2 / 18} minHeight={30 / 18}>
+    <k.Box key={p.id} borderStyle="round" borderColor={color.borderStrong} flexShrink={0} flexDirection="row" alignItems="center" columnGap={space.gap} paddingX={space.inset} minHeight={30 / 18}>
       {p.items.map(i => <k.Box key={`item:${i.id}`} flexDirection="row" alignItems="center" columnGap={space.insetX}>{i.icon}<k.Text>{i.label}</k.Text></k.Box>)}
       <k.Box key={`${p.id}-spacer`} flexGrow={1} />
       {k.breakpoint !== 'narrow' && <k.Text key={`${p.id}-note`} dimColor wrap={k.breakpoint === 'wide' ? undefined : 'truncate-end'}>{p.note}</k.Text>}
