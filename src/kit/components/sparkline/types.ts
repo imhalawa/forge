@@ -11,4 +11,6 @@ export type SparklineProps = {
   alt: string
   /** Desktop width in px. Default 80. */
   width?: number
+  /** Desktop height in px. Default 24; 16 fits one 24px row. */
+  height?: number
 }
