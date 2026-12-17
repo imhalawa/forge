@@ -5,7 +5,7 @@ import { inset } from '../../shared/lined'
 import { spacer } from '../../shared/spacer'
 import { rule } from '../../shared/rule'
 import { keyText, nameTail, refColumn, refInline } from '../../shared/tree-name'
-import { press, reach } from '../../shared/press'
+import { press } from '../../shared/press'
 import type { Surface } from '../../surface'
 import { isInline } from './types'
 import type { TreeRowProps } from './types'
@@ -38,14 +38,12 @@ const compactChevron = (k: Surface, open: boolean, alt: string) => (
     alt={alt} width={8} height={8} />
 )
 
-const chevron = (k: Surface, id: string, open: boolean, alt: string, compact?: boolean) => (
-  <k.Box key={`chevron-icon:${id}`} position="absolute" top={0} bottom={0} left={0} right={0} alignItems="center" justifyContent="center">
-    {compact ? compactChevron(k, open, alt) : <k.Svg
-      source={open
-        ? `<svg xmlns="http://www.w3.org/2000/svg" width="8" height="5" viewBox="0 0 8 5" fill="none" stroke="${k.tokens.ink.muted}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M0.8 0.8L4 4L7.2 0.8"/></svg>`
-        : `<svg xmlns="http://www.w3.org/2000/svg" width="5" height="8" viewBox="0 0 5 8" fill="none" stroke="${k.tokens.ink.muted}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M0.8 0.8L4 4L0.8 7.2"/></svg>`}
-      alt={alt} width={open ? 8 : 5} height={open ? 5 : 8} />}
-  </k.Box>
+const chevron = (k: Surface, open: boolean, alt: string, compact?: boolean) => (
+  compact ? compactChevron(k, open, alt) : <k.Svg
+    source={open
+      ? `<svg xmlns="http://www.w3.org/2000/svg" width="8" height="5" viewBox="0 0 8 5" fill="none" stroke="${k.tokens.ink.muted}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M0.8 0.8L4 4L7.2 0.8"/></svg>`
+      : `<svg xmlns="http://www.w3.org/2000/svg" width="5" height="8" viewBox="0 0 5 8" fill="none" stroke="${k.tokens.ink.muted}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M0.8 0.8L4 4L0.8 7.2"/></svg>`}
+    alt={alt} width={open ? 8 : 5} height={open ? 5 : 8} />
 )
 
 const colX = (m: Metrics, i: number) => m.inset + m.step * i + m.lead
@@ -93,15 +91,9 @@ function lead(k: Surface, p: TreeRowProps) {
 function refTarget(k: Surface, p: TreeRowProps) {
   const open = p.ref?.onOpen
   const text = open ? keyText(k, p) : refInline(k, p)
-  const scope = scopeOf(`ref:${p.id}`)
-  const hovered = k.can.hover && (
-    <k.Box key={`ref-hover:${p.id}`} position="absolute" top={0} bottom={0} left={0} right={0} flexDirection="row" alignItems="center" backgroundColor={k.tokens.color.bar} display="none" hover={{ scope, display: 'flex' }}>
-      {keyText(k, p, `ref-hover-text:${p.id}`)}
-    </k.Box>
-  )
-  const target = <k.Box key={`ref-target:${p.id}`} height={ROW} flexDirection="row" alignItems="center" position="relative">{text}{open && hovered}</k.Box>
+  const target = <k.Box key={`ref-target:${p.id}`} height={ROW} flexDirection="row" alignItems="center">{text}</k.Box>
   if (!open) return target
-  return press(k, `ref:${p.id}`, { label: p.ref!.text, onPress: () => open(p.ref!.href) }, target, k.can.hover ? { hover: { scope } } : {})
+  return press(k, `ref:${p.id}`, { label: p.ref!.text, onPress: () => open(p.ref!.href) }, target)
 }
 
 export function desktop(k: Surface, p: TreeRowProps) {
@@ -120,13 +112,12 @@ export function desktop(k: Surface, p: TreeRowProps) {
         {lead(k, p)}
         {p.chevron && <k.Box key={`chevron-col:${p.id}`} height={ROW} flexShrink={0} position="relative" alignItems="center" justifyContent="center">
           {space_(k, `chevron-width:${p.id}`, m.col)}
-          {chevron(k, p.id, p.chevron.open, '', p.compact)}
           <k.Box key={`chevron-press:${p.id}`} position="absolute" top={0} bottom={0} left={0} right={0} alignItems="center" justifyContent={p.compact && p.depth === 0 ? 'flex-start' : 'center'}>
-            <k.Box key={`chevron-target:${p.id}`} height={ROW} flexShrink={0} position="relative">
-              {space_(k, `chevron-width:${p.id}:target`, TARGET)}
-              <k.Box position="absolute" top={0} bottom={0} left={0} right={0} overflow="hidden">
-                {reach(k, `chevron:${p.id}`, { role: 'disclosure', label: p.chevron.open ? `Close ${p.name}` : `Open ${p.name}`, expanded: p.chevron.open, onPress: p.chevron.onToggle })}
-              </k.Box>
+            <k.Box key={`chevron-slot:${p.id}`} width={TARGET / 8} height={ROW} flexShrink={0}>
+            {press(k, `chevron:${p.id}`, { label: p.chevron.open ? `Close ${p.name}` : `Open ${p.name}`, onPress: p.chevron.onToggle },
+              <k.Box key={`chevron-target:${p.id}`} width={TARGET / 8} height={ROW} flexShrink={0} flexDirection="row" alignItems="center" justifyContent={p.compact && p.depth === 0 ? 'flex-start' : 'center'}>
+                <k.Box width={m.col / 8} alignItems="center" justifyContent="center">{chevron(k, p.chevron.open, '', p.compact)}</k.Box>
+              </k.Box>, { flexShrink: 0 })}
             </k.Box>
           </k.Box>
         </k.Box>}

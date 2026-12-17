@@ -994,21 +994,22 @@ test('every last child in the desktop tree draws its line in a box with an in-fl
   }
 })
 
-test('every chevron press target in the desktop tree reaches equally past both sides of its column', () => {
-  const tree = pane(EMPTY, ui, VIEW)
-  const targets = find(tree, node => node.type === 'Box' && kids(node).some(child => isNode(child) && String(child.props.key).startsWith('press-reach:chevron:')))
-  expect(targets.length).toBeGreaterThan(0)
-  for (const target of targets) {
-    expect(target.props.position).toBe('absolute')
-    expect(target.props.left).toBe(target.props.right)
-    expect([target.props.top, target.props.bottom]).toEqual([0, 0])
+test('every chevron in the desktop tree is a plain Button around a card Box, as the host spec sizes a button to its card', () => {
+  const buttons = find(pane(EMPTY, ui, VIEW), node => node.type === 'Button' && String(node.props.key).startsWith('chevron:'))
+  expect(buttons.length).toBeGreaterThan(0)
+  for (const button of buttons) {
+    expect(button.props.plain).toBe(true)
+    expect(String(button.props.label)).toMatch(/^(Open|Close) /)
+    const cards = kids(button).filter(isNode)
+    expect(cards.map(card => card.type)).toEqual(['Box'])
+    expect(cards[0]!.props.position).toBeUndefined()
+    expect([cards[0]!.props.top, cards[0]!.props.left]).toEqual([undefined, undefined])
   }
 })
 
-test('every chevron button in the desktop tree keeps a Text child, so the host never prints its label', () => {
+test('no chevron Button holds a hidden filler Text, so the host has nothing to cut with a "…"', () => {
   const buttons = find(pane(EMPTY, ui, VIEW), node => node.type === 'Button' && String(node.props.key).startsWith('chevron:'))
-  expect(buttons.length).toBeGreaterThan(0)
-  for (const button of buttons) expect(kids(button).some(child => isNode(child) && child.type === 'Text')).toBe(true)
+  for (const button of buttons) expect(find(button, node => node.type === 'Text' && node.props.color === 'transparent')).toEqual([])
 })
 
 test('a work item key is bold in its type colour: the story green, its sub-tasks blue', () => {
@@ -1066,4 +1067,17 @@ test('on desktop each pipeline step has the icon of its kind, coloured by its st
   const text = JSON.stringify(tree)
   expect(text).toContain('passed #7')
   expect(text).toContain('queued')
+})
+
+test('in the engine\'s own desktop drawing, every chevron Button holds its card Box, so the host sizes and tints it to the card', async ($, on) => {
+  watch(on)
+  engineStart(on)
+  mock.clock(on)
+  store(on, [row(withUrl, {})])
+  await $.session.start({ cwd: '/w', surface: 'desktop', isInteractive: true })
+  const p = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  const buttons = find(await p.drawn(), node => node.type === 'Button' && String(node.props?.key ?? '').startsWith('chevron:'))
+  expect(buttons.length).toBeGreaterThan(0)
+  for (const button of buttons) expect(kids(button).filter(isNode).map(child => child.type)).toEqual(['Box'])
+  await p.unmount()
 })
