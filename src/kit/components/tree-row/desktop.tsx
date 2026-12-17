@@ -11,6 +11,7 @@ const PITCH = 32 + ELBOW // one level: the line runs under the parent's icon cen
 const INSET = 4
 const ROW = 24 / 18 // a one-line row is 24px, with no border: rows touch, so the tree lines run unbroken; a long name wraps and the row grows
 const CHEVRON = 16 // px: the column, and the press target's width
+const TARGET = 24 // px: the chevron's press target, the full row tall and centred on the column by flex, so it reaches the same distance each side
 const STOP = 4 // px: the elbow ends this far before the chevron's slot, on chevron rows and leaf rows alike
 const GAP = 8 // px: chevron to icon
 const TIME = 6 // cells: 48px
@@ -98,8 +99,12 @@ export function desktop(k: Surface, p: TreeRowProps) {
         {p.chevron && <k.Box key={`chevron-col:${p.id}`} height={ROW} flexShrink={0} position="relative" alignItems="center" justifyContent="center">
           {space_(k, `chevron-width:${p.id}`, CHEVRON)}
           {chevron(k, p.id, p.chevron.open, p.chevron.open ? `Close ${p.name}` : `Open ${p.name}`)}
-          <k.Box position="absolute" top={0} left={-0.5} right={-0.5} bottom={0}>
-            <k.Button key={`chevron:${p.id}`} plain fill role="disclosure" label={p.chevron.open ? `Close ${p.name}` : `Open ${p.name}`} expanded={p.chevron.open} onPress={p.chevron.onToggle}><k.Text color="transparent">{'  '}</k.Text></k.Button>
+          <k.Box key={`chevron-press:${p.id}`} position="absolute" top={0} bottom={0} left={0} right={0} alignItems="center" justifyContent="center">
+            <k.Box key={`chevron-target:${p.id}`} flexShrink={0}>
+              <k.Button key={`chevron:${p.id}`} plain role="disclosure" label={p.chevron.open ? `Close ${p.name}` : `Open ${p.name}`} expanded={p.chevron.open} onPress={p.chevron.onToggle}>
+                <k.Box height={ROW} flexShrink={0} alignItems="center" justifyContent="center">{space_(k, `chevron-width:${p.id}:target`, TARGET)}</k.Box>
+              </k.Button>
+            </k.Box>
           </k.Box>
         </k.Box>}
         {p.leading && <k.Box key={`leading:${p.id}`} height={ROW} flexShrink={0} alignItems="center">{p.leading}</k.Box>}
