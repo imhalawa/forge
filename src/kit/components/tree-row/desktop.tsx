@@ -49,7 +49,7 @@ function guides(k: Surface, p: TreeRowProps) {
   const x = (i: number) => INSET + PITCH * i + CHEVRON + GAP + 7.5 // the parent's icon centre: its chevron column, the gap, half the icon, less half the 1px line
   const ends = p.last ?? []
   const mid = 11.5
-  const reach = INSET + PITCH * p.depth + MARGIN - STOP // the same elbow on every row: it stops STOP px short of where the chevron's slot starts
+  const reach = INSET + PITCH * p.depth + (p.chevron ? MARGIN : CHEVRON + GAP) - STOP // the elbow stops STOP px short of whatever follows it: the chevron's slot, or on a leaf the status icon
   const d = Array.from({ length: p.depth }, (_, i) => {
     if (i < p.depth - 1) return ends[i] ? '' : `M${x(i)} 0v${size.guide}`
     return `M${x(i)} 0v${ends[i] ? mid : size.guide}M${x(i)} ${mid}H${reach}`
