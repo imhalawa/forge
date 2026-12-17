@@ -330,7 +330,7 @@ test('a missing or refused TeamCity token says so, with a link to create one', (
   expect(find(desktop, n => n.type === 'Link' && n.props.href === link).map(n => inline(n))).toEqual(['Create a token'])
   const terminal = pane(EMPTY, uiTerminal, { ...VIEW, registry: merged41, facts } as never)
   expect(find(terminal, n => n.type === 'Button' && String(n.props.key).startsWith('link:token:')).map(n => n.props.label)).toEqual(['Create a token'])
-  expect(lines(terminal).join('\n')).toContain('No TeamCity token is set')
+  expect(lines(terminal).join('\n')).toContain('Claude has no TeamCity token')
 })
 
 test("the environments under a PR are the ones the pipeline has, not a fixed list", () => {
