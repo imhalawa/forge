@@ -25,6 +25,7 @@ export type Node = {
   icon: IconName
   role?: Role
   kind?: IconName
+  pipeline?: Chip[]
   ref?: { text: string; href?: string | null }
   type?: IconName
   title: string
@@ -132,6 +133,12 @@ const signalRows = (key: string, signal: Signal | undefined): Node[] => {
   return [...checks, ...approvals, ...comments]
 }
 
+const pipelineIcon = (chips: Chip[]): IconName =>
+  chips.some(chip => chip.state === 'failed') ? 'fail'
+    : chips.every(chip => chip.state === 'done') ? 'done'
+      : chips.some(chip => chip.state === 'waiting') ? 'you'
+        : chips.some(chip => chip.state === 'running' || chip.state === 'queued') ? 'progress' : 'pending'
+
 const stageRows = (pullRequest: PullRequest, view: View): Node[] => {
   const deploy = pullRequest.state === 'merged' && pullRequest.url ? deployOf(view.facts?.[pullRequest.url]?.teamcity) : undefined
   if (!deploy) return []
@@ -146,7 +153,12 @@ const stageRows = (pullRequest: PullRequest, view: View): Node[] => {
     title: deploy.note, ...(deploy.failed ? { tone: 'you' as const, strong: true } : {}),
     ...(deploy.action ? { deploy: { chips: [], action: deploy.action } } : {}), children: [],
   }] : []
-  return [...stages, ...note]
+  const pipeline: Node[] = stages.length ? [{
+    key: `${pullRequest.pr}:pipeline`, icon: pipelineIcon(deploy.chips), title: 'Pipeline',
+    count: `${deploy.chips.filter(chip => chip.state === 'done').length} of ${deploy.chips.length} done`,
+    pipeline: deploy.chips, fold: { open: false }, children: stages,
+  }] : []
+  return [...pipeline, ...note]
 }
 
 const pullRequestRow = (pullRequest: PullRequest, view: View, only: boolean, editor: string, signals: Signals, tail: Node[]): Node => {

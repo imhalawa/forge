@@ -293,16 +293,19 @@ const URL41 = 'https://github.com/o/r/pull/41'
 const deployFact = (tracks: unknown[], over: Record<string, unknown> = {}) => ({ [URL41]: { teamcity: { facet: { tracks }, readAt: 1, ok: true, why: null, ...over } } })
 const merged41 = { ...REGISTRY, lanes: REGISTRY.lanes.map(l => (l.id === 'wt-1' ? { ...l, prUrl: URL41 } : l)) }
 
-test('a merged PR lists each environment straight under it, with its state, and no Deploy row', () => {
+test('a merged PR has one Pipeline row that counts its steps, with each step under it in its state, and no Deploy row', () => {
   const facts = deployFact([{ env: { testing: { state: 'done', build: { number: '7', url: 'https://tc/7' } }, acceptance: { state: 'running' }, production: { state: 'pending' } } }])
-  const l = lines(pane(EMPTY, uiTerminal, { ...VIEW, registry: merged41, facts } as never)).join('\n')
-  expect(l).toContain('│ ├─[●] #41 Remove the config\n│ │ ├─[✓] Test passed #7\n│ │ ├─[◐] Acceptance running\n│ │ └─[○] Production not started')
+  const l = lines(pane(EMPTY, uiTerminal, { ...VIEW, registry: merged41, facts } as never, { folds: { 'S1·1': true, 'S1·1:pipeline': true } } as never)).join('\n')
+  expect(l).toContain('│ ├─[●] #41 Remove the config\n│ │ └─[◐] Pipeline 1 of 3 done')
+  expect(l).toContain('├─[✓] Test passed #7')
+  expect(l).toContain('├─[◐] Acceptance running')
+  expect(l).toContain('└─[○] Production not started')
 })
 
 test('a merged PR whose rows are all done folds, and the build behind an environment is its link', () => {
   const facts = deployFact([{ env: { testing: { state: 'done', build: { number: '7', url: 'https://tc/7' } } } }])
   expect(lines(pane(EMPTY, uiTerminal, { ...VIEW, registry: merged41, facts } as never)).join('\n')).not.toContain('Deploy')
-  const prOpen = { folds: { 'S1·1': true } } as never
+  const prOpen = { folds: { 'S1·1': true, 'S1·1:pipeline': true } } as never
   const desktop = pane(EMPTY, ui, { ...VIEW, registry: merged41, facts } as never, prOpen)
   expect(find(desktop, n => n.type === 'Link' && n.props.href === 'https://tc/7').map(n => inline(n))).toEqual(['Test'])
   const terminal = pane(EMPTY, uiTerminal, { ...VIEW, registry: merged41, facts } as never, prOpen)
@@ -317,7 +320,9 @@ test('a PR that is not merged has no deploy line, even if a fact exists', () => 
 
 test('a deploy nobody started, and a pipeline that could not be read, are said under the PR', () => {
   const waiting = deployFact([{ env: { testing: { state: 'waiting' }, production: { state: 'pending' } } }])
-  expect(lines(pane(EMPTY, uiTerminal, { ...VIEW, registry: merged41, facts: waiting } as never)).join('\n')).toContain('│ │ ├─[!] Test waiting for you\n│ │ ├─[○] Production not started')
+  const opened = lines(pane(EMPTY, uiTerminal, { ...VIEW, registry: merged41, facts: waiting } as never, { folds: { 'S1·1': true, 'S1·1:pipeline': true } } as never)).join('\n')
+  expect(opened).toContain('├─[!] Test waiting for you')
+  expect(opened).toContain('└─[○] Production not started')
   expect(lines(pane(EMPTY, uiTerminal, { ...VIEW, registry: merged41, facts: waiting } as never)).join('\n')).toContain('No deploy has started in Test: start it in TeamCity')
   const unmapped = { [URL41]: { teamcity: { facet: null, readAt: 1, ok: false, why: 'unmapped' } } }
   expect(lines(pane(EMPTY, uiTerminal, { ...VIEW, registry: merged41, facts: unmapped } as never)).join('\n')).toContain('No pipeline is mapped for this repo')
@@ -335,7 +340,7 @@ test('a missing or refused TeamCity token says so, with a link to create one', (
 
 test("the environments under a PR are the ones the pipeline has, not a fixed list", () => {
   const facts = deployFact([{ env: { staging: { state: 'done' }, production: { state: 'pending' } } }])
-  const l = lines(pane(EMPTY, uiTerminal, { ...VIEW, registry: merged41, facts } as never)).join('\n')
+  const l = lines(pane(EMPTY, uiTerminal, { ...VIEW, registry: merged41, facts } as never, { folds: { 'S1·1': true, 'S1·1:pipeline': true } } as never)).join('\n')
   expect(l).toContain('[✓] Staging passed')
   expect(l).toContain('[○] Production')
   expect(l).not.toContain('Acceptance')
@@ -838,7 +843,7 @@ test('a deploy fact in the store draws under its merged PR', async ($, on) => {
   store(on, [row(withUrl, facts)])
   await $.session.start({ cwd: '/w', surface: 'terminal', isInteractive: true })
   const p = await $.ui.mount({ ...PANE, surface: 'terminal' })
-  expect(lines(await p.drawn()).join('\n')).toContain('[✓] Test passed')
+  expect(lines(await p.drawn()).join('\n')).toContain('Pipeline 1 of 2 done')
   await p.unmount()
 })
 
@@ -1059,11 +1064,21 @@ test('the story row says when GitHub or TeamCity was last read, beside the refre
 
 test('on desktop each pipeline step has the icon of its kind, coloured by its status, with its status in words', () => {
   const facts = deployFact([{ env: { 'Build & Publish': { state: 'done', build: { number: '7' } }, 'Deploy to Testing': { state: 'queued' } } }])
-  const tree = pane(EMPTY, ui, { ...VIEW, registry: merged41, facts } as never)
+  const tree = pane(EMPTY, ui, { ...VIEW, registry: merged41, facts } as never, { folds: { 'S1·1': true, 'S1·1:pipeline': true } } as never)
   const alts = find(tree, node => typeof node.props?.alt === 'string').map(node => node.props.alt)
   expect(alts).toContain('Deploy')
   expect(alts).toContain('Building')
   const text = JSON.stringify(tree)
   expect(text).toContain('passed #7')
   expect(text).toContain('queued')
+})
+
+test('the Pipeline row draws its steps left to right with Flow, each in its state, linked by arrows', () => {
+  const facts = deployFact([{ env: { 'Build & Publish': { state: 'done' }, 'Build & Publish Containers': { state: 'running' }, 'Deploy to Testing': { state: 'failed' } } }])
+  const flows = find(pane(EMPTY, ui, { ...VIEW, registry: merged41, facts } as never, { folds: { 'S1·1': true, 'S1·1:pipeline': true } } as never), node => String(node.props?.key ?? '').startsWith('flow:pipeline:'))
+  expect(flows.length).toBeGreaterThan(0)
+  const l = lines(pane(EMPTY, uiTerminal, { ...VIEW, registry: merged41, facts } as never)).join('\n')
+  expect(l).toContain('[✗] Pipeline 1 of 3 done')
+  expect(l).toContain('Build & Publish')
+  expect(l).toContain('Deploy to Testing')
 })

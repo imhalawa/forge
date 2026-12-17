@@ -2,7 +2,7 @@ import type { RenderElement } from 'claude-code'
 
 import type { LensState } from '../../types'
 import type { Ui } from './band'
-import { type AvatarReview, ICON_META } from '../kit'
+import { type AvatarReview, type FlowStep, ICON_META, type MarkState, type ShapeName } from '../kit'
 import { glyph, type IconName, KIT_ROLE, kitOf, roleColor } from './roles'
 
 export { kitOf }
@@ -70,6 +70,23 @@ const deployLine = (nodeKey: string, deploy: NonNullable<Node['deploy']>, ui: Ui
   ]
 }
 
+const MARK_STATE: Record<Chip['state'], MarkState> = { done: 'running', running: 'optional', queued: 'unknown', failed: 'failing', waiting: 'degraded', pending: 'unknown' }
+const FLOW_WORD: Record<Chip['state'], string> = { done: 'passed', running: 'running', queued: 'queued', failed: 'failed', waiting: 'waiting for you', pending: 'not started' }
+
+const stepShape = (name: string): ShapeName => {
+  const words = name.toLowerCase()
+  return words.includes('deploy') ? 'service' : words.includes('container') ? 'pod-or-container' : 'workflow'
+}
+
+const pipelineFlow = (nodeKey: string, chips: Chip[], ui: Ui): RenderElement => {
+  const steps: FlowStep[] = chips.map((chip, index) => ({
+    id: chip.env, shape: stepShape(chip.label), label: chip.label, state: MARK_STATE[chip.state],
+    alt: `${chip.label}, ${FLOW_WORD[chip.state]}`,
+    ...(index < chips.length - 1 ? { link: chips[index + 1]!.state === 'failed' ? 'failing' as const : 'call' as const } : {}),
+  }))
+  return kitOf(ui).Flow({ id: `pipeline:${nodeKey}`, steps })
+}
+
 const detailOf = (node: Node, ui: Ui, open: (command: string[]) => unknown): RenderElement | undefined => {
   const { Box, Text } = ui.t
   const soft = (text: string) => (ui.surface !== 'terminal' ? withBreakPoints(text) : text)
@@ -83,6 +100,7 @@ const detailOf = (node: Node, ui: Ui, open: (command: string[]) => unknown): Ren
     ...(node.note ? node.note.split('\n').map((noteLine, noteIndex) => <Text key={`note:${node.key}:${noteIndex}`} dimColor>{soft(noteLine)}</Text>) : []),
     ...(node.signal ? [signalLine(node.key, node.signal, ui)] : []),
     ...(node.deploy ? deployLine(node.key, node.deploy, ui, open) : []),
+    ...(node.pipeline ? [pipelineFlow(node.key, node.pipeline, ui)] : []),
   ]
   return parts.length > 0 ? <Box key={`detail:${node.key}`} flexDirection="column">{parts}</Box> : undefined
 }
