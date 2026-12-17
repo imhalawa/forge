@@ -996,7 +996,7 @@ test('every last child in the desktop tree draws its line in a box with an in-fl
 
 test('every chevron press target in the desktop tree reaches equally past both sides of its column', () => {
   const tree = pane(EMPTY, ui, VIEW)
-  const targets = find(tree, node => node.type === 'Box' && kids(node).some(child => isNode(child) && String(child.props.key).startsWith('chevron:')))
+  const targets = find(tree, node => node.type === 'Box' && kids(node).some(child => isNode(child) && String(child.props.key).startsWith('press-reach:chevron:')))
   expect(targets.length).toBeGreaterThan(0)
   for (const target of targets) {
     expect(target.props.position).toBe('absolute')
