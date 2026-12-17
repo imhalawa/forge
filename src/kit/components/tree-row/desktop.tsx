@@ -97,7 +97,7 @@ export function desktop(k: Surface, p: TreeRowProps) {
             <k.Box key={`chevron-target:${p.id}`} height={ROW} flexShrink={0} position="relative">
               {space_(k, `chevron-width:${p.id}:target`, TARGET)}
               <k.Box position="absolute" top={0} bottom={0} left={0} right={0}>
-                <k.Button key={`chevron:${p.id}`} plain fill role="disclosure" label={p.chevron.open ? `Close ${p.name}` : `Open ${p.name}`} expanded={p.chevron.open} onPress={p.chevron.onToggle}><k.Text color="transparent" wrap="wrap">{FILLER}</k.Text></k.Button>
+                <k.Button key={`chevron:${p.id}`} plain fill role="disclosure" label={p.chevron.open ? `Close ${p.name}` : `Open ${p.name}`} expanded={p.chevron.open} onPress={p.chevron.onToggle}><k.Text color="transparent">{FILLER}</k.Text></k.Button>
               </k.Box>
             </k.Box>
           </k.Box>
