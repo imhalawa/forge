@@ -988,3 +988,9 @@ test('every chevron press target in the desktop tree reaches equally past both s
     expect([target.props.top, target.props.bottom]).toEqual([0, 0])
   }
 })
+
+test('every chevron button in the desktop tree keeps a Text child, so the host never prints its label', () => {
+  const buttons = find(pane(EMPTY, ui, VIEW), node => node.type === 'Button' && String(node.props.key).startsWith('chevron:'))
+  expect(buttons.length).toBeGreaterThan(0)
+  for (const button of buttons) expect(kids(button).some(child => isNode(child) && child.type === 'Text')).toBe(true)
+})
