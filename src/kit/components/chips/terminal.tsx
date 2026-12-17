@@ -10,7 +10,7 @@ export function terminal(k: Surface, p: ChipsProps) {
       {p.chips.map(c => (
         <k.Box key={`chip:${p.id}:${c.id}`} flexDirection="row" alignItems="center" columnGap={space.gap} paddingX={space.inset} flexShrink={0} position="relative">
           {c.icon}
-          {Pressable(k, { id: `chip-button:${p.id}:${c.id}`, label: c.label, onPress: c.onToggle, selected: c.active })}
+          {Pressable(k, { id: `chip-button:${p.id}:${c.id}`, label: c.label, onPress: c.onToggle, selected: c.active, letter: c.letter })}
         </k.Box>
       ))}
     </k.Box>

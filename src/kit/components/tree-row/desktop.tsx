@@ -10,7 +10,7 @@ import type { TreeRowProps } from './types'
 const PITCH = 32 // one level: the trunk runs under the parent's icon, so a child starts 4px past it (a leaf's icon 22px from the trunk)
 const INSET = 4
 const CELL_W = 8
-const ROW = 24 / 18 // 24px inside the 1px border: a one-line row is 26px; a long name wraps and the row grows
+const ROW = 24 / 18 // a one-line row is 24px, with no border: rows touch, so the tree lines run unbroken; a long name wraps and the row grows
 const CHEVRON = 2 // cells: 16px
 const TIME = 6 // cells: 48px
 const SLOT = 24 / 8 // 24px, the IconButton: always reserved so the time column lines up
@@ -20,10 +20,10 @@ const NAME_AT = 6 // cells: chevron 16px, gap 8, icon 16px, gap 8, so the reason
 function guides(k: Surface, p: TreeRowProps) {
   if (p.depth === 0) return null
   const { size, ink } = k.tokens
-  const x = (i: number) => INSET + 32.5 + PITCH * i // the parent's icon centre: its 16px chevron column, a 4px gap, half the icon
+  const x = (i: number) => INSET + 31.5 + PITCH * i // the parent's icon centre: its 16px chevron column, a 4px gap, half the icon
   const ends = p.last ?? []
-  const mid = 12.5
-  const reach = INSET + PITCH * p.depth + (p.chevron ? -2 : 18)
+  const mid = 11.5
+  const reach = INSET + PITCH * p.depth + (p.chevron ? 3 : 17)
   const d = Array.from({ length: p.depth }, (_, i) => {
     if (i < p.depth - 1) return ends[i] ? '' : `M${x(i)} 0v${size.guide}`
     return `M${x(i)} 0v${ends[i] ? mid : size.guide}M${x(i)} ${mid}H${reach}`
@@ -34,16 +34,15 @@ function guides(k: Surface, p: TreeRowProps) {
   })
 }
 
-/** 26px high, one grid: chevron column, status icon, name, then time (56px) and action slot (26px) at the end. A long name wraps instead of truncating. A reason is a second line under the name. Each level steps 32px: the tree line runs under the parent's icon; tree lines run through the ancestors and elbow into the row. Hover and selection change the 1px border only (`borderStrong`, `accent`), never the layout. */
+/** 26px high, one grid: chevron column, status icon, name, then time (56px) and action slot (26px) at the end. A long name wraps instead of truncating. A reason is a second line under the name. Each level steps 32px: the tree line runs under the parent's icon; tree lines run through the ancestors and elbow into the row. No border, no fill: rows touch, so the tree is one piece. Selection is a 2px accent bar at the row's left edge and an accent name (the row is also `pressed`); hover reveals the action slot. */
 export function desktop(k: Surface, p: TreeRowProps) {
   const { color, space, type } = k.tokens
   const scope = scopeOf(p.id)
   const narrow = k.breakpoint === 'narrow'
   return (
-    <k.Box key={p.id} flexDirection="column" flexShrink={0} position="relative" overflow="hidden"
-      borderStyle="round" borderColor="transparent" backgroundColor={p.selected ? color.selection : undefined}
-      hover={{ scope, ...(k.can.hover && !p.selected && { backgroundColor: color.hover }) }}>
+    <k.Box key={p.id} flexDirection="column" flexShrink={0} position="relative" overflow="hidden" hover={{ scope }}>
       {guides(k, p)}
+      {p.selected && Shape(k, { id: `selected:${p.id}`, width: 2, height: k.tokens.size.guide, alt: '', at: { top: 0, left: 0 }, markup: `<path d="M1 0v${k.tokens.size.guide}" stroke="${k.tokens.ink.accent}" stroke-width="2" fill="none" shape-rendering="crispEdges"/>` })}
       <k.Box key={`line:${p.id}`} flexDirection="row" alignItems="flex-start" columnGap={space.gap} minHeight={ROW}
         paddingLeft={(INSET + PITCH * p.depth) / CELL_W} paddingRight={0.5}>
       <k.Box key={`chevron-col:${p.id}`} width={CHEVRON} height={ROW} flexShrink={0} position="relative" alignItems="center">
