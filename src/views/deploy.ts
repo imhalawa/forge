@@ -22,7 +22,7 @@ const across = (cells: Cell[]): Chip['state'] => {
   return 'pending'
 }
 
-export type Deploy = { chips: Chip[]; note?: string; action?: { label: string; url: string } }
+export type Deploy = { chips: Chip[]; note?: string; failed?: true; action?: { label: string; url: string } }
 
 export const deployOf = (fact: Fact | undefined): Deploy => {
   if (!fact) return { chips: [] }
@@ -38,5 +38,5 @@ export const deployOf = (fact: Fact | undefined): Deploy => {
   const note = !fact.ok ? WHY[fact.why ?? 'unknown'] ?? WHY.unknown
     : waiting ? `No deploy has started in ${waiting.label}: start it in TeamCity` : undefined
   const action = !fact.ok && fact.link && (fact.why === 'notoken' || fact.why === 'unauthorised') ? { label: 'Create a token', url: fact.link } : undefined
-  return { chips, ...(note ? { note } : {}), ...(action ? { action } : {}) }
+  return { chips, ...(note ? { note } : {}), ...(!fact.ok ? { failed: true as const } : {}), ...(action ? { action } : {}) }
 }

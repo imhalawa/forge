@@ -129,10 +129,12 @@ const stageRows = (pullRequest: PullRequest, view: View): Node[] => {
   const stages: Node[] = deploy.chips.map(chip => ({
     key: `${pullRequest.pr}:stage:${chip.env}`, icon: CHIP_ICON[chip.state]!, title: chip.url ? '' : chip.label,
     ...(chip.url ? { ref: { text: chip.label, href: chip.url } } : {}),
-    tone: chip.state === 'pending' ? 'dim' : chip.state === 'waiting' ? 'you' : undefined, children: [],
+    tone: deploy.failed || chip.state === 'pending' ? 'dim' : chip.state === 'waiting' ? 'you' : undefined, children: [],
   }))
   const note: Node[] = deploy.note ? [{
-    key: `${pullRequest.pr}:deploy-note`, icon: deploy.chips.some(chip => chip.state === 'waiting') ? 'you' : 'pending', title: deploy.note,
+    key: `${pullRequest.pr}:deploy-note`, icon: deploy.failed ? 'you' : deploy.chips.some(chip => chip.state === 'waiting') ? 'you' : 'pending',
+    title: deploy.note, ...(deploy.failed ? { tone: 'you' as const, strong: true } : {}),
+    ...(deploy.failed && stages.length ? { note: 'The stages above are its last answer, not current.' } : {}),
     ...(deploy.action ? { deploy: { chips: [], action: deploy.action } } : {}), children: [],
   }] : []
   return [...stages, ...note]
