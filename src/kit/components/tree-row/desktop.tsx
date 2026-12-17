@@ -1,6 +1,5 @@
 import { scopeOf } from '../../hover-scope'
 import { Hoverable } from '../../primitives/hoverable'
-import { Icon } from '../../primitives/icon'
 import { Shape } from '../../primitives/shape'
 import { nameTail, refLink } from '../../shared/tree-name'
 import type { Surface } from '../../surface'
@@ -11,7 +10,10 @@ const ELBOW = 8 // every row's elbow: from the parent's line to where this row's
 const PITCH = 32 + ELBOW // one level: the line runs under the parent's icon centre (chevron 16 + gap 8 + half icon 8 = 32 from its column), and the child's column starts one elbow later
 const INSET = 4
 const ROW = 24 / 18 // a one-line row is 24px, with no border: rows touch, so the tree lines run unbroken; a long name wraps and the row grows
-const CHEVRON = 16 // px
+const CHEVRON = 16 // px: the column, and the press target's width
+const GLYPH = 10 // px: the chevron's slot, centred in its column; the drawn stroke is smaller still
+const MARGIN = (CHEVRON - GLYPH) / 2 // px: space each side of the slot
+const STOP = 4 // px: the elbow ends this far before the chevron's slot, on chevron rows and leaf rows alike
 const GAP = 8 // px: chevron to icon
 const TIME = 6 // cells: 48px
 const SLOT = 24 / 8 // 24px, the IconButton: always reserved so the time column lines up
@@ -31,6 +33,15 @@ const space_ = (k: Surface, id: string, width: number) => (
   <k.Svg key={`pad:${id}`} source={`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="1"/>`} alt="" width={width} height={1} />
 )
 
+/** A small chevron centred in the 16px column and, like the status icon, centred in a one-line row: 8 by 3.5 on a 16px canvas, so there is room on every side. */
+const chevron = (k: Surface, id: string, open: boolean, alt: string) => (
+  <k.Box key={`chevron-icon:${id}`} flexShrink={0} minHeight={1} alignItems="center">
+    <k.Svg
+      source={`<svg xmlns="http://www.w3.org/2000/svg" width="${CHEVRON}" height="${CHEVRON}" viewBox="0 0 16 16" fill="none" stroke="${k.tokens.ink.muted}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="${open ? 'M4.5 6.25L8 9.75L11.5 6.25' : 'M6.25 4.5L9.75 8L6.25 11.5'}"/></svg>`}
+      alt={alt} width={CHEVRON} height={CHEVRON} />
+  </k.Box>
+)
+
 /** Tree lines at each ancestor's chevron: through while that ancestor has later siblings, and an elbow into this row at its own parent's line. */
 function guides(k: Surface, p: TreeRowProps) {
   if (p.depth === 0) return null
@@ -38,7 +49,7 @@ function guides(k: Surface, p: TreeRowProps) {
   const x = (i: number) => INSET + PITCH * i + CHEVRON + GAP + 7.5 // the parent's icon centre: its chevron column, the gap, half the icon, less half the 1px line
   const ends = p.last ?? []
   const mid = 11.5
-  const reach = INSET + PITCH * p.depth // the same elbow on every row: it ends where the row's chevron column starts
+  const reach = INSET + PITCH * p.depth + MARGIN - STOP // the same elbow on every row: it stops STOP px short of where the chevron's slot starts
   const d = Array.from({ length: p.depth }, (_, i) => {
     if (i < p.depth - 1) return ends[i] ? '' : `M${x(i)} 0v${size.guide}`
     return `M${x(i)} 0v${ends[i] ? mid : size.guide}M${x(i)} ${mid}H${reach}`
@@ -62,9 +73,9 @@ export function desktop(k: Surface, p: TreeRowProps) {
       <k.Box key={`lead:${p.id}`} flexDirection="row" alignItems="flex-start" flexShrink={0}>
         {space_(k, `indent:${p.id}`, INSET + PITCH * p.depth)}
         <k.Box key={`chevron-col:${p.id}`} height={ROW} flexShrink={0} position="relative" alignItems="center" justifyContent="center">
-          {p.chevron ? Icon(k, { id: `chevron-icon:${p.id}`, name: p.chevron.open ? 'chevron-down' : 'chevron-right', alt: p.chevron.open ? `Close ${p.name}` : `Open ${p.name}`, role: 'muted' }) : space_(k, `chevron:${p.id}`, CHEVRON)}
+          {p.chevron ? chevron(k, p.id, p.chevron.open, p.chevron.open ? `Close ${p.name}` : `Open ${p.name}`) : space_(k, `chevron:${p.id}`, CHEVRON)}
           {p.chevron && (
-            <k.Box position="absolute" top={1 / 18} left={-0.5} right={-0.5} bottom={1 / 18}>
+            <k.Box position="absolute" top={0} left={-0.5} right={-0.5} bottom={0}>
               <k.Button key={`chevron:${p.id}`} plain fill role="disclosure" label={p.chevron.open ? `Close ${p.name}` : `Open ${p.name}`} expanded={p.chevron.open} onPress={p.chevron.onToggle}><k.Text color="transparent">{'  '}</k.Text></k.Button>
             </k.Box>
           )}
