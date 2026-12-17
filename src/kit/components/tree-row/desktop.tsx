@@ -115,18 +115,19 @@ export function desktop(k: Surface, p: TreeRowProps) {
       </k.Box>
       <k.Box key={`name:${p.id}`} flexShrink={1} flexGrow={inline ? 0 : 1} minWidth={0}>
         {(() => {
-          const label = (
+          const title = p.ref
+            ? <k.Text>{refInline(k, p)}{' '}<k.Text color={p.selected ? color.accent : undefined}>{p.name}</k.Text></k.Text>
+            : <k.Text color={p.selected ? color.accent : undefined}>{p.name}</k.Text>
+          // The host's Button keeps only Text children, so it holds just the title text; the chips and icons after it stay outside.
+          const press = p.onSelect
+            ? <k.Button key={`select:${p.id}`} plain fill role="row" label={p.name} pressed={p.selected} onPress={p.onSelect}>{title}</k.Button>
+            : title
+          return padded(k, `name:${p.id}`, (
             <k.Box key={`label:${p.id}`} flexDirection="row" flexWrap="wrap" alignItems="center" columnGap={space.gap}>
-              {p.ref
-                ? <k.Text>{refInline(k, p)}{' '}<k.Text color={p.selected ? color.accent : undefined}>{p.name}</k.Text></k.Text>
-                : <k.Text color={p.selected ? color.accent : undefined}>{p.name}</k.Text>}
+              {press}
               {nameTail(k, p)}
             </k.Box>
-          )
-          const body = padded(k, `name:${p.id}`, label)
-          return p.onSelect
-            ? <k.Button key={`select:${p.id}`} plain fill role="row" pressed={p.selected} onPress={p.onSelect}>{body}</k.Button>
-            : body
+          ))
         })()}
       </k.Box>
       {inline && <k.Box key={`detail-inline:${p.id}`} height={ROW} flexShrink={1} flexGrow={1} minWidth={0} flexDirection="row" alignItems="center">{p.detail}</k.Box>}
