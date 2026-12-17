@@ -2,13 +2,13 @@ import { Shape } from '../../primitives/shape'
 import type { Surface } from '../../surface'
 import type { SparklineProps } from './types'
 
-const H = 24
 const PAD = 3
 
 /** A 1.5px line over the values, runs split at gaps, a ring on the last value, the threshold dashed. Strokes only, no area fill. */
 export function desktop(k: Surface, p: SparklineProps) {
   const { ink } = k.tokens
   const W = p.width ?? 80
+  const H = p.height ?? 24
   const nums = p.values.filter((v): v is number => v !== null)
   if (!nums.length) return Shape(k, { id: `spark:${p.id}`, width: W, height: H, alt: p.alt, markup: '' })
   const hi = Math.max(...nums, p.threshold ?? -Infinity)

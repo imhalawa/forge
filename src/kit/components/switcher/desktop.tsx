@@ -11,8 +11,7 @@ export function desktop(k: Surface, p: SwitcherProps) {
       {p.options.map(o => {
         const chosen = o.value === p.value
         return (
-          <k.Box key={`option:${p.id}:${o.value}`} flexShrink={0} borderStyle="round" borderColor={chosen ? color.accent : 'transparent'}
-            hover={k.can.hover && !chosen ? { borderColor: color.borderStrong } : undefined}>
+          <k.Box key={`option:${p.id}:${o.value}`} flexShrink={0} {...(chosen ? { borderStyle: 'round' as const, borderColor: color.accent } : {})}>
             <k.Button key={`${p.id}:${o.value}`} plain fill label={o.label} pressed={chosen} onPress={() => p.onChange(o.value)}>
               {lined(k, `${p.id}:${o.value}`, <k.Box paddingX={space.inset}><k.Text color={chosen ? color.accent : color.muted}>{o.label}</k.Text></k.Box>)}
             </k.Button>

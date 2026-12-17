@@ -277,9 +277,10 @@ const withLane = (id: string, state: string, extra: Record<string, unknown> = {}
   ({ ...VIEW, registry: { ...REGISTRY, lanes: REGISTRY.lanes.map(l => (l.id === id ? { ...l, state, ...extra } : l)) } })
 const links = (v: unknown) => find(v, n => n.type === 'Link').map(n => n.props.href)
 
-test('the tracker shows Plan, then each work item with its PRs directly under it', () =>
-  expect(lines(pane(EMPTY, uiTerminal, VIEW))).toEqual([
+test('the tracker shows Plan, then each work item with its PRs directly under it, all hanging off a base line under the story', () =>
+  expect(lines(pane(EMPTY, uiTerminal, VIEW)).map(line => (line.startsWith('┬─') ? '┬─' : line))).toEqual([
     '▮ PROJ-1 Retire the old card readers 0 of 2 work items done',
+    '┬─',
     '├─[✓] Plan ≡ 2',
     '├─[◐] PROJ-2 Remove config 1 of 2 merged',
     '│ ├─[●] #41 Remove the config',

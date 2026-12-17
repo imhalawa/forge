@@ -8,7 +8,7 @@ export function desktop(k: Surface, p: IconButtonProps) {
   const { color, space } = k.tokens
   return (
     <k.Box key={`icon-button:${p.id}`} position="relative" flexShrink={0} alignSelf="flex-start" flexDirection="row" alignItems="center" columnGap={space.insetX} paddingX={3 / 8} paddingY={p.badge ? 1 / 18 : 2 / 18}
-      borderStyle="round" borderColor={p.pressed ? color.accent : 'transparent'} hover={k.can.hover && !p.pressed ? { borderColor: color.borderStrong } : undefined}>
+      {...(p.pressed ? { borderStyle: 'round' as const, borderColor: color.accent } : {})}>
       {Icon(k, { id: p.id, name: p.icon, alt: p.alt, role: p.pressed ? 'accent' : p.role })}
       {p.badge && Tag(k, { id: `badge:${p.id}`, text: p.badge, tone: 'muted', emphasis: 'count' })}
       {/* An unlabelled press target over the icon: the Svg itself can't take presses. */}

@@ -32,15 +32,13 @@ export function desktop(k: Surface, p: DropdownProps) {
       {p.options.map(o => {
         const picked = o.value === p.value
         return (
-          <k.Box key={`option:${p.id}:${o.value}`}
-            borderStyle="round" borderColor={picked ? color.accent : 'transparent'} hover={k.can.hover ? { borderColor: color.borderStrong } : undefined}>
+          <k.Box key={`option:${p.id}:${o.value}`}>
             <k.Button key={`pick:${p.id}:${o.value}`} plain fill label={o.label} pressed={picked} group={`menu:${p.id}`} onDismiss={p.onToggle} onPress={() => p.onPick(o.value)}>
-              {lined(k, `option:${p.id}:${o.value}`, (
-              <k.Box flexDirection="row" alignItems="center" columnGap={space.insetX} paddingX={space.inset} minWidth={0}>
+              <k.Box flexDirection="row" alignItems="center" columnGap={space.insetX} paddingX={space.inset} flexGrow={1} minWidth={0}>
                 {glyph(`option:${p.id}:${o.value}`, o)}
-                <k.Box key={`label:${p.id}:${o.value}`} flexGrow={1} minWidth={0}><k.Text color={picked ? color.accent : color.text} wrap="truncate-end">{o.label}</k.Text></k.Box>
+                <k.Box key={`label:${p.id}:${o.value}`} flexGrow={1} minWidth={0}><k.Text color={picked ? color.accent : color.text} weight={picked ? 'semibold' : undefined} wrap="truncate-end">{o.label}</k.Text></k.Box>
                 {o.meta && Tag(k, { id: `meta:${p.id}:${o.value}`, text: o.meta, tone: 'muted', emphasis: 'count' })}
-              </k.Box>), { flexGrow: 1, minWidth: 0 })}
+              </k.Box>
             </k.Button>
           </k.Box>
         )
