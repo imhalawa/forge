@@ -1,4 +1,5 @@
 import { expect, mock, test } from 'claude-code/testing'
+import { mergeTokens } from '../../src/kit/tokens'
 
 import type { ForgeReport, LensState } from '../../types'
 import { conductor, lane, laneOf, REGISTRY, SCENARIOS } from './fixtures'
@@ -1009,4 +1010,11 @@ test('every chevron button in the desktop tree keeps a Text child, so the host n
   const buttons = find(pane(EMPTY, ui, VIEW), node => node.type === 'Button' && String(node.props.key).startsWith('chevron:'))
   expect(buttons.length).toBeGreaterThan(0)
   for (const button of buttons) expect(kids(button).some(child => isNode(child) && child.type === 'Text')).toBe(true)
+})
+
+test('a work item key is bold in its type colour: the story green, its sub-tasks blue', () => {
+  const keys = find(pane(EMPTY, ui, VIEW), node => String(node.props.key ?? '').startsWith('ref-text:'))
+  const colourOf = (text: string) => keys.find(node => inline(node) === text)?.props
+  expect(colourOf('PROJ-1')).toMatchObject({ bold: true, color: mergeTokens().color.success })
+  expect(colourOf('PROJ-2')).toMatchObject({ bold: true, color: mergeTokens().color.info })
 })

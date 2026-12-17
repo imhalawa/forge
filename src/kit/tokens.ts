@@ -1,13 +1,13 @@
 export const PALETTE = {
   white: '#FFFFFF', paper: '#F6F5F1', stone: '#ECEAE4', mist: '#F2F1EE', line: '#DDDAD3', gray: '#5E5D57',
   accent: '#2B2A27', accentTint: '#F0EEE9', clay: '#A8502F', clayTint: '#F6E9E3', red: '#C23A50', redTint: '#FBEDEE',
-  amber: '#926600', amberTint: '#FBF5E6', green: '#267A37', steel: '#8F8C84',
+  amber: '#926600', amberTint: '#FBF5E6', green: '#267A37', steel: '#8F8C84', blue: '#1D5FB8',
 } as const
 
 // Fill roles (panel … onFill) are retired: Veneer parts draw no backgrounds, except the `count` chip's `brandFill`. They stay for mods that still use them.
 // Roles, not colors. `color` holds host theme keys where one exists, so a theme set with $.theme.set restyles veneer.
 export type ColorRole =
-  | 'text' | 'muted' | 'accent' | 'success' | 'danger' | 'warning' | 'brand' | 'border' | 'borderStrong'
+  | 'text' | 'muted' | 'accent' | 'info' | 'success' | 'danger' | 'warning' | 'brand' | 'border' | 'borderStrong'
   | 'brandFill' | 'surface' | 'panel' | 'bar' | 'chip' | 'selection' | 'hover' | 'dangerFill' | 'warningFill' | 'successFill' | 'onFill'
 
 export type Tone = 'danger' | 'warning' | 'success' | 'info' | 'muted'
@@ -39,7 +39,7 @@ export type Tokens = {
 export type TokenOverrides = { [G in keyof Tokens]?: Partial<Tokens[G]> }
 
 const INK: Record<ColorRole, string> = {
-  text: '#1F1E1D', muted: PALETTE.gray, accent: PALETTE.accent, success: PALETTE.green, danger: PALETTE.red,
+  text: '#1F1E1D', muted: PALETTE.gray, accent: PALETTE.accent, info: PALETTE.blue, success: PALETTE.green, danger: PALETTE.red,
   warning: PALETTE.amber, brand: PALETTE.clay, brandFill: PALETTE.clayTint, border: PALETTE.line, borderStrong: PALETTE.steel,
   surface: PALETTE.white, panel: PALETTE.paper, bar: PALETTE.stone, chip: PALETTE.mist, selection: PALETTE.accentTint,
   hover: '#F8F7F4', dangerFill: PALETTE.redTint, warningFill: PALETTE.amberTint, successFill: '#E6F4EA', onFill: PALETTE.white,

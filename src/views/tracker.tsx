@@ -12,6 +12,8 @@ import { withBreakPoints } from './text'
 import { type Signal, waitingOn } from '../adapters/github/parse'
 import { type View } from '../state/tree'
 
+const TYPE_ROLE: Partial<Record<IconName, 'danger' | 'success' | 'info'>> = { bug: 'danger', story: 'success', task: 'info' }
+
 type Flat = { node: Node; last: boolean[]; open: boolean }
 
 const isOpen = (node: Node, folds: Record<string, boolean>): boolean => folds[node.key] ?? node.fold?.open ?? true
@@ -118,7 +120,7 @@ const line = (row: Flat, ui: Ui, open: (command: string[]) => unknown, toggle: (
   return kit.TreeRow({
     id: `row:${node.key}`, depth, last: row.last, selected: false, base: depth === 0 && node.children.length > 0,
     name: node.ref && !href ? `${node.ref.text} ${title}` : title,
-    ...(node.ref && href ? { ref: { text: node.ref.text, href, onOpen: (url: string) => open(['open', url]) } } : {}),
+    ...(node.ref && href ? { ref: { text: node.ref.text, href, onOpen: (url: string) => open(['open', url]), ...(node.type && TYPE_ROLE[node.type] ? { role: TYPE_ROLE[node.type] } : {}) } } : {}),
     ...(node.count ? { count: node.count } : {}),
     ...(node.counts?.length ? {
       counts: node.counts.map(count => ({

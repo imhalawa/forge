@@ -16,11 +16,20 @@ export function nameTail(k: Surface, p: TreeRowProps) {
   ]
 }
 
-/** The work-item key, dim, as a link. */
-export function refLink(k: Surface, p: TreeRowProps) {
-  if (p.ref?.onOpen && !k.can.draw) {
-    const { href, onOpen } = p.ref
-    return <k.Button key={`ref:${p.id}`} plain dimColor label={p.ref.text} onPress={() => onOpen(href)} />
-  }
-  return p.ref && <k.Link key={`ref:${p.id}`} href={p.ref.href}><k.Text color={k.tokens.color.muted}>{p.ref.text}</k.Text></k.Link>
+/** The key's text: dim, or bold in the caller's role. */
+const keyText = (k: Surface, p: TreeRowProps) => {
+  const role = p.ref!.role
+  return <k.Text key={`ref-text:${p.id}`} color={k.tokens.color[role ?? 'muted']} {...(role && { bold: true })}>{p.ref!.text}</k.Text>
+}
+
+/** The work-item key as a link, to sit inside the title's text so the key and the name wrap as one line. A terminal key with `onOpen` is a button, which is not text, so it keeps its own place before the name (see `refButton`). */
+export function refInline(k: Surface, p: TreeRowProps) {
+  return p.ref && !(p.ref.onOpen && !k.can.draw) && <k.Link key={`ref:${p.id}`} href={p.ref.href}>{keyText(k, p)}</k.Link>
+}
+
+/** A terminal key with `onOpen`: a button that calls it with the href. */
+export function refButton(k: Surface, p: TreeRowProps) {
+  if (!p.ref?.onOpen || k.can.draw) return null
+  const { href, onOpen } = p.ref
+  return <k.Button key={`ref:${p.id}`} plain dimColor={!p.ref.role} label={p.ref.text} onPress={() => onOpen(href)} />
 }
