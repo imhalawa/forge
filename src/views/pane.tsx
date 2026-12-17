@@ -4,8 +4,8 @@ import type { ForgeReport, LensState } from '../../types'
 import { ACCENT, calls, type Ui } from './band'
 import { runIcon } from './roles'
 import { counts } from '../state/report'
-import { kitOf, tracker, treeOf } from './tracker'
-import { trackedTree } from './nodes'
+import { tracker, treeOf } from './tracker'
+import { ticketTree, trackedTree } from './nodes'
 import type { Tracking } from '../adapters/tracking'
 import type { View } from '../state/tree'
 
@@ -114,23 +114,17 @@ const now = (state: LensState, ui: Ui): RenderElement | null => {
 const storeProblem = (error: string) =>
   `Forge cannot read its store: ${error}${error.toLowerCase().includes('no connected mcp tool') ? ' The forge server in this session is older than the plugin: start a new session.' : ''}`
 
-export type Tracked = { roots: string[]; tracking: Tracking; main?: string; choose?: (key: string) => unknown }
+export type Tracked = { roots: string[]; tracking: Tracking; main?: string }
 
-export const trackedRoots = (scores: Record<string, number>, main: string | undefined, tracking: Tracking, except?: string): string[] => {
-  const mentioned = Object.entries(scores).sort(([, first], [, second]) => second - first).map(([key]) => key)
-  const ordered = main ? [main, ...mentioned.filter(key => key !== main)] : mentioned
+export const trackedRoots = (scores: Record<string, number>, main: string | undefined, tracking: Tracking, confirmed: string[] = Object.keys(scores)): string[] => {
+  const mentioned = Object.entries(scores).filter(([key]) => confirmed.includes(key)).sort(([, first], [, second]) => second - first).map(([key]) => key)
+  const ordered = main && confirmed.includes(main) ? [main, ...mentioned.filter(key => key !== main)] : mentioned
   const underAnother = (key: string): boolean => {
     const parent = tracking.items[key]?.parent
     return !!parent && (ordered.includes(parent) || underAnother(parent))
   }
-  return ordered.filter(key => key !== except && !underAnother(key))
+  return ordered.filter(key => !underAnother(key))
 }
-
-const chooser = (tracked: Tracked, ui: Ui): RenderElement | null =>
-  tracked.roots.length < 2 || !tracked.choose ? null : kitOf(ui).Chips({
-    id: 'tracked',
-    chips: tracked.roots.map(key => ({ id: `tracked:${key}`, label: key, active: key === tracked.main, onToggle: () => tracked.choose!(key) })),
-  })
 
 const trackedNodes = (tracked: Tracked, foldFirst: boolean) =>
   tracked.roots.map((key, index) => ({ ...trackedTree(key, tracked.tracking), ...(foldFirst || index > 0 ? { fold: { open: false } } : {}) }))
@@ -141,10 +135,10 @@ export const pane = (state: LensState, ui: Ui, view?: View, opts?: Parameters<ty
   if (view && (view.registry.plan?.prs.length || view.registry.lanes.length)) {
     const others = tracked ? trackedNodes({ ...tracked, roots: tracked.roots.filter(key => key !== view.key) }, true) : []
     return others.length === 0 ? tracker(state, view, ui, opts)
-      : <Box flexDirection="column" gap={1}>{tracker(state, view, ui, opts)}{treeOf(others, ui, opts)}</Box>
+      : treeOf([ticketTree(state, view, opts?.editor, opts?.signals, opts?.refresh), ...others], ui, opts)
   }
   if (!state.ticket && tracked && tracked.roots.length > 0) {
-    return <Box flexDirection="column" gap={1}>{chooser(tracked, ui)}{treeOf(trackedNodes(tracked, false), ui, opts)}</Box>
+    return treeOf(trackedNodes(tracked, false), ui, opts)
   }
   if (!state.ticket) return <Box flexDirection="column"><Text dimColor>No forge run in this session</Text>{opts?.storeError ? <Text color="red">{storeProblem(opts.storeError)}</Text> : null}</Box>
   const lanes = Object.values(state.lanes)

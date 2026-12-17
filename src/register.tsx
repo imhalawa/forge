@@ -5,7 +5,7 @@ import type { ForgeReport, LensState, Registries } from '../types'
 import { card } from './views/card'
 import { pane, PANE } from './views/pane'
 import {
-  changed, current, discover, type Io, laneAt, namedRun, NO_REGISTRIES, POLL_MS, scan, scanStore, signalsOf, transitions,
+  changed, current, discover, type Io, keysIn, laneAt, namedRun, NO_REGISTRIES, POLL_MS, scan, scanStore, signalsOf, transitions,
 } from './state/registry'
 import { accepts, apply, clean, EMPTY, KINDS, STATES } from './state/report'
 import { complete, TEMPLATES } from './views/templates'
@@ -17,7 +17,7 @@ import { callStore, storeOver } from './adapters/store'
 import { teamcity } from './adapters/teamcity/teamcity'
 import { parseResults, withReporters } from './adapters/tests/runner'
 import type { View } from './state/tree'
-import { mention, type Mentions, NO_MENTIONS, onBranch, promote, toOpen, WEIGHT } from './state/mentions'
+import { byUser, confirm, mention, type Mentions, NO_MENTIONS, onBranch, promote, toOpen, unconfirmed, WEIGHT } from './state/mentions'
 import { childrenOf, fetchItems, fetchPullRequests, jiraSourceOf, NO_TRACKING, siteOf, type Tracking, workItemsOf } from './adapters/tracking'
 import { trackedRoots } from './views/pane'
 import { type Found, githubValues, type States, stateReader, type Unmapped, withUnmapped } from './state/vendor-states'
@@ -27,6 +27,9 @@ const JIRA_TOOL = /^mcp__.+__.*jira/iu
 const GIT_COMMAND = /^\s*(gh|git)\s/u
 const TRACK_MS = 120_000
 const TOOL = 'mcp__forge__forge_report'
+const TRACK_TOOL = 'mcp__forge__forge_track'
+const trackNote = (keys: string[]) =>
+  `forge saw ${keys.join(', ')} in this prompt. If this session works on any of them, call forge_track with those keys so forge-lens shows them. Leave out keys only named in passing or about another session's work.`
 export const COMMAND = 'forge-pane'
 
 const FIELDS = ['ticket', 'lane', 'kind', 'needsYou', 'ask', 'title', 'line', 'facts', 'sections',
@@ -274,6 +277,12 @@ export const register: Register = on => {
       inputSchema: forgeReportSchema,
       isDeferred: false,
     })
+    await $.tool.register({
+      name: 'forge_track',
+      description: 'Tell forge-lens which work items this session works on, by key, so its pane shows them. Call it once you know a ticket key named in the conversation is the work of this session; never for keys only named in passing.',
+      inputSchema: { type: 'object', properties: { keys: { type: 'array', items: { type: 'string' }, description: 'Work item keys, e.g. PROJ-12' } }, required: ['keys'] },
+      isDeferred: false,
+    })
     await $.command.register({ name: COMMAND, description: 'Open the forge-lens pane' })
     await watch($)
     trackTimer?.cancel()
@@ -291,8 +300,10 @@ export const register: Register = on => {
 
   on('prompt.submit', async ($, event, next) => {
     const text = (event as { text?: string }).text ?? ''
+    if (!byUser((event as { origin?: { kind: string } }).origin)) return next(event)
     if (FORGE_COMMAND.test(text)) await openPane($).catch(() => undefined)
     await noticed($, before => mention(before, text, WEIGHT.prompt)).catch(() => undefined)
+    const unsure = unconfirmed(await read($, mentions), text)
     const key = namedRun(await read($, registries), text)
     if (key) {
       const before = await read($, lens)
@@ -301,7 +312,16 @@ export const register: Register = on => {
         $.ui.invalidate('ui.render')
       }
     }
-    return next(event)
+    const context = (event as { context?: readonly string[] }).context ?? []
+    return next(unsure.length ? { ...event, context: [...context, trackNote(unsure)] } as never : event)
+  })
+
+  on('tool.call', { tool: TRACK_TOOL }, async ($, event) => {
+    const keys = ((event as unknown as { keys?: unknown }).keys as unknown[] | undefined ?? []).filter((key): key is string => typeof key === 'string')
+    const known = keys.filter(key => keysIn(key).length === 1)
+    if (!known.length) return { result: 'forge_track needs one or more ticket keys, e.g. PROJ-12.', isError: true }
+    await noticed($, before => confirm(before, known))
+    return { result: `forge-lens tracks ${known.join(', ')}.` }
   })
 
   on('command.run', { command: COMMAND }, async $ => {
@@ -383,15 +403,9 @@ export const register: Register = on => {
       refresh: () => refreshNow?.(),
       folds: await read($, folds),
       tracked: await (async () => {
-        const { scores, main } = await read($, mentions)
+        const { scores, main, confirmed } = await read($, mentions)
         const known = await read($, tracking)
-        const choose = async (key: string) => {
-          await update($, mentions, before => promote(before, key))
-          const regs = await read($, registries)
-          if (regs.files[key]) await update($, lens, state => (state.ticket === key ? state : { ...EMPTY, ticket: key }))
-          $.ui.invalidate('ui.render')
-        }
-        return { roots: trackedRoots(scores, main, known), tracking: known, main, choose }
+        return { roots: trackedRoots(scores, main, known, confirmed ?? []), tracking: known, main }
       })(),
       toggle: async (key: string, open: boolean) => {
         await update($, folds, f => ({ ...f, [key]: !open }))

@@ -191,7 +191,7 @@ test('forge_report is in the prompt\'s tool list, and /forge-pane is registered'
   watch(on)
   const registered = engineStart(on)
   await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
-  expect(registered.tools).toEqual([expect.objectContaining({ name: 'forge_report', isDeferred: false })])
+  expect(registered.tools).toEqual([expect.objectContaining({ name: 'forge_report', isDeferred: false }), expect.objectContaining({ name: 'forge_track', isDeferred: false })])
   expect(registered.commands).toEqual([expect.objectContaining({ name: 'forge-pane' })])
 })
 
@@ -214,6 +214,23 @@ test('typing /forge opens the pane; other prompts and /forge-pane typed as a pro
   expect(seen.opened).toEqual([])
   await $.prompt.submit({ text: '/forge PROJ-1' } as never)
   expect(seen.opened).toEqual(['forge'])
+})
+
+test('a key named in a prompt asks the model to confirm it, and opens nothing until forge_track confirms it', async ($, on) => {
+  const seen = watch(on)
+  engineStart(on)
+  const notes: (readonly string[] | undefined)[] = []
+  ;(on as (event: string, hook: (...a: any[]) => unknown) => void)('prompt.submit', (_$: unknown, e: { text: string; context?: readonly string[] }) => { notes.push(e.context); return { text: e.text } })
+  await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
+  await $.prompt.submit({ text: 'look at PROJ-77, then PROJ-77 again' } as never)
+  expect(notes.at(-1)?.join('\n')).toContain('PROJ-77')
+  expect(seen.opened).toEqual([])
+  await $.prompt.submit({ text: 'a peer names PROJ-88', origin: { kind: 'peer' } } as never)
+  expect(notes.at(-1)).toBeUndefined()
+  expect(await $.tool.call({ tool: 'mcp__forge__forge_track', keys: ['PROJ-77'] } as never)).toMatchObject({ result: 'forge-lens tracks PROJ-77.' })
+  expect(seen.opened).toEqual(['forge'])
+  await $.prompt.submit({ text: 'PROJ-77 still' } as never)
+  expect(notes.at(-1)).toBeUndefined()
 })
 
 test('the plugin-qualified /forge:forge opens the pane too', async ($, on) => {
@@ -275,10 +292,10 @@ const URL41 = 'https://github.com/o/r/pull/41'
 const deployFact = (tracks: unknown[], over: Record<string, unknown> = {}) => ({ [URL41]: { teamcity: { facet: { tracks }, readAt: 1, ok: true, why: null, ...over } } })
 const merged41 = { ...REGISTRY, lanes: REGISTRY.lanes.map(l => (l.id === 'wt-1' ? { ...l, prUrl: URL41 } : l)) }
 
-test('a merged PR carries its own Deploy row: each environment with its state', () => {
+test('a merged PR lists each environment straight under it, with its state, and no Deploy row', () => {
   const facts = deployFact([{ env: { testing: { state: 'done', build: { number: '7', url: 'https://tc/7' } }, acceptance: { state: 'running' }, production: { state: 'pending' } } }])
   const l = lines(pane(EMPTY, uiTerminal, { ...VIEW, registry: merged41, facts } as never)).join('\n')
-  expect(l).toContain('│ ├─[●] #41 Remove the config\n│ │ └─[◐] Deploy\n│ │     ✓ Test ◐ Acceptance ○ Production')
+  expect(l).toContain('│ ├─[●] #41 Remove the config\n│ │ ├─[✓] Test\n│ │ ├─[◐] Acceptance\n│ │ └─[○] Production')
 })
 
 test('a merged PR whose rows are all done folds, and the build behind an environment is its link', () => {
@@ -288,7 +305,7 @@ test('a merged PR whose rows are all done folds, and the build behind an environ
   const desktop = pane(EMPTY, ui, { ...VIEW, registry: merged41, facts } as never, prOpen)
   expect(find(desktop, n => n.type === 'Link' && n.props.href === 'https://tc/7').map(n => inline(n))).toEqual(['Test'])
   const terminal = pane(EMPTY, uiTerminal, { ...VIEW, registry: merged41, facts } as never, prOpen)
-  expect(find(terminal, n => n.type === 'Button' && String(n.props.key).startsWith('link:dep:')).map(n => n.props.label)).toEqual(['Test'])
+  expect(find(terminal, n => n.type === 'Button' && String(n.props.key).includes(':stage:')).map(n => n.props.label)).toEqual(['Test'])
 })
 
 test('a PR that is not merged has no deploy line, even if a fact exists', () => {
@@ -299,7 +316,7 @@ test('a PR that is not merged has no deploy line, even if a fact exists', () => 
 
 test('a deploy nobody started, and a pipeline that could not be read, are said under the PR', () => {
   const waiting = deployFact([{ env: { testing: { state: 'waiting' }, production: { state: 'pending' } } }])
-  expect(lines(pane(EMPTY, uiTerminal, { ...VIEW, registry: merged41, facts: waiting } as never)).join('\n')).toContain('! Test ○ Production')
+  expect(lines(pane(EMPTY, uiTerminal, { ...VIEW, registry: merged41, facts: waiting } as never)).join('\n')).toContain('│ │ ├─[!] Test\n│ │ ├─[○] Production')
   expect(lines(pane(EMPTY, uiTerminal, { ...VIEW, registry: merged41, facts: waiting } as never)).join('\n')).toContain('No deploy has started in Test: start it in TeamCity')
   const unmapped = { [URL41]: { teamcity: { facet: null, readAt: 1, ok: false, why: 'unmapped' } } }
   expect(lines(pane(EMPTY, uiTerminal, { ...VIEW, registry: merged41, facts: unmapped } as never)).join('\n')).toContain('No pipeline is mapped for this repo')
@@ -315,14 +332,15 @@ test('a missing or refused TeamCity token says so, with a link to create one', (
   expect(lines(terminal).join('\n')).toContain('No TeamCity token is set')
 })
 
-test("the environments in a deploy line are the ones the pipeline has, not a fixed list", () => {
+test("the environments under a PR are the ones the pipeline has, not a fixed list", () => {
   const facts = deployFact([{ env: { staging: { state: 'done' }, production: { state: 'pending' } } }])
   const l = lines(pane(EMPTY, uiTerminal, { ...VIEW, registry: merged41, facts } as never)).join('\n')
-  expect(l).toContain('✓ Staging ○ Production')
+  expect(l).toContain('[✓] Staging')
+  expect(l).toContain('[○] Production')
   expect(l).not.toContain('Acceptance')
 })
 
-test('a work item\'s Verify checks each of its criteria and asks you for yours, once it is live', () => {
+test('a work item\'s criteria sit straight under its last PR and ask you for yours once it is live, with no Verify row', () => {
   const registry = {
     ...REGISTRY,
     plan: { ...REGISTRY.plan!, done: [
@@ -334,10 +352,10 @@ test('a work item\'s Verify checks each of its criteria and asks you for yours, 
   } as never
   const l = lines(pane(EMPTY, uiTerminal, { ...VIEW, registry }))
   expect(l).toContain('│ └─[○] Remove the config docs')
-  expect(l).toContain('│   └─[◐] Verify 1 needs you, 1 yours to check')
-  expect(l).toContain('│     ├─[✓] No service calls the scope')
-  expect(l).toContain('│     │   Forge checks it in Datadog')
-  expect(l).toContain('│     └─[!] The settings page still loads')
+  expect(l).toContain('│   ├─[✓] No service calls the scope')
+  expect(l).toContain('│   │   Forge checks it in Datadog')
+  expect(l).toContain('│   └─[!] The settings page still loads')
+  expect(l.join('\n')).not.toContain('Verify')
 })
 
 test('a PR without a name reads its branch in words', () =>
@@ -398,7 +416,7 @@ test('there are no Build, Ship or Verify stages above the PRs', () => {
   expect(l).not.toContain('Ship')
 })
 
-test('a PR lists its children in order: rules, checks, approvals, comments, deploy, verify', () => {
+test('a PR lists its children in order: rules, checks, approvals, comments, then its criteria', () => {
   const url = 'https://github.com/o/r/pull/41'
   const registry = {
     ...REGISTRY,
@@ -407,7 +425,7 @@ test('a PR lists its children in order: rules, checks, approvals, comments, depl
   } as never
   const signals = { [url]: { ci: 'running', checks: { passed: 3, total: 5 }, review: null, reviewers: [{ login: 'sam', review: 'approved' }, { login: 'kim', review: 'pending' }], conflicts: false, draft: false, state: 'open', additions: 1, deletions: 1, files: 1, openThreads: 2 } }
   const titles = lines(pane(EMPTY, uiTerminal, { ...VIEW, registry }, { signals: signals as never })).map(row => row.replace(/^[│├└─\s]*(\[.\] )?/u, ''))
-  const order = ['Config is gone', 'Checks 3 of 5 passed', 'Approvals 1 of 2 approved', '2 open comments', 'Verify 0 of 1 hold']
+  const order = ['Config is gone', 'Checks 3 of 5 passed', 'Approvals 1 of 2 approved', '2 open comments', 'Nothing reads it']
   const positions = order.map(title => titles.findIndex(row => row.startsWith(title)))
   expect(positions.every(position => position >= 0)).toBe(true)
   expect([...positions].sort((a, b) => a - b)).toEqual(positions)
@@ -650,8 +668,8 @@ test('a done criterion with Gherkin steps shows Given, When, And, Then under its
 
 test('a criterion written as by "user" is the person\'s, like "you"', () => {
   const plan = { ...REGISTRY.plan!, done: [{ criterion: 'The stacks are empty', by: 'user', source: 'AWS', how: 'look', subTask: 'PROJ-2' }] } as never
-  const l = lines(pane(EMPTY, uiTerminal, { ...VIEW, registry: { ...REGISTRY, plan } }, { folds: { 'PROJ-2:verify': true } } as never)).join('\n')
-  expect(l).toContain('yours to check')
+  const l = lines(pane(EMPTY, uiTerminal, { ...VIEW, registry: { ...REGISTRY, plan } })).join('\n')
+  expect(l).toContain('The stacks are empty')
   expect(l).not.toContain('Forge checks it in AWS')
 })
 
@@ -819,7 +837,7 @@ test('a deploy fact in the store draws under its merged PR', async ($, on) => {
   store(on, [row(withUrl, facts)])
   await $.session.start({ cwd: '/w', surface: 'terminal', isInteractive: true })
   const p = await $.ui.mount({ ...PANE, surface: 'terminal' })
-  expect(lines(await p.drawn()).join('\n')).toContain('✓ Test ○ Production')
+  expect(lines(await p.drawn()).join('\n')).toContain('[✓] Test')
   await p.unmount()
 })
 
@@ -938,7 +956,7 @@ test('a command outside every lane, or one that runs no tests, passes through un
   expect(session.stored).toEqual([])
 })
 
-test('with no run, the pane shows each tracked item: the main one open with its children and PRs, the others folded, and chips to switch', () => {
+test('with no run, the pane shows each tracked item: the main one open with its children and PRs, the others folded, all in one tree with no chips', () => {
   const tracking = {
     site: 'https://acme.atlassian.net',
     items: {
@@ -948,17 +966,14 @@ test('with no run, the pane shows each tracked item: the main one open with its 
     },
     pullRequests: { 'PROJ-13': [{ number: 41, title: 'PROJ-13 Drop the flag', state: 'merged', url: 'https://github.com/acme/acme-api/pull/41', repository: 'acme/acme-api' }] },
   }
-  const chosen: string[] = []
-  const tracked = { roots: ['PROJ-12', 'PROJ-90'], tracking, main: 'PROJ-12', choose: (key: string) => { chosen.push(key) } }
+  const tracked = { roots: ['PROJ-12', 'PROJ-90'], tracking, main: 'PROJ-12' }
   const l = lines(pane(EMPTY, uiTerminal, undefined, { tracked, folds: { 'tracked:PROJ-13': true } })).join('\n')
   expect(l).toContain('PROJ-12 Retire the card readers 1 of 1 done')
   expect(l).toContain('PROJ-13 Drop the flag Done')
   expect(l).toContain('acme-api #41 merged')
   expect(l).toContain('PROJ-90 Fix the receipt')
-  const chips = find(pane(EMPTY, ui, undefined, { tracked }), n => n.type === 'Button' && n.props.label === 'PROJ-90')
-  expect(chips).toHaveLength(1)
-  ;(chips[0]!.props.onPress as () => void)()
-  expect(chosen).toEqual(['PROJ-90'])
+  expect(find(pane(EMPTY, ui, undefined, { tracked }), n => n.type === 'Button' && n.props.label === 'PROJ-90')).toHaveLength(0)
+  expect(rows(pane(EMPTY, ui, undefined, { tracked })).filter(row => row?.startsWith('PROJ-'))).toEqual([expect.stringContaining('PROJ-12'), expect.stringContaining('PROJ-90')])
 })
 
 test('open review threads count only unresolved, current ones, and checks count the passed ones', () => {
