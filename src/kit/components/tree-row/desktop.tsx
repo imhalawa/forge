@@ -10,13 +10,14 @@ import type { Surface } from '../../surface'
 import { isInline } from './types'
 import type { TreeRowProps } from './types'
 
-const ELBOW = 8
-const PITCH = 32 + ELBOW
-const INSET = 4
+const METRICS = {
+  regular: { inset: 4, step: 40, lead: 8, col: 16, afterCol: 0, afterIcon: 0, chevronStop: 0, leafStop: 4 },
+  compact: { inset: 0, step: 24, lead: 0, col: 8, afterCol: 4, afterIcon: 6, chevronStop: 2, leafStop: 2 },
+}
+type Metrics = (typeof METRICS)['regular']
+const metrics = (p: TreeRowProps): Metrics => (p.compact ? METRICS.compact : METRICS.regular)
 const ROW = 24 / 18
-const CHEVRON = 16
 const TARGET = 24
-const STOP = 4
 const GAP = 8
 const NAME_FLOOR = 8
 const META = 48
@@ -40,15 +41,18 @@ const chevron = (k: Surface, id: string, open: boolean, alt: string) => (
   </k.Box>
 )
 
-const lineX = (i: number) => INSET + PITCH * i + CHEVRON + GAP + 7.5
+const colX = (m: Metrics, i: number) => m.inset + m.step * i + m.lead
+const iconX = (m: Metrics, i: number) => colX(m, i) + m.col + m.afterCol
+const lineX = (m: Metrics, i: number) => iconX(m, i) + 7.5
 
 function guides(k: Surface, p: TreeRowProps) {
   if (p.depth === 0) return null
+  const m = metrics(p)
   const { size, ink } = k.tokens
   const ends = p.last ?? []
   const stroke = `stroke="${ink.muted}" stroke-width="${size.rule}" fill="none" shape-rendering="crispEdges"`
-  const d = Array.from({ length: p.depth }, (_, i) => (ends[i] ? '' : `M${lineX(i)} 0v${size.guide}`)).join('')
-  const width = Math.ceil(lineX(p.depth - 1)) + 1
+  const d = Array.from({ length: p.depth }, (_, i) => (ends[i] ? '' : `M${lineX(m, i)} 0v${size.guide}`)).join('')
+  const width = Math.ceil(lineX(m, p.depth - 1)) + 1
   return [
     d && Shape(k, { id: `guide:${p.id}`, width, height: size.guide, alt: '', at: { top: 0, left: 0 }, markup: `<path d="${d}" ${stroke}/>` }),
     ends[p.depth - 1] && (
@@ -56,7 +60,7 @@ function guides(k: Surface, p: TreeRowProps) {
         <k.Box key={`corner-half:${p.id}`} flexGrow={1} position="relative" overflow="hidden">
           {space_(k, `corner-width:${p.id}`, width)}
           <k.Box position="absolute" top={0} left={0}>
-            <k.Svg source={`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${size.guide}"><path d="M${lineX(p.depth - 1)} 0v${size.guide}" ${stroke}/></svg>`} alt="" width={width} height={size.guide} />
+            <k.Svg source={`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${size.guide}"><path d="M${lineX(m, p.depth - 1)} 0v${size.guide}" ${stroke}/></svg>`} alt="" width={width} height={size.guide} />
           </k.Box>
         </k.Box>
         <k.Box key={`corner-rest:${p.id}`} flexGrow={1} />
@@ -66,15 +70,15 @@ function guides(k: Surface, p: TreeRowProps) {
 }
 
 function lead(k: Surface, p: TreeRowProps) {
-  const start = INSET + PITCH * p.depth
-  const from = p.depth === 0 ? start + CHEVRON + GAP - CHEVRON : lineX(p.depth - 1) - 0.5
-  const to = p.chevron || p.depth === 0 ? start + GAP : start + CHEVRON + GAP - STOP
+  const m = metrics(p)
+  const to = p.depth === 0 ? colX(m, 0) : p.chevron ? colX(m, p.depth) - m.chevronStop : iconX(m, p.depth) - m.leafStop
+  const from = p.depth === 0 ? to : lineX(m, p.depth - 1) - 0.5
   const w = to - from
   return (
     <k.Box key={`elbow-row:${p.id}`} flexDirection="row" alignItems="center" height={ROW} flexShrink={0}>
-      {space_(k, `indent:${p.id}`, p.depth === 0 ? to : from)}
+      {space_(k, `indent:${p.id}`, from)}
       {p.depth > 0 && <k.Svg key={`elbow:${p.id}`} source={`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="1"><path d="M0 0.5H${w}" stroke="${k.tokens.ink.muted}" stroke-width="${k.tokens.size.rule}" fill="none" shape-rendering="crispEdges"/></svg>`} alt="" width={w} height={1} />}
-      {!p.chevron && !bare(p) && space_(k, `chevron:${p.id}`, start + CHEVRON + GAP - to)}
+      {!bare(p) && (p.chevron ? colX(m, p.depth) : iconX(m, p.depth)) - to > 0 && space_(k, `chevron:${p.id}`, (p.chevron ? colX(m, p.depth) : iconX(m, p.depth)) - to)}
     </k.Box>
   )
 }
@@ -93,15 +97,16 @@ export function desktop(k: Surface, p: TreeRowProps) {
   const narrow = k.breakpoint === 'narrow'
   const inline = !!p.detail && isInline(p) && !narrow
   const base = !!p.base && p.depth === 0
+  const m = metrics(p)
   return (
     <k.Box key={p.id} flexDirection="column" flexShrink={0} position="relative" overflow="hidden" hover={{ scope }}>
       {guides(k, p)}
       {p.selected && Shape(k, { id: `selected:${p.id}`, width: 2, height: k.tokens.size.guide, alt: '', at: { top: 0, left: 0 }, markup: `<path d="M1 0v${k.tokens.size.guide}" stroke="${k.tokens.ink.accent}" stroke-width="2" fill="none" shape-rendering="crispEdges"/>` })}
-      <k.Box key={`line:${p.id}`} flexDirection="row" alignItems="flex-start" columnGap={space.gap} minHeight={ROW}>
+      <k.Box key={`line:${p.id}`} flexDirection="row" alignItems="flex-start" columnGap={p.compact ? 0 : space.gap} minHeight={ROW}>
       <k.Box key={`lead:${p.id}`} flexDirection="row" alignItems="flex-start" flexShrink={0}>
         {lead(k, p)}
         {p.chevron && <k.Box key={`chevron-col:${p.id}`} height={ROW} flexShrink={0} position="relative" alignItems="center" justifyContent="center">
-          {space_(k, `chevron-width:${p.id}`, CHEVRON)}
+          {space_(k, `chevron-width:${p.id}`, m.col)}
           {chevron(k, p.id, p.chevron.open, '')}
           <k.Box key={`chevron-press:${p.id}`} position="absolute" top={0} bottom={0} left={0} right={0} alignItems="center" justifyContent="center">
             <k.Box key={`chevron-target:${p.id}`} height={ROW} flexShrink={0} position="relative">
@@ -112,8 +117,10 @@ export function desktop(k: Surface, p: TreeRowProps) {
             </k.Box>
           </k.Box>
         </k.Box>}
+        {p.leading && p.chevron && p.compact && space_(k, `after-chevron:${p.id}`, m.afterCol)}
         {p.leading && <k.Box key={`leading:${p.id}`} height={ROW} flexShrink={0} alignItems="center">{p.leading}</k.Box>}
       </k.Box>
+      {p.compact && space_(k, `after-icon:${p.id}`, m.afterIcon)}
       <k.Box key={`name:${p.id}`} flexShrink={1} flexGrow={inline ? 0 : 1} minWidth={inline ? NAME_FLOOR : 0} width={inline ? p.nameWidth : undefined}>
         {(() => {
           const name = <k.Text color={p.selected ? color.accent : undefined}>{p.name}</k.Text>
@@ -132,7 +139,9 @@ export function desktop(k: Surface, p: TreeRowProps) {
           ))
         })()}
       </k.Box>
+      {inline && p.compact && space_(k, `before-detail:${p.id}`, GAP)}
       {inline && <k.Box key={`detail-inline:${p.id}`} height={ROW} flexShrink={p.nameWidth === undefined ? 1 : 0} flexGrow={1} minWidth={0} flexDirection="row" alignItems="center">{p.detail}</k.Box>}
+      {!narrow && p.compact && (p.meta !== undefined || p.reserve?.meta !== false) && space_(k, `before-meta:${p.id}`, GAP)}
       {!narrow && (p.meta !== undefined || p.reserve?.meta !== false) && (
         <k.Box key={`meta:${p.id}`} height={ROW} flexShrink={0} position="relative">
           {space_(k, `meta-width:${p.id}`, p.spacing?.meta ?? META)}
@@ -141,6 +150,7 @@ export function desktop(k: Surface, p: TreeRowProps) {
           </k.Box>
         </k.Box>
       )}
+      {p.compact && (p.reveal || p.reserve?.slot !== false) && space_(k, `before-slot:${p.id}`, GAP)}
       {(p.reveal || p.reserve?.slot !== false) && (
         <k.Box key={`slot:${p.id}`} minWidth={SLOT * (p.reveal?.slots ?? 1)} height={ROW} flexShrink={0} alignItems="center" justifyContent="flex-end">
           {p.reveal && Hoverable(k, { id: `reveal:${p.id}`, scope, pinned: p.reveal.pinned || p.selected, children: p.reveal.children })}
@@ -148,9 +158,9 @@ export function desktop(k: Surface, p: TreeRowProps) {
       )}
       </k.Box>
       {p.detail && !inline && (
-        <k.Box key={`detail:${p.id}`} flexDirection="row" minWidth={0} paddingRight={SLOT * (p.reveal?.slots ?? 1)}>
-          {space_(k, `detail-indent:${p.id}`, INSET + PITCH * p.depth + (bare(p) ? 0 : CHEVRON) + GAP + (p.detailAlign === 'start' ? 0 : 16))}
-          <k.Box key={`detail-body:${p.id}`} minWidth={0} flexShrink={1} paddingLeft={p.detailAlign === 'start' ? 0 : space.gap}>{p.detail}</k.Box>
+        <k.Box key={`detail:${p.id}`} flexDirection="row" minWidth={0}>
+          {space_(k, `detail-indent:${p.id}`, (bare(p) ? colX(m, p.depth) : iconX(m, p.depth)) + (p.detailAlign === 'start' ? 0 : 16 + (p.compact ? m.afterIcon : 0)))}
+          <k.Box key={`detail-body:${p.id}`} minWidth={0} flexShrink={1} paddingLeft={p.compact || p.detailAlign === 'start' ? 0 : space.gap}>{p.detail}</k.Box>
         </k.Box>
       )}
       {p.detail && !inline && (

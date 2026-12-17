@@ -10,7 +10,7 @@ export function controlRow(k: Surface, id: string, items: any[], options: { heig
   const parts = [
     spacer(k, `${id}:pad-start`, pad),
     ...list.flatMap((item, i) => {
-      if (item === FILL) return [<k.Box key={`fill:${id}`} flexGrow={1} />]
+      if (item === FILL) return [...(i > 0 ? [spacer(k, `${id}:gap:${i}`, gap)] : []), <k.Box key={`fill:${id}`} flexGrow={1} />]
       const near = i > 0 && list[i - 1] !== FILL
       return near ? [spacer(k, `${id}:gap:${i}`, gap), item] : [item]
     }),

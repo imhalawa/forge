@@ -1048,3 +1048,10 @@ test('a missing piece being planned shows under the story with what is missing',
   expect(gap).not.toContain('Plan ≡')
   expect(gap).not.toContain('Investigate')
 })
+
+test('the story row says when GitHub or TeamCity was last read, beside the refresh button', () => {
+  const facts = deployFact([{ env: { testing: { state: 'done' } } }], { readAt: new Date(2026, 11, 17, 10, 42).getTime() / 1000 })
+  const l = lines(pane(EMPTY, uiTerminal, { ...VIEW, registry: merged41, facts } as never, { refresh: () => undefined })).join('\n')
+  expect(l).toContain('Checked 10:42')
+  expect(lines(pane(EMPTY, uiTerminal, VIEW)).join('\n')).not.toContain('Checked')
+})
