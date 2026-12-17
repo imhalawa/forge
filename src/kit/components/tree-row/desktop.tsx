@@ -15,6 +15,16 @@ const CHEVRON = 16 // px
 const GAP = 8 // px: chevron to icon
 const TIME = 6 // cells: 48px
 const SLOT = 24 / 8 // 24px, the IconButton: always reserved so the time column lines up
+const PAD = (ROW - 1) / 2 // 1/6 line: what centres one line of text in a row. Spaced with a Box height, never padding: the real host rounds a fractional padding down (about 2px of 3.33 at a 20px line), but takes a fractional height exactly
+
+/** One line's worth of breathing room above and below `child`, so a row, a wrapped name and a detail all end the same distance below their last line, at any cell height. */
+const padded = (k: Surface, id: string, child: any, extra: Record<string, unknown> = {}) => (
+  <k.Box key={`padded:${id}`} flexDirection="column" {...extra}>
+    <k.Box key={`pad-top:${id}`} height={PAD} flexShrink={0} />
+    {child}
+    <k.Box key={`pad-bottom:${id}`} height={PAD} flexShrink={0} />
+  </k.Box>
+)
 
 /** An empty, invisible box of exactly `width` px: the one way to space by px in a host whose Box spaces by cells. */
 const space_ = (k: Surface, id: string, width: number) => (
@@ -62,34 +72,36 @@ export function desktop(k: Surface, p: TreeRowProps) {
         {space_(k, `gap:${p.id}`, GAP)}
         {p.leading && <k.Box key={`leading:${p.id}`} height={ROW} flexShrink={0} alignItems="center">{p.leading}</k.Box>}
       </k.Box>
-      {p.ref && <k.Box key={`ref-col:${p.id}`} flexShrink={0} paddingY={3 / 18}>{refLink(k, p)}</k.Box>}
+      {p.ref && padded(k, `ref:${p.id}`, refLink(k, p), { flexShrink: 0 })}
       <k.Box key={`name:${p.id}`} flexShrink={1} flexGrow={1} minWidth={0}>
         {(() => {
           const label = (
-            <k.Box key={`label:${p.id}`} flexDirection="row" flexWrap="wrap" alignItems="center" columnGap={space.gap} paddingY={3 / 18}>
+            <k.Box key={`label:${p.id}`} flexDirection="row" flexWrap="wrap" alignItems="center" columnGap={space.gap}>
               <k.Text color={p.selected ? color.accent : undefined}>{p.name}</k.Text>
               {nameTail(k, p)}
             </k.Box>
           )
+          const body = padded(k, `name:${p.id}`, label)
           return p.onSelect
-            ? <k.Button key={`select:${p.id}`} plain fill role="row" pressed={p.selected} onPress={p.onSelect}>{label}</k.Button>
-            : label
+            ? <k.Button key={`select:${p.id}`} plain fill role="row" pressed={p.selected} onPress={p.onSelect}>{body}</k.Button>
+            : body
         })()}
       </k.Box>
       {!narrow && (
-        <k.Box key={`meta:${p.id}`} width={TIME} flexShrink={0} justifyContent="flex-end" paddingY={3 / 18}>
-          {p.meta !== undefined && <k.Text {...type.meta} wrap="truncate-end">{p.meta}</k.Text>}
-        </k.Box>
+        padded(k, `meta:${p.id}`, <k.Box key={`meta:${p.id}`} justifyContent="flex-end">{p.meta !== undefined && <k.Text {...type.meta} wrap="truncate-end">{p.meta}</k.Text>}</k.Box>, { width: TIME, flexShrink: 0 })
       )}
       <k.Box key={`slot:${p.id}`} width={SLOT} height={ROW} flexShrink={0} alignItems="center" justifyContent="flex-end">
         {p.reveal && Hoverable(k, { id: `reveal:${p.id}`, scope, pinned: p.reveal.pinned || p.selected, children: p.reveal.children })}
       </k.Box>
       </k.Box>
       {p.detail && (
-        <k.Box key={`detail:${p.id}`} flexDirection="row" minWidth={0} paddingRight={SLOT} paddingBottom={3 / 18}>
+        <k.Box key={`detail:${p.id}`} flexDirection="row" minWidth={0} paddingRight={SLOT}>
           {space_(k, `detail-indent:${p.id}`, INSET + PITCH * p.depth + CHEVRON + GAP + 16)}
           <k.Box key={`detail-body:${p.id}`} minWidth={0} flexShrink={1} paddingLeft={space.gap}>{p.detail}</k.Box>
         </k.Box>
+      )}
+      {p.detail && (
+        <k.Box key={`detail-end:${p.id}`} height={PAD} flexShrink={0} />
       )}
     </k.Box>
   )
