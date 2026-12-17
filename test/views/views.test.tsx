@@ -1018,3 +1018,10 @@ test('a work item key is bold in its type colour: the story green, its sub-tasks
   expect(colourOf('PROJ-1')).toMatchObject({ bold: true, color: mergeTokens().color.success })
   expect(colourOf('PROJ-2')).toMatchObject({ bold: true, color: mergeTokens().color.info })
 })
+
+test('in the terminal a work item key is coloured by its type too', () => {
+  const keys = find(pane(EMPTY, uiTerminal, VIEW), node => node.type === 'Button' && String(node.props.key ?? '').startsWith('ref:'))
+  const colourOf = (label: string) => find(keys.find(node => node.props.label === label), node => node.type === 'Text')[0]?.props.color
+  expect(colourOf('PROJ-1')).toBe(mergeTokens().color.success)
+  expect(colourOf('PROJ-2')).toBe(mergeTokens().color.info)
+})
