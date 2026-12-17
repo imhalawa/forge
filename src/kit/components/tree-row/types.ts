@@ -17,11 +17,12 @@ export type TreeRowProps = {
   refWidth?: number
   refEmphasis?: 'strong'
   detailPlacement?: 'inline' | 'below'
+  detailAlign?: 'name' | 'start'
   /** Deprecated: use `detailPlacement: 'inline'`. */
   detailInline?: boolean
   base?: boolean
   meta?: string
-  reserve?: { meta?: boolean; slot?: boolean }
+  reserve?: { meta?: boolean; slot?: boolean; chevron?: boolean }
   spacing?: { meta?: number }
   reveal?: { pinned: boolean; children: any; slots?: number }
 }
