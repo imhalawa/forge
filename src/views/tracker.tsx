@@ -118,7 +118,7 @@ const line = (row: Flat, ui: Ui, open: (command: string[]) => unknown, toggle: (
   const href = node.ref?.href ?? undefined
   const action = kit.can.draw || node.action?.icon === 'refresh' || !node.action?.target ? node.action : undefined
   return kit.TreeRow({
-    id: `row:${node.key}`, depth, last: row.last, selected: false, base: depth === 0 && node.children.length > 0,
+    id: `row:${node.key}`, depth, last: row.last, selected: false, base: depth === 0 && node.children.length > 0, reserve: { meta: false, slot: false },
     name: node.ref && !href ? `${node.ref.text} ${title}` : title,
     ...(node.ref && href ? { ref: { text: node.ref.text, href, onOpen: (url: string) => open(['open', url]), ...(node.type && TYPE_ROLE[node.type] ? { role: TYPE_ROLE[node.type] } : {}) } } : {}),
     ...(node.count ? { count: node.count } : {}),
