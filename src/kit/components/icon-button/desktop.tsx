@@ -2,7 +2,7 @@ import { Icon } from '../../primitives/icon'
 import { edge } from '../../shared/control'
 import { inset, lined } from '../../shared/lined'
 import { spacer } from '../../shared/spacer'
-import { FILLER } from '../../shared/press'
+import { reach } from '../../shared/press'
 import type { Surface } from '../../surface'
 import { Tag } from '../tag'
 import type { IconButtonProps } from './types'
@@ -29,7 +29,7 @@ export function desktop(k: Surface, p: IconButtonProps) {
       {p.pressed ? target : edge(k, `icon-button:${p.id}`, target)}
       {/* An unlabelled press target over the icon: the Svg itself can't take presses. */}
       <k.Box position="absolute" top={0} left={0} right={0} bottom={0} overflow="hidden">
-        <k.Button key={p.id} plain fill label={p.alt} pressed={p.pressed} onPress={p.onPress}><k.Text color="transparent" wrap="wrap">{FILLER}</k.Text></k.Button>
+        {reach(k, p.id, { label: p.alt, pressed: p.pressed, onPress: p.onPress })}
       </k.Box>
     </k.Box>
   )
