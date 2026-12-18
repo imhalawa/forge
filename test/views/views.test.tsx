@@ -1051,10 +1051,11 @@ test('a missing piece being planned shows under the story with what is missing',
   expect(gap).not.toContain('Investigate')
 })
 
-test('the story row says when GitHub or TeamCity was last read, beside the refresh button', () => {
+test('the story row has only the refresh button at its right, with no last-read time', () => {
   const facts = deployFact([{ env: { testing: { state: 'done' } } }], { readAt: new Date(2026, 11, 17, 10, 42).getTime() / 1000 })
   const l = lines(pane(EMPTY, uiTerminal, { ...VIEW, registry: merged41, facts } as never, { refresh: () => undefined })).join('\n')
-  expect(l).toContain('Checked 10:42')
+  expect(l).not.toContain('Checked')
+  expect(l).not.toContain('10:42')
   expect(lines(pane(EMPTY, uiTerminal, VIEW)).join('\n')).not.toContain('Checked')
 })
 
@@ -1081,3 +1082,4 @@ test('in the engine\'s own desktop drawing, every chevron Button holds its card 
   for (const button of buttons) expect(kids(button).filter(isNode).map(child => child.type)).toEqual(['Box'])
   await p.unmount()
 })
+
