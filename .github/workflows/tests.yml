@@ -18,6 +18,15 @@ jobs:
       - uses: oven-sh/setup-bun@v2
       - run: bun test test/scripts test/server
 
+  types:
+    name: Types (scripts and server)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun add --dev typescript @types/bun
+      - run: bunx tsc -p tsconfig.scripts.json
+
   plugin:
     name: Plugin
     runs-on: ubuntu-latest

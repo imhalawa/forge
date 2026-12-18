@@ -44,6 +44,8 @@ const REGISTRY = {
   ],
 } as Registry
 
+const planOf = (registry: Registry) => registry.plan as { done: { criterion: string }[]; prs: { tests?: string[][] }[] }
+
 function withStates(states: string[]): Registry {
   return { parent: null, maxLanes: 4, lanes: states.map((state, index) => ({ id: `wt-${index + 1}`, state })) }
 }
@@ -91,7 +93,7 @@ describe('registry files', () => {
   })
 
   test('the path is under the common dir', () => {
-    expect(registryPath('/r/.git', 'PROJ-123')).toBe('/r/.git/forge/PROJ-123.json')
+    expect(registryPath('/r/.git', 'PROJ-123')).toBe(join('/r/.git', 'forge', 'PROJ-123.json'))
   })
 })
 
@@ -304,10 +306,10 @@ describe('plan', () => {
       { criterion: 'A holds', subTask: 'PROJ-1' }, { criterion: 'B holds', subTask: 'PROJ-2' }, { criterion: 'Ticket holds' },
     ] })
     setPlan(registry, { prs: [], done: [{ criterion: 'B now holds', subTask: 'PROJ-2' }, { criterion: 'C holds', subTask: 'PROJ-3' }] })
-    expect((registry.plan!.done as { criterion: string }[]).map(d => d.criterion))
+    expect(planOf(registry).done.map(criterion => criterion.criterion))
       .toEqual(['A holds', 'B now holds', 'Ticket holds', 'C holds'])
     setPlan(registry, { prs: [] })
-    expect(registry.plan!.done).toHaveLength(4)
+    expect(planOf(registry).done).toHaveLength(4)
   })
 
   test('set-plan moves each verify result with its criterion and drops those of a criterion that changed', () => {
@@ -315,7 +317,7 @@ describe('plan', () => {
     setPlan(registry, { prs: [], done: [{ criterion: 'A holds', subTask: 'PROJ-1' }, { criterion: 'B holds', subTask: 'PROJ-2' }, { criterion: 'D holds', subTask: 'PROJ-2' }, { criterion: 'C holds', subTask: 'PROJ-3' }] })
     merge(registry, 'verify', { 0: 'passed', 1: 'failed', 3: 'passed' })
     setPlan(registry, { prs: [], done: [{ criterion: 'B holds', subTask: 'PROJ-2' }] })
-    expect((registry.plan!.done as { criterion: string }[]).map(d => d.criterion)).toEqual(['A holds', 'B holds', 'C holds'])
+    expect(planOf(registry).done.map(criterion => criterion.criterion)).toEqual(['A holds', 'B holds', 'C holds'])
     expect(registry.verify).toEqual({ 0: 'passed', 1: 'failed', 2: 'passed' })
   })
 
@@ -323,7 +325,7 @@ describe('plan', () => {
     const registry = withStates([])
     setPlan(registry, { prs: [{ pr: 'S1·1', subTask: 'PROJ-2', rules: ['retries', 'gives up'] }] })
     patchRow(registry, 'S1·1', { tests: [['Refunds.Retries_on_503'], ['Refunds.Gives_up_after_3', 'Refunds.Logs_give_up']] })
-    expect(registry.plan!.prs[0]!.tests).toEqual([['Refunds.Retries_on_503'], ['Refunds.Gives_up_after_3', 'Refunds.Logs_give_up']])
+    expect(planOf(registry).prs[0]!.tests).toEqual([['Refunds.Retries_on_503'], ['Refunds.Gives_up_after_3', 'Refunds.Logs_give_up']])
     expect(() => patchRow(registry, 'S1·1', { tests: [['only one']] })).toThrow('tests and rules')
     expect(() => patchRow(registry, 'S1·1', { tests: ['flat', 'list'] })).toThrow('tests is a list')
   })
@@ -332,7 +334,7 @@ describe('plan', () => {
     const registry = withStates([])
     setPlan(registry, { prs: [{ pr: 'S1·1', rules: ['a'], tests: [['A.a']] }, { pr: 'S2·1', rules: ['b'], tests: [['B.b']] }] })
     setPlan(registry, { prs: [{ pr: 'S1·1', rules: ['a'] }, { pr: 'S2·1', rules: ['b changed'] }, { pr: 'S3·1', rules: ['c'] }] })
-    expect(registry.plan!.prs.map(row => row.tests)).toEqual([[['A.a']], undefined, undefined])
+    expect(planOf(registry).prs.map(row => row.tests)).toEqual([[['A.a']], undefined, undefined])
   })
 
   test('set-plan rejects a plan without prs', () => {

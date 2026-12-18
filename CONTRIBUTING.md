@@ -13,11 +13,9 @@ Thanks for helping. forge is young, so bug reports are as welcome as code.
 
 1. Fork the repository and create a branch from `main`.
 2. Write a failing test first, then the change that makes it pass.
-3. Run every check:
+3. Run every check (types, tests and the manifest):
    ```bash
-   bun test test/scripts test/server
-   claude plugin test .
-   claude plugin validate .
+   bun tools/check.ts
    ```
 4. Open a pull request against `main` and fill in the template.
 
