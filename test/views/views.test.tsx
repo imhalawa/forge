@@ -1083,3 +1083,16 @@ test('in the engine\'s own desktop drawing, every chevron Button holds its card 
   await p.unmount()
 })
 
+
+test('in the engine\'s own desktop drawing, the refresh icon is centred both ways in its card', async ($, on) => {
+  watch(on)
+  engineStart(on)
+  mock.clock(on)
+  store(on, [row(withUrl, {})])
+  await $.session.start({ cwd: '/w', surface: 'desktop', isInteractive: true })
+  const p = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  const icons = find(await p.drawn(), node => node.type === 'Box' && String(node.props?.key ?? '').startsWith('icon:refresh:'))
+  expect(icons.length).toBe(1)
+  expect([icons[0]!.props.alignItems, icons[0]!.props.justifyContent]).toEqual(['center', 'center'])
+  await p.unmount()
+})

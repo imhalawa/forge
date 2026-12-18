@@ -1,7 +1,9 @@
+import type { ColorRole } from '../../tokens'
 export type HistogramProps = {
   id: string
   title: string
   counts: readonly number[]
+  roles?: readonly (ColorRole | undefined)[]
   bucket: number
   unit: string
   limit?: number

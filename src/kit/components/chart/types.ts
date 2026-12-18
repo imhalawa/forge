@@ -1,7 +1,9 @@
+import type { ColorRole } from '../../tokens'
 export type ChartProps = {
   id: string
   title: string
   values: readonly (number | null)[]
+  roles?: readonly (ColorRole | undefined)[]
   limit?: number
   max?: number
   buckets?: number

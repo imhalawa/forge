@@ -26,6 +26,7 @@ export type Plot = {
   ticks: Tick[]
   xlabels: XLabel[]
   alt: string
+  lines?: { label: string; values: (number | null)[]; dash?: string }[]
 }
 
 export const slots = <T,>(items: T[], buckets: number): (T | null)[] => [...Array(Math.max(0, buckets - items.length)).fill(null), ...items.slice(-buckets)]
@@ -49,6 +50,11 @@ export function desktopPlot(k: Surface, p: Plot) {
   let markup = p.scale ? line(0.5, ink.borderStrong, '1 3') : ''
   if (p.hline !== undefined) markup += line(yOf(p.hline, p.max), ink.danger, '6 3')
   if (p.vline) markup += `<path d="M${p.vline.at * PITCH + 0.5} 0V36" stroke="${ink[p.vline.role]}" stroke-width="1" stroke-dasharray="${p.vline.dash}" shape-rendering="crispEdges"/>`
+  const stroke = (dash?: string) => `stroke="${ink.accent}" stroke-width="1" fill="none" stroke-linejoin="round"${dash ? ` stroke-dasharray="${dash}"` : ''}`
+  p.lines?.forEach(l => {
+    const pts = slots(l.values, p.buckets).flatMap((v, i) => (v === null ? [] : [`${2 + PITCH * i},${yOf(v, p.max).toFixed(1)}`]))
+    if (pts.length) markup += `<polyline points="${pts.join(' ')}" ${stroke(l.dash)}/>`
+  })
   p.bars.forEach((b, i) => {
     if (b) markup += `<path d="M${2 + PITCH * i + 0.5} 36V${yOf(b.value, p.max).toFixed(1)}" stroke="${ink[b.role]}" stroke-width="1" shape-rendering="crispEdges"/>`
   })
@@ -84,6 +90,16 @@ export function desktopPlot(k: Surface, p: Plot) {
         <k.Box flexDirection="column" flexShrink={0}>{spacer(k, `${p.id}:plot-top`, 1, 9)}{Shape(k, { id: `plot:${p.id}`, width, height: PLOT_H, alt: p.alt, markup })}</k.Box>
       </k.Box>
       <k.Box key={`xrow:${p.id}`} position="relative" height={1}>{first.map(place)}</k.Box>
+      {p.lines && (
+        <k.Box key={`legend:${p.id}`} flexDirection="row" columnGap={1} alignItems="center">
+          {p.lines.map(l => (
+            <k.Box key={`key:${p.id}:${l.label}`} flexDirection="row" alignItems="center">
+              {Shape(k, { id: `key:${p.id}:${l.label}`, width: 24, height: 18, alt: '', markup: `<path d="M0 9.5H24" stroke="${ink.accent}" stroke-width="1"${l.dash ? ` stroke-dasharray="${l.dash}"` : ''} shape-rendering="crispEdges"/>` })}
+              <k.Text {...type.caption} color={color.muted}>{l.label}</k.Text>
+            </k.Box>
+          ))}
+        </k.Box>
+      )}
       {stacked.length > 0 && <k.Box key={`xrow2:${p.id}`} position="relative" height={1}>{stacked.map(place)}</k.Box>}
     </k.Box>
   )
@@ -140,6 +156,7 @@ export function terminalPlot(k: Surface, p: Plot, pairing: 'max' | 'sum') {
       <k.Text key={`r1:${p.id}`}>{lead('', undefined, '│')}{row(1)}</k.Text>
       <k.Text key={`ax:${p.id}`} dimColor>{(zeroTick?.text ?? '0').padStart(gutter)}└{'─'.repeat(span)}</k.Text>
       <k.Text key={`xl:${p.id}`}>{' '.repeat(gutter + 1)}{xline}</k.Text>
+      {p.lines && <k.Text key={`legend:${p.id}`} dimColor>{' '.repeat(gutter + 1)}{p.lines.map(l => `${l.label} ${[...l.values].reverse().find(v => v !== null) ?? ''}`).join('  ')}</k.Text>}
       {xline2.length > 0 && <k.Text key={`xl2:${p.id}`}>{' '.repeat(gutter + 1)}{xline2}</k.Text>}
     </k.Box>
   )
