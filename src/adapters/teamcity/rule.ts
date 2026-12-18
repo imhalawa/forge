@@ -17,20 +17,20 @@ export type Contains = (sha: string, revision: string) => Promise<boolean>
 
 export const FORGOTTEN_MS = 30 * 60_000
 
-const tag = (b: Build) => {
-  const at = b.finishedAt ?? b.startedAt ?? b.queuedAt
-  return { number: b.number, url: b.url, ...(at !== undefined ? { at } : {}) }
+const tag = (build: Build) => {
+  const at = build.finishedAt ?? build.startedAt ?? build.queuedAt
+  return { number: build.number, url: build.url, ...(at !== undefined ? { at } : {}) }
 }
 
 export const cellOf = async (builds: Build[], merge: Merge, contains: Contains, now: number): Promise<Cell> => {
   const carrying: Build[] = []
-  for (const b of builds) {
-    const carries = b.revision
-      ? b.revision === merge.sha || await contains(merge.sha, b.revision)
-      : b.state === 'queued' && (b.queuedAt ?? 0) >= merge.at
-    if (carries) carrying.push(b)
+  for (const buildItem of builds) {
+    const carries = buildItem.revision
+      ? buildItem.revision === merge.sha || await contains(merge.sha, buildItem.revision)
+      : buildItem.state === 'queued' && (buildItem.queuedAt ?? 0) >= merge.at
+    if (carries) carrying.push(buildItem)
   }
-  const done = carrying.filter(b => b.state === 'finished' && b.status === 'passed').at(-1)
+  const done = carrying.filter(build => build.state === 'finished' && build.status === 'passed').at(-1)
   if (done) return { state: 'done', build: tag(done) }
   const newest = carrying[0]
   if (newest?.state === 'running') return { state: 'running', build: tag(newest) }
@@ -42,10 +42,10 @@ export const cellOf = async (builds: Build[], merge: Merge, contains: Contains, 
 export type TrackBuilds = { name?: string; envs: Record<string, Build[]>; kinds?: Record<string, string> }
 
 export const deployFacet = async (tracks: TrackBuilds[], merge: Merge, contains: Contains, now: number): Promise<DeployFacet> => ({
-  tracks: await Promise.all(tracks.map(async t => ({
-    ...(t.name ? { name: t.name } : {}),
-    env: Object.fromEntries(await Promise.all(Object.entries(t.envs).map(async ([env, builds]) =>
+  tracks: await Promise.all(tracks.map(async trackBuilds => ({
+    ...(trackBuilds.name ? { name: trackBuilds.name } : {}),
+    env: Object.fromEntries(await Promise.all(Object.entries(trackBuilds.envs).map(async ([env, builds]) =>
       [env, await cellOf(builds, merge, contains, now)] as const))),
-    ...(t.kinds && Object.keys(t.kinds).length ? { kinds: t.kinds } : {}),
+    ...(trackBuilds.kinds && Object.keys(trackBuilds.kinds).length ? { kinds: trackBuilds.kinds } : {}),
   }))),
 })

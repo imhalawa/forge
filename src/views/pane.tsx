@@ -35,63 +35,63 @@ export const WORDS: Record<State, string> = {
   confirmed: 'Confirmed',
 }
 
-const fact = (r: ForgeReport, label: string) => r.facts?.find(([l]) => l === label)?.[1]
+const fact = (report: ForgeReport, label: string) => report.facts?.find(([lane]) => lane === label)?.[1]
 
-export const signals = (r: ForgeReport): string => {
-  const pr = r.pr
-  const base = pr?.base ?? fact(r, 'base')
+export const signalSummary = (report: ForgeReport): string => {
+  const pullRequest = report.pr
+  const base = pullRequest?.base ?? fact(report, 'base')
   return [
     base && `base ${base}`,
-    pr && `#${pr.number}`,
-    pr?.checks && `${pr.checks[0]}/${pr.checks[1]}`,
-    pr?.approvals !== undefined && plural(pr.approvals, 'approval'),
-    pr?.fixed ? plural(pr.fixed, 'comment fixed', 'comments fixed') : undefined,
-    r.step,
-    r.session && `session ${r.session}`,
+    pullRequest && `#${pullRequest.number}`,
+    pullRequest?.checks && `${pullRequest.checks[0]}/${pullRequest.checks[1]}`,
+    pullRequest?.approvals !== undefined && plural(pullRequest.approvals, 'approval'),
+    pullRequest?.fixed ? plural(pullRequest.fixed, 'comment fixed', 'comments fixed') : undefined,
+    report.step,
+    report.session && `session ${report.session}`,
   ].filter(Boolean).join(', ')
 }
 
 const head = (state: LensState): string => {
-  const c = counts(state)
+  const cell = counts(state)
   return [
-    c.total > 0 && `${c.merged} of ${c.total} merged`,
-    c.building > 0 && `${c.building} building`,
-    c.needsYou > 0 && `${c.needsYou} needs you`,
+    cell.total > 0 && `${cell.merged} of ${cell.total} merged`,
+    cell.building > 0 && `${cell.building} building`,
+    cell.needsYou > 0 && `${cell.needsYou} needs you`,
     state.delivered && 'delivered',
   ].filter(Boolean).join(', ')
 }
 
 type Row = { key: string; name: string; word: string; state: State; needsYou: boolean; branch?: string; signals?: string }
 
-const laneRow = (r: ForgeReport): Row => {
-  const state = r.state ?? 'pending'
-  const sig = signals(r)
+const laneRow = (report: ForgeReport): Row => {
+  const state = report.state ?? 'pending'
+  const signalText = signalSummary(report)
   return {
-    key: r.lane ?? '', name: r.lane ?? '', word: WORDS[state], state, needsYou: r.needsYou,
-    branch: fact(r, 'branch'), signals: sig || undefined,
+    key: report.lane ?? '', name: report.lane ?? '', word: WORDS[state], state, needsYou: report.needsYou,
+    branch: fact(report, 'branch'), signals: signalText || undefined,
   }
 }
 
-const stageRow = (r: ForgeReport): Row => {
-  const state = r.state ?? 'pending'
-  const name = r.step ?? r.title
-  return { key: name, name, word: state === 'pending' ? 'next' : WORDS[state], state, needsYou: r.needsYou }
+const planningRow = (report: ForgeReport): Row => {
+  const state = report.state ?? 'pending'
+  const name = report.step ?? report.title
+  return { key: name, name, word: state === 'pending' ? 'next' : WORDS[state], state, needsYou: report.needsYou }
 }
 
-const row = (r: Row, ui: Ui): RenderElement => {
+const row = (rowItem: Row, ui: Ui): RenderElement => {
   const { Box, Text } = ui.t
-  const frame = r.needsYou
+  const frame = rowItem.needsYou
     ? { borderStyle: 'round', borderColor: ACCENT, paddingX: 1, paddingY: 0 }
     : { paddingX: 2 }
   return (
-    <Box key={`row:${r.key}`} flexDirection="column" {...frame}>
+    <Box key={`row:${rowItem.key}`} flexDirection="column" {...frame}>
       <Box flexDirection="row" gap={1}>
-        {runIcon(r.state, ui)}
-        <Text>{r.name}</Text>
-        <Text>{r.word}</Text>
+        {runIcon(rowItem.state, ui)}
+        <Text>{rowItem.name}</Text>
+        <Text>{rowItem.word}</Text>
       </Box>
-      {r.branch && <Text>{r.branch}</Text>}
-      {r.signals && <Text dimColor>{r.signals}</Text>}
+      {rowItem.branch && <Text>{rowItem.branch}</Text>}
+      {rowItem.signals && <Text dimColor>{rowItem.signals}</Text>}
     </Box>
   )
 }
@@ -102,17 +102,19 @@ const now = (state: LensState, ui: Ui): RenderElement | null => {
   if (list.length === 0) return null
   return (
     <Box key="now" flexDirection="column" borderStyle="round" borderColor={ACCENT} paddingX={1} paddingY={0}>
-      {list.map((c, i) => (
-        <Box key={`call:${c.key}`} flexDirection="row" gap={1}>
-          <Text>{c.ask}</Text>
+      {list.map((callItem, index) => (
+        <Box key={`call:${callItem.key}`} flexDirection="row" gap={1}>
+          <Text>{callItem.ask}</Text>
         </Box>
       ))}
     </Box>
   )
 }
 
+const ENGINE_MISSING_TOOL = 'no connected mcp tool'
+
 const storeProblem = (error: string) =>
-  `Forge cannot read its store: ${error}${error.toLowerCase().includes('no connected mcp tool') ? ' The forge server in this session is older than the plugin: start a new session.' : ''}`
+  `Forge cannot read its store: ${error}${error.toLowerCase().includes(ENGINE_MISSING_TOOL) ? ' The forge server in this session is older than the plugin: start a new session.' : ''}`
 
 export type Tracked = { roots: string[]; tracking: Tracking; main?: string }
 
@@ -129,30 +131,30 @@ export const trackedRoots = (scores: Record<string, number>, main: string | unde
 const trackedNodes = (tracked: Tracked, foldFirst: boolean) =>
   tracked.roots.map((key, index) => ({ ...trackedTree(key, tracked.tracking), ...(foldFirst || index > 0 ? { fold: { open: false } } : {}) }))
 
-export const pane = (state: LensState, ui: Ui, view?: View, opts?: Parameters<typeof tracker>[3] & { storeError?: string; tracked?: Tracked }): RenderElement => {
+export const pane = (state: LensState, ui: Ui, view?: View, options?: Parameters<typeof tracker>[3] & { storeError?: string; tracked?: Tracked }): RenderElement => {
   const { Box, Text } = ui.t
-  const tracked = opts?.tracked
+  const tracked = options?.tracked
   if (view && (view.registry.plan?.prs.length || view.registry.lanes.length)) {
     const others = tracked ? trackedNodes({ ...tracked, roots: tracked.roots.filter(key => key !== view.key) }, true) : []
-    return others.length === 0 ? tracker(state, view, ui, opts)
-      : treeOf([ticketTree(state, view, opts?.editor, opts?.signals, opts?.refresh), ...others], ui, opts)
+    return others.length === 0 ? tracker(state, view, ui, options)
+      : treeOf([ticketTree(state, view, options?.editor, options?.signals, options?.refresh), ...others], ui, options)
   }
   if (!state.ticket && tracked && tracked.roots.length > 0) {
-    return treeOf(trackedNodes(tracked, false), ui, opts)
+    return treeOf(trackedNodes(tracked, false), ui, options)
   }
-  if (!state.ticket) return <Box flexDirection="column"><Text dimColor>No forge run in this session</Text>{opts?.storeError ? <Text color="red">{storeProblem(opts.storeError)}</Text> : null}</Box>
+  if (!state.ticket) return <Box flexDirection="column"><Text dimColor>No forge run in this session</Text>{options?.storeError ? <Text color="red">{storeProblem(options.storeError)}</Text> : null}</Box>
   const lanes = Object.values(state.lanes)
-  const rows = lanes.length > 0 ? lanes.map(laneRow) : (state.planning ?? []).map(stageRow)
+  const rows = lanes.length > 0 ? lanes.map(laneRow) : (state.planning ?? []).map(planningRow)
   return (
     <Box flexDirection="column" gap={1}>
       <Box flexDirection="column">
         <Box flexDirection="row" gap={1}><Text bold>{state.ticket}</Text>{state.title ? <Text bold>{state.title}</Text> : null}</Box>
         {head(state) ? <Text dimColor>{head(state)}</Text> : null}
       </Box>
-      {opts?.storeError ? <Text color="red">{storeProblem(opts.storeError)}</Text> : null}
+      {options?.storeError ? <Text color="red">{storeProblem(options.storeError)}</Text> : null}
       {now(state, ui)}
       <Box flexDirection="column" gap={1}>
-        {rows.map(r => row(r, ui))}
+        {rows.map(rowItem => row(rowItem, ui))}
       </Box>
     </Box>
   )

@@ -13,8 +13,8 @@ export const kitOf = (ui: Ui) => makeKit(ui.t, ui.surface)
 
 export const roleColor = (ui: Ui, role: Role): string => kitOf(ui).tokens.color[KIT_ROLE[role]]
 
-export const glyph = (name: IconName, surface: RenderSurface, t: Ui['t'], role?: Role): RenderElement =>
-  kitOf({ surface, t }).Icon({ id: name, name, ...(role ? { role: KIT_ROLE[role] } : {}) }) as RenderElement
+export const glyph = (name: IconName, surface: RenderSurface, table: Ui['t'], role?: Role): RenderElement =>
+  kitOf({ surface, t: table }).Icon({ id: name, name, ...(role ? { role: KIT_ROLE[role] } : {}) }) as RenderElement
 
 export const runIcon = (state: NonNullable<ForgeReport['state']>, ui: Ui): RenderElement => {
   const run = RUN_STATES[state]

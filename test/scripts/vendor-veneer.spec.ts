@@ -6,7 +6,7 @@ import { join } from 'node:path'
 
 import { copyVeneer } from '../../tools/vendor-veneer'
 
-const git = (folder: string, ...args: string[]) => spawnSync('git', args, { cwd: folder, encoding: 'utf8' }).stdout.trim()
+const git = (folder: string, ...argumentList: string[]) => spawnSync('git', argumentList, { cwd: folder, encoding: 'utf8' }).stdout.trim()
 
 test('copying a Veneer tag replaces the kit, keeps its README and names the tag and commit there', () => {
   const veneer = mkdtempSync(join(tmpdir(), 'veneer-source-'))

@@ -9,31 +9,31 @@ const table = { Box: make('Box'), Text: make('Text'), Svg: make('Svg'), Code: ma
 const desktop = { surface: 'desktop', t: table } as const
 const terminal = { surface: 'terminal', t: table } as const
 
-const kids = (n: Node): unknown[] => {
-  const c = n.children ?? n.props?.children
-  return (Array.isArray(c) ? c : [c]).flat(Infinity as 1)
+const kids = (node: Node): unknown[] => {
+  const cell = node.children ?? node.props?.children
+  return (Array.isArray(cell) ? cell : [cell]).flat(Infinity as 1)
 }
-const isNode = (v: unknown): v is Node => typeof v === 'object' && v !== null && 'type' in v
-const words = (v: unknown): string => {
-  if (typeof v === 'string' || typeof v === 'number') return String(v)
-  if (!isNode(v)) return ''
-  if (v.type === 'Link') return String(v.props.label ?? v.props.href)
-  if (v.type === 'Svg') return ''
-  return kids(v).map(words).join('')
+const isNode = (value: unknown): value is Node => typeof value === 'object' && value !== null && 'type' in value
+const words = (value: unknown): string => {
+  if (typeof value === 'string' || typeof value === 'number') return String(value)
+  if (!isNode(value)) return ''
+  if (value.type === 'Link') return String(value.props.label ?? value.props.href)
+  if (value.type === 'Svg') return ''
+  return kids(value).map(words).join('')
 }
-const lines = (v: unknown): string[] => {
-  if (!isNode(v)) return typeof v === 'string' ? [v] : []
-  if (v.type === 'Text' || v.type === 'Link') return [words(v)]
-  if (v.type === 'Svg') return []
-  const inner = kids(v).map(lines)
-  if (v.props?.flexDirection === 'row') {
+const lines = (value: unknown): string[] => {
+  if (!isNode(value)) return typeof value === 'string' ? [value] : []
+  if (value.type === 'Text' || value.type === 'Link') return [words(value)]
+  if (value.type === 'Svg') return []
+  const inner = kids(value).map(lines)
+  if (value.props?.flexDirection === 'row') {
     const one = inner.flat().filter(Boolean).join(' ')
     return one ? [one] : []
   }
   return inner.flat()
 }
-const find = (v: unknown, ok: (n: Node) => boolean): Node[] =>
-  isNode(v) ? [...(ok(v) ? [v] : []), ...kids(v).flatMap(k => find(k, ok))] : []
+const find = (value: unknown, ok: (node: Node) => boolean): Node[] =>
+  isNode(value) ? [...(ok(value) ? [value] : []), ...kids(value).flatMap(key => find(key, ok))] : []
 
 const RULES = [
   'When the quantity is 0 or below, the product is not eligible, and the product system is not asked.',
@@ -111,12 +111,12 @@ const report = (template: TemplateName, fill = FILLS[template]) => {
 
 test('every template has a sample fill that passes its own check', () => {
   expect(Object.keys(FILLS).sort()).toEqual([...TEMPLATES].sort())
-  for (const t of TEMPLATES) expect(checkFill(t, FILLS[t])).toEqual([])
+  for (const track of TEMPLATES) expect(checkFill(track, FILLS[track])).toEqual([])
 })
 
 test('every template draws on the desktop and the terminal, title first', () => {
-  for (const t of TEMPLATES) {
-    for (const ui of [desktop, terminal]) expect(lines(card(report(t), ui))[0]!.endsWith(drawn(t, FILLS[t] as never).title)).toBe(true)
+  for (const track of TEMPLATES) {
+    for (const ui of [desktop, terminal]) expect(lines(card(report(track), ui))[0]!.endsWith(drawn(track, FILLS[track] as never).title)).toBe(true)
   }
 })
 
@@ -136,40 +136,40 @@ test('the template writes kind, needsYou, state, title and line', () => {
 })
 
 test('review: the rules in full; nothing staged says so', () => {
-  const l = lines(card(report('review'), terminal))
-  expect(l).toContain('6 files ready to stage in orders-api.')
-  for (const r of RULES) expect(l.some(x => x.includes(r))).toBe(true)
+  const lane = lines(card(report('review'), terminal))
+  expect(lane).toContain('6 files ready to stage in orders-api.')
+  for (const reportItem of RULES) expect(lane.some(item => item.includes(reportItem))).toBe(true)
   expect(lines(card(report('review', { ...FILLS.review, nothingStaged: true }), terminal)))
     .toContain('Nothing is staged yet for the quantity rule in orders-api.')
 })
 
 test('cleanup removes things and touches no ticket: no Marks done section, no promise to resolve', () => {
-  const l = lines(card(report('cleanup', { ...FILLS.cleanup, closes: [] }), terminal)).join('\n')
-  expect(l).not.toContain('Marks done')
-  expect(l).not.toContain('in the tracker')
+  const lane = lines(card(report('cleanup', { ...FILLS.cleanup, closes: [] }), terminal)).join('\n')
+  expect(lane).not.toContain('Marks done')
+  expect(lane).not.toContain('in the tracker')
 })
 
 test('commit: a tree from the PR to each staged file with its lines', () => {
-  const l = lines(card(report('commit'), terminal)).join('\n')
-  expect(l).toContain('PROJ-200 Judge eligibility on price × quantity')
-  expect(l).toContain('EligibilityRule.cs +48 −12')
-  expect(l).toContain('Eligibility/')
-  expect(l).toContain('└─ ')
+  const lane = lines(card(report('commit'), terminal)).join('\n')
+  expect(lane).toContain('PROJ-200 Judge eligibility on price × quantity')
+  expect(lane).toContain('EligibilityRule.cs +48 −12')
+  expect(lane).toContain('Eligibility/')
+  expect(lane).toContain('└─ ')
 })
 
 test('checks failing: the case in the title, every failure listed, a reason with no location', () => {
-  const l = lines(card(report('checks-failing'), terminal))
-  expect(l[0]).toBe('✗ Tests fail on the quantity rule')
-  expect(l.join('\n')).toContain('├─ EligibilityRuleTests.cs 35\n│   src/')
-  expect(l.join('\n')).toContain('Stopped after 30 minutes without a result.')
+  const lane = lines(card(report('checks-failing'), terminal))
+  expect(lane[0]).toBe('✗ Tests fail on the quantity rule')
+  expect(lane.join('\n')).toContain('├─ EligibilityRuleTests.cs 35\n│   src/')
+  expect(lane.join('\n')).toContain('Stopped after 30 minutes without a result.')
   expect(drawn('checks-failing', { ...FILLS['checks-failing'], case: 'base', base: 'main', failing: [{ check: 'Lint', failures: [{ reason: 'x' }] }] } as never).title)
     .toBe('Lint fails on main too')
   expect(drawn('checks-failing', { ...FILLS['checks-failing'], case: 'unknown' } as never)).toMatchObject({ needsYou: true, title: 'Tests fail, cause unknown' })
 })
 
 test('merged with a conflict lists the files and needs the person', () => {
-  const d = drawn('merged', FILLS.merged as never)
-  expect(d).toMatchObject({ needsYou: true, title: 'Merged, but the schema change conflicts with main' })
+  const drawnItem = drawn('merged', FILLS.merged as never)
+  expect(drawnItem).toMatchObject({ needsYou: true, title: 'Merged, but the schema change conflicts with main' })
   expect(lines(card(report('merged'), terminal)).join('\n')).toContain('└─ orders.graphql\n    schema/')
 })
 
@@ -179,18 +179,18 @@ test('deploy failed names where it is live and what will not start', () =>
 
 test('verify-ask marks only the criterion waiting on the person as theirs', () => {
   const tree = card(report('verify-ask'), desktop)
-  const svgs = find(tree, n => n.type === 'Svg').map(n => String(n.props.alt))
-  expect(svgs.filter(a => a === 'Needs you')).toHaveLength(2)
+  const svgs = find(tree, node => node.type === 'Svg').map(node => String(node.props.alt))
+  expect(svgs.filter(first => first === 'Needs you')).toHaveLength(2)
 })
 
 test('no text in a template card is set below the body size', () => {
-  for (const t of TEMPLATES) {
-    for (const n of find(card(report(t), desktop), x => x.type === 'Text')) expect(n.props.size ?? 'body').toBe('body')
+  for (const track of TEMPLATES) {
+    for (const node of find(card(report(track), desktop), node => node.type === 'Text')) expect(node.props.size ?? 'body').toBe('body')
   }
 })
 
 test('links are links: the check, the pull request, the source', () => {
-  const hrefs = (t: TemplateName) => find(card(report(t), desktop), n => n.type === 'Link').map(n => n.props.href)
+  const hrefs = (track: TemplateName) => find(card(report(track), desktop), node => node.type === 'Link').map(node => node.props.href)
   expect(hrefs('checks-failing')).toEqual(['https://tc/4812'])
   expect(hrefs('merge')).toEqual(['https://gh/212'])
   expect(hrefs('verify-failed')).toEqual(['https://dd/q'])

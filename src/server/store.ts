@@ -215,12 +215,12 @@ function testsOf(database: Database, key: string): JsonObject {
   return byRow
 }
 
-export function testsPut(database: Database, key: string, pr: string, results: TestResult[], agent: string | null, now = nowInSeconds()): null {
+export function testsPut(database: Database, key: string, pullRequest: string, results: TestResult[], agent: string | null, now = nowInSeconds()): null {
   const refused = results.find((result) => !OUTCOMES.includes(result.outcome))
   if (refused) throw new RegistryError(`a test outcome is passed, failed or skipped, not ${refused.outcome}`)
   inTransaction(database, () => {
     const put = database.prepare('insert into tests values(?,?,?,?,?,?) on conflict(run, pr, name) do update set outcome=excluded.outcome, at=excluded.at, agent=excluded.agent')
-    for (const result of results) put.run(key, pr, result.name, result.outcome, now, agent)
+    for (const result of results) put.run(key, pullRequest, result.name, result.outcome, now, agent)
   })
   return null
 }

@@ -14,10 +14,10 @@ const WHY: Record<string, string> = {
 }
 
 const across = (cells: Cell[]): Chip['state'] => {
-  const states = cells.map(c => c.state)
-  if (states.every(s => s === 'done')) return 'done'
+  const states = cells.map(cell => cell.state)
+  if (states.every(cellState => cellState === 'done')) return 'done'
   for (const [out, hit] of [['failed', ['failed']], ['running', ['running']], ['queued', ['queued']], ['waiting', ['waiting']]] as const) {
-    if (states.some(s => (hit as readonly string[]).includes(s))) return out
+    if (states.some(cellState => (hit as readonly string[]).includes(cellState))) return out
   }
   return 'pending'
 }
@@ -28,15 +28,15 @@ export const deployOf = (fact: Fact | undefined): Deploy => {
   if (!fact) return { chips: [] }
   if (fact.ok && (fact.facet as DeployFacet | null)?.none) return { chips: [], note: 'No pipeline: forge has no deploy to follow for this repo' }
   const tracks = fact.ok ? (fact.facet as DeployFacet | null)?.tracks ?? [] : []
-  const envs = [...new Set(tracks.flatMap(t => Object.keys(t.env)))]
+  const envs = [...new Set(tracks.flatMap(track => Object.keys(track.env)))]
   const chips: Chip[] = envs.map(env => {
-    const cells = tracks.flatMap(t => (t.env[env] ? [t.env[env]!] : []))
-    const build = cells.find(c => c.build?.url)?.build ?? cells.find(c => c.build)?.build
-    const at = Math.max(0, ...cells.map(c => c.build?.at ?? 0))
-    const kind = tracks.map(t => t.kinds?.[env]).find(Boolean)
+    const cells = tracks.flatMap(track => (track.env[env] ? [track.env[env]!] : []))
+    const build = cells.find(cell => cell.build?.url)?.build ?? cells.find(cell => cell.build)?.build
+    const at = Math.max(0, ...cells.map(cell => cell.build?.at ?? 0))
+    const kind = tracks.map(track => track.kinds?.[env]).find(Boolean)
     return { env, label: label(env), ...(kind ? { kind } : {}), state: across(cells), ...(build?.url ? { url: build.url } : {}), ...(build?.number ? { number: build.number } : {}), ...(at ? { at } : {}) }
   })
-  const waiting = chips.find(c => c.state === 'waiting')
+  const waiting = chips.find(chip => chip.state === 'waiting')
   const note = !fact.ok ? WHY[fact.why ?? 'unknown'] ?? WHY.unknown
     : waiting ? `No deploy has started in ${waiting.label}: start it in TeamCity` : undefined
   const action = !fact.ok && fact.link && (fact.why === 'notoken' || fact.why === 'unauthorised') ? { label: 'Create a token', url: fact.link } : undefined

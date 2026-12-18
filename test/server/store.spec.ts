@@ -19,8 +19,8 @@ const PLAN = {
 const FIRST_URL = 'https://github.com/o/r/pull/1'
 const SECOND_URL = 'https://github.com/o/r/pull/2'
 
-function lane(id: string, pr: string, subTask: string, prUrl: string, state = 'merged'): JsonObject {
-  return { id, pr, subTask, branch: `b${id}`, base: 'main', state, prUrl }
+function lane(id: string, pullRequest: string, subTask: string, prUrl: string, state = 'merged'): JsonObject {
+  return { id, pr: pullRequest, subTask, branch: `b${id}`, base: 'main', state, prUrl }
 }
 
 function facet(states: Record<string, string>): JsonObject {

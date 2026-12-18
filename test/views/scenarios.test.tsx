@@ -11,29 +11,29 @@ const make = (type: string) => (props: Record<string, unknown>) => ({ type, prop
 const table = { Box: make('Box'), Text: make('Text'), Svg: make('Svg'), Code: make('Code') } as never
 const ui = { surface: 'desktop', t: table } as const
 
-const kids = (n: Node): unknown[] => {
-  const c = n.children ?? n.props?.children
-  return (Array.isArray(c) ? c : [c]).flat(Infinity as 1)
+const kids = (node: Node): unknown[] => {
+  const cell = node.children ?? node.props?.children
+  return (Array.isArray(cell) ? cell : [cell]).flat(Infinity as 1)
 }
-const isNode = (v: unknown): v is Node => typeof v === 'object' && v !== null && 'type' in v
+const isNode = (value: unknown): value is Node => typeof value === 'object' && value !== null && 'type' in value
 
-const lines = (v: unknown): string[] => {
-  if (typeof v === 'string' || typeof v === 'number') return [String(v)]
-  if (!isNode(v) || v.type === 'Svg' || v.type === 'Code') return []
-  if (v.type === 'Text') return [kids(v).filter(k => typeof k === 'string' || typeof k === 'number').join('')]
-  const inner = kids(v).map(lines)
-  if (v.props?.flexDirection === 'row') {
+const lines = (value: unknown): string[] => {
+  if (typeof value === 'string' || typeof value === 'number') return [String(value)]
+  if (!isNode(value) || value.type === 'Svg' || value.type === 'Code') return []
+  if (value.type === 'Text') return [kids(value).filter(key => typeof key === 'string' || typeof key === 'number').join('')]
+  const inner = kids(value).map(lines)
+  if (value.props?.flexDirection === 'row') {
     const one = inner.flat().filter(Boolean).join(' ')
     return one ? [one] : []
   }
   return inner.flat()
 }
-const text = (v: unknown) => lines(v).join(' ')
-const find = (v: unknown, ok: (n: Node) => boolean): Node[] =>
-  isNode(v) ? [...(ok(v) ? [v] : []), ...kids(v).flatMap(k => find(k, ok))] : []
+const text = (value: unknown) => lines(value).join(' ')
+const find = (value: unknown, ok: (node: Node) => boolean): Node[] =>
+  isNode(value) ? [...(ok(value) ? [value] : []), ...kids(value).flatMap(key => find(key, ok))] : []
 
 const fold = (reports: ForgeReport[]): LensState => reports.reduce(apply, EMPTY)
-const nowBox = (s: LensState) => find(pane(s, ui as never), n => n.props.key === 'now')[0]
+const nowBox = (lensState: LensState) => find(pane(lensState, ui as never), node => node.props.key === 'now')[0]
 
 type N = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11
 const CASES: [N, string | null, string][] = [
@@ -50,9 +50,9 @@ const CASES: [N, string | null, string][] = [
   [11, null, 'Refund metric'],
 ]
 
-for (const [n, now, title] of CASES) {
-  test(`scenario ${n}`, () => {
-    const state = fold(SCENARIOS[n])
+for (const [count, now, title] of CASES) {
+  test(`scenario ${count}`, () => {
+    const state = fold(SCENARIOS[count])
     const box = nowBox(state)
     if (now === null) expect(box).toBeUndefined()
     else expect(text(box)).toBe(now)
@@ -70,16 +70,16 @@ const HEADLINES: [N, string, string[], number?][] = [
   [10, 'Stack rebased onto main', ['PR #43 and PR #44 now sit on main after PR #41 merged.'], 43],
 ]
 
-for (const [n, title, has, prNumber] of HEADLINES) {
-  test(`scenario ${n} headline card`, () => {
-    const state = fold(SCENARIOS[n])
-    const r = state.feed.find(x => x.title === title)
-    expect(r).toBeDefined()
-    const drawn = text(card(r as ForgeReport, ui as never, true))
+for (const [countItem, title, has, prNumber] of HEADLINES) {
+  test(`scenario ${countItem} headline card`, () => {
+    const state = fold(SCENARIOS[countItem])
+    const report = state.feed.find(report => report.title === title)
+    expect(report).toBeDefined()
+    const drawn = text(card(report as ForgeReport, ui as never, true))
     expect(drawn).toContain(title)
-    for (const t of has) expect(drawn).toContain(t)
+    for (const track of has) expect(drawn).toContain(track)
     if (prNumber !== undefined) {
-      expect(r?.pr?.number).toBe(prNumber)
+      expect(report?.pr?.number).toBe(prNumber)
       expect(text(pane(state, ui as never))).toContain(`#${prNumber}`)
     }
   })

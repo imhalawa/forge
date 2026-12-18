@@ -16,8 +16,8 @@ function temporaryDirectory(): string {
   return mkdtempSync(join(tmpdir(), 'forge-registry-'))
 }
 
-function runCommand(args: string[], options: { input?: string; cwd?: string; env?: Record<string, string> } = {}) {
-  const result = spawnSync(process.execPath, [SCRIPT, ...args], {
+function runCommand(argumentList: string[], options: { input?: string; cwd?: string; env?: Record<string, string> } = {}) {
+  const result = spawnSync(process.execPath, [SCRIPT, ...argumentList], {
     input: options.input, cwd: options.cwd, encoding: 'utf8', env: { ...process.env, ...options.env },
   })
   return { status: result.status, stdout: result.stdout, stderr: result.stderr }

@@ -38,15 +38,15 @@ export const stateOf = (lane: Lane | undefined, lanes: Lane[]): State => {
   if (!lane) return 'pending'
   if (lane.state === 'dropped') return 'stopped'
   if (lane.state === 'pending') {
-    const bases = (lane.dependsOn ?? []).map(id => lanes.find(l => l.id === id))
-    return bases.some(b => !b || !AT_REVIEW.has(b.state)) ? 'waits' : 'queue'
+    const bases = (lane.dependsOn ?? []).map(id => lanes.find(lane => lane.id === id))
+    return bases.some(second => !second || !AT_REVIEW.has(second.state)) ? 'waits' : 'queue'
   }
   return (STATES as readonly string[]).includes(lane.state) ? lane.state as State : 'building'
 }
 
 export const workItems = (view: View, lens: LensState): WorkItem[] => {
   const { registry, remote } = view
-  const titles = new Map((registry.plan?.prs ?? []).map(r => [r.subTask, r.title]))
+  const titles = new Map((registry.plan?.prs ?? []).map(planRow => [planRow.subTask, planRow.title]))
   const trackerUrl = registry.plan?.trackerUrl
   const subs = new Map<string, WorkItem>()
   for (const { pr, subTask, lane } of prsOf(registry)) {

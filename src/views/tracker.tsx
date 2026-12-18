@@ -150,16 +150,16 @@ export type TrackerOptions = {
   folds?: Record<string, boolean>; toggle?: (key: string, open: boolean) => unknown
 }
 
-export const treeOf = (roots: Node[], ui: Ui, opts: TrackerOptions = {}): RenderElement => {
+export const treeOf = (roots: Node[], ui: Ui, options: TrackerOptions = {}): RenderElement => {
   const { Box } = ui.t
-  const rows = roots.flatMap(root => flatten(groupReviews(root), opts.folds ?? {}))
-  const toggle = opts.toggle ?? (() => undefined)
+  const rows = roots.flatMap(root => flatten(groupReviews(root), options.folds ?? {}))
+  const toggle = options.toggle ?? (() => undefined)
   return (
     <Box flexDirection="column" rowGap={0}>
-      {rows.map(row => line(row, ui, opts.open ?? (() => undefined), toggle))}
+      {rows.map(row => line(row, ui, options.open ?? (() => undefined), toggle))}
     </Box>
   )
 }
 
-export const tracker = (state: LensState, view: View, ui: Ui, opts: TrackerOptions = {}): RenderElement =>
-  treeOf([ticketTree(state, view, opts.editor, opts.signals, opts.refresh)], ui, opts)
+export const tracker = (state: LensState, view: View, ui: Ui, options: TrackerOptions = {}): RenderElement =>
+  treeOf([ticketTree(state, view, options.editor, options.signals, options.refresh)], ui, options)

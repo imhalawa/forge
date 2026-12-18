@@ -21,45 +21,45 @@ const pollable = (row: RunRow) => (row.registry.cleanup as { pruned?: boolean } 
 
 const refsOf = (row: RunRow): PrRef[] =>
   row.registry.lanes
-    .filter(l => l.prUrl && l.state !== 'dropped')
-    .map(l => ({ url: l.prUrl!, run: row.key, repo: l.repo, facts: { ...row.facts[l.prUrl!] } }))
+    .filter(lane => lane.prUrl && lane.state !== 'dropped')
+    .map(lane => ({ url: lane.prUrl!, run: row.key, repo: lane.repo, facts: { ...row.facts[lane.prUrl!] } }))
 
-export const createPoller = (p: PollerParts) => {
+export const createPoller = (pollerParts: PollerParts) => {
   const lasting = new Map<string, { at: number; value: Promise<unknown> }>()
   const cycle = async (force = false): Promise<{ held: boolean; reads: number }> => {
-    const lease = await p.store.lease(LEASE, p.owner, LEASE_SECONDS).catch(() => null)
+    const lease = await pollerParts.store.lease(LEASE, pollerParts.owner, LEASE_SECONDS).catch(() => null)
     if (!lease?.held) return { held: false, reads: 0 }
-    const rows = (await p.store.runs().catch(() => [] as RunRow[])).filter(pollable)
-    const ctx: Ctx = { host: p.host, now: p.now(), pipelines: await p.pipelines().catch(() => ({})), read: stateReader(await p.states().catch(() => ({})), p.unmapped), fetched: new Set(), cache: new Map(), lasting }
+    const rows = (await pollerParts.store.runs().catch(() => [] as RunRow[])).filter(pollable)
+    const context: Ctx = { host: pollerParts.host, now: pollerParts.now(), pipelines: await pollerParts.pipelines().catch(() => ({})), read: stateReader(await pollerParts.states().catch(() => ({})), pollerParts.unmapped), fetched: new Set(), cache: new Map(), lasting }
     let reads = 0
     for (const row of rows) {
-      for (const pr of refsOf(row)) {
-        for (const a of p.adapters) {
-          if (!a.applies(pr)) continue
-          const last = pr.facts[a.id]
+      for (const pullRequest of refsOf(row)) {
+        for (const adapter of pollerParts.adapters) {
+          if (!adapter.applies(pullRequest)) continue
+          const last = pullRequest.facts[adapter.id]
           const asked = row.refreshAt !== null && last !== undefined && row.refreshAt > last.readAt
-          const due = force || asked || !last || ctx.now - last.readAt * 1000 >= a.next(last, pr, ctx.now)
+          const due = force || asked || !last || context.now - last.readAt * 1000 >= adapter.next(last, pullRequest, context.now)
           if (!due) continue
-          const result = await a.read(pr, ctx).catch(() => ({ ok: false, why: 'unknown' }) as const)
+          const result = await adapter.read(pullRequest, context).catch(() => ({ ok: false, why: 'unknown' }) as const)
           reads++
           const facet = result.ok ? result.facet : null
           const why = result.ok ? undefined : result.why
           const link = result.ok ? undefined : ('link' in result ? result.link : undefined)
-          await p.store.factsPut(pr.url, a.id, facet, why, link).catch(() => undefined)
-          const fresh: Fact = { facet: facet ?? last?.facet ?? null, readAt: ctx.now / 1000, ok: result.ok, why: why ?? null, link: link ?? null }
-          pr.facts[a.id] = fresh
+          await pollerParts.store.factsPut(pullRequest.url, adapter.id, facet, why, link).catch(() => undefined)
+          const fresh: Fact = { facet: facet ?? last?.facet ?? null, readAt: context.now / 1000, ok: result.ok, why: why ?? null, link: link ?? null }
+          pullRequest.facts[adapter.id] = fresh
         }
       }
     }
-    const events = await p.store.events().catch(() => [])
-    for (const e of events) p.notify(e.text, e.run)
-    if (events.length) await p.store.eventsSeen(events.map(e => e.id)).catch(() => undefined)
+    const events = await pollerParts.store.events().catch(() => [])
+    for (const storeEvent of events) pollerParts.notify(storeEvent.text, storeEvent.run)
+    if (events.length) await pollerParts.store.eventsSeen(events.map(storeEvent => storeEvent.id)).catch(() => undefined)
     return { held: true, reads }
   }
 
   const refresh = async () => {
-    const rows = await p.store.runs().catch(() => [] as RunRow[])
-    for (const row of rows.filter(pollable)) await p.store.refresh(row.key).catch(() => undefined)
+    const rows = await pollerParts.store.runs().catch(() => [] as RunRow[])
+    for (const row of rows.filter(pollable)) await pollerParts.store.refresh(row.key).catch(() => undefined)
     return cycle(true)
   }
 
