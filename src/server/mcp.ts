@@ -114,6 +114,38 @@ export const TOOLS: Readonly<Record<string, Tool>> = {
     inputSchema: schema({ name: 'string', owner: 'string', ttl: 'number', take: 'boolean' }),
     run: (database, argumentList) => store.lease(database, requiredText(argumentList, 'name'), requiredText(argumentList, 'owner'), requiredNumber(argumentList, 'ttl'), undefined, isTruthy(argumentList.take)),
   },
+  events_take: {
+    description: 'Every event not yet seen, marked seen in the same step, so each reaches one session.',
+    inputSchema: schema(),
+    run: database => store.eventsTake(database),
+  },
+  session_seen: {
+    description: 'Say this Claude session is alive, with its folder, branch and the ticket it works on. Answers every live session.',
+    inputSchema: schema({ id: 'string', cwd: 'string', branch: 'string', ticket: 'string' }),
+    run: (database, argumentList) => store.sessionSeen(database, {
+      id: requiredText(argumentList, 'id'), cwd: requiredText(argumentList, 'cwd'),
+      branch: optionalText(argumentList, 'branch') ?? null, ticket: optionalText(argumentList, 'ticket') ?? null,
+    }),
+  },
+  sessions: {
+    description: 'Every Claude session seen in the last two minutes.',
+    inputSchema: schema(),
+    run: database => store.liveSessions(database),
+  },
+  jira_put: {
+    description: 'Share Jira work items a session read, and where Jira is, with every session.',
+    inputSchema: schema({ source: OBJECT_SCHEMA, site: 'string', items: { type: 'array' } }),
+    run: (database, argumentList) => store.jiraPut(database, {
+      ...(argumentList.source !== undefined ? { source: argumentList.source } : {}),
+      ...(isText(argumentList.site) ? { site: argumentList.site } : {}),
+      items: Array.isArray(argumentList.items) ? argumentList.items : [],
+    }),
+  },
+  jira_get: {
+    description: 'Every Jira work item any session shared, and where Jira is.',
+    inputSchema: schema(),
+    run: database => store.jiraGet(database),
+  },
   refresh: {
     description: "Ask the poller to read this run's PRs now.",
     inputSchema: schema({ key: 'string' }),
@@ -125,7 +157,7 @@ function failure(id: JsonValue, code: number, message: string): Reply {
   return { jsonrpc: '2.0', id, error: { code, message } }
 }
 
-function textResult(text: string, isError = false): JsonObject {
+export function textResult(text: string, isError = false): JsonObject {
   return isError ? { content: [{ type: 'text', text }], isError: true } : { content: [{ type: 'text', text }] }
 }
 

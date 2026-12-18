@@ -1,4 +1,4 @@
-import type { Registry, TestRuns } from '../../types'
+import type { JiraSource, Registry, TestRuns, TrackedItem } from '../../types'
 import type { TestResult } from './tests/runner'
 import type { Fact } from './adapter'
 
@@ -63,6 +63,12 @@ export const storeOver = (call: Call) => ({
   eventsSeen: (ids: number[]) => call('events_seen', { ids }),
   lease: (name: string, owner: string, ttl: number, take = false) => call('lease', { name, owner, ttl, ...(take ? { take } : {}) }) as Promise<Lease>,
   refresh: (key: string) => call('refresh', { key }),
+  pollNow: () => call('poll_now') as Promise<{ reads: number }>,
+  eventsTake: () => call('events_take') as Promise<StoreEvent[]>,
+  sessionSeen: (session: { id: string; cwd: string; branch?: string; ticket?: string }) =>
+    call('session_seen', Object.fromEntries(Object.entries(session).filter(([, value]) => value !== undefined))),
+  jiraPut: (share: { source?: unknown; site?: string; items: unknown[] }) => call('jira_put', share),
+  jiraGet: () => call('jira_get') as Promise<{ source?: JiraSource; site?: string; items: Record<string, TrackedItem> }>,
   testsPut: (key: string, pullRequest: string, results: TestResult[], agent?: string) =>
     call('tests_put', { key, pr: pullRequest, results, ...(agent ? { agent } : {}) }),
 })

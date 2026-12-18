@@ -37,6 +37,9 @@ create table if not exists leases (name text primary key, owner text not null, u
 create table if not exists refreshes (key text primary key, at real not null);
 create table if not exists tests (run text not null, pr text not null, name text not null, outcome text not null,
   at real not null, agent text, primary key (run, pr, name));
+create table if not exists sessions (id text primary key, cwd text not null, branch text, ticket text, seen_at real not null);
+create table if not exists jira_items (key text primary key, item text not null, read_at real not null);
+create table if not exists jira_source (name text primary key, value text not null);
 `
 
 export function home(): string {
@@ -294,6 +297,48 @@ export function events(database: Database, since = 0): StoreEvent[] {
   return database
     .query<StoreEvent, [number]>('select id, run, ts, kind, text from events where seen=0 and id>? order by id')
     .all(since)
+}
+
+export function eventsTake(database: Database): StoreEvent[] {
+  return inTransaction(database, () => {
+    const taken = events(database)
+    eventsSeen(database, taken.map(storeEvent => storeEvent.id))
+    return taken
+  })
+}
+
+export type SessionRow = { id: string; cwd: string; branch: string | null; ticket: string | null; seenAt: number }
+export const SESSION_GONE_SECONDS = 120
+
+export function sessionSeen(database: Database, session: { id: string; cwd: string; branch?: string | null; ticket?: string | null }, now = nowInSeconds()): SessionRow[] {
+  database.run(
+    'insert into sessions values(?,?,?,?,?) on conflict(id) do update set cwd=excluded.cwd, branch=excluded.branch, ticket=excluded.ticket, seen_at=excluded.seen_at',
+    [session.id, session.cwd, session.branch ?? null, session.ticket ?? null, now],
+  )
+  return liveSessions(database, now)
+}
+
+export function liveSessions(database: Database, now = nowInSeconds()): SessionRow[] {
+  database.run('delete from sessions where seen_at < ?', [now - SESSION_GONE_SECONDS])
+  return database.query<SessionRow, []>('select id, cwd, branch, ticket, seen_at as seenAt from sessions order by seen_at desc').all()
+}
+
+export type JiraShare = { source?: JsonValue; site?: string; items: Record<string, JsonValue> }
+
+export function jiraPut(database: Database, share: { source?: JsonValue; site?: string; items?: JsonValue[] }, now = nowInSeconds()): null {
+  inTransaction(database, () => {
+    if (share.source !== undefined) database.run('insert into jira_source values(?,?) on conflict(name) do update set value=excluded.value', ['source', JSON.stringify(share.source)])
+    if (share.site !== undefined) database.run('insert into jira_source values(?,?) on conflict(name) do update set value=excluded.value', ['site', JSON.stringify(share.site)])
+    const put = database.prepare('insert into jira_items values(?,?,?) on conflict(key) do update set item=excluded.item, read_at=excluded.read_at')
+    for (const item of share.items ?? []) if (isObject(item) && isText(item.key)) put.run(item.key, JSON.stringify(item), now)
+  })
+  return null
+}
+
+export function jiraGet(database: Database): JiraShare {
+  const named = Object.fromEntries(database.query<{ name: string; value: string }, []>('select name, value from jira_source').all().map(row => [row.name, JSON.parse(row.value) as JsonValue]))
+  const items = Object.fromEntries(database.query<{ key: string; item: string }, []>('select key, item from jira_items').all().map(row => [row.key, JSON.parse(row.item) as JsonValue]))
+  return { ...(named.source !== undefined ? { source: named.source } : {}), ...(isText(named.site) ? { site: named.site } : {}), items }
 }
 
 export function eventsSeen(database: Database, ids: number[]): null {

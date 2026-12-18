@@ -811,12 +811,12 @@ type Row = { key: string; mtimeMs: number; registry: unknown; facts: Record<stri
 const row = (registry: unknown, facts: Record<string, unknown> = {}): Row => ({ key: 'PROJ-1', mtimeMs: 1, registry, facts, live: [], refreshAt: null })
 const withUrl = { ...REGISTRY, lanes: REGISTRY.lanes.map(lane => (lane.id === 'wt-1' ? { ...lane, prUrl: URL, repo: '/w/payments-api' } : lane)) }
 
-const store = (on: On, rows: Row[], options: { events?: unknown[]; held?: boolean; gh?: string } = {}) => {
+const store = (on: On, rows: Row[], options: { events?: unknown[]; gh?: string } = {}) => {
   const calls: [string, Record<string, unknown> | undefined][] = []
   let told = false
   on('mcp.call', (_, event) => {
     calls.push([event.tool, event.args])
-    const out = event.tool === 'run_stamps' ? rows.map(row => ({ key: row.key, mtimeMs: row.mtimeMs })) : event.tool === 'status' ? rows.find(row => row.key === (event.args as { key: string }).key) : event.tool === 'events' ? (told ? [] : (told = true, options.events ?? [])) : event.tool === 'lease' ? { held: options.held ?? true, owner: 'x', until: 0 } : null
+    const out = event.tool === 'run_stamps' ? rows.map(row => ({ key: row.key, mtimeMs: row.mtimeMs })) : event.tool === 'status' ? rows.find(row => row.key === (event.args as { key: string }).key) : event.tool === 'events_take' ? (told ? [] : (told = true, options.events ?? [])) : event.tool === 'jira_get' ? { items: {} } : event.tool === 'poll_now' ? { reads: 1 } : null
     return { value: { content: [{ type: 'text', text: JSON.stringify(out) }], isError: false } } as never
   })
   on('process.run', (_, event) => {
@@ -858,28 +858,22 @@ test('a deploy fact in the store draws under its merged PR', async ($, on) => {
   await mounted.unmount()
 })
 
-test('the poller reads each PR with gh and hands the answer to the store', async ($, on) => {
+test('a session never reads GitHub or TeamCity itself: it tells the shared forge server it is alive, and the server reads', async ($, on) => {
   watch(on)
   engineStart(on)
   const clock = mock.clock(on)
-  const gh = JSON.stringify({ closed: false, statusCheckRollup: [], latestReviews: [], reviewRequests: [], mergeCommit: null })
-  const calls = store(on, [row(withUrl)], { gh })
-  await $.session.start({ cwd: '/w', surface: 'desktop', isInteractive: true })
-  await clock.advance(15_000)
-  expect(factsPut(calls)).toContainEqual(expect.objectContaining({ pr_url: URL, adapter: 'github', ok: true }))
-})
-
-test('a session without the lease reads nothing', async ($, on) => {
-  watch(on)
-  engineStart(on)
-  const clock = mock.clock(on)
-  const calls = store(on, [row(withUrl)], { held: false, gh: '{}' })
+  on('session.id', () => ({ value: 'session-1' }))
+  on('session.cwd', () => ({ value: '/w' }))
+  const calls = store(on, [row(withUrl)], { gh: '{}' })
   await $.session.start({ cwd: '/w', surface: 'desktop', isInteractive: true })
   await clock.advance(30_000)
   expect(factsPut(calls)).toEqual([])
+  expect(calls.some(([tool]) => tool === 'lease')).toBe(false)
+  expect(calls).toContainEqual(['session_seen', expect.objectContaining({ id: 'session-1', cwd: '/w' })])
 })
 
-test('an event in the store is one OS notification, then marked seen', async ($, on) => {
+
+test('an event the shared server holds is one OS notification, taken so no other session tells it again', async ($, on) => {
   const notified: string[] = []
   watch(on)
   engineStart(on)
@@ -887,22 +881,19 @@ test('an event in the store is one OS notification, then marked seen', async ($,
   const clock = mock.clock(on)
   const calls = store(on, [row(withUrl)], { events: [{ id: 3, run: 'PROJ-1', kind: 'deploy', text: 'Remove the config is live in production.' }] })
   await $.session.start({ cwd: '/w', surface: 'desktop', isInteractive: true })
-  await clock.advance(15_000)
+  await clock.advance(30_000)
   expect(notified).toEqual(['Remove the config is live in production.'])
-  expect(calls).toContainEqual(['events_seen', { ids: [3] }])
+  expect(calls.filter(([tool]) => tool === 'events_take').length).toBeGreaterThan(1)
 })
 
-test('Refresh asks the store for every run and reads now', async ($, on) => {
+test('Refresh asks the shared server to read now, in any session', async ($, on) => {
   watch(on)
   engineStart(on)
-  const clock = mock.clock(on)
-  const calls = store(on, [row(withUrl)], { gh: JSON.stringify({ closed: false }) })
+  mock.clock(on)
+  const calls = store(on, [row(withUrl)])
   await $.session.start({ cwd: '/w', surface: 'desktop', isInteractive: true })
-  await clock.advance(15_000)
-  const before = factsPut(calls).length
   await $.command.run({ command: 'forge-pane' } as never)
-  expect(calls).toContainEqual(['refresh', { key: 'PROJ-1' }])
-  expect(factsPut(calls).length).toBeGreaterThan(before)
+  expect(calls.some(([tool]) => tool === 'poll_now')).toBe(true)
 })
 
 test('the pane goes on from the state files when the store is not running', async ($, on) => {

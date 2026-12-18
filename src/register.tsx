@@ -9,19 +9,16 @@ import {
 } from './state/registry'
 import { accepts, apply, clean, EMPTY, KINDS } from './state/report'
 import { complete } from './views/templates'
-import type { Host, Pipelines } from './adapters/adapter'
-import { github, TOOL_PATH } from './adapters/github/github'
+import { TOOL_PATH } from './adapters/github/github'
 import type { Signal } from './adapters/github/parse'
-import { createPoller } from './adapters/poller'
 import { callStore, storeOver } from './adapters/store'
-import { teamcity } from './adapters/teamcity/teamcity'
 import { parseResults, withReporters } from './adapters/tests/runner'
 import type { View } from './state/tree'
 import { byUser, confirm, mention, type Mentions, NO_MENTIONS, onBranch, promote, toOpen, unconfirmed, WEIGHT } from './state/mentions'
 import { childrenOf, fetchItems, fetchPullRequests, jiraSourceOf, NO_TRACKING, siteOf, type Tracking, workItemsOf } from './adapters/tracking'
 import { trackedRoots } from './views/pane'
 import { type Found, githubValues, type States } from './state/vendor-states'
-import { loadStates, noteUnmapped, readerOf, writeStates } from './state/states-file'
+import { readerOf, writeStates } from './state/states-file'
 import { FIELDS, forgeReportSchema } from './forge-report-schema'
 
 const FORGE_COMMAND = /^\s*\/forge(:forge)?(\s|$)/u
@@ -59,7 +56,6 @@ const inLane = (registries: Registries) =>
 
 let stopWatch: (() => void) | undefined
 let refreshNow: (() => Promise<void>) | undefined
-const LEASE_OWNER = `${Date.now()}-${Math.random().toString(36).slice(2)}`
 
 const isReport = (value: unknown): value is ForgeReport => {
   const report = value as Partial<ForgeReport> | null
@@ -95,6 +91,7 @@ const track = async ($: EngineInterface) => {
   const linkedKeys = [...new Set([...keys, ...keys.flatMap(key => childrenOf(items, key).map(child => child.key))])]
   const pullRequests = await fetchPullRequests(argv => $.process.run(argv, { env: { PATH: TOOL_PATH } }), linkedKeys, reader)
   await update($, tracking, current => ({ ...current, items: { ...current.items, ...items }, pullRequests, readAt: Date.now() }))
+  await storeOf($).jiraPut({ source: before.source, ...(before.site ? { site: before.site } : {}), items: found }).catch(() => undefined)
   await saveStates($)
   $.ui.invalidate('ui.render')
 }
@@ -158,32 +155,27 @@ const watch = async ($: EngineInterface) => {
         $.ui.invalidate('ui.render')
       })().catch(() => undefined)
     })
-    const host: Host = {
-      run: (argv, options) => $.process.run(argv, options),
-      fetch: (url, init) => $.http.fetch(url, init),
-      token: async server => (server === 'teamcity.tooling.aws.cool.blue'
-        ? await $.env.get('TEAMCITY_TOKEN_WORKLOADS').catch(() => undefined)
-        : server === 'teamcity.coolblue.eu' ? await $.env.get('TEAMCITY_TOKEN_LEGACY').catch(() => undefined) : undefined) ?? undefined,
-    }
-    const pipelines = async (): Promise<Pipelines> => {
-      const home = await $.env.get('HOME').catch(() => undefined)
-      try { return JSON.parse(await $.fs.read(`${home}/.forge/config/pipelines.json`)) } catch { return {} }
-    }
-    const poller = createPoller({
-      store, adapters: [github, teamcity], host, pipelines, states: () => loadStates($), unmapped: noteUnmapped, owner: LEASE_OWNER,
-      now: () => Date.now(),
-      notify: (text, key) => { void $.ui.notify(text, { title: `Forge · ${key}` }).catch(() => undefined) },
-    })
     refreshNow = async () => {
-      await poller.refresh()
+      await store.pollNow()
       await keep(await load(await read($, registries)))
       $.ui.invalidate('ui.render')
     }
+    const seen = async () => {
+      const current = await read($, registries)
+      const { ticket } = await read($, lens)
+      await store.sessionSeen({ id: await $.session.id(), cwd: await $.session.cwd(), ...(current.branch ? { branch: current.branch } : {}), ...(ticket ? { ticket } : {}) })
+    }
     const ask = async () => {
-      const { reads } = await poller.cycle()
-      await saveStates($).catch(() => undefined)
-      if (reads > 0) {
-        await keep(await load(await read($, registries)))
+      await seen().catch(() => undefined)
+      for (const storeEvent of await store.eventsTake().catch(() => [])) {
+        await $.ui.notify(storeEvent.text, { title: `Forge · ${storeEvent.run}` }).catch(() => undefined)
+      }
+      const shared = await store.jiraGet().catch(() => undefined)
+      if (shared && Object.keys(shared.items).length) {
+        await update($, tracking, known => ({
+          ...known, ...(!known.source && shared.source ? { source: shared.source } : {}), ...(!known.site && shared.site ? { site: shared.site } : {}),
+          items: { ...known.items, ...shared.items },
+        }))
         $.ui.invalidate('ui.render')
       }
     }
@@ -288,6 +280,7 @@ export const register: Register = on => {
       ...current, ...(source && !current.source ? { source } : {}), ...(site && !current.site ? { site } : {}),
       items: { ...current.items, ...Object.fromEntries(found.map(item => [item.key, item])) },
     })).catch(() => undefined)
+    if (found.length || source || site) await storeOf($).jiraPut({ ...(source ? { source } : {}), ...(site ? { site } : {}), items: found }).catch(() => undefined)
     await saveStates($).catch(() => undefined)
     await noticed($, before => mention(before, JSON.stringify(input), WEIGHT.tool)).catch(() => undefined)
     return result
