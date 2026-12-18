@@ -7,8 +7,8 @@ import { pane, PANE } from './views/pane'
 import {
   changed, current, discover, type Io, keysIn, laneAt, namedRun, NO_REGISTRIES, POLL_MS, scan, scanStore, signalsOf, transitions,
 } from './state/registry'
-import { accepts, apply, clean, EMPTY, KINDS, STATES } from './state/report'
-import { complete, TEMPLATES } from './views/templates'
+import { accepts, apply, clean, EMPTY, KINDS } from './state/report'
+import { complete } from './views/templates'
 import type { Host, Pipelines } from './adapters/adapter'
 import { github, TOOL_PATH } from './adapters/github/github'
 import type { Signal } from './adapters/github/parse'
@@ -20,7 +20,9 @@ import type { View } from './state/tree'
 import { byUser, confirm, mention, type Mentions, NO_MENTIONS, onBranch, promote, toOpen, unconfirmed, WEIGHT } from './state/mentions'
 import { childrenOf, fetchItems, fetchPullRequests, jiraSourceOf, NO_TRACKING, siteOf, type Tracking, workItemsOf } from './adapters/tracking'
 import { trackedRoots } from './views/pane'
-import { type Found, githubValues, type States, stateReader, type Unmapped, withUnmapped } from './state/vendor-states'
+import { type Found, githubValues, type States } from './state/vendor-states'
+import { loadStates, noteUnmapped, readerOf, writeStates } from './state/states-file'
+import { FIELDS, forgeReportSchema } from './forge-report-schema'
 
 const FORGE_COMMAND = /^\s*\/forge(:forge)?(\s|$)/u
 const JIRA_TOOL = /^mcp__.+__.*jira/iu
@@ -32,69 +34,6 @@ const trackNote = (keys: string[]) =>
   `forge saw ${keys.join(', ')} in this prompt. If this session works on any of them, call forge_track with those keys so forge-lens shows them. Leave out keys only named in passing or about another session's work.`
 export const COMMAND = 'forge-pane'
 
-const FIELDS = ['ticket', 'lane', 'kind', 'needsYou', 'ask', 'title', 'line', 'facts', 'sections',
-  'evidence', 'choices', 'state', 'pr', 'step', 'session', 'template', 'fill'] as const
-
-const labelled = (firstName: string, secondName: string) => ({
-  type: 'object',
-  properties: { [firstName]: { type: 'string' }, [secondName]: { type: 'string' } },
-  required: [firstName, secondName],
-})
-
-export const forgeReportSchema = {
-  type: 'object',
-  properties: {
-    ticket: { type: 'string', description: 'The parent ticket\'s key, the one /forge works on, e.g. "PROJ-123"; never a sub-task\'s key' },
-    lane: {
-      type: 'string',
-      description: 'Exactly "<lane id> · <PR>" from the lane registry, e.g. "wt-2 · S1·2"; absent for the conductor and for planning',
-    },
-    kind: { type: 'string', enum: KINDS },
-    needsYou: { type: 'boolean' },
-    ask: { type: 'string', description: 'When needsYou: the one line for the band and the Now box, e.g. "Merge PR #41"' },
-    title: { type: 'string', description: 'One line; on the conductor\'s `started` report, the parent ticket\'s summary' },
-    line: { type: 'string', description: 'One sentence' },
-    facts: {
-      type: 'array',
-      description: 'Pairs of label and value: branch, base, PR, why first',
-      items: { type: 'array', items: { type: 'string' }, minItems: 2, maxItems: 2 },
-    },
-    sections: {
-      type: 'array',
-      items: {
-        type: 'object',
-        properties: { label: { type: 'string' }, items: { type: 'array', items: { type: 'string' }, maxItems: 3 } },
-        required: ['label', 'items'],
-      },
-    },
-    evidence: { type: 'array', description: 'file:line, query and result, diff, log', items: labelled('label', 'text') },
-    choices: { type: 'array', description: 'What happens on each answer', items: labelled('label', 'then') },
-    state: { type: 'string', enum: STATES },
-    pr: {
-      type: 'object',
-      properties: {
-        number: { type: 'number' },
-        base: { type: 'string' },
-        checks: { type: 'array', description: '[passed, total]', items: { type: 'number' }, minItems: 2, maxItems: 2 },
-        approvals: { type: 'number' },
-        fixed: { type: 'number' },
-      },
-      required: ['number', 'base'],
-    },
-    step: {
-      type: 'string',
-      description: 'The current step, e.g. "criterion 2 of 3"; on a planning report, exactly "Problem", "Approach" or "Sub-tasks"',
-    },
-    session: { type: 'string', description: "the lane runner's session or agent id" },
-    template: {
-      type: 'string', enum: TEMPLATES,
-      description: 'The card template (skills/forge/templates.md). With it, send its blanks as `fill`, and leave out kind, needsYou, state, title and line: the card writes them.',
-    },
-    fill: { type: 'object', description: "The template's blanks, as templates.md lists them" },
-  },
-  required: ['ticket'],
-}
-
 export const lens = atom({ plugin: 'forge', key: 'lens' } as const, EMPTY)
 export const registries = atom({ plugin: 'forge', key: 'registries' } as const, NO_REGISTRIES)
 export const signals = atom({ plugin: 'forge', key: 'signals' } as const, {} as Record<string, Signal>)
@@ -103,26 +42,10 @@ export const mentions = atom({ plugin: 'forge', key: 'mentions' } as const, NO_M
 export const tracking = atom({ plugin: 'forge', key: 'tracking' } as const, NO_TRACKING)
 export const states = atom({ plugin: 'forge', key: 'states' } as const, {} as States)
 
-const STATES_FILE = '.forge/config/states.json'
-
-const statesPath = async ($: EngineInterface) => `${await $.env.get('HOME').catch(() => '')}/${STATES_FILE}`
-
-const loadStates = async ($: EngineInterface): Promise<States> => {
-  try { return JSON.parse(await $.fs.read(await statesPath($))) as States } catch { return {} }
-}
-
-const unseen: Found[] = []
-
-const noteUnmapped: Unmapped = (vendor, field, raw) => { unseen.push({ vendor, field, raw }) }
-
 const saveStates = async ($: EngineInterface, found: readonly Found[] = []) => {
-  const before = await loadStates($)
-  const after = withUnmapped(before, [...found, ...unseen.splice(0)])
-  if (after !== before) await $.fs.write(await statesPath($), `${JSON.stringify(after, null, 2)}\n`)
+  const after = await writeStates($, found)
   await update($, states, () => after)
 }
-
-const readerOf = async ($: EngineInterface) => stateReader(await loadStates($), noteUnmapped)
 
 const CYCLE_MS = 15_000
 

@@ -1,7 +1,8 @@
 import { expect, test } from 'claude-code/testing'
 
 import { card } from '../../src/views/card'
-import { checkFill, complete, drawn, TEMPLATES, type TemplateName } from '../../src/views/templates'
+import { complete, drawn } from '../../src/views/templates'
+import { checkFill, TEMPLATES, type TemplateName } from '../../src/views/template-fill'
 
 type Node = { type: string; props: Record<string, unknown>; children?: unknown }
 const make = (type: string) => (props: Record<string, unknown>) => ({ type, props }) as never

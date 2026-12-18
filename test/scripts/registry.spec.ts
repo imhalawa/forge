@@ -6,9 +6,9 @@ import { join } from 'node:path'
 
 import type { JsonObject } from '../../src/scripts/json'
 import {
-  fill, freeSlots, loadRegistry, merge, patch, patchRow, registryPath, restackOrder, saveRegistry, setPlan, upsert,
-  type Registry,
+  freeSlots, loadRegistry, merge, patch, registryPath, restackOrder, saveRegistry, upsert, type Registry,
 } from '../../src/scripts/registry'
+import { fill, patchRow, setPlan } from '../../src/scripts/registry-plan'
 
 const SCRIPT = join(import.meta.dir, '..', '..', 'src', 'scripts', 'registry.ts')
 

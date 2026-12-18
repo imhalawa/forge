@@ -6,8 +6,9 @@ import { join } from 'node:path'
 
 import type { JsonObject } from '../../src/scripts/json'
 import {
-  apply, connect, events, eventsSeen, fact, factsPut, importJson, lease, refresh, runStamps, runs, show, status, testsPut,
+  apply, connect, events, eventsSeen, fact, factsPut, lease, refresh, runStamps, runs, show, status, testsPut,
 } from '../../src/server/store'
+import { importJson } from '../../src/server/store-import'
 
 const PLAN = {
   parent: { key: 'PROJ-1', title: 'T' },
