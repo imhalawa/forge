@@ -14,7 +14,7 @@ export function Icon(k: Surface, p: IconProps) {
   if (!source) return <k.Text key={`icon:${p.id}`} color={k.tokens.color[role]}>{alt}</k.Text>
   const size = k.tokens.size.icon
   return (
-    <k.Box key={`icon:${p.id}`} flexShrink={0} minHeight={1} alignItems="center">
+    <k.Box key={`icon:${p.id}`} flexShrink={0} minHeight={1} alignItems="center" justifyContent="center">
       <k.Svg source={icon(source, k.tokens.ink[role])} alt={alt} width={size} height={size} />
     </k.Box>
   )

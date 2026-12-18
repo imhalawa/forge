@@ -20,7 +20,9 @@ import { Gauge } from './components/gauge'
 import { StatusTimeline } from './components/status-timeline'
 import { TopList } from './components/top-list'
 import { Histogram } from './components/histogram'
+import { Percentiles } from './components/percentiles'
 import { Level } from './components/level'
+import { Waterfall } from './components/waterfall'
 import { Connector } from './components/connector'
 import { Mark } from './components/mark'
 import { Sparkline } from './components/sparkline'
@@ -63,7 +65,9 @@ export type { TopListItem, TopListProps } from './components/top-list'
 export type { FlowProps, FlowStep } from './components/flow'
 export type { GaugeProps } from './components/gauge'
 export type { HistogramProps } from './components/histogram'
+export type { PercentileSeries, PercentilesProps } from './components/percentiles'
 export type { LevelProps } from './components/level'
+export type { WaterfallProps, WaterfallSpan } from './components/waterfall'
 export type { ConnectorBranch, ConnectorKind, ConnectorProps } from './components/connector'
 export type { MarkProps, MarkState } from './components/mark'
 export type { ShapeName } from './marks/shapes'
@@ -91,7 +95,7 @@ const PARTS = {
   Icon, Shape, Pressable, Hoverable, Cell,
   Tag, Notice, Divider, Card, Meter, StatusBar, ScrollArea,
   Action, Avatar, IconButton, Chips, Switcher, Dropdown, SearchField, TreeRow, Vendor,
-  Section, Field, TextField, Sparkline, Level, Mark, Connector, Flow, Chart, Histogram, Gauge, StatusTimeline, Budget, TopList, Bars, Trace, Lanes,
+  Section, Field, TextField, Sparkline, Level, Mark, Connector, Flow, Chart, Histogram, Gauge, StatusTimeline, Budget, TopList, Percentiles, Waterfall, Bars, Trace, Lanes,
 }
 
 type Bound = { [N in keyof typeof PARTS]: (p: Styled<Parameters<(typeof PARTS)[N]>[1]>) => ReturnType<(typeof PARTS)[N]> }
