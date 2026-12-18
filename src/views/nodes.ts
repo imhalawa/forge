@@ -39,7 +39,7 @@ export type Node = {
   signal?: Signal
   deploy?: Deploy
   review?: { label: string; target: string[] }
-  avatar?: { login: string; review: string }
+  avatar?: { login: string; review?: string; picture?: string }
   children: Node[]
 }
 
@@ -111,7 +111,7 @@ const signalRows = (key: string, signal: Signal | undefined): Node[] => {
     tone: signal.ci === 'passed' ? undefined : signal.ci === 'failed' ? undefined : 'dim', children: [],
   }] : []
   const reviewers: Node[] = signal.reviewers.map(reviewer => ({
-    key: `${key}:reviewer:${reviewer.login}`, icon: REVIEW_ICON[reviewer.review] ?? 'pending', title: reviewer.login, avatar: reviewer,
+    key: `${key}:reviewer:${reviewer.login}`, icon: REVIEW_ICON[reviewer.review] ?? 'pending', title: reviewer.login, avatar: { ...reviewer, picture: signal.pictures?.[reviewer.login] },
     tone: REVIEW_ICON[reviewer.review] ? undefined : 'dim', children: [],
   }))
   const approved = signal.reviewers.filter(reviewer => reviewer.review === 'approved').length
@@ -121,12 +121,23 @@ const signalRows = (key: string, signal: Signal | undefined): Node[] => {
     fold: reviewers.length ? { open: signal.review === 'changes' } : undefined, children: reviewers,
   }] : []
   const open = signal.openThreads
+  const threads = [...(signal.threads ?? [])].sort((first, second) => THREAD_ORDER.indexOf(first.status) - THREAD_ORDER.indexOf(second.status))
+  const threadRows: Node[] = threads.map((thread, index) => ({
+    key: `${key}:comment:${index}`, icon: thread.status === 'open' ? 'you' : 'done', title: thread.text || 'No text',
+    avatar: { login: thread.author, picture: signal.pictures?.[thread.author] },
+    count: thread.status,
+    ...(thread.url ? { ref: { text: thread.path ? `${thread.path.split('/').at(-1)}${thread.line ? `:${thread.line}` : ''}` : 'comment', href: thread.url } } : {}),
+    tone: thread.status === 'open' ? undefined : 'dim', children: [],
+  }))
   const comments: Node[] = open === undefined ? [] : [{
     key: `${key}:comments`, icon: open > 0 ? 'you' : 'done', title: open > 0 ? plural(open, 'open comment') : 'No open comments',
-    tone: open > 0 ? 'you' : undefined, children: [],
+    count: threads.length > open ? `${threads.length - open} resolved or outdated` : undefined,
+    tone: open > 0 ? 'you' : undefined, fold: threadRows.length ? { open: open > 0 } : undefined, children: threadRows,
   }]
   return [...checks, ...approvals, ...comments]
 }
+
+const THREAD_ORDER = ['open', 'resolved', 'outdated']
 
 const stageRows = (pullRequest: PullRequest, view: View): Node[] => {
   const deploy = pullRequest.state === 'merged' && pullRequest.url ? deployOf(view.facts?.[pullRequest.url]?.teamcity) : undefined
@@ -319,7 +330,7 @@ export const ticketTree = (state: LensState, view: View, editor = 'vscode', sign
   const ticketIsItsOwnWorkItem = items.length === 1 && items[0]!.key === view.key
   const itemsDone = itemRows.filter(row => row.icon === 'done').length
   const close = closeRows(view, criteria, items.length > 0 && itemsDone === itemRows.length)
-  const heading = splitPrefix(state.title ?? registry.plan?.parent?.title ?? '')
+  const heading = splitPrefix((state.ticket === view.key ? state.title : undefined) ?? registry.plan?.parent?.title ?? '')
   return {
     key: view.key, icon: headerIcon(view, items.length > 0 && itemsDone === itemRows.length && close.every(row => row.icon === 'done')), type: registry.plan?.parent?.type ?? 'story', ref: { text: view.key, href: ticketUrl(registry.plan?.trackerUrl, view.key) },
     title: heading.rest, strong: true,

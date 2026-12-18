@@ -1,9 +1,9 @@
-import type { Reviewer, Signal } from '../../../types'
+import type { Reviewer, ReviewThread, Signal } from '../../../types'
 import { type StateReader, UNMAPPED } from '../../state/vendor-states'
 import type { Role } from '../../views/roles'
 import { isObject } from '../../state/guards'
 
-export type { Reviewer, Signal }
+export type { Reviewer, ReviewThread, Signal }
 
 export const FIELDS = 'reviewDecision,latestReviews,reviewRequests,statusCheckRollup,mergeable,isDraft,closed,additions,deletions,changedFiles,mergeCommit,mergedAt'
 
@@ -23,14 +23,32 @@ export const checksOf = (rollup: Check[] | null | undefined, meaning: (raw: unkn
     ? { passed: rollup.filter(check => meaning(check.conclusion || check.state || check.status) === 'passed').length, total: rollup.length }
     : undefined
 
-export const THREADS_QUERY = 'query($owner:String!,$name:String!,$number:Int!){repository(owner:$owner,name:$name){pullRequest(number:$number){reviewThreads(first:100){nodes{isResolved isOutdated}}}}}'
+export const THREADS_QUERY = 'query($owner:String!,$name:String!,$number:Int!){repository(owner:$owner,name:$name){pullRequest(number:$number){reviewThreads(first:100){nodes{isResolved isOutdated path line comments(first:1){nodes{author{login} body url}}}}}}}'
 
-export const openThreadsOf = (text: string): number | undefined => {
+type ThreadNode = { isResolved?: boolean; isOutdated?: boolean; path?: string; line?: number | null; comments?: { nodes?: { author?: { login?: string } | null; body?: string; url?: string }[] } }
+
+const firstLine = (body: string): string => body.split('\n').map(line => line.trim()).find(Boolean) ?? ''
+
+export const threadsOf = (text: string): ReviewThread[] | undefined => {
   try {
-    const nodes = JSON.parse(text)?.data?.repository?.pullRequest?.reviewThreads?.nodes
-    return Array.isArray(nodes) ? nodes.filter(node => node && !node.isResolved && !node.isOutdated).length : undefined
+    const nodes: unknown = JSON.parse(text)?.data?.repository?.pullRequest?.reviewThreads?.nodes
+    if (!Array.isArray(nodes)) return undefined
+    return nodes.filter(isObject).map(node => {
+      const thread = node as ThreadNode
+      const comment = thread.comments?.nodes?.[0]
+      return {
+        status: thread.isResolved ? 'resolved' : thread.isOutdated ? 'outdated' : 'open',
+        author: comment?.author?.login ?? '',
+        text: firstLine(comment?.body ?? ''),
+        ...(comment?.url ? { url: comment.url } : {}),
+        ...(thread.path ? { path: thread.path } : {}),
+        ...(typeof thread.line === 'number' ? { line: thread.line } : {}),
+      }
+    })
   } catch { return undefined }
 }
+
+export const openThreadsOf = (text: string): number | undefined => threadsOf(text)?.filter(thread => thread.status === 'open').length
 
 
 export const parseSignal = (text: string, read: StateReader): Signal | null => {

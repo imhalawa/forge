@@ -108,6 +108,7 @@ export type Registries = {
 export type States = Record<string, Record<string, Record<string, string>>>
 
 export type Reviewer = { login: string; review: string }
+export type ReviewThread = { status: 'open' | 'resolved' | 'outdated'; author: string; text: string; url?: string; path?: string; line?: number }
 export type Signal = {
   ci: string | null
   review: string | null
@@ -123,6 +124,8 @@ export type Signal = {
   mergedAt?: string | null
   checks?: { passed: number; total: number }
   openThreads?: number
+  threads?: ReviewThread[]
+  pictures?: Record<string, string>
 }
 
 export type Mentions = { scores: Record<string, number>; main?: string; opened: string[]; branch?: string; confirmed?: string[] }
