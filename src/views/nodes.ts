@@ -4,6 +4,7 @@ import { humanize } from '../state/registry'
 import { finishedWithoutPr, type PullRequest, type View, type WorkItem, workItems } from '../state/tree'
 import { type Chip, type Deploy, deployOf } from './deploy'
 import type { IconName, Role } from './roles'
+import { RUN_STATES } from '../kit'
 import { outcomeOf } from '../adapters/tests/runner'
 import { stateReader } from '../state/vendor-states'
 import { childrenOf, type LinkedPullRequest, type Tracking } from '../adapters/tracking'
@@ -12,11 +13,9 @@ import { editorCommand, gherkin, type GherkinStep, plural, splitPrefix } from '.
 
 type PullRequestState = NonNullable<ForgeReport['state']>
 
-export const STATE_ICON: Record<PullRequestState, IconName> = {
-  pending: 'pending', building: 'progress', queue: 'waiting', waits: 'waiting', stopped: 'you', review: 'review',
-  call: 'you', open: 'progress', ci: 'progress', passed: 'done', failed: 'fail', changes: 'progress', fixed: 'progress',
-  approved: 'done', merged: 'merged', rebased: 'progress', done: 'done', confirmed: 'done',
-}
+export const STATE_ICON = Object.fromEntries(
+  Object.entries(RUN_STATES).map(([state, run]) => [state, run.icon]),
+) as Record<PullRequestState, IconName>
 
 export type Count = { icon: IconName; text: string; role?: Role; label: string }
 
@@ -188,7 +187,7 @@ const pullRequestHead = (pullRequest: PullRequest, view: View, only: boolean, ed
   const rules = lane?.state === 'building' || allRules.some(rule => rule.icon === 'fail') ? allRules : []
   const rulesDone = rules.filter(rule => rule.icon === 'done').length
   return {
-    key: pullRequest.pr, icon: closed ? 'closed' : STATE_ICON[pullRequest.state], ref, title: name,
+    key: pullRequest.pr, icon: signal?.state === 'merged' ? 'merged' : closed ? 'closed' : STATE_ICON[pullRequest.state], ref, title: name,
     tone: pullRequest.needsYou ? 'you' : WAITING_STATES.has(pullRequest.state) ? 'dim' : undefined,
     count: rules.length > 0 ? `${rulesDone} of ${rules.length} rules` : undefined,
     fold: rules.length > 0 ? { open: true } : undefined,
@@ -274,10 +273,15 @@ const workItemRow = (item: WorkItem, view: View, criteria: DoneCriterion[], last
   const rows = pullRequests.map((pullRequest, index) =>
     pullRequestRow(pullRequest, view, pullRequests.length === 1, editor, signals, index === pullRequests.length - 1 ? tail : []))
   const active = anyInProgress(rows) || pullRequests.some(pullRequest => pullRequest.needsYou || pullRequest.lane)
-  return stageRow(item.key, heading.title, merged && shipped && everyDone(verify), active, {
+  const row = stageRow(item.key, heading.title, merged && shipped && everyDone(verify), active, {
     ref: heading.ref, type: heading.type, note: heading.note, children: rows.length ? rows : tail,
     count: pullRequests.length > 1 ? `${pullRequests.filter(pullRequest => pullRequest.state === 'merged').length} of ${pullRequests.length} merged` : undefined,
   })
+  const prIcons = rows.map(pullRequestRow => pullRequestRow.icon)
+  const settled = row.icon === 'progress' || row.icon === 'pending'
+  return settled && prIcons.length > 0 && prIcons.every(icon => icon === 'merged') ? { ...row, icon: 'merged' }
+    : settled && prIcons.length > 0 && prIcons.every(icon => icon === 'closed') ? { ...row, icon: 'closed', tone: 'dim' }
+    : row
 }
 
 const gapRows = (registry: Registry): Node[] => {
@@ -312,7 +316,7 @@ export const ticketTree = (state: LensState, view: View, editor = 'vscode', sign
   const close = closeRows(view, criteria, items.length > 0 && itemsDone === itemRows.length)
   const heading = splitPrefix(state.title ?? registry.plan?.parent?.title ?? '')
   return {
-    key: view.key, icon: registry.plan?.parent?.type ?? 'story', type: registry.plan?.parent?.type ?? 'story', ref: { text: view.key, href: ticketUrl(registry.plan?.trackerUrl, view.key) },
+    key: view.key, icon: items.length > 0 && itemsDone === itemRows.length && close.every(row => row.icon === 'done') ? 'done' : registry.plan?.parent?.type ?? 'story', type: registry.plan?.parent?.type ?? 'story', ref: { text: view.key, href: ticketUrl(registry.plan?.trackerUrl, view.key) },
     title: heading.rest, strong: true,
     count: itemRows.length > 1 ? `${itemsDone} of ${itemRows.length} work items done` : undefined,
     action: refresh ? { label: 'Refresh', press: refresh, icon: 'refresh', always: true } : undefined,
@@ -322,6 +326,10 @@ export const ticketTree = (state: LensState, view: View, editor = 'vscode', sign
 
 const TYPE_ICON: Record<string, IconName> = { Story: 'story', Bug: 'bug', Task: 'task', 'Sub-task': 'task', Subtask: 'task', Epic: 'ticket' }
 const CATEGORY_ICON: Record<string, IconName> = { done: 'done', progress: 'progress', todo: 'pending' }
+const CANCELLED_STATUS = /won'?t|cancel|reject|duplicate|obsolete/i
+
+const statusIcon = (item: { status: string; category: string } | undefined): IconName =>
+  item?.category === 'done' && CANCELLED_STATUS.test(item.status) ? 'cancelled' : CATEGORY_ICON[item?.category ?? ''] ?? 'pending'
 const PULL_REQUEST_ICON: Record<string, IconName> = { merged: 'merged', closed: 'closed', open: 'pr' }
 
 const pullRequestNode = (pullRequest: LinkedPullRequest): Node => ({
@@ -337,7 +345,7 @@ const trackedNode = (key: string, tracking: Tracking, depth: number): Node => {
   const done = children.filter(child => child.icon === 'done').length
   return {
     key: `tracked:${key}`, type: TYPE_ICON[item?.type ?? ''],
-    icon: depth === 0 ? TYPE_ICON[item?.type ?? ''] ?? 'ticket' : CATEGORY_ICON[item?.category ?? ''] ?? 'pending',
+    icon: depth === 0 && item?.category !== 'done' ? TYPE_ICON[item?.type ?? ''] ?? 'ticket' : statusIcon(item),
     ref: { text: key, href: ticketUrl(tracking.site, key) },
     title: item ? `${item.summary}` : 'Not read from Jira yet',
     tone: item ? undefined : 'dim',
