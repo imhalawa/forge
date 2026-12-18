@@ -61,7 +61,7 @@ export const storeOver = (call: Call) => ({
       : { pr_url: url, adapter, facet, ok: true }),
   events: () => call('events') as Promise<StoreEvent[]>,
   eventsSeen: (ids: number[]) => call('events_seen', { ids }),
-  lease: (name: string, owner: string, ttl: number) => call('lease', { name, owner, ttl }) as Promise<Lease>,
+  lease: (name: string, owner: string, ttl: number, take = false) => call('lease', { name, owner, ttl, ...(take ? { take } : {}) }) as Promise<Lease>,
   refresh: (key: string) => call('refresh', { key }),
   testsPut: (key: string, pullRequest: string, results: TestResult[], agent?: string) =>
     call('tests_put', { key, pr: pullRequest, results, ...(agent ? { agent } : {}) }),

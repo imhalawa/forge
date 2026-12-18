@@ -17,7 +17,7 @@ const fake = (rows: RunRow[], options: { held?: boolean; events?: StoreEvent[] }
     factsPut: async (url, adapter, facet, why, link) => { log.push(['put', url, adapter, facet, why]); if (link) log.push(['link', url, adapter, link]) },
     events: async () => options.events ?? [],
     eventsSeen: async ids => { log.push(['seen', ids]) },
-    lease: async () => ({ held: options.held ?? true, owner: 'x', until: 0 }),
+    lease: async (_name, _owner, _ttl, take) => { if (take) log.push(['take']); return { held: take || (options.held ?? true), owner: 'x', until: 0 } },
     refresh: async key => { log.push(['refresh', key]) },
     testsPut: async () => null,
   }
@@ -50,6 +50,14 @@ test('only the session that holds the lease reads', async () => {
   expect(await poller.cycle()).toEqual({ held: false, reads: 0 })
   expect(seen).toEqual([])
   expect(log).toEqual([])
+})
+
+test('a Refresh press takes the lease and reads, even in a session that did not hold it', async () => {
+  const { a, seen } = adapter('github', { ok: true, facet: { x: 1 } }, () => Infinity)
+  const { poller, log } = make([run()], [a], { held: false })
+  expect(await poller.refresh()).toEqual({ held: true, reads: 1 })
+  expect(seen).toHaveLength(1)
+  expect(log).toContainEqual(['take'])
 })
 
 test('a store that is down is a cycle with nothing read, not a crash', async () => {

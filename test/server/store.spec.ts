@@ -241,6 +241,24 @@ describe('lease, refresh and runs', () => {
     expect(lease(database, 'poll', 'b', 60, 101).held).toBe(true)
   })
 
+  test('a forge loaded later takes the lease from one loaded earlier, never the other way', () => {
+    expect(lease(database, 'poll', '1000-old', 60, 0).held).toBe(true)
+    expect(lease(database, 'poll', '2000-new', 60, 10).held).toBe(true)
+    expect(lease(database, 'poll', '1000-old', 60, 20).held).toBe(false)
+    expect(lease(database, 'poll', 'unstamped', 60, 30).held).toBe(false)
+  })
+
+  test('a forge loaded before owners were stamped gives the lease up to a stamped one', () => {
+    expect(lease(database, 'poll', 'unstamped', 60, 0).held).toBe(true)
+    expect(lease(database, 'poll', '1000-new', 60, 10).held).toBe(true)
+  })
+
+  test('take hands the lease to the asker at once, as a Refresh press does', () => {
+    expect(lease(database, 'poll', '2000-new', 60, 0).held).toBe(true)
+    expect(lease(database, 'poll', '1000-old', 60, 10, true).held).toBe(true)
+    expect(lease(database, 'poll', '2000-new', 60, 20).held).toBe(true)
+  })
+
   test('a refresh is visible in status', () => {
     seed()
     refresh(database, 'PROJ-1', 500)

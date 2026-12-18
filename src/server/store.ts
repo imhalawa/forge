@@ -302,10 +302,14 @@ export function eventsSeen(database: Database, ids: number[]): null {
   return null
 }
 
-export function lease(database: Database, name: string, owner: string, ttl: number, now = nowInSeconds()): LeaseState {
+const LOADED_AT = /^(\d+)-/
+
+const loadedAt = (owner: string): number => Number(LOADED_AT.exec(owner)?.[1] ?? 0)
+
+export function lease(database: Database, name: string, owner: string, ttl: number, now = nowInSeconds(), take = false): LeaseState {
   return inTransaction(database, () => {
     const current = database.query<{ owner: string; until: number }, [string]>('select owner, until from leases where name=?').get(name)
-    if (current === null || current.owner === owner || current.until <= now) {
+    if (current === null || current.owner === owner || current.until <= now || take || loadedAt(owner) > loadedAt(current.owner)) {
       database.run(
         'insert into leases values(?,?,?) on conflict(name) do update set owner=excluded.owner, until=excluded.until',
         [name, owner, now + ttl],

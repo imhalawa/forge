@@ -27,7 +27,7 @@ const refsOf = (row: RunRow): PrRef[] =>
 export const createPoller = (pollerParts: PollerParts) => {
   const lasting = new Map<string, { at: number; value: Promise<unknown> }>()
   const cycle = async (force = false): Promise<{ held: boolean; reads: number }> => {
-    const lease = await pollerParts.store.lease(LEASE, pollerParts.owner, LEASE_SECONDS).catch(() => null)
+    const lease = await pollerParts.store.lease(LEASE, pollerParts.owner, LEASE_SECONDS, force).catch(() => null)
     if (!lease?.held) return { held: false, reads: 0 }
     const rows = (await pollerParts.store.runs().catch(() => [] as RunRow[])).filter(pollable)
     const context: Ctx = { host: pollerParts.host, now: pollerParts.now(), pipelines: await pollerParts.pipelines().catch(() => ({})), read: stateReader(await pollerParts.states().catch(() => ({})), pollerParts.unmapped), fetched: new Set(), cache: new Map(), lasting }

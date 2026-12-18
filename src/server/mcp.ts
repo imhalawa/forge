@@ -110,9 +110,9 @@ export const TOOLS: Readonly<Record<string, Tool>> = {
     },
   },
   lease: {
-    description: 'Take or renew a named lease for `ttl` seconds; only one owner holds it at a time. Used so one session polls.',
-    inputSchema: schema({ name: 'string', owner: 'string', ttl: 'number' }),
-    run: (database, argumentList) => store.lease(database, requiredText(argumentList, 'name'), requiredText(argumentList, 'owner'), requiredNumber(argumentList, 'ttl')),
+    description: 'Take or renew a named lease for `ttl` seconds; only one owner holds it at a time. Used so one session polls. An owner named `<load time in ms>-<id>` takes it from an owner loaded earlier, and `take` takes it at once.',
+    inputSchema: schema({ name: 'string', owner: 'string', ttl: 'number', take: 'boolean' }),
+    run: (database, argumentList) => store.lease(database, requiredText(argumentList, 'name'), requiredText(argumentList, 'owner'), requiredNumber(argumentList, 'ttl'), undefined, isTruthy(argumentList.take)),
   },
   refresh: {
     description: "Ask the poller to read this run's PRs now.",
