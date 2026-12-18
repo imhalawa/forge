@@ -1097,7 +1097,7 @@ test('in the engine\'s own desktop drawing, the refresh icon is centred both way
   await p.unmount()
 })
 
-test('in the engine\'s own desktop drawing, every chevron press target is 24px wide and tall, with the type icon outside it', async ($, on) => {
+test('in the engine\'s own desktop drawing, every chevron press target is its 8px glyph plus 4px on every side, 16px square, with the type icon outside it', async ($, on) => {
   watch(on)
   engineStart(on)
   mock.clock(on)
@@ -1107,7 +1107,10 @@ test('in the engine\'s own desktop drawing, every chevron press target is 24px w
   const drawn = await p.drawn()
   const targets = find(drawn, node => node.type === 'Box' && String(node.props?.key ?? '').startsWith('chevron-target:'))
   expect(targets.length).toBeGreaterThan(0)
-  for (const target of targets) expect([target.props.width, target.props.height]).toEqual([3, 24 / 18])
+  for (const target of targets) {
+    expect([target.props.width, target.props.height]).toEqual([2, 16 / 18])
+    expect(find(target, node => node.type === 'Svg').map(svg => [svg.props.width, svg.props.height])).toEqual([[8, 8]])
+  }
   for (const column of find(drawn, node => String(node.props?.key ?? '').startsWith('chevron-col:'))) {
     expect(find(column, node => String(node.props?.key ?? '').startsWith('leading:'))).toEqual([])
   }
