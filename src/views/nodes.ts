@@ -320,6 +320,8 @@ const closeRows = (view: View, criteria: DoneCriterion[], everyItemDone: boolean
   return rows
 }
 
+const NOT_READ = 'Not read from Jira yet'
+
 const headerIcon = (view: View, finished: boolean): IconName => {
   const parent = view.jira?.[view.key]
   if (parent?.category === 'done') return statusIcon(parent)
@@ -343,7 +345,7 @@ export const ticketTree = (state: LensState, view: View, editor = 'vscode', sign
   const heading = splitPrefix(view.jira?.[view.key]?.summary ?? (state.ticket === view.key ? state.title : undefined) ?? registry.plan?.parent?.title ?? '')
   return {
     key: view.key, icon: headerIcon(view, items.length > 0 && itemsDone === itemRows.length && close.every(row => row.icon === 'done')), type: parentType(view), ref: { text: view.key, href: ticketUrl(registry.plan?.trackerUrl, view.key) },
-    title: heading.rest, strong: true,
+    title: heading.rest || NOT_READ, strong: true,
     count: itemRows.length > 1 ? `${itemsDone} of ${itemRows.length} work items done` : undefined,
     action: refresh ? { label: 'Refresh', press: refresh, icon: 'refresh', always: true } : undefined,
     children: [...gapRows(registry), ...(ticketIsItsOwnWorkItem ? itemRows[0]!.children : itemRows), ...close],
@@ -371,7 +373,7 @@ const trackedNode = (key: string, tracking: Tracking, depth: number): Node => {
     key: `tracked:${key}`, type: TYPE_ICON[item?.type ?? ''],
     icon: depth === 0 && item?.category !== 'done' ? TYPE_ICON[item?.type ?? ''] ?? 'ticket' : statusIcon(item),
     ref: { text: key, href: ticketUrl(tracking.site, key) },
-    title: item ? `${item.summary}` : 'Not read from Jira yet',
+    title: item ? item.summary : NOT_READ,
     tone: item ? undefined : 'dim',
     strong: depth === 0,
     count: depth === 0 && children.length > 0 ? `${done} of ${children.length} done` : item ? item.status : undefined,

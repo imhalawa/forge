@@ -1,0 +1,999 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/imhalawa/forge/schemas/tree.schema.json",
+  "title": "Forge pane tree",
+  "description": "One shape per node kind: what it accepts, how it looks, what is fixed, what an agent writes and what redraws it.",
+  "anyOf": [
+    {
+      "$ref": "#/$defs/story"
+    },
+    {
+      "$ref": "#/$defs/trackedItem"
+    }
+  ],
+  "$defs": {
+    "story": {
+      "type": "object",
+      "required": [
+        "key",
+        "icon",
+        "title",
+        "children"
+      ],
+      "x-title-from": "Jira summary of the ticket, its [Component] prefix dropped; the plan parent title until Jira is read",
+      "x-agent-writes": [],
+      "x-fixed": [
+        "Refresh action"
+      ],
+      "x-updates": [
+        "Jira read",
+        "store write"
+      ],
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9]*-[0-9]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "icon": {
+          "enum": [
+            "story",
+            "bug",
+            "task",
+            "done",
+            "cancelled"
+          ]
+        },
+        "count": {
+          "type": "string",
+          "pattern": "^[0-9]+ of [0-9]+ work items done$"
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/gap"
+              },
+              {
+                "$ref": "#/$defs/subTask"
+              },
+              {
+                "$ref": "#/$defs/pullRequest"
+              },
+              {
+                "$ref": "#/$defs/review"
+              },
+              {
+                "$ref": "#/$defs/cleanup"
+              },
+              {
+                "$ref": "#/$defs/acceptanceCriteria"
+              },
+              {
+                "$ref": "#/$defs/noCriteria"
+              },
+              {
+                "$ref": "#/$defs/pruned"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "subTask": {
+      "type": "object",
+      "required": [
+        "key",
+        "icon",
+        "title",
+        "children"
+      ],
+      "x-title-from": "Jira summary of the sub-task; the plan row title until Jira is read",
+      "x-agent-writes": [],
+      "x-fixed": [],
+      "x-updates": [
+        "Jira read",
+        "store write",
+        "forge_report"
+      ],
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9]*-[0-9]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "icon": {
+          "enum": [
+            "pending",
+            "progress",
+            "done",
+            "fail",
+            "you",
+            "cancelled"
+          ]
+        },
+        "count": {
+          "type": "string",
+          "pattern": "^([0-9]+ of [0-9]+ merged|no pull request)$"
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/pullRequest"
+              },
+              {
+                "$ref": "#/$defs/review"
+              },
+              {
+                "$ref": "#/$defs/acceptanceCriteria"
+              },
+              {
+                "$ref": "#/$defs/cleanup"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "pullRequest": {
+      "type": "object",
+      "required": [
+        "key",
+        "icon",
+        "title",
+        "children"
+      ],
+      "x-title-from": "the plan row name, at most 5 words",
+      "x-agent-writes": [
+        "name",
+        "hold",
+        "mergeAfter"
+      ],
+      "x-fixed": [
+        "Held: <hold>",
+        "Merges after <name> is in <environment>",
+        "status line: Ready to merge, Waiting on <who>, Waiting on review",
+        "size: <files> files +<added> -<removed>"
+      ],
+      "x-updates": [
+        "forge_report",
+        "store write",
+        "GitHub poll"
+      ],
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": "^S[0-9]+·[0-9]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "icon": {
+          "enum": [
+            "pending",
+            "hammer",
+            "queue",
+            "waits",
+            "stopped",
+            "review",
+            "call",
+            "pr",
+            "ci",
+            "done",
+            "fail",
+            "changes",
+            "fixed",
+            "approved",
+            "merged",
+            "rebased",
+            "delivered",
+            "closed",
+            "waiting"
+          ]
+        },
+        "count": {
+          "type": "string",
+          "pattern": "^[0-9]+ of [0-9]+ rules$"
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/rule"
+              },
+              {
+                "$ref": "#/$defs/checks"
+              },
+              {
+                "$ref": "#/$defs/approvals"
+              },
+              {
+                "$ref": "#/$defs/comments"
+              },
+              {
+                "$ref": "#/$defs/pipelineStep"
+              },
+              {
+                "$ref": "#/$defs/deployNote"
+              },
+              {
+                "$ref": "#/$defs/acceptanceCriteria"
+              },
+              {
+                "$ref": "#/$defs/cleanup"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "review": {
+      "type": "object",
+      "required": [
+        "key",
+        "icon",
+        "title",
+        "children"
+      ],
+      "x-title-from": "fixed, with the row name when the sub-task has more than one PR",
+      "x-agent-writes": [],
+      "x-fixed": [],
+      "x-updates": [
+        "forge_report"
+      ],
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": "^S[0-9]+·[0-9]+$"
+        },
+        "title": {
+          "type": "string",
+          "pattern": "^Review and stage( the change|: .+)$"
+        },
+        "icon": {
+          "enum": [
+            "review"
+          ]
+        },
+        "children": {
+          "type": "array",
+          "maxItems": 0
+        }
+      }
+    },
+    "rule": {
+      "type": "object",
+      "required": [
+        "key",
+        "icon",
+        "title",
+        "children"
+      ],
+      "x-title-from": "the plan row rule, in full",
+      "x-agent-writes": [
+        "rules",
+        "steps"
+      ],
+      "x-fixed": [],
+      "x-updates": [
+        "store write"
+      ],
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": "^S[0-9]+·[0-9]+:rule:[0-9]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "icon": {
+          "enum": [
+            "pending",
+            "progress",
+            "done",
+            "fail"
+          ]
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/test"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "test": {
+      "type": "object",
+      "required": [
+        "key",
+        "icon",
+        "title",
+        "children"
+      ],
+      "x-title-from": "the plan row test name",
+      "x-agent-writes": [
+        "tests"
+      ],
+      "x-fixed": [],
+      "x-updates": [
+        "test run hook"
+      ],
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": ":test:[0-9]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "icon": {
+          "enum": [
+            "pending",
+            "done",
+            "fail"
+          ]
+        },
+        "children": {
+          "type": "array",
+          "maxItems": 0
+        }
+      }
+    },
+    "checks": {
+      "type": "object",
+      "required": [
+        "key",
+        "icon",
+        "title",
+        "children"
+      ],
+      "x-title-from": "fixed",
+      "x-agent-writes": [],
+      "x-fixed": [],
+      "x-updates": [
+        "GitHub poll"
+      ],
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": ":checks$"
+        },
+        "title": {
+          "const": "Checks"
+        },
+        "icon": {
+          "enum": [
+            "done",
+            "fail",
+            "progress",
+            "you"
+          ]
+        },
+        "count": {
+          "type": "string",
+          "pattern": "^[0-9]+ of [0-9]+ passed$"
+        },
+        "children": {
+          "type": "array",
+          "maxItems": 0
+        }
+      }
+    },
+    "approvals": {
+      "type": "object",
+      "required": [
+        "key",
+        "icon",
+        "title",
+        "children"
+      ],
+      "x-title-from": "fixed",
+      "x-agent-writes": [],
+      "x-fixed": [],
+      "x-updates": [
+        "GitHub poll"
+      ],
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": ":approvals$"
+        },
+        "title": {
+          "const": "Approvals"
+        },
+        "icon": {
+          "enum": [
+            "done",
+            "fail",
+            "pending"
+          ]
+        },
+        "count": {
+          "type": "string",
+          "pattern": "^[0-9]+ of [0-9]+ approved$"
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/reviewer"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "reviewer": {
+      "type": "object",
+      "required": [
+        "key",
+        "icon",
+        "title",
+        "children"
+      ],
+      "x-title-from": "GitHub login",
+      "x-agent-writes": [],
+      "x-fixed": [],
+      "x-updates": [
+        "GitHub poll"
+      ],
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": ":reviewer:.+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "icon": {
+          "enum": [
+            "done",
+            "fail",
+            "pending"
+          ]
+        },
+        "avatar": {
+          "type": "object",
+          "required": [
+            "login"
+          ],
+          "properties": {
+            "login": {
+              "type": "string",
+              "minLength": 1
+            },
+            "review": {
+              "enum": [
+                "approved",
+                "changes",
+                "pending"
+              ]
+            },
+            "picture": {
+              "type": "string",
+              "pattern": "^data:image/"
+            }
+          }
+        },
+        "children": {
+          "type": "array",
+          "maxItems": 0
+        }
+      }
+    },
+    "comments": {
+      "type": "object",
+      "required": [
+        "key",
+        "icon",
+        "title",
+        "children"
+      ],
+      "x-title-from": "fixed, with the open count",
+      "x-agent-writes": [],
+      "x-fixed": [],
+      "x-updates": [
+        "GitHub poll"
+      ],
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": ":comments$"
+        },
+        "title": {
+          "type": "string",
+          "pattern": "^([0-9]+ open comments?|No open comments)$"
+        },
+        "icon": {
+          "enum": [
+            "you",
+            "done"
+          ]
+        },
+        "count": {
+          "type": "string",
+          "pattern": "^[0-9]+ resolved or outdated$"
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/comment"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "comment": {
+      "type": "object",
+      "required": [
+        "key",
+        "icon",
+        "title",
+        "children"
+      ],
+      "x-title-from": "first line of the first comment of the GitHub thread",
+      "x-agent-writes": [],
+      "x-fixed": [],
+      "x-updates": [
+        "GitHub poll"
+      ],
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": ":comment:[0-9]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "icon": {
+          "enum": [
+            "you",
+            "done"
+          ]
+        },
+        "count": {
+          "type": "string",
+          "pattern": "^(open|resolved|outdated)$"
+        },
+        "children": {
+          "type": "array",
+          "maxItems": 0
+        }
+      }
+    },
+    "pipelineStep": {
+      "type": "object",
+      "required": [
+        "key",
+        "icon",
+        "title",
+        "children"
+      ],
+      "x-title-from": "TeamCity build configuration name",
+      "x-agent-writes": [],
+      "x-fixed": [],
+      "x-updates": [
+        "TeamCity poll"
+      ],
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": ":stage:.+$"
+        },
+        "title": {
+          "type": "string"
+        },
+        "icon": {
+          "enum": [
+            "done",
+            "progress",
+            "queue",
+            "fail",
+            "you",
+            "pending"
+          ]
+        },
+        "count": {
+          "type": "string",
+          "pattern": "^(passed|running|queued|failed|waiting for you|not started)( #[0-9]+)?$"
+        },
+        "kind": {
+          "enum": [
+            "deploy",
+            "hammer",
+            "ci"
+          ]
+        },
+        "children": {
+          "type": "array",
+          "maxItems": 0
+        }
+      }
+    },
+    "deployNote": {
+      "type": "object",
+      "required": [
+        "key",
+        "icon",
+        "title",
+        "children"
+      ],
+      "x-title-from": "forge fixed text for the deploy state",
+      "x-agent-writes": [],
+      "x-fixed": [],
+      "x-updates": [
+        "TeamCity poll"
+      ],
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": ":deploy-note$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "icon": {
+          "enum": [
+            "you",
+            "pending"
+          ]
+        },
+        "children": {
+          "type": "array",
+          "maxItems": 0
+        }
+      }
+    },
+    "acceptanceCriteria": {
+      "type": "object",
+      "required": [
+        "key",
+        "icon",
+        "title",
+        "children"
+      ],
+      "x-title-from": "fixed",
+      "x-agent-writes": [],
+      "x-fixed": [],
+      "x-updates": [
+        "store write"
+      ],
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": ":criteria$"
+        },
+        "title": {
+          "const": "Acceptance criteria"
+        },
+        "icon": {
+          "enum": [
+            "done",
+            "fail",
+            "you",
+            "pending"
+          ]
+        },
+        "count": {
+          "type": "string",
+          "pattern": "^[0-9]+ of [0-9]+ met$"
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/criterion"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "criterion": {
+      "type": "object",
+      "required": [
+        "key",
+        "icon",
+        "title",
+        "children"
+      ],
+      "x-title-from": "the plan done criterion",
+      "x-agent-writes": [
+        "criterion",
+        "steps",
+        "source",
+        "how"
+      ],
+      "x-fixed": [
+        "Forge checks it in <source>"
+      ],
+      "x-updates": [
+        "store write"
+      ],
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": "^verify:[0-9]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "icon": {
+          "enum": [
+            "done",
+            "fail",
+            "you",
+            "pending",
+            "progress"
+          ]
+        },
+        "children": {
+          "type": "array",
+          "maxItems": 0
+        }
+      }
+    },
+    "gap": {
+      "type": "object",
+      "required": [
+        "key",
+        "icon",
+        "title",
+        "children"
+      ],
+      "x-title-from": "fixed",
+      "x-agent-writes": [
+        "gap"
+      ],
+      "x-fixed": [],
+      "x-updates": [
+        "store write"
+      ],
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": "^gap:[0-9]+$"
+        },
+        "title": {
+          "const": "Planning a missing piece"
+        },
+        "icon": {
+          "enum": [
+            "progress"
+          ]
+        },
+        "children": {
+          "type": "array",
+          "maxItems": 0
+        }
+      }
+    },
+    "noCriteria": {
+      "type": "object",
+      "required": [
+        "key",
+        "icon",
+        "title",
+        "children"
+      ],
+      "x-title-from": "fixed",
+      "x-agent-writes": [],
+      "x-fixed": [],
+      "x-updates": [
+        "store write"
+      ],
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": "^close:none$"
+        },
+        "title": {
+          "const": "No done criteria yet: Plan settles them"
+        },
+        "icon": {
+          "enum": [
+            "you"
+          ]
+        },
+        "children": {
+          "type": "array",
+          "maxItems": 0
+        }
+      }
+    },
+    "pruned": {
+      "type": "object",
+      "required": [
+        "key",
+        "icon",
+        "title",
+        "children"
+      ],
+      "x-title-from": "fixed",
+      "x-agent-writes": [],
+      "x-fixed": [],
+      "x-updates": [
+        "store write"
+      ],
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": "^close:prune$"
+        },
+        "title": {
+          "const": "Stale refs pruned"
+        },
+        "icon": {
+          "enum": [
+            "done",
+            "pending"
+          ]
+        },
+        "children": {
+          "type": "array",
+          "maxItems": 0
+        }
+      }
+    },
+    "trackedItem": {
+      "type": "object",
+      "required": [
+        "key",
+        "icon",
+        "title",
+        "children"
+      ],
+      "x-title-from": "Jira summary, or Not read from Jira yet",
+      "x-agent-writes": [],
+      "x-fixed": [
+        "x of y done",
+        "the Jira status word"
+      ],
+      "x-updates": [
+        "Jira read"
+      ],
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": "^tracked:[A-Z][A-Z0-9]*-[0-9]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "icon": {
+          "enum": [
+            "story",
+            "bug",
+            "task",
+            "ticket",
+            "pending",
+            "progress",
+            "done",
+            "fail",
+            "you",
+            "cancelled"
+          ]
+        },
+        "count": {
+          "type": "string",
+          "pattern": "^.+$"
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/trackedPullRequest"
+              },
+              {
+                "$ref": "#/$defs/trackedItem"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "trackedPullRequest": {
+      "type": "object",
+      "required": [
+        "key",
+        "icon",
+        "title",
+        "children"
+      ],
+      "x-title-from": "GitHub state of the PR",
+      "x-agent-writes": [],
+      "x-fixed": [],
+      "x-updates": [
+        "Jira read",
+        "GitHub search"
+      ],
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": "^tracked-pr:https://"
+        },
+        "title": {
+          "enum": [
+            "open",
+            "merged",
+            "closed"
+          ]
+        },
+        "icon": {
+          "enum": [
+            "pr",
+            "merged",
+            "closed"
+          ]
+        },
+        "children": {
+          "type": "array",
+          "maxItems": 0
+        }
+      }
+    },
+    "cleanup": {
+      "type": "object",
+      "required": [
+        "key",
+        "icon",
+        "title",
+        "children"
+      ],
+      "x-title-from": "fixed",
+      "x-agent-writes": [],
+      "x-fixed": [],
+      "x-updates": [
+        "store write"
+      ],
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": ":cleanup$"
+        },
+        "title": {
+          "const": "Clean up"
+        },
+        "icon": {
+          "enum": [
+            "done",
+            "progress",
+            "pending"
+          ]
+        },
+        "children": {
+          "type": "array",
+          "maxItems": 0
+        }
+      }
+    }
+  }
+}
