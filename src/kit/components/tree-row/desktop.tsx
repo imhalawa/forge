@@ -5,19 +5,19 @@ import { inset } from '../../shared/lined'
 import { spacer } from '../../shared/spacer'
 import { rule } from '../../shared/rule'
 import { keyText, nameTail, refColumn, refInline } from '../../shared/tree-name'
+import { linkNode } from '../../shared/link'
 import { press } from '../../shared/press'
 import type { Surface } from '../../surface'
 import { isInline } from './types'
 import type { TreeRowProps } from './types'
 
 const METRICS = {
-  regular: { inset: 4, step: 40, lead: 8, col: 16, afterCol: 0, afterIcon: 0, chipGap: 0, chevronStop: 0, leafStop: 4 },
-  compact: { inset: 0, step: 32, lead: 0, col: 8, afterCol: 4, afterIcon: 6, chipGap: 4, chevronStop: 2, leafStop: 2 },
+  regular: { inset: 4, step: 40, lead: 8, col: 24, afterCol: 0, afterIcon: 0, chipGap: 0, chevronStop: 0, leafStop: 4 },
+  compact: { inset: 0, step: 36, lead: 0, col: 24, afterCol: 0, afterIcon: 6, chipGap: 4, chevronStop: 0, leafStop: 2 },
 }
 type Metrics = (typeof METRICS)['regular']
 const metrics = (p: TreeRowProps): Metrics => (p.compact ? METRICS.compact : METRICS.regular)
 const ROW = 24 / 18
-const TARGET = 24
 const GAP = 8
 const NAME_FLOOR = 8
 const META = 48
@@ -90,10 +90,8 @@ function lead(k: Surface, p: TreeRowProps) {
 
 function refTarget(k: Surface, p: TreeRowProps) {
   const open = p.ref?.onOpen
-  const text = open ? keyText(k, p) : refInline(k, p)
-  const target = <k.Box key={`ref-target:${p.id}`} height={ROW} flexDirection="row" alignItems="center">{text}</k.Box>
-  if (!open) return target
-  return press(k, `ref:${p.id}`, { label: p.ref!.text, onPress: () => open(p.ref!.href) }, target)
+  const text = open ? linkNode(k, { id: `ref:${p.id}`, label: p.ref!.text, href: p.ref!.href, onOpen: open, children: keyText(k, p) }) : refInline(k, p)
+  return <k.Box key={`ref-target:${p.id}`} height={ROW} flexDirection="row" alignItems="center">{text}</k.Box>
 }
 
 export function desktop(k: Surface, p: TreeRowProps) {
@@ -112,11 +110,11 @@ export function desktop(k: Surface, p: TreeRowProps) {
         {lead(k, p)}
         {p.chevron && <k.Box key={`chevron-col:${p.id}`} height={ROW} flexShrink={0} position="relative" alignItems="center" justifyContent="center">
           {space_(k, `chevron-width:${p.id}`, m.col)}
-          <k.Box key={`chevron-press:${p.id}`} position="absolute" top={0} bottom={0} left={0} right={0} alignItems="center" justifyContent={p.compact && p.depth === 0 ? 'flex-start' : 'center'}>
-            <k.Box key={`chevron-slot:${p.id}`} width={TARGET / 8} height={ROW} flexShrink={0}>
+          <k.Box key={`chevron-press:${p.id}`} position="absolute" top={0} bottom={0} left={0} right={0} alignItems="center" justifyContent="center">
+            <k.Box key={`chevron-slot:${p.id}`} width={m.col / 8} height={ROW} flexShrink={0}>
             {press(k, `chevron:${p.id}`, { label: p.chevron.open ? `Close ${p.name}` : `Open ${p.name}`, onPress: p.chevron.onToggle },
-              <k.Box key={`chevron-target:${p.id}`} width={TARGET / 8} height={ROW} flexShrink={0} flexDirection="row" alignItems="center" justifyContent={p.compact && p.depth === 0 ? 'flex-start' : 'center'}>
-                <k.Box width={m.col / 8} alignItems="center" justifyContent="center">{chevron(k, p.chevron.open, '', p.compact)}</k.Box>
+              <k.Box key={`chevron-target:${p.id}`} width={m.col / 8} height={ROW} flexShrink={0} flexDirection="row" alignItems="center" justifyContent="center">
+                <k.Box width={1} alignItems="center" justifyContent="center">{chevron(k, p.chevron.open, '', p.compact)}</k.Box>
               </k.Box>, { flexShrink: 0 })}
             </k.Box>
           </k.Box>

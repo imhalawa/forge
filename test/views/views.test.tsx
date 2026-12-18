@@ -1096,3 +1096,20 @@ test('in the engine\'s own desktop drawing, the refresh icon is centred both way
   expect([icons[0]!.props.alignItems, icons[0]!.props.justifyContent]).toEqual(['center', 'center'])
   await p.unmount()
 })
+
+test('in the engine\'s own desktop drawing, every chevron press target is 24px wide and tall, with the type icon outside it', async ($, on) => {
+  watch(on)
+  engineStart(on)
+  mock.clock(on)
+  store(on, [row(withUrl, {})])
+  await $.session.start({ cwd: '/w', surface: 'desktop', isInteractive: true })
+  const p = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  const drawn = await p.drawn()
+  const targets = find(drawn, node => node.type === 'Box' && String(node.props?.key ?? '').startsWith('chevron-target:'))
+  expect(targets.length).toBeGreaterThan(0)
+  for (const target of targets) expect([target.props.width, target.props.height]).toEqual([3, 24 / 18])
+  for (const column of find(drawn, node => String(node.props?.key ?? '').startsWith('chevron-col:'))) {
+    expect(find(column, node => String(node.props?.key ?? '').startsWith('leading:'))).toEqual([])
+  }
+  await p.unmount()
+})
