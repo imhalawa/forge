@@ -26,6 +26,14 @@ test('work items, their parent and the site come out of a Jira answer', () => {
   expect(workItemsOf({ content: [{ type: 'text', text: 'not json' }] }, read)).toEqual([])
 })
 
+test('a Jira resolution takes its meaning from states.json, and an item with none carries no resolution', () => {
+  const declined = issue('PROJ-14', 'Sub-task', 'done')
+  const result = answer([{ ...declined, fields: { ...declined.fields, resolution: { name: "Won't Do" } } }, issue('PROJ-15', 'Sub-task', 'indeterminate')])
+  const items = Object.fromEntries(workItemsOf(result, read).map(item => [item.key, item]))
+  expect(items['PROJ-14']?.resolution).toBe('cancelled')
+  expect(items['PROJ-15']).not.toHaveProperty('resolution')
+})
+
 test('an epic gets one more query for its stories\' sub-tasks', async () => {
   const queries: string[] = []
   const call = async (server: string, tool: string, input: Record<string, unknown>) => {

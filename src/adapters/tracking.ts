@@ -37,10 +37,12 @@ const workItemsIn = (value: unknown, read: StateReader, found: WorkItem[] = []):
   if (typeof candidate.key === 'string' && keysIn(candidate.key)[0] === candidate.key && candidate.fields) {
     const fields = candidate.fields
     const parent = (fields.parent as { key?: string } | undefined)?.key
+    const resolution = read('jira', 'resolution', named(fields.resolution))
     found.push({
       key: candidate.key, summary: String(fields.summary ?? ''), type: named(fields.issuetype), status: named(fields.status),
       category: read('jira', 'category', (fields.status as { statusCategory?: { key?: string } } | undefined)?.statusCategory?.key),
       ...(parent ? { parent } : {}),
+      ...(resolution ? { resolution } : {}),
     })
   }
   for (const entry of Object.values(value)) if (entry && typeof entry === 'object') workItemsIn(entry, read, found)
@@ -65,7 +67,7 @@ export const childrenOf = (items: Record<string, WorkItem>, key: string): WorkIt
 type Call = (server: string, tool: string, input: Record<string, unknown>) => Promise<unknown>
 type Run = (argv: string[]) => Promise<{ exitCode: number; stdout: string }>
 
-const FIELDS = ['summary', 'status', 'issuetype', 'parent']
+const FIELDS = ['summary', 'status', 'issuetype', 'parent', 'resolution']
 
 const search = async (call: Call, source: JiraSource, jql: string, read: StateReader): Promise<WorkItem[]> =>
   workItemsOf(await call(source.server, 'searchJiraIssuesUsingJql', { ...(source.cloudId ? { cloudId: source.cloudId } : {}), jql, fields: FIELDS, maxResults: 100 }), read)

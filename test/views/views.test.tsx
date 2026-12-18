@@ -1145,13 +1145,13 @@ test('a sub-task whose pull requests are all closed shows the closed icon', () =
   expect(iconOf(tree, 'PROJ-3')).toBe('closed')
 })
 
-test('a tracked item shows its Jira state: resolved is done, won\'t do is cancelled, and a resolved story drops its type icon', () => {
+test('a tracked item shows its Jira state: resolved is done, a resolution states.json calls cancelled is cancelled, and a resolved story drops its type icon', () => {
   const tracking = {
     site: 'https://acme.atlassian.net',
     items: {
       'PROJ-12': { key: 'PROJ-12', summary: 'Retire the card readers', type: 'Story', status: 'Resolved', category: 'done' },
       'PROJ-13': { key: 'PROJ-13', summary: 'Drop the flag', type: 'Sub-task', status: 'Resolved', category: 'done', parent: 'PROJ-12' },
-      'PROJ-14': { key: 'PROJ-14', summary: 'Keep the flag', type: 'Sub-task', status: "Won't Do", category: 'done', parent: 'PROJ-12' },
+      'PROJ-14': { key: 'PROJ-14', summary: 'Keep the flag', type: 'Sub-task', status: 'Closed', category: 'done', resolution: 'cancelled', parent: 'PROJ-12' },
       'PROJ-15': { key: 'PROJ-15', summary: 'Log the flag', type: 'Sub-task', status: 'In Review', category: 'progress', parent: 'PROJ-12' },
     },
     pullRequests: {},
