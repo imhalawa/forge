@@ -11,8 +11,8 @@ import { accepts, apply, clean, EMPTY, KINDS } from './state/report'
 import { complete } from './views/templates'
 import { TOOL_PATH } from './adapters/github/github'
 import type { Signal } from './adapters/github/parse'
-import { callStore, storeOver } from './adapters/store'
-import { parseResults, withReporters } from './adapters/tests/runner'
+import { callServer, callStore, StoreRefusal, storeOver } from './adapters/store'
+import { parseResults, reportLocations, withReporters } from './adapters/tests/runner'
 import type { View } from './state/tree'
 import { byUser, confirm, mention, type Mentions, NO_MENTIONS, onBranch, promote, toOpen, unconfirmed, WEIGHT } from './state/mentions'
 import { childrenOf, fetchItems, fetchPullRequests, jiraSourceOf, NO_TRACKING, siteOf, type Tracking, workItemsOf } from './adapters/tracking'
@@ -66,15 +66,32 @@ const isReport = (value: unknown): value is ForgeReport => {
 const openPane = ($: { ui: { open: (target: { id: string; title: string }) => Promise<unknown> } }) =>
   $.ui.open({ id: PANE, title: 'Forge' })
 
-const storeOf = ($: EngineInterface) =>
-  storeOver((tool, argumentList) => callStore({ call: (server, toolName, toolArguments) => $.mcp.call(server, toolName, toolArguments) }, tool, argumentList))
+const serverSocket = async ($: EngineInterface) =>
+  `${await $.env.get('FORGE_REGISTRY_DIR').catch(() => undefined) || `${await $.env.get('HOME').catch(() => '')}/.forge`}/forge.sock`
 
-const recordTests = async ($: EngineInterface, lane: { key: string; pr: string }, folder: string, agent?: string) => {
-  const entries = await $.fs.list(folder).catch(() => []) as { name: string }[]
+const storeOf = ($: EngineInterface) =>
+  storeOver(async (tool, argumentList) => {
+    const direct = await callServer((url, init) => $.http.fetch(url, init), await serverSocket($), tool, argumentList)
+      .then(value => ({ value }), (error: unknown) => { if (error instanceof StoreRefusal) throw error; return undefined })
+    return direct ? direct.value : callStore({ call: (server, toolName, toolArguments) => $.mcp.call(server, toolName, toolArguments) }, tool, argumentList)
+  })
+
+type FsEntry = { name: string; kind: string; mtimeMs: number }
+
+const writtenSince = async ($: EngineInterface, location: string, since: number): Promise<string[]> => {
+  const info = await $.fs.stat(location).catch(() => undefined) as { kind: string; mtimeMs: number } | undefined
+  if (!info) return []
+  if (info.kind !== 'dir') return info.mtimeMs >= since ? [location] : []
+  const entries = await $.fs.list(location).catch(() => []) as FsEntry[]
+  return entries.filter(entry => entry.kind !== 'dir' && entry.mtimeMs >= since).map(entry => `${location}/${entry.name}`)
+}
+
+const recordTests = async ($: EngineInterface, lane: { key: string; pr: string }, locations: string[], since: number, own: string | null, agent?: string) => {
+  const ownFiles = own ? ((await $.fs.list(own).catch(() => [])) as FsEntry[]).map(entry => `${own}/${entry.name}`) : []
+  const files = [...ownFiles, ...(await Promise.all(locations.map(location => writtenSince($, location, since)))).flat()]
   const reader = await readerOf($)
-  const results = (await Promise.all(entries.map(async entry =>
-    parseResults(entry.name, await $.fs.read(`${folder}/${entry.name}`).catch(() => ''), reader)))).flat()
-  await $.process.run(['rm', '-rf', folder]).catch(() => undefined)
+  const results = (await Promise.all(files.map(async file => parseResults(file, await $.fs.read(file).catch(() => ''), reader)))).flat()
+  if (own) await $.process.run(['rm', '-rf', own]).catch(() => undefined)
   if (results.length > 0) await storeOf($).testsPut(lane.key, lane.pr, results, agent)
   await saveStates($)
 }
@@ -257,14 +274,18 @@ export const register: Register = on => {
   on('tool.call', { tool: 'Bash' }, async ($, event, next) => {
     const call = event as unknown as { command?: string; tool_use_id?: string; agentId?: string }
     if (call.command && GIT_COMMAND.test(call.command)) await noticed($, before => mention(before, call.command!, WEIGHT.tool)).catch(() => undefined)
-    const lane = call.command ? laneAt(await read($, registries), await $.session.cwd().catch(() => '')) : undefined
+    const cwd = await $.session.cwd().catch(() => '')
+    const lane = call.command ? laneAt(await read($, registries), cwd) : undefined
     const home = lane && await $.env.get('HOME').catch(() => undefined)
+    if (!lane || !home || !call.command) return next(event)
     const folder = `${home}/.forge/tests/${call.tool_use_id ?? Date.now()}`
-    const command = lane && home && call.command ? withReporters(call.command, folder) : null
-    if (!lane || !command) return next(event)
-    await $.process.run(['mkdir', '-p', folder])
-    const result = await next({ ...event, command } as never)
-    await recordTests($, lane, folder, call.agentId).catch(() => undefined)
+    const rewritten = withReporters(call.command, folder)
+    const given = reportLocations(call.command, cwd, home)
+    if (!rewritten && given.length === 0) return next(event)
+    if (rewritten) await $.process.run(['mkdir', '-p', folder])
+    const since = Date.now()
+    const result = await next(rewritten ? { ...event, command: rewritten } as never : event)
+    await recordTests($, lane, given, since, rewritten ? folder : null, call.agentId).catch(() => undefined)
     return result
   })
 

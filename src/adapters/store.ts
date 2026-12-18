@@ -36,6 +36,25 @@ export const callStore = async (mcp: Mcp, tool: string, argumentList?: Record<st
 
 export type Call = (tool: string, argumentList?: Record<string, unknown>) => Promise<unknown>
 
+type Fetch = (url: string, init: { method: string; body: string; socketPath: string; timeoutMs: number }) => Promise<{ ok: boolean; text: string }>
+
+const DIRECT_TIMEOUT_MS = 120_000
+
+export class StoreRefusal extends Error {}
+
+export const callServer = async (fetch: Fetch, socketPath: string, tool: string, argumentList?: Record<string, unknown>): Promise<unknown> => {
+  const response = await fetch('http://forge/rpc', {
+    method: 'POST', socketPath, timeoutMs: DIRECT_TIMEOUT_MS,
+    body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: tool, arguments: argumentList ?? {} } }),
+  })
+  if (!response.ok) throw new Error(`the forge server answered ${response.text.slice(0, 200)}`)
+  const reply = JSON.parse(response.text) as { result?: Raw; error?: { message?: string } }
+  if (!reply.result) throw new StoreRefusal(reply.error?.message ?? `${tool} failed`)
+  const text = reply.result.content.find(cell => cell.type === 'text')?.text
+  if (reply.result.isError) throw new StoreRefusal(text ?? `${tool} failed`)
+  return text === undefined ? null : JSON.parse(text)
+}
+
 export type RunRow = {
   key: string
   mtimeMs: number

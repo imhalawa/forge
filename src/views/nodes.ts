@@ -211,11 +211,22 @@ const pullRequestHead = (pullRequest: PullRequest, view: View, only: boolean, ed
 
 const TEST_ICON: Record<string, IconName> = { passed: 'done', failed: 'fail', skipped: 'pending' }
 
+const METHOD_NAME = /^[\w.]+$/u
+const CAMEL_HUMP = /(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])/u
+
+export const readableTestName = (name: string): string => {
+  if (!METHOD_NAME.test(name)) return name
+  const method = name.split('.').at(-1) ?? name
+  const parts = method.split('_').filter(Boolean).map(part => part.split(CAMEL_HUMP).map(word => (/^[A-Z]([a-z]|$)/u.test(word) ? word.toLowerCase() : word)).join(' '))
+  const sentence = parts.join(parts.some(part => part.includes(' ')) ? ', ' : ' ')
+  return sentence.charAt(0).toUpperCase() + sentence.slice(1)
+}
+
 const testRows = (ruleKey: string, names: string[], results: Record<string, { outcome: string }>): Node[] =>
   names.map((name, testIndex) => {
     const outcome = outcomeOf(name, results)
     return {
-      key: `${ruleKey}:test:${testIndex}`, icon: outcome ? TEST_ICON[outcome]! : 'pending', title: name,
+      key: `${ruleKey}:test:${testIndex}`, icon: outcome ? TEST_ICON[outcome]! : 'pending', title: readableTestName(name),
       tone: outcome === 'failed' ? undefined : 'dim', note: outcome === 'skipped' ? 'Skipped' : outcome ? undefined : 'Not run yet', children: [],
     }
   })
@@ -228,12 +239,14 @@ const ruleRows = (
     const key = `${pullRequest}:rule:${ruleIndex}`
     const children = testRows(key, tests[ruleIndex] ?? [], results)
     const failed = children.some(child => child.icon === 'fail')
-    const done = !failed && (progress?.done.includes(ruleIndex) ?? false)
-    const now = progress?.now === ruleIndex
+    const passed = children.length > 0 && children.every(child => child.icon === 'done')
+    const done = !failed && (children.length > 0 ? passed : progress?.done.includes(ruleIndex) ?? false)
+    const now = !done && !failed && progress?.now === ruleIndex
+    const open = now || failed
     return {
       key, icon: failed ? 'fail' : done ? 'done' : now ? 'progress' : 'pending', title: rule, strong: now,
-      tone: now || failed ? undefined : 'dim', steps: gherkin(steps[ruleIndex]),
-      fold: children.length > 0 ? { open: failed } : undefined, children,
+      tone: now || failed ? undefined : 'dim', ...(open ? { steps: gherkin(steps[ruleIndex]) } : {}),
+      fold: children.length > 0 ? { open } : undefined, children,
     }
   })
 
