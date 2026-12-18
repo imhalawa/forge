@@ -135,7 +135,8 @@ export const pane = (state: LensState, ui: Ui, view?: View, options?: Parameters
   const { Box, Text } = ui.t
   const tracked = options?.tracked
   if (view && (view.registry.plan?.prs.length || view.registry.lanes.length)) {
-    const others = tracked ? trackedNodes({ ...tracked, roots: tracked.roots.filter(key => key !== view.key) }, true) : []
+    const inRun = new Set([view.key, ...(view.registry.plan?.prs ?? []).map(row => row.subTask), ...(view.registry.plan?.tasks ?? []).map(task => task.key), ...view.registry.lanes.map(lane => lane.subTask)])
+    const others = tracked ? trackedNodes({ ...tracked, roots: tracked.roots.filter(key => !inRun.has(key)) }, true) : []
     return others.length === 0 ? tracker(state, view, ui, options)
       : treeOf([ticketTree(state, view, options?.editor, options?.signals, options?.refresh), ...others], ui, options)
   }

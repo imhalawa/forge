@@ -54,7 +54,7 @@ test('every tool has a description and an object schema', () => {
 })
 
 test('registry tools edit and read a run', () => {
-  data('registry_apply', { key: 'P-1', command: 'upsert', payload: { id: 'wt-1', pr: 'S1.1', subTask: 'P-2', branch: 'b', base: 'main', state: 'building' } })
+  data('registry_apply', { key: 'P-1', command: 'upsert', payload: { id: 'wt-1', pr: 'S1·1', subTask: 'P-2', branch: 'b', base: 'main', state: 'building' } })
   expect(data('registry_get', { key: 'P-1' }).lanes[0].state).toBe('building')
   expect(data('registry_apply', { key: 'P-1', command: 'slots' })).toBe(3)
 })
@@ -71,7 +71,7 @@ test('the run stamps tool lists keys without the registries', () => {
 })
 
 test('facts, events, lease and refresh tools', () => {
-  data('registry_apply', { key: 'P-1', command: 'upsert', payload: { id: 'wt-1', pr: 'S1.1', subTask: 'P-2', branch: 'b', base: 'main', state: 'merged', prUrl: URL } })
+  data('registry_apply', { key: 'P-1', command: 'upsert', payload: { id: 'wt-1', pr: 'S1·1', subTask: 'P-2', branch: 'b', base: 'main', state: 'merged', prUrl: URL } })
   const cell = (state: string): JsonObject => ({ tracks: [{ name: null, env: { production: { state } } }] })
   data('facts_put', { pr_url: URL, adapter: 'teamcity', facet: cell('running') })
   data('facts_put', { pr_url: URL, adapter: 'teamcity', facet: cell('done') })

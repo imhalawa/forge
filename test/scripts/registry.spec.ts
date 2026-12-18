@@ -37,14 +37,16 @@ const REGISTRY = {
   parent: 'PROJ-123',
   maxLanes: 4,
   lanes: [
-    { id: 'wt-1', branch: 'PROJ-123-base', base: 'main', dependsOn: [], state: 'building' },
-    { id: 'wt-2', branch: 'PROJ-123-retry-cases', base: 'PROJ-123-base', dependsOn: ['wt-1'], state: 'building' },
-    { id: 'wt-3', branch: 'PROJ-123-y', base: 'PROJ-123-retry-cases', dependsOn: ['wt-2'], state: 'pending' },
-    { id: 'wt-5', branch: 'PROJ-123-x', base: 'PROJ-123-base', dependsOn: ['wt-1'], state: 'building' },
+    { id: 'wt-1', subTask: 'PROJ-124', pr: 'S1·1', branch: 'PROJ-123-base', base: 'main', dependsOn: [], state: 'building' },
+    { id: 'wt-2', subTask: 'PROJ-124', pr: 'S2·1', branch: 'PROJ-123-retry-cases', base: 'PROJ-123-base', dependsOn: ['wt-1'], state: 'building' },
+    { id: 'wt-3', subTask: 'PROJ-124', pr: 'S3·1', branch: 'PROJ-123-y', base: 'PROJ-123-retry-cases', dependsOn: ['wt-2'], state: 'pending' },
+    { id: 'wt-5', subTask: 'PROJ-124', pr: 'S5·1', branch: 'PROJ-123-x', base: 'PROJ-123-base', dependsOn: ['wt-1'], state: 'building' },
   ],
 } as Registry
 
 const planOf = (registry: Registry) => registry.plan as { done: { criterion: string }[]; prs: { tests?: string[][] }[] }
+
+const LANE = { subTask: 'PROJ-2', pr: 'S1·1', branch: 'PROJ-1-add-queue', base: 'main' }
 
 function withStates(states: string[]): Registry {
   return { parent: null, maxLanes: 4, lanes: states.map((state, index) => ({ id: `wt-${index + 1}`, state })) }
@@ -107,7 +109,7 @@ describe('command line', () => {
   test('concurrent upserts keep every lane', async () => {
     const path = join(temporaryDirectory(), 'r.json')
     const children = [1, 2, 3, 4, 5, 6, 7, 8].map((number) =>
-      spawn(process.execPath, [SCRIPT, path, 'upsert', JSON.stringify({ id: `wt-${number}`, state: 'building' })]))
+      spawn(process.execPath, [SCRIPT, path, 'upsert', JSON.stringify({ ...LANE, id: `wt-${number}`, state: 'building' })]))
     expect(await Promise.all(children.map(exitCode))).toEqual(Array(8).fill(0))
     expect(showRun(path).lanes.map((lane) => lane.id).sort()).toEqual([1, 2, 3, 4, 5, 6, 7, 8].map((number) => `wt-${number}`))
   })
@@ -115,10 +117,10 @@ describe('command line', () => {
   test('the run lives in the store, not in the file', () => {
     const directory = temporaryDirectory()
     const path = join(directory, 'PROJ-1.json')
-    runCommand([path, 'upsert'], { input: JSON.stringify({ id: 'wt-1', state: 'building' }) })
+    runCommand([path, 'upsert'], { input: JSON.stringify({ ...LANE, id: 'wt-1', state: 'building' }) })
     expect(existsSync(path)).toBe(false)
     expect(existsSync(join(directory, 'forge.db'))).toBe(true)
-    expect(showRun(path).lanes).toEqual([{ id: 'wt-1', state: 'building' }])
+    expect(showRun(path).lanes).toEqual([{ ...LANE, id: 'wt-1', state: 'building' }])
   })
 
   test('a run still in a json file moves into the store on first use', () => {
@@ -131,22 +133,25 @@ describe('command line', () => {
 
   test('concurrent patches of different fields all survive', async () => {
     const path = join(temporaryDirectory(), 'r.json')
-    seed(path, { parent: 'PROJ-1', maxLanes: 4, lanes: [{ id: 'wt-1', state: 'building' }] })
-    const children = [0, 1, 2, 3, 4, 5, 6, 7].map((number) => {
+    seed(path, { parent: 'PROJ-1', maxLanes: 4, lanes: [{ ...LANE, id: 'wt-1', state: 'building' }] })
+    const patches: Record<string, string> = {
+      repo: '/w/acme-api', worktree: '/w/acme-api/.worktrees/x', baseRef: 'refs/remotes/upstream/main', baseSha: 'abc1234',
+      prUrl: 'https://github.com/acme/acme-api/pull/1', readyAt: '2026-12-18T10:00:00Z', deferredAt: '2026-12-19T10:00:00Z', prDraftOf: 'wt-2',
+    }
+    const children = Object.entries(patches).map(([field, value]) => {
       const child = spawn(process.execPath, [SCRIPT, path, 'patch', 'wt-1'])
-      child.stdin.end(JSON.stringify({ [`field${number}`]: number }))
+      child.stdin.end(JSON.stringify({ [field]: value }))
       return child
     })
     expect(await Promise.all(children.map(exitCode))).toEqual(Array(8).fill(0))
     const lane = showRun(path).lanes[0] ?? {}
-    const fields = Object.fromEntries(Object.entries(lane).filter(([name]) => name.startsWith('field')))
-    expect(fields).toEqual(Object.fromEntries([0, 1, 2, 3, 4, 5, 6, 7].map((number) => [`field${number}`, number])))
+    expect(Object.fromEntries(Object.keys(patches).map(field => [field, (lane as Record<string, unknown>)[field]]))).toEqual(patches)
     expect(lane.state).toBe('building')
   })
 
   test('patch from stdin round trips an apostrophe', () => {
     const path = join(temporaryDirectory(), 'r.json')
-    seed(path, { parent: 'PROJ-1', maxLanes: 4, lanes: [{ id: 'wt-1', state: 'building' }] })
+    seed(path, { parent: 'PROJ-1', maxLanes: 4, lanes: [{ ...LANE, id: 'wt-1', state: 'building' }] })
     const finding = { summary: "The client's retry already exists", options: ["keep it, don't add one"] }
     const result = runCommand([path, 'patch', 'wt-1'], { input: JSON.stringify({ state: 'stopped', finding }) })
     expect(result.status).toBe(0)
@@ -163,9 +168,9 @@ describe('command line', () => {
 
   test('upsert reads stdin without an argument', () => {
     const path = join(temporaryDirectory(), 'r.json')
-    const result = runCommand([path, 'upsert'], { input: JSON.stringify({ id: 'wt-1', finding: "it's red" }) })
+    const result = runCommand([path, 'upsert'], { input: JSON.stringify({ ...LANE, id: 'wt-1', state: 'stopped', finding: { summary: "it's red" } }) })
     expect(result.status).toBe(0)
-    expect(showRun(path).lanes).toEqual([{ id: 'wt-1', finding: "it's red" }])
+    expect(showRun(path).lanes).toEqual([{ ...LANE, id: 'wt-1', state: 'stopped', finding: { summary: "it's red" } }])
   })
 
   test('set-plan writes the plan and keeps the lanes', () => {

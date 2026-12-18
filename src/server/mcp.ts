@@ -3,6 +3,7 @@ import type { Database } from 'bun:sqlite'
 import { isObject, isText, isTruthy, RegistryError, type JsonObject, type JsonValue } from '../scripts/json'
 import * as store from './store'
 import { importJson } from './store-import'
+import { REGISTRY_SCHEMA } from '../scripts/schema'
 
 export type Tool = { description: string; inputSchema: JsonObject; run: (database: Database, argumentList: JsonObject) => JsonValue }
 type Reply = JsonObject
@@ -53,6 +54,11 @@ export const TOOLS: Readonly<Record<string, Tool>> = {
     description: "A run's registry: plan, lanes, deploy, verify, cleanup, gaps. Deploy states come from what the adapters read.",
     inputSchema: schema({ key: 'string' }),
     run: (database, argumentList) => store.show(database, requiredText(argumentList, 'key')),
+  },
+  registry_schema: {
+    description: 'The JSON Schema every run registry write must match: the fields, the fixed values and the title rules. A write that breaks it is refused with the fields named.',
+    inputSchema: schema(),
+    run: () => REGISTRY_SCHEMA as unknown as JsonValue,
   },
   registry_apply: {
     description: 'One registry command on a run, in a transaction: upsert, patch, set-plan, fill, merge, row, slots, restack. '
@@ -212,4 +218,5 @@ export async function serve(database: Database, lines: AsyncIterable<string> | I
 
 export function start(database: Database, directory: string): void {
   importJson(database, directory)
+  store.tidyRuns(database)
 }
