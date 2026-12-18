@@ -1,7 +1,7 @@
 import { expect, test } from 'claude-code/testing'
 
 import type { Ctx, Fact, Host, Pipelines, PrRef } from '../../../src/adapters/adapter'
-import { stepsOf, teamcity } from '../../../src/adapters/teamcity/teamcity'
+import { stepKinds, stepsOf, teamcity } from '../../../src/adapters/teamcity/teamcity'
 import { read } from '../../fixtures/states'
 
 const SERVER = 'teamcity.example.com'
@@ -189,3 +189,11 @@ test('a finished build carries its finish time, asked for with the start and fin
   expect(r.ok && (r.facet as { tracks: { env: Record<string, { build?: { at?: number } }> }[] }).tracks[0]!.env.testing!.build!.at).toBe(Date.parse('2026-12-01T10:04:00Z'))
   expect(urls.some(u => u.includes('startDate,finishDate'))).toBe(true)
 })
+
+test('a step takes its kind from the type TeamCity gives it, through states.json, and a type with no meaning gives none', () =>
+  expect(stepKinds([
+    { id: 'B', name: 'Build', type: 'regular' },
+    { id: 'D', name: 'Deploy to testing', type: 'deployment' },
+    { id: 'C', name: 'Checks', type: 'composite' },
+    { id: 'X', name: 'Untyped' },
+  ], read)).toEqual({ Build: 'build', 'Deploy to testing': 'deploy', Checks: 'checks' }))

@@ -1,6 +1,7 @@
 import type { Reviewer, Signal } from '../../../types'
 import { type StateReader, UNMAPPED } from '../../state/vendor-states'
 import type { Role } from '../../views/roles'
+import { isObject } from '../../state/guards'
 
 export type { Reviewer, Signal }
 
@@ -31,12 +32,11 @@ export const openThreadsOf = (text: string): number | undefined => {
   } catch { return undefined }
 }
 
-const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null
 
 export const parseSignal = (text: string, read: StateReader): Signal | null => {
   let v: unknown
   try { v = JSON.parse(text) } catch { return null }
-  if (!isObj(v)) return null
+  if (!isObject(v)) return null
   const unmapped: string[] = []
   const meaningIn = (field: string) => (raw: unknown): string => {
     const meaning = read('github', field, raw)
@@ -46,12 +46,12 @@ export const parseSignal = (text: string, read: StateReader): Signal | null => {
   const reviewMeaning = meaningIn('review')
   const reviewers: Reviewer[] = []
   for (const r of Array.isArray(v.latestReviews) ? v.latestReviews : []) {
-    const login = isObj(r) && isObj(r.author) && typeof r.author.login === 'string' ? r.author.login : null
-    const review = isObj(r) ? reviewMeaning(r.state) : ''
+    const login = isObject(r) && isObject(r.author) && typeof r.author.login === 'string' ? r.author.login : null
+    const review = isObject(r) ? reviewMeaning(r.state) : ''
     if (login && (review === 'approved' || review === 'changes')) reviewers.push({ login, review })
   }
   for (const r of Array.isArray(v.reviewRequests) ? v.reviewRequests : []) {
-    const name = isObj(r) ? (r.login ?? r.slug ?? r.name) : null
+    const name = isObject(r) ? (r.login ?? r.slug ?? r.name) : null
     if (typeof name === 'string' && !reviewers.some(x => x.login === name)) reviewers.push({ login: name, review: 'pending' })
   }
   const num = (k: string) => (typeof v[k] === 'number' ? v[k] as number : 0)
@@ -68,7 +68,7 @@ export const parseSignal = (text: string, read: StateReader): Signal | null => {
     additions: num('additions'),
     deletions: num('deletions'),
     files: num('changedFiles'),
-    mergeCommit: isObj(v.mergeCommit) && typeof v.mergeCommit.oid === 'string' ? v.mergeCommit.oid : null,
+    mergeCommit: isObject(v.mergeCommit) && typeof v.mergeCommit.oid === 'string' ? v.mergeCommit.oid : null,
     mergedAt,
     ...(checks ? { checks } : {}),
   }

@@ -20,7 +20,7 @@ test('a Jira tool call names its server and cloud; other tools name none', () =>
 test('work items, their parent and the site come out of a Jira answer', () => {
   const result = answer([issue('PROJ-12', 'Story', 'indeterminate'), issue('PROJ-13', 'Sub-task', 'done', 'PROJ-12')])
   const items = Object.fromEntries(workItemsOf(result, read).map(item => [item.key, item]))
-  expect(items['PROJ-13']).toEqual({ key: 'PROJ-13', summary: 'PROJ-13 summary', type: 'Sub-task', status: 'Done', category: 'done', parent: 'PROJ-12' })
+  expect(items['PROJ-13']).toEqual({ key: 'PROJ-13', summary: 'PROJ-13 summary', type: 'task', status: 'Done', category: 'done', parent: 'PROJ-12' })
   expect(childrenOf(items, 'PROJ-12').map(item => item.key)).toEqual(['PROJ-13'])
   expect(siteOf(result)).toBe('https://acme.atlassian.net')
   expect(workItemsOf({ content: [{ type: 'text', text: 'not json' }] }, read)).toEqual([])

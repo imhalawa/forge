@@ -1,4 +1,5 @@
 import type { ForgeReport, LensState } from '../../types'
+import { isObject, isString } from './guards'
 
 export const CONDUCTOR = 'conductor'
 export const FEED_LIMIT = 50
@@ -11,33 +12,31 @@ export const STATES = ['pending', 'building', 'queue', 'waits', 'stopped', 'revi
 
 export const EMPTY: LensState = { lanes: {}, feed: [], needsYou: [] }
 
-const isStr = (v: unknown): v is string => typeof v === 'string'
-const isPair = (v: unknown) => Array.isArray(v) && v.length === 2 && v.every(isStr)
+const isPair = (v: unknown) => Array.isArray(v) && v.length === 2 && v.every(isString)
 const listOf = <T>(v: unknown, ok: (x: unknown) => boolean) =>
   Array.isArray(v) && v.every(ok) ? (v as T[]) : undefined
-const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null
 
 export const clean = (r: ForgeReport): ForgeReport => {
   const x = r as Record<string, unknown>
   const pr = x.pr
-  const okPr = isObj(pr) && typeof pr.number === 'number' && isStr(pr.base)
+  const okPr = isObject(pr) && typeof pr.number === 'number' && isString(pr.base)
   return {
     ticket: r.ticket,
     kind: r.kind,
     needsYou: r.needsYou,
     title: r.title,
     line: r.line,
-    lane: isStr(x.lane) && x.lane !== '' ? x.lane : undefined,
-    ask: isStr(x.ask) ? x.ask : undefined,
-    step: isStr(x.step) ? x.step : undefined,
-    session: isStr(x.session) && x.session !== '' ? x.session : undefined,
-    template: isStr(x.template) ? x.template : undefined,
-    fill: isObj(x.fill) ? x.fill : undefined,
+    lane: isString(x.lane) && x.lane !== '' ? x.lane : undefined,
+    ask: isString(x.ask) ? x.ask : undefined,
+    step: isString(x.step) ? x.step : undefined,
+    session: isString(x.session) && x.session !== '' ? x.session : undefined,
+    template: isString(x.template) ? x.template : undefined,
+    fill: isObject(x.fill) ? x.fill : undefined,
     state: (STATES as readonly unknown[]).includes(x.state) ? r.state : undefined,
     facts: listOf(x.facts, isPair),
-    sections: listOf(x.sections, s => isObj(s) && isStr(s.label) && !!listOf(s.items, isStr)),
-    evidence: listOf(x.evidence, e => isObj(e) && isStr(e.label) && isStr(e.text)),
-    choices: listOf(x.choices, c => isObj(c) && isStr(c.label) && isStr(c.then)),
+    sections: listOf(x.sections, s => isObject(s) && isString(s.label) && !!listOf(s.items, isString)),
+    evidence: listOf(x.evidence, e => isObject(e) && isString(e.label) && isString(e.text)),
+    choices: listOf(x.choices, c => isObject(c) && isString(c.label) && isString(c.then)),
     pr: okPr ? {
       number: pr.number as number,
       base: pr.base as string,
