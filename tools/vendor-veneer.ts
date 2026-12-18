@@ -19,7 +19,7 @@ export const copyVeneer = (tag: string, veneer: string, kit = KIT): string => {
   const commit = git(veneer, ['rev-parse', '--short', `${tag}^{commit}`])
   const unpacked = mkdtempSync(join(tmpdir(), 'veneer-'))
   try {
-    const archive = spawnSync('git', ['archive', '--format=tar', tag, 'src'], { cwd: veneer })
+    const archive = spawnSync('git', ['-c', 'core.autocrlf=false', 'archive', '--format=tar', tag, 'src'], { cwd: veneer })
     if (archive.status !== 0) throw new Error(`git archive ${tag}: ${archive.stderr.toString().trim()}`)
     const unpack = spawnSync('tar', ['-x', '-C', unpacked], { input: archive.stdout })
     if (unpack.status !== 0) throw new Error(`tar: ${unpack.stderr.toString().trim()}`)
