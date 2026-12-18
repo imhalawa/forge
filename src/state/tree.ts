@@ -1,6 +1,6 @@
 import type { Fact } from '../adapters/adapter'
 import type { StateReader, States } from './vendor-states'
-import type { ForgeReport, Lane, LensState, Registry, TestRuns } from '../../types'
+import type { ForgeReport, Lane, LensState, Registry, TestRuns, TrackedItem } from '../../types'
 import { prUrl, ticketUrl } from '../views/links'
 import { NEEDS_YOU, prsOf } from './registry'
 import { STATES } from './report'
@@ -12,6 +12,7 @@ export type View = {
   facts?: Record<string, Record<string, Fact>>
   tests?: TestRuns
   states?: States
+  jira?: Record<string, TrackedItem>
 }
 
 export type PullRequest = {
