@@ -101,10 +101,7 @@ const STEP_ROLE: Record<Chip['state'], Role> = { done: 'done', running: 'progres
 const STEP_ICON: Record<Chip['state'], IconName> = { done: 'done', running: 'progress', queued: 'queue', failed: 'fail', waiting: 'you', pending: 'pending' }
 const STEP_WORD: Record<Chip['state'], string> = { done: 'passed', running: 'running', queued: 'queued', failed: 'failed', waiting: 'waiting for you', pending: 'not started' }
 
-const stepKind = (name: string): IconName => {
-  const words = name.toLowerCase()
-  return words.includes('deploy') ? 'deploy' : words.includes('build') ? 'hammer' : 'ci'
-}
+const STEP_KIND_ICON: Record<string, IconName> = { deploy: 'deploy', build: 'hammer', checks: 'ci' }
 
 const signalRows = (key: string, signal: Signal | undefined): Node[] => {
   if (!signal || signal.state !== 'open') return []
@@ -135,7 +132,7 @@ const stageRows = (pullRequest: PullRequest, view: View): Node[] => {
   const deploy = pullRequest.state === 'merged' && pullRequest.url ? deployOf(view.facts?.[pullRequest.url]?.teamcity) : undefined
   if (!deploy) return []
   const stages: Node[] = deploy.chips.map(chip => ({
-    key: `${pullRequest.pr}:stage:${chip.env}`, icon: STEP_ICON[chip.state], kind: stepKind(chip.label), role: STEP_ROLE[chip.state], title: chip.url && !chip.number ? '' : chip.label,
+    key: `${pullRequest.pr}:stage:${chip.env}`, icon: STEP_ICON[chip.state], kind: STEP_KIND_ICON[chip.kind ?? ''] ?? 'ci', role: STEP_ROLE[chip.state], title: chip.url && !chip.number ? '' : chip.label,
     count: chip.number && !chip.url ? `${STEP_WORD[chip.state]} #${chip.number}` : STEP_WORD[chip.state],
     ...(chip.url ? { ref: { text: chip.number ? `#${chip.number}` : chip.label, href: chip.url } } : {}),
     tone: chip.state === 'pending' ? 'dim' : chip.state === 'waiting' ? 'you' : undefined, children: [],
@@ -324,7 +321,7 @@ export const ticketTree = (state: LensState, view: View, editor = 'vscode', sign
   }
 }
 
-const TYPE_ICON: Record<string, IconName> = { Story: 'story', Bug: 'bug', Task: 'task', 'Sub-task': 'task', Subtask: 'task', Epic: 'ticket' }
+const TYPE_ICON: Record<string, IconName> = { story: 'story', bug: 'bug', task: 'task', epic: 'ticket' }
 const CATEGORY_ICON: Record<string, IconName> = { done: 'done', progress: 'progress', todo: 'pending' }
 const statusIcon = (item: { category: string; resolution?: string } | undefined): IconName =>
   item?.resolution === 'cancelled' ? 'cancelled' : CATEGORY_ICON[item?.category ?? ''] ?? 'pending'

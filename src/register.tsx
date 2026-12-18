@@ -1,5 +1,5 @@
 import { atom, read, update } from 'claude-code'
-import type { Register } from 'claude-code'
+import type { EngineInterface, Register } from 'claude-code'
 
 import type { ForgeReport, LensState, Registries } from '../types'
 import { card } from './views/card'
@@ -105,9 +105,9 @@ export const states = atom({ plugin: 'forge', key: 'states' } as const, {} as St
 
 const STATES_FILE = '.forge/config/states.json'
 
-const statesPath = async ($: any) => `${await $.env.get('HOME').catch(() => '')}/${STATES_FILE}`
+const statesPath = async ($: EngineInterface) => `${await $.env.get('HOME').catch(() => '')}/${STATES_FILE}`
 
-const loadStates = async ($: any): Promise<States> => {
+const loadStates = async ($: EngineInterface): Promise<States> => {
   try { return JSON.parse(await $.fs.read(await statesPath($))) as States } catch { return {} }
 }
 
@@ -115,14 +115,14 @@ const unseen: Found[] = []
 
 const noteUnmapped: Unmapped = (vendor, field, raw) => { unseen.push({ vendor, field, raw }) }
 
-const saveStates = async ($: any, found: readonly Found[] = []) => {
+const saveStates = async ($: EngineInterface, found: readonly Found[] = []) => {
   const before = await loadStates($)
   const after = withUnmapped(before, [...found, ...unseen.splice(0)])
   if (after !== before) await $.fs.write(await statesPath($), `${JSON.stringify(after, null, 2)}\n`)
   await update($, states, () => after)
 }
 
-const readerOf = async ($: any) => stateReader(await loadStates($), noteUnmapped)
+const readerOf = async ($: EngineInterface) => stateReader(await loadStates($), noteUnmapped)
 
 const CYCLE_MS = 15_000
 
@@ -146,10 +146,10 @@ const isReport = (value: unknown): value is ForgeReport => {
 const openPane = ($: { ui: { open: (target: { id: string; title: string }) => Promise<unknown> } }) =>
   $.ui.open({ id: PANE, title: 'Forge' })
 
-const storeOf = ($: any) =>
+const storeOf = ($: EngineInterface) =>
   storeOver((tool, args) => callStore({ call: (server, toolName, toolArguments) => $.mcp.call(server, toolName, toolArguments) }, tool, args))
 
-const recordTests = async ($: any, lane: { key: string; pr: string }, folder: string, agent?: string) => {
+const recordTests = async ($: EngineInterface, lane: { key: string; pr: string }, folder: string, agent?: string) => {
   const entries = await $.fs.list(folder).catch(() => []) as { name: string }[]
   const reader = await readerOf($)
   const results = (await Promise.all(entries.map(async entry =>
@@ -159,7 +159,7 @@ const recordTests = async ($: any, lane: { key: string; pr: string }, folder: st
   await saveStates($)
 }
 
-const track = async ($: any) => {
+const track = async ($: EngineInterface) => {
   const { scores } = await read($, mentions)
   const before = await read($, tracking)
   const keys = Object.keys(scores)
@@ -174,7 +174,7 @@ const track = async ($: any) => {
   $.ui.invalidate('ui.render')
 }
 
-const noticed = async ($: any, change: (before: Mentions) => Mentions) => {
+const noticed = async ($: EngineInterface, change: (before: Mentions) => Mentions) => {
   const before = await read($, mentions)
   const after = change(before)
   if (after === before) return
@@ -192,7 +192,7 @@ const noticed = async ($: any, change: (before: Mentions) => Mentions) => {
 let trackTimer: { cancel: () => void } | undefined
 
 let watching = false
-const watch = async ($: any) => {
+const watch = async ($: EngineInterface) => {
   if (watching) return
   watching = true
   const io: Io = {

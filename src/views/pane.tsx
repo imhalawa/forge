@@ -8,6 +8,7 @@ import { tracker, treeOf } from './tracker'
 import { ticketTree, trackedTree } from './nodes'
 import type { Tracking } from '../adapters/tracking'
 import type { View } from '../state/tree'
+import { plural } from './text'
 
 export const PANE = 'forge'
 
@@ -34,7 +35,6 @@ export const WORDS: Record<State, string> = {
   confirmed: 'Confirmed',
 }
 
-const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
 const fact = (r: ForgeReport, label: string) => r.facts?.find(([l]) => l === label)?.[1]
 
 export const signals = (r: ForgeReport): string => {

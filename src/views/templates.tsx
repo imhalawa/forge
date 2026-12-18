@@ -4,13 +4,15 @@ import type { ForgeReport } from '../../types'
 import { kitOf } from './tracker'
 import type { Ui } from './band'
 import { glyph, roleColor, type IconName, type Role } from './roles'
-import { gherkin } from './text'
+import { gherkin, plural } from './text'
+import { isObject } from '../state/guards'
 
 type Spec = 'str' | 'str?' | 'num' | 'num?' | 'bool?' | readonly string[] | { arr: Spec | Shape; opt?: boolean }
   | { obj: Shape; opt?: boolean }
 type Shape = { readonly [key: string]: Spec }
 
-const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
+
+const isRecord = (value: unknown): value is Record<string, unknown> => isObject(value) && !Array.isArray(value)
 
 const problems = (spec: Spec | Shape, v: unknown, at: string): string[] => {
   if (typeof spec === 'string') {
@@ -31,7 +33,7 @@ const problems = (spec: Spec | Shape, v: unknown, at: string): string[] => {
     if (v === undefined || v === null) return spec.opt ? [] : [`${at} is missing`]
     return problems(spec.obj, v, at)
   }
-  if (!isObj(v)) return [`${at} must be an object`]
+  if (!isRecord(v)) return [`${at} must be an object`]
   return Object.entries(spec as Shape).flatMap(([k, s]) => problems(s, v[k], at ? `${at}.${k}` : k))
 }
 
@@ -97,7 +99,6 @@ export const checkFill = (template: string, fill: unknown): string[] =>
 
 type Fill = Record<string, any>
 
-const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
 const endsInSingleS = (word: string) => word.length > 1 && word.toLowerCase().endsWith('s') && !word.toLowerCase().endsWith('ss')
 const fails = (check: string) => (endsInSingleS(check) ? 'fail' : 'fails')
 const and = (items: string[]) => (items.length <= 1 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`)

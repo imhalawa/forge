@@ -12,7 +12,7 @@ export type Build = {
 export type Merge = { sha: string; at: number }
 export type CellState = 'done' | 'running' | 'queued' | 'failed' | 'waiting' | 'pending'
 export type Cell = { state: CellState; build?: { number: string; url?: string; at?: number } }
-export type DeployFacet = { tracks: { name?: string; env: Record<string, Cell> }[]; none?: true }
+export type DeployFacet = { tracks: { name?: string; env: Record<string, Cell>; kinds?: Record<string, string> }[]; none?: true }
 export type Contains = (sha: string, revision: string) => Promise<boolean>
 
 export const FORGOTTEN_MS = 30 * 60_000
@@ -39,12 +39,13 @@ export const cellOf = async (builds: Build[], merge: Merge, contains: Contains, 
   return { state: now - merge.at > FORGOTTEN_MS ? 'waiting' : 'pending' }
 }
 
-export type TrackBuilds = { name?: string; envs: Record<string, Build[]> }
+export type TrackBuilds = { name?: string; envs: Record<string, Build[]>; kinds?: Record<string, string> }
 
 export const deployFacet = async (tracks: TrackBuilds[], merge: Merge, contains: Contains, now: number): Promise<DeployFacet> => ({
   tracks: await Promise.all(tracks.map(async t => ({
     ...(t.name ? { name: t.name } : {}),
     env: Object.fromEntries(await Promise.all(Object.entries(t.envs).map(async ([env, builds]) =>
       [env, await cellOf(builds, merge, contains, now)] as const))),
+    ...(t.kinds && Object.keys(t.kinds).length ? { kinds: t.kinds } : {}),
   }))),
 })

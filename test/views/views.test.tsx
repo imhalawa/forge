@@ -963,9 +963,9 @@ test('with no run, the pane shows each tracked item: the main one open with its 
   const tracking = {
     site: 'https://acme.atlassian.net',
     items: {
-      'PROJ-12': { key: 'PROJ-12', summary: 'Retire the card readers', type: 'Story', status: 'In Progress', category: 'progress' },
-      'PROJ-13': { key: 'PROJ-13', summary: 'Drop the flag', type: 'Sub-task', status: 'Done', category: 'done', parent: 'PROJ-12' },
-      'PROJ-90': { key: 'PROJ-90', summary: 'Fix the receipt', type: 'Bug', status: 'To Do', category: 'todo' },
+      'PROJ-12': { key: 'PROJ-12', summary: 'Retire the card readers', type: 'story', status: 'In Progress', category: 'progress' },
+      'PROJ-13': { key: 'PROJ-13', summary: 'Drop the flag', type: 'task', status: 'Done', category: 'done', parent: 'PROJ-12' },
+      'PROJ-90': { key: 'PROJ-90', summary: 'Fix the receipt', type: 'bug', status: 'To Do', category: 'todo' },
     },
     pullRequests: { 'PROJ-13': [{ number: 41, title: 'PROJ-13 Drop the flag', state: 'merged', url: 'https://github.com/acme/acme-api/pull/41', repository: 'acme/acme-api' }] },
   }
@@ -1061,8 +1061,8 @@ test('the story row has only the refresh button at its right, with no last-read 
   expect(lines(pane(EMPTY, uiTerminal, VIEW)).join('\n')).not.toContain('Checked')
 })
 
-test('on desktop each pipeline step has the icon of its kind, coloured by its status, with its status in words', () => {
-  const facts = deployFact([{ env: { 'Build & Publish': { state: 'done', build: { number: '7' } }, 'Deploy to Testing': { state: 'queued' } } }])
+test('on desktop each pipeline step has the icon of the kind TeamCity gives it, coloured by its status, with its status in words', () => {
+  const facts = deployFact([{ env: { 'Build & Publish': { state: 'done', build: { number: '7' } }, 'Deploy to Testing': { state: 'queued' } }, kinds: { 'Build & Publish': 'build', 'Deploy to Testing': 'deploy' } }])
   const tree = pane(EMPTY, ui, { ...VIEW, registry: merged41, facts } as never)
   const alts = find(tree, node => typeof node.props?.alt === 'string').map(node => node.props.alt)
   expect(alts).toContain('Deploy')
@@ -1149,10 +1149,10 @@ test('a tracked item shows its Jira state: resolved is done, a resolution states
   const tracking = {
     site: 'https://acme.atlassian.net',
     items: {
-      'PROJ-12': { key: 'PROJ-12', summary: 'Retire the card readers', type: 'Story', status: 'Resolved', category: 'done' },
-      'PROJ-13': { key: 'PROJ-13', summary: 'Drop the flag', type: 'Sub-task', status: 'Resolved', category: 'done', parent: 'PROJ-12' },
-      'PROJ-14': { key: 'PROJ-14', summary: 'Keep the flag', type: 'Sub-task', status: 'Closed', category: 'done', resolution: 'cancelled', parent: 'PROJ-12' },
-      'PROJ-15': { key: 'PROJ-15', summary: 'Log the flag', type: 'Sub-task', status: 'In Review', category: 'progress', parent: 'PROJ-12' },
+      'PROJ-12': { key: 'PROJ-12', summary: 'Retire the card readers', type: 'story', status: 'Resolved', category: 'done' },
+      'PROJ-13': { key: 'PROJ-13', summary: 'Drop the flag', type: 'task', status: 'Resolved', category: 'done', parent: 'PROJ-12' },
+      'PROJ-14': { key: 'PROJ-14', summary: 'Keep the flag', type: 'task', status: 'Closed', category: 'done', resolution: 'cancelled', parent: 'PROJ-12' },
+      'PROJ-15': { key: 'PROJ-15', summary: 'Log the flag', type: 'task', status: 'In Review', category: 'progress', parent: 'PROJ-12' },
     },
     pullRequests: {},
   }

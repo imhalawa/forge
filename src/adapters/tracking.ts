@@ -39,7 +39,7 @@ const workItemsIn = (value: unknown, read: StateReader, found: WorkItem[] = []):
     const parent = (fields.parent as { key?: string } | undefined)?.key
     const resolution = read('jira', 'resolution', named(fields.resolution))
     found.push({
-      key: candidate.key, summary: String(fields.summary ?? ''), type: named(fields.issuetype), status: named(fields.status),
+      key: candidate.key, summary: String(fields.summary ?? ''), type: read('jira', 'type', named(fields.issuetype)), status: named(fields.status),
       category: read('jira', 'category', (fields.status as { statusCategory?: { key?: string } } | undefined)?.statusCategory?.key),
       ...(parent ? { parent } : {}),
       ...(resolution ? { resolution } : {}),
@@ -75,7 +75,7 @@ const search = async (call: Call, source: JiraSource, jql: string, read: StateRe
 export const fetchItems = async (call: Call, source: JiraSource, keys: string[], read: StateReader): Promise<WorkItem[]> => {
   const list = keys.join(', ')
   const first = await search(call, source, `key in (${list}) OR parent in (${list})`, read)
-  const epics = first.filter(item => item.type === 'Epic').map(item => item.key)
+  const epics = first.filter(item => item.type === 'epic').map(item => item.key)
   const stories = first.filter(item => item.parent && epics.includes(item.parent)).map(item => item.key)
   return stories.length === 0 ? first : [...first, ...await search(call, source, `parent in (${stories.join(', ')})`, read)]
 }

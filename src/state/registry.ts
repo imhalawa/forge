@@ -1,4 +1,5 @@
 import type { Lane, Registries, Registry, Signal } from '../../types'
+import { isObject, isString } from './guards'
 
 export const POLL_MS = 5000
 export const NO_REGISTRIES: Registries = { files: {} }
@@ -15,8 +16,6 @@ export type Io = {
   session: { repo: () => Promise<{ root: string; remote: string | null } | null> }
 }
 
-const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null
-const isStr = (v: unknown): v is string => typeof v === 'string'
 
 export const parseRegistry = (text: string): Registry | undefined => {
   let value: unknown
@@ -25,18 +24,18 @@ export const parseRegistry = (text: string): Registry | undefined => {
   } catch {
     return undefined
   }
-  if (!isObj(value) || !Array.isArray(value.lanes)) return undefined
+  if (!isObject(value) || !Array.isArray(value.lanes)) return undefined
   const lanes = value.lanes.filter((l): l is Lane =>
-    isObj(l) && isStr(l.id) && isStr(l.pr) && isStr(l.subTask) && isStr(l.branch) && isStr(l.state))
-  const plan = isObj(value.plan) && Array.isArray(value.plan.prs)
+    isObject(l) && isString(l.id) && isString(l.pr) && isString(l.subTask) && isString(l.branch) && isString(l.state))
+  const plan = isObject(value.plan) && Array.isArray(value.plan.prs)
     ? {
       ...value.plan,
-      prs: value.plan.prs.filter(r => isObj(r) && isStr(r.pr) && isStr(r.subTask)),
+      prs: value.plan.prs.filter(r => isObject(r) && isString(r.pr) && isString(r.subTask)),
     } as Registry['plan']
     : undefined
-  const record = <T>(v: unknown) => (isObj(v) ? v as T : undefined)
+  const record = <T>(v: unknown) => (isObject(v) ? v as T : undefined)
   return {
-    parent: isStr(value.parent) ? value.parent : null, plan, lanes,
+    parent: isString(value.parent) ? value.parent : null, plan, lanes,
     deploy: record<Registry['deploy']>(value.deploy), verify: record<Registry['verify']>(value.verify),
     cleanup: record<Registry['cleanup']>(value.cleanup), gaps: record<Registry['gaps']>(value.gaps),
     watchers: record<Registry['watchers']>(value.watchers),
