@@ -103,6 +103,11 @@ const STEP_WORD: Record<Chip['state'], string> = { done: 'passed', running: 'run
 
 const STEP_KIND_ICON: Record<string, IconName> = { deploy: 'deploy', build: 'hammer', checks: 'ci' }
 
+const stepKindFromName = (name: string): IconName => {
+  const words = name.toLowerCase()
+  return words.includes('deploy') ? 'deploy' : words.includes('build') ? 'hammer' : 'ci'
+}
+
 const signalRows = (key: string, signal: Signal | undefined): Node[] => {
   if (!signal || signal.state !== 'open') return []
   const checks: Node[] = signal.ci ? [{
@@ -143,7 +148,7 @@ const stageRows = (pullRequest: PullRequest, view: View): Node[] => {
   const deploy = pullRequest.state === 'merged' && pullRequest.url ? deployOf(view.facts?.[pullRequest.url]?.teamcity) : undefined
   if (!deploy) return []
   const stages: Node[] = deploy.chips.map(chip => ({
-    key: `${pullRequest.pr}:stage:${chip.env}`, icon: STEP_ICON[chip.state], kind: STEP_KIND_ICON[chip.kind ?? ''] ?? 'ci', role: STEP_ROLE[chip.state], title: chip.url && !chip.number ? '' : chip.label,
+    key: `${pullRequest.pr}:stage:${chip.env}`, icon: STEP_ICON[chip.state], kind: STEP_KIND_ICON[chip.kind ?? ''] ?? stepKindFromName(chip.label), role: STEP_ROLE[chip.state], title: chip.url && !chip.number ? '' : chip.label,
     count: chip.number && !chip.url ? `${STEP_WORD[chip.state]} #${chip.number}` : STEP_WORD[chip.state],
     ...(chip.url ? { ref: { text: chip.number ? `#${chip.number}` : chip.label, href: chip.url } } : {}),
     tone: chip.state === 'pending' ? 'dim' : chip.state === 'waiting' ? 'you' : undefined, children: [],

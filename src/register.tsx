@@ -59,6 +59,7 @@ const inLane = (registries: Registries) =>
 
 let stopWatch: (() => void) | undefined
 let refreshNow: (() => Promise<void>) | undefined
+const LEASE_OWNER = `${Date.now()}-${Math.random().toString(36).slice(2)}`
 
 const isReport = (value: unknown): value is ForgeReport => {
   const report = value as Partial<ForgeReport> | null
@@ -169,7 +170,7 @@ const watch = async ($: EngineInterface) => {
       try { return JSON.parse(await $.fs.read(`${home}/.forge/config/pipelines.json`)) } catch { return {} }
     }
     const poller = createPoller({
-      store, adapters: [github, teamcity], host, pipelines, states: () => loadStates($), unmapped: noteUnmapped, owner: Math.random().toString(36).slice(2),
+      store, adapters: [github, teamcity], host, pipelines, states: () => loadStates($), unmapped: noteUnmapped, owner: LEASE_OWNER,
       now: () => Date.now(),
       notify: (text, key) => { void $.ui.notify(text, { title: `Forge · ${key}` }).catch(() => undefined) },
     })
