@@ -259,7 +259,7 @@ const workItemRow = (item: WorkItem, view: View, criteria: DoneCriterion[], last
   if (item.manual) {
     const done = finishedWithoutPr(item, stateReader(view.states ?? {}))
     const verify = owned.map(criterion => scenarioRow(criterion, registry, done))
-    return { ...heading, icon: done && everyDone(verify) ? 'done' : 'pending', count: 'no pull request', tone: done ? undefined : 'dim', children: criteriaRow(item.key, verify) }
+    return withJiraState({ ...heading, icon: done && everyDone(verify) ? 'done' : 'pending', count: 'no pull request', tone: done ? undefined : 'dim', children: criteriaRow(item.key, verify) }, view.jira?.[item.key])
   }
 
   const pullRequests = item.prs.filter(pullRequest => !pullRequest.dropped)
@@ -274,11 +274,13 @@ const workItemRow = (item: WorkItem, view: View, criteria: DoneCriterion[], last
     ref: heading.ref, type: heading.type, note: heading.note, children: rows.length ? rows : tail,
     count: pullRequests.length > 1 ? `${pullRequests.filter(pullRequest => pullRequest.state === 'merged').length} of ${pullRequests.length} merged` : undefined,
   })
-  const prIcons = rows.map(pullRequestRow => pullRequestRow.icon)
-  const settled = row.icon === 'progress' || row.icon === 'pending'
-  return settled && prIcons.length > 0 && prIcons.every(icon => icon === 'merged') ? { ...row, icon: 'merged' }
-    : settled && prIcons.length > 0 && prIcons.every(icon => icon === 'closed') ? { ...row, icon: 'closed', tone: 'dim' }
-    : row
+  return withJiraState(row, view.jira?.[item.key])
+}
+
+const withJiraState = (row: Node, item: { category: string; resolution?: string } | undefined): Node => {
+  if (!item || row.icon === 'fail' || row.icon === 'you') return row
+  const icon = statusIcon(item)
+  return { ...row, icon, tone: icon === 'pending' || icon === 'cancelled' ? 'dim' : undefined }
 }
 
 const gapRows = (registry: Registry): Node[] => {
@@ -302,6 +304,12 @@ const closeRows = (view: View, criteria: DoneCriterion[], everyItemDone: boolean
   return rows
 }
 
+const headerIcon = (view: View, finished: boolean): IconName => {
+  const parent = view.jira?.[view.key]
+  if (parent?.category === 'done') return statusIcon(parent)
+  return finished ? 'done' : view.registry.plan?.parent?.type ?? 'story'
+}
+
 export const ticketTree = (state: LensState, view: View, editor = 'vscode', signals: Signals = {}, refresh?: () => unknown): Node => {
   const registry = view.registry
   const items = workItems(view, state)
@@ -313,7 +321,7 @@ export const ticketTree = (state: LensState, view: View, editor = 'vscode', sign
   const close = closeRows(view, criteria, items.length > 0 && itemsDone === itemRows.length)
   const heading = splitPrefix(state.title ?? registry.plan?.parent?.title ?? '')
   return {
-    key: view.key, icon: items.length > 0 && itemsDone === itemRows.length && close.every(row => row.icon === 'done') ? 'done' : registry.plan?.parent?.type ?? 'story', type: registry.plan?.parent?.type ?? 'story', ref: { text: view.key, href: ticketUrl(registry.plan?.trackerUrl, view.key) },
+    key: view.key, icon: headerIcon(view, items.length > 0 && itemsDone === itemRows.length && close.every(row => row.icon === 'done')), type: registry.plan?.parent?.type ?? 'story', ref: { text: view.key, href: ticketUrl(registry.plan?.trackerUrl, view.key) },
     title: heading.rest, strong: true,
     count: itemRows.length > 1 ? `${itemsDone} of ${itemRows.length} work items done` : undefined,
     action: refresh ? { label: 'Refresh', press: refresh, icon: 'refresh', always: true } : undefined,

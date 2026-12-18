@@ -1129,20 +1129,33 @@ test('every pull request state draws its own Veneer run-state icon', () => {
   for (const [state, run] of Object.entries(RUN_STATES)) expect([state, STATE_ICON[state as keyof typeof STATE_ICON]]).toEqual([state, run.icon])
 })
 
-test('a pull request GitHub reports merged shows the merged icon, and so does its sub-task once all its PRs are merged', () => {
+test('a pull request GitHub reports merged shows the merged icon, and its sub-task never takes a pull request icon', () => {
   const url = 'https://github.com/o/r/pull/42'
   const registry = { ...REGISTRY, lanes: REGISTRY.lanes.map(lane => (lane.id === 'wt-2' ? { ...lane, state: 'approved', prNumber: 42, prUrl: url } : lane)) }
   const tree = ticketTree(EMPTY, { ...VIEW, registry }, 'vscode', { [url]: closedOrMerged('merged') })
   expect(iconOf(tree, 'S2·1')).toBe('merged')
-  expect(iconOf(tree, 'PROJ-3')).toBe('merged')
+  expect(['merged', 'closed']).not.toContain(iconOf(tree, 'PROJ-3'))
 })
 
-test('a sub-task whose pull requests are all closed shows the closed icon', () => {
-  const url = 'https://github.com/o/r/pull/42'
-  const registry = { ...REGISTRY, lanes: REGISTRY.lanes.map(lane => (lane.id === 'wt-2' ? { ...lane, state: 'passed', prNumber: 42, prUrl: url } : lane)) }
-  const tree = ticketTree(EMPTY, { ...VIEW, registry }, 'vscode', { [url]: closedOrMerged('closed') })
-  expect(iconOf(tree, 'S2·1')).toBe('closed')
-  expect(iconOf(tree, 'PROJ-3')).toBe('closed')
+const jiraItem = (key: string, status: string, category: string, resolution?: string) =>
+  ({ key, summary: key, type: 'task', status, category, ...(resolution ? { resolution } : {}) })
+
+test('each sub-task and the story show their Jira state once Jira is read', () => {
+  const jira = {
+    'PROJ-1': jiraItem('PROJ-1', 'Resolved', 'done'),
+    'PROJ-2': jiraItem('PROJ-2', 'Resolved', 'done'),
+    'PROJ-3': jiraItem('PROJ-3', 'Closed', 'done', 'cancelled'),
+  }
+  const tree = ticketTree(EMPTY, { ...VIEW, jira })
+  expect([iconOf(tree, 'PROJ-1'), iconOf(tree, 'PROJ-2'), iconOf(tree, 'PROJ-3')]).toEqual(['done', 'done', 'cancelled'])
+  const inProgress = ticketTree(EMPTY, { ...VIEW, jira: { 'PROJ-2': jiraItem('PROJ-2', 'In Progress', 'progress') } })
+  expect([iconOf(inProgress, 'PROJ-1'), iconOf(inProgress, 'PROJ-2')]).toEqual(['story', 'progress'])
+})
+
+test('a sub-task whose pull request fails keeps the failed icon whatever Jira says', () => {
+  const registry = { ...REGISTRY, lanes: REGISTRY.lanes.map(lane => (lane.id === 'wt-2' ? { ...lane, state: 'failed' } : lane)) }
+  const tree = ticketTree(EMPTY, { ...VIEW, registry, jira: { 'PROJ-3': jiraItem('PROJ-3', 'In Progress', 'progress') } })
+  expect(iconOf(tree, 'PROJ-3')).toBe('fail')
 })
 
 test('a tracked item shows its Jira state: resolved is done, a resolution states.json calls cancelled is cancelled, and a resolved story drops its type icon', () => {

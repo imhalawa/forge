@@ -49,9 +49,9 @@ const saveStates = async ($: EngineInterface, found: readonly Found[] = []) => {
 
 const CYCLE_MS = 15_000
 
-const viewOf = (registries: Registries, state: LensState, known: States): View | undefined => {
+const viewOf = (registries: Registries, state: LensState, known: States, jira: Tracking['items']): View | undefined => {
   const run = current(registries, state.ticket)
-  return run && { ...run, remote: registries.remote, place: registries.place, facts: registries.files[run.key]?.facts, tests: registries.files[run.key]?.tests, states: known }
+  return run && { ...run, remote: registries.remote, place: registries.place, facts: registries.files[run.key]?.facts, tests: registries.files[run.key]?.tests, states: known, jira }
 }
 
 const inLane = (registries: Registries) =>
@@ -85,7 +85,8 @@ const recordTests = async ($: EngineInterface, lane: { key: string; pr: string }
 const track = async ($: EngineInterface) => {
   const { scores } = await read($, mentions)
   const before = await read($, tracking)
-  const keys = Object.keys(scores)
+  const { ticket } = await read($, lens)
+  const keys = [...new Set([...Object.keys(scores), ...(ticket ? [ticket] : [])])]
   if (!before.source || keys.length === 0) return
   const reader = await readerOf($)
   const found = await fetchItems((server, tool, input) => $.mcp.call(server, tool, input), before.source, keys, reader)
@@ -319,7 +320,7 @@ export const register: Register = on => {
     if (!watching) void watch($).catch(() => { watching = false })
     const state = await read($, lens)
     const registriesItem = await read($, registries)
-    return pane(state, { surface: event.surface, t: $.ui.resolve(event) }, viewOf(registriesItem, state, await read($, states)), {
+    return pane(state, { surface: event.surface, t: $.ui.resolve(event) }, viewOf(registriesItem, state, await read($, states), (await read($, tracking)).items), {
       storeError: registriesItem.storeError,
       signals: await read($, signals),
       open: (command: string[]) => $.process.run(command, { env: { PATH: TOOL_PATH } }).catch(() => undefined),
