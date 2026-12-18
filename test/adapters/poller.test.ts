@@ -10,16 +10,11 @@ const run = (over: Partial<RunRow> = {}, lanes = [lane('wt-1', 'https://github.c
   ({ key: 'PROJ-1', mtimeMs: 1, registry: { parent: 'PROJ-1', lanes } as never, facts: {}, live: [], refreshAt: null, ...over })
 const fact = (age: number, facet: unknown = {}): Fact => ({ facet, readAt: NOW - age, ok: true, why: null })
 
-const fake = (rows: RunRow[], options: { held?: boolean; events?: StoreEvent[] } = {}) => {
+const fake = (rows: RunRow[]) => {
   const log: unknown[][] = []
-  const store: Store = {
+  const store: Pick<Store, 'runs' | 'factsPut'> = {
     runs: async () => rows,
     factsPut: async (url, adapter, facet, why, link) => { log.push(['put', url, adapter, facet, why]); if (link) log.push(['link', url, adapter, link]) },
-    events: async () => options.events ?? [],
-    eventsSeen: async ids => { log.push(['seen', ids]) },
-    lease: async (_name, _owner, _ttl, take) => { if (take) log.push(['take']); return { held: take || (options.held ?? true), owner: 'x', until: 0 } },
-    refresh: async key => { log.push(['refresh', key]) },
-    testsPut: async () => null,
   }
   return { store, log }
 }
@@ -33,10 +28,10 @@ const adapter = (id: string, answer: Result<unknown> | (() => Result<unknown>), 
   return { a: adapter, seen }
 }
 
-const make = (rows: RunRow[], adapters: Adapter[], options: Parameters<typeof fake>[1] = {}, notify: (track: string, key: string) => void = () => {}) => {
-  const fill = fake(rows, options)
+const make = (rows: RunRow[], adapters: Adapter[]) => {
+  const fill = fake(rows)
   const poller = createPoller({
-    store: fill.store, adapters, owner: 'me', now: () => NOW * 1000, notify,
+    store: fill.store, adapters, now: () => NOW * 1000,
     host: { run: async () => ({ exitCode: 0, stdout: '' }), fetch: async () => ({ status: 200, ok: true, text: '' }), token: async () => undefined },
     pipelines: async () => ({}),
     states: async () => ({}),
@@ -44,33 +39,17 @@ const make = (rows: RunRow[], adapters: Adapter[], options: Parameters<typeof fa
   return { ...fill, poller }
 }
 
-test('only the session that holds the lease reads', async () => {
-  const { a, seen } = adapter('github', { ok: true, facet: { x: 1 } })
-  const { poller, log } = make([run()], [a], { held: false })
-  expect(await poller.cycle()).toEqual({ held: false, reads: 0 })
-  expect(seen).toEqual([])
-  expect(log).toEqual([])
-})
-
-test('a Refresh press takes the lease and reads, even in a session that did not hold it', async () => {
-  const { a, seen } = adapter('github', { ok: true, facet: { x: 1 } }, () => Infinity)
-  const { poller, log } = make([run()], [a], { held: false })
-  expect(await poller.refresh()).toEqual({ held: true, reads: 1 })
-  expect(seen).toHaveLength(1)
-  expect(log).toContainEqual(['take'])
-})
-
 test('a store that is down is a cycle with nothing read, not a crash', async () => {
   const { a } = adapter('github', { ok: true, facet: {} })
-  const down = { ...fake([run()]).store, lease: async () => { throw new Error('down') } }
-  const poller = createPoller({ store: down, adapters: [a], owner: 'me', now: () => NOW * 1000, notify: () => {}, host: {} as never, pipelines: async () => ({}), states: async () => ({}) })
-  expect(await poller.cycle()).toEqual({ held: false, reads: 0 })
+  const down = { ...fake([run()]).store, runs: async () => { throw new Error('down') } }
+  const poller = createPoller({ store: down, adapters: [a], now: () => NOW * 1000, host: {} as never, pipelines: async () => ({}), states: async () => ({}) })
+  expect(await poller.cycle()).toEqual({ reads: 0 })
 })
 
 test('each PR of each run is read by each adapter that applies, and the fact is stored', async () => {
   const { a } = adapter('github', { ok: true, facet: { ci: 'passing' } })
   const { poller, log } = make([run()], [a])
-  expect(await poller.cycle()).toEqual({ held: true, reads: 1 })
+  expect(await poller.cycle()).toEqual({ reads: 1 })
   expect(log).toContainEqual(['put', 'https://github.com/o/r/pull/1', 'github', { ci: 'passing' }, undefined])
 })
 
@@ -147,20 +126,20 @@ test('a PR carries its run key and the repo its lane names', async () => {
   expect(seen[0]).toMatchObject({ url: 'https://github.com/o/r/pull/1', run: 'PROJ-1', repo: '/w/r' })
 })
 
-test('events are told once, in plain words, then marked seen', async () => {
-  const told: [string, string][] = []
-  const { a } = adapter('github', { ok: true, facet: {} })
-  const { poller, log } = make([run()], [a], { events: [{ id: 4, run: 'PROJ-1', kind: 'deploy', text: 'Add the queue is live in production.' }] }, (track, key) => told.push([track, key]))
-  await poller.cycle()
-  expect(told).toEqual([['Add the queue is live in production.', 'PROJ-1']])
-  expect(log).toContainEqual(['seen', [4]])
-})
-
-test('refresh asks the store for each run, then reads everything now', async () => {
+test('refresh reads everything now, even a fact an adapter calls final', async () => {
   const url = 'https://github.com/o/r/pull/1'
   const { a, seen } = adapter('github', { ok: true, facet: {} }, () => Infinity)
-  const { poller, log } = make([run({ facts: { [url]: { github: fact(5) } } })], [a])
-  await poller.refresh()
-  expect(log).toContainEqual(['refresh', 'PROJ-1'])
+  const { poller } = make([run({ facts: { [url]: { github: fact(5) } } })], [a])
+  expect(await poller.refresh()).toEqual({ reads: 1 })
   expect(seen).toHaveLength(1)
+})
+
+test('a cycle asked for while one runs waits for it, so two never read at once', async () => {
+  let inFlight = 0
+  let most = 0
+  const settle = () => Promise.resolve().then(() => Promise.resolve())
+  const slow: Adapter = { id: 'github', applies: () => true, next: () => 0, read: async () => { inFlight++; most = Math.max(most, inFlight); await settle(); inFlight--; return { ok: true, facet: {} } } }
+  const { poller } = make([run()], [slow])
+  await Promise.all([poller.cycle(), poller.cycle(true)])
+  expect(most).toBe(1)
 })

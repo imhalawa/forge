@@ -4,7 +4,8 @@ import type { ForgeReport } from '../../types'
 import { type ColorRole, type IconName, makeKit, RUN_STATES } from '../kit'
 import type { Ui } from './band'
 
-export type Role = 'you' | 'progress' | 'done' | 'merged' | 'failed' | 'muted'
+import type { Role } from './role'
+export type { Role }
 export type { IconName }
 
 export const KIT_ROLE: Record<Role, ColorRole> = { you: 'warning', progress: 'accent', done: 'success', merged: 'brand', failed: 'danger', muted: 'muted' }

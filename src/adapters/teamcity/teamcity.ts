@@ -3,7 +3,7 @@ import type { Signal } from '../github/parse'
 import { type StateReader, UNMAPPED } from '../../state/vendor-states'
 import { type Build, type DeployFacet, deployFacet, type TrackBuilds } from './rule'
 
-const TOKENS: Record<string, string> = {
+export const TOKENS: Record<string, string> = {
   'teamcity.example.com': 'TEAMCITY_TOKEN',
   'teamcity-second.example.com': 'TEAMCITY_TOKEN_SECOND',
 }

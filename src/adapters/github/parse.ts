@@ -1,6 +1,6 @@
 import type { Reviewer, ReviewThread, Signal } from '../../../types'
 import { type StateReader, UNMAPPED } from '../../state/vendor-states'
-import type { Role } from '../../views/roles'
+import type { Role } from '../../views/role'
 import { isObject } from '../../state/guards'
 
 export type { Reviewer, ReviewThread, Signal }
