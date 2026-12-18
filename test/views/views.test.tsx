@@ -4,6 +4,8 @@ import { mergeTokens } from '../../src/kit/tokens'
 import type { ForgeReport, LensState } from '../../types'
 import { conductor, lane, laneOf, REGISTRY, SCENARIOS } from './fixtures'
 import { pane } from '../../src/views/pane'
+import { type Node as TreeNode, STATE_ICON, ticketTree, trackedTree } from '../../src/views/nodes'
+import { RUN_STATES } from '../../src/kit'
 import { apply, EMPTY } from '../../src/state/report'
 import { checksOf, ciOf, openThreadsOf, parseSignal, type Signal, waitingOn } from '../../src/adapters/github/parse'
 import { read, STATES } from '../fixtures/states'
@@ -408,7 +410,7 @@ test('nothing but the tree: no call box, no branches, no codes', () => {
 test('a waiting PR is dim, a dropped one is gone', () => {
   const registry = { ...REGISTRY, lanes: [...REGISTRY.lanes, laneOf('wt-3', 'S1·2', 'PROJ-2', 'pending', { dependsOn: ['wt-2'] })] }
   const tree = pane(EMPTY, uiTerminal, { ...VIEW, registry })
-  expect(lines(tree)).toContain('│ └─[◌] Remove the config docs')
+  expect(lines(tree)).toContain('│ └─[↳] Remove the config docs')
   expect(lines(pane(EMPTY, uiTerminal, withLane('wt-2', 'dropped')))).not.toContain('  └─[◐] Wt 2')
 })
 
@@ -1115,4 +1117,46 @@ test('in the engine\'s own desktop drawing, every chevron press target is its 8p
     expect(find(column, node => String(node.props?.key ?? '').startsWith('leading:'))).toEqual([])
   }
   await p.unmount()
+})
+
+const iconOf = (tree: TreeNode, key: string): string | undefined =>
+  tree.key === key ? tree.icon : tree.children.map(child => iconOf(child, key)).find(Boolean)
+
+const closedOrMerged = (state: 'closed' | 'merged') =>
+  ({ ci: null, review: null, reviewers: [], conflicts: false, draft: false, state, additions: 0, deletions: 0, files: 0 }) as never
+
+test('every pull request state draws its own Veneer run-state icon', () => {
+  for (const [state, run] of Object.entries(RUN_STATES)) expect([state, STATE_ICON[state as keyof typeof STATE_ICON]]).toEqual([state, run.icon])
+})
+
+test('a pull request GitHub reports merged shows the merged icon, and so does its sub-task once all its PRs are merged', () => {
+  const url = 'https://github.com/o/r/pull/42'
+  const registry = { ...REGISTRY, lanes: REGISTRY.lanes.map(l => (l.id === 'wt-2' ? { ...l, state: 'approved', prNumber: 42, prUrl: url } : l)) }
+  const tree = ticketTree(EMPTY, { ...VIEW, registry }, 'vscode', { [url]: closedOrMerged('merged') })
+  expect(iconOf(tree, 'S2·1')).toBe('merged')
+  expect(iconOf(tree, 'PROJ-3')).toBe('merged')
+})
+
+test('a sub-task whose pull requests are all closed shows the closed icon', () => {
+  const url = 'https://github.com/o/r/pull/42'
+  const registry = { ...REGISTRY, lanes: REGISTRY.lanes.map(l => (l.id === 'wt-2' ? { ...l, state: 'passed', prNumber: 42, prUrl: url } : l)) }
+  const tree = ticketTree(EMPTY, { ...VIEW, registry }, 'vscode', { [url]: closedOrMerged('closed') })
+  expect(iconOf(tree, 'S2·1')).toBe('closed')
+  expect(iconOf(tree, 'PROJ-3')).toBe('closed')
+})
+
+test('a tracked item shows its Jira state: resolved is done, won\'t do is cancelled, and a resolved story drops its type icon', () => {
+  const tracking = {
+    site: 'https://acme.atlassian.net',
+    items: {
+      'PROJ-12': { key: 'PROJ-12', summary: 'Retire the card readers', type: 'Story', status: 'Resolved', category: 'done' },
+      'PROJ-13': { key: 'PROJ-13', summary: 'Drop the flag', type: 'Sub-task', status: 'Resolved', category: 'done', parent: 'PROJ-12' },
+      'PROJ-14': { key: 'PROJ-14', summary: 'Keep the flag', type: 'Sub-task', status: "Won't Do", category: 'done', parent: 'PROJ-12' },
+      'PROJ-15': { key: 'PROJ-15', summary: 'Log the flag', type: 'Sub-task', status: 'In Review', category: 'progress', parent: 'PROJ-12' },
+    },
+    pullRequests: {},
+  }
+  const tree = trackedTree('PROJ-12', tracking as never)
+  expect([iconOf(tree, 'tracked:PROJ-12'), iconOf(tree, 'tracked:PROJ-13'), iconOf(tree, 'tracked:PROJ-14'), iconOf(tree, 'tracked:PROJ-15')])
+    .toEqual(['done', 'done', 'cancelled', 'progress'])
 })
