@@ -280,11 +280,6 @@ const workItemRow = (item: WorkItem, view: View, criteria: DoneCriterion[], last
   })
 }
 
-const lastRead = (view: View): string | undefined => {
-  const readAt = Math.max(0, ...Object.values(view.facts ?? {}).flatMap(byAdapter => Object.values(byAdapter).map(fact => fact.readAt)))
-  return readAt ? `Checked ${new Date(readAt * 1000).toTimeString().slice(0, 5)}` : undefined
-}
-
 const gapRows = (registry: Registry): Node[] => {
   const gaps = Object.entries(registry.gaps ?? {}).filter(([, gap]) => gap.state === 'planning').sort(([a], [b]) => Number(a) - Number(b))
   return gaps.map(([index, gap]) => ({
@@ -320,7 +315,6 @@ export const ticketTree = (state: LensState, view: View, editor = 'vscode', sign
     key: view.key, icon: registry.plan?.parent?.type ?? 'story', type: registry.plan?.parent?.type ?? 'story', ref: { text: view.key, href: ticketUrl(registry.plan?.trackerUrl, view.key) },
     title: heading.rest, strong: true,
     count: itemRows.length > 1 ? `${itemsDone} of ${itemRows.length} work items done` : undefined,
-    meta: refresh ? lastRead(view) : undefined,
     action: refresh ? { label: 'Refresh', press: refresh, icon: 'refresh', always: true } : undefined,
     children: [...gapRows(registry), ...(ticketIsItsOwnWorkItem ? itemRows[0]!.children : itemRows), ...close],
   }
