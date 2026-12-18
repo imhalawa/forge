@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs'
 import { homeDir } from './registry'
-import { connect, importJson, runs } from '../server/store'
+import { connect, runs } from '../server/store'
+import { importJson } from '../server/store-import'
 
 const FINAL_STATES: ReadonlySet<string> = new Set(['merged', 'dropped'])
 const TICKET_KEY = /\b[A-Z][A-Z0-9]+-\d+\b/gu

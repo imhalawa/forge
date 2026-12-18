@@ -4,7 +4,8 @@ import type { ForgeReport } from '../../types'
 import type { Ui } from './band'
 import { glyph } from './roles'
 import { STATE_ICON } from './nodes'
-import { checkFill, templateCard, type TemplateName } from './templates'
+import { templateCard } from './templates'
+import { checkFill, type TemplateName } from './template-fill'
 
 export type CardUi = Ui & { t: Ui['t'] & Pick<ElementTable<'terminal'>, 'Code'> }
 

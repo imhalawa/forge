@@ -1,5 +1,5 @@
 import { Database } from 'bun:sqlite'
-import { mkdirSync, readdirSync, readFileSync, renameSync, statSync } from 'node:fs'
+import { mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 
 import {
@@ -7,9 +7,9 @@ import {
   type JsonObject, type JsonValue,
 } from '../scripts/json'
 import {
-  emptyRegistry, fill, freeSlots, homeDir, merge, patch, patchRow, restackOrder, setPlan, upsert,
-  type Registry,
+  emptyRegistry, freeSlots, homeDir, merge, patch, restackOrder, upsert, type Registry,
 } from '../scripts/registry'
+import { fill, patchRow, setPlan } from '../scripts/registry-plan'
 
 export type RunStamp = { key: string; mtimeMs: number }
 export type RunSummary = RunStamp & { registry: Registry; facts: JsonObject; tests: JsonObject; live: string[]; refreshAt: number | null }
@@ -25,8 +25,6 @@ type DeployRow = { pullRequestUrl: string; environment: string; state: string }
 const ENVIRONMENTS: readonly string[] = ['testing', 'acceptance', 'production']
 const COMMANDS: readonly string[] = ['upsert', 'patch', 'set-plan', 'fill', 'merge', 'row', 'slots', 'restack']
 const BUSY_TIMEOUT_MILLISECONDS = 15000
-const IMPORTED_SUFFIX = '.imported'
-const JSON_SUFFIX = '.json'
 const SCHEMA = `
 create table if not exists runs (key text primary key, registry text not null, at real not null);
 create table if not exists facts (pr_url text not null, adapter text not null, facet text, read_at real not null,
@@ -61,7 +59,7 @@ export function connect(directory?: string): Database {
   return database
 }
 
-function inTransaction<Result>(database: Database, work: () => Result): Result {
+export function inTransaction<Result>(database: Database, work: () => Result): Result {
   database.run('begin immediate')
   try {
     const result = work()
@@ -78,7 +76,7 @@ function loadRun(database: Database, key: string): Registry {
   return row ? (JSON.parse(row.registry) as Registry) : emptyRegistry()
 }
 
-function saveRun(database: Database, key: string, registry: Registry, now?: number): void {
+export function saveRun(database: Database, key: string, registry: Registry, now?: number): void {
   database.run(
     'insert into runs(key, registry, at) values(?,?,?) on conflict(key) do update set registry=excluded.registry, at=excluded.at',
     [key, JSON.stringify(registry), now || nowInSeconds()],
@@ -349,42 +347,4 @@ export function runs(database: Database): RunSummary[] {
       facts: current.facts, tests: current.tests, live: current.live, refreshAt: current.refreshAt,
     }
   })
-}
-
-function readImportable(path: string): { registry: Registry; modifiedAt: number } | null {
-  try {
-    const registry: unknown = JSON.parse(readFileSync(path, 'utf8'))
-    const modifiedAt = statSync(path).mtimeMs / 1000
-    if (!isObject(registry) || !Array.isArray(registry.lanes)) return null
-    return { registry: registry as Registry, modifiedAt }
-  } catch {
-    return null
-  }
-}
-
-function moveAside(path: string): void {
-  try {
-    renameSync(path, path + IMPORTED_SUFFIX)
-  } catch (error) {
-    if (!(error instanceof Error && 'code' in error && error.code === 'ENOENT')) throw error
-  }
-}
-
-export function importJson(database: Database, directory: string): string[] {
-  const imported: string[] = []
-  for (const name of readdirSync(directory).sort()) {
-    if (!name.endsWith(JSON_SUFFIX)) continue
-    const key = name.slice(0, -JSON_SUFFIX.length)
-    const path = join(directory, name)
-    const found = readImportable(path)
-    if (!found) continue
-    const fresh = inTransaction(database, () => {
-      const isNew = database.query<{ one: number }, [string]>('select 1 as one from runs where key=?').get(key) === null
-      if (isNew) saveRun(database, key, found.registry, found.modifiedAt)
-      return isNew
-    })
-    moveAside(path)
-    if (fresh) imported.push(key)
-  }
-  return imported
 }

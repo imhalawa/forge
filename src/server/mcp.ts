@@ -2,6 +2,7 @@ import type { Database } from 'bun:sqlite'
 
 import { isObject, isText, isTruthy, RegistryError, type JsonObject, type JsonValue } from '../scripts/json'
 import * as store from './store'
+import { importJson } from './store-import'
 
 export type Tool = { description: string; inputSchema: JsonObject; run: (database: Database, argumentList: JsonObject) => JsonValue }
 type Reply = JsonObject
@@ -178,5 +179,5 @@ export async function serve(database: Database, lines: AsyncIterable<string> | I
 }
 
 export function start(database: Database, directory: string): void {
-  store.importJson(database, directory)
+  importJson(database, directory)
 }
