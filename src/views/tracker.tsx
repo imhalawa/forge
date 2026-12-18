@@ -90,7 +90,7 @@ const detailOf = (node: Node, ui: Ui, open: (command: string[]) => unknown): Ren
 const leadOf = (node: Node, depth: number, ui: Ui, open: (command: string[]) => unknown): RenderElement => {
   const { Box, Text } = ui.t
   const kit = kitOf(ui)
-  const icon = node.avatar && kit.can.draw ? kit.Avatar({ id: `who:${node.key}`, login: node.avatar.login, review: node.avatar.review as AvatarReview }) : glyph(kit.can.draw && node.kind ? node.kind : node.icon, ui.surface, ui.t, node.role)
+  const icon = node.avatar && kit.can.draw ? kit.Avatar({ id: `who:${node.key}`, login: node.avatar.login, ...(node.avatar.review ? { review: node.avatar.review as AvatarReview } : {}), ...(node.avatar.picture ? { picture: node.avatar.picture } : {}) }) : glyph(kit.can.draw && node.kind ? node.kind : node.icon, ui.surface, ui.t, node.role)
   const editorTarget = node.action?.icon !== 'refresh' ? node.action?.target : undefined
   const opener = node.review ?? (editorTarget && { label: node.action!.label, target: editorTarget })
   if (kit.can.draw) {

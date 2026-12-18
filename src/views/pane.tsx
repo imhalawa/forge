@@ -139,8 +139,9 @@ export const pane = (state: LensState, ui: Ui, view?: View, options?: Parameters
     return others.length === 0 ? tracker(state, view, ui, options)
       : treeOf([ticketTree(state, view, options?.editor, options?.signals, options?.refresh), ...others], ui, options)
   }
-  if (!state.ticket && tracked && tracked.roots.length > 0) {
-    return treeOf(trackedNodes(tracked, false), ui, options)
+  const roots = tracked ? [...new Set([...(state.ticket ? [state.ticket] : []), ...tracked.roots])] : []
+  if (tracked && roots.length > 0 && (!state.ticket || tracked.roots.length > 0)) {
+    return treeOf(trackedNodes({ ...tracked, roots }, false), ui, options)
   }
   if (!state.ticket) return <Box flexDirection="column"><Text dimColor>No forge run in this session</Text>{options?.storeError ? <Text color="red">{storeProblem(options.storeError)}</Text> : null}</Box>
   const lanes = Object.values(state.lanes)

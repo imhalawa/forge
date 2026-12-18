@@ -193,7 +193,7 @@ export const namedRun = (registries: Registries, text: string): string | undefin
 
 export const current = (registries: Registries, ticket?: string): { key: string; registry: Registry } | undefined => {
   const own = ticket ? registries.files[ticket] : undefined
-  if (ticket && own) return { key: ticket, registry: own.registry }
+  if (ticket) return own && { key: ticket, registry: own.registry }
   const fromBranch = registries.branch ? keysIn(registries.branch).find(key => registries.files[key]) : undefined
   if (fromBranch) return { key: fromBranch, registry: registries.files[fromBranch]!.registry }
   const [found] = relevant(registries)

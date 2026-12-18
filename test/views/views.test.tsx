@@ -7,7 +7,7 @@ import { pane } from '../../src/views/pane'
 import { type Node as TreeNode, STATE_ICON, ticketTree, trackedTree } from '../../src/views/nodes'
 import { RUN_STATES } from '../../src/kit'
 import { apply, EMPTY } from '../../src/state/report'
-import { checksOf, ciOf, openThreadsOf, parseSignal, type Signal, waitingOn } from '../../src/adapters/github/parse'
+import { checksOf, ciOf, openThreadsOf, parseSignal, type Signal, threadsOf, waitingOn } from '../../src/adapters/github/parse'
 import { read, STATES } from '../fixtures/states'
 import { withBreakPoints, editorCommand, splitPrefix } from '../../src/views/text'
 import { type View, workItems } from '../../src/state/tree'
@@ -1172,4 +1172,49 @@ test('a tracked item shows its Jira state: resolved is done, a resolution states
   const tree = trackedTree('PROJ-12', tracking as never)
   expect([iconOf(tree, 'tracked:PROJ-12'), iconOf(tree, 'tracked:PROJ-13'), iconOf(tree, 'tracked:PROJ-14'), iconOf(tree, 'tracked:PROJ-15')])
     .toEqual(['done', 'done', 'cancelled', 'progress'])
+})
+
+test("a session whose ticket has no run yet shows that ticket first, never another run's tree under its title", () => {
+  const tracking = {
+    site: 'https://acme.atlassian.net',
+    items: { 'PROJ-90': { key: 'PROJ-90', summary: 'Fix the receipt', type: 'bug', status: 'To Do', category: 'todo' } },
+    pullRequests: {},
+  }
+  const state = { ...EMPTY, ticket: 'PROJ-77', title: 'Run the servers on the new image' }
+  const shown = rows(pane(state, ui, undefined, { tracked: { roots: ['PROJ-90'], tracking } })).filter(row => row?.startsWith('PROJ-'))
+  expect(shown).toEqual([expect.stringContaining('PROJ-77'), expect.stringContaining('PROJ-90')])
+  expect(JSON.stringify(ticketTree(state, VIEW))).not.toContain('Run the servers on the new image')
+})
+
+test('each review thread comes out of GitHub with its author, first line, place and status', () => {
+  const nodes = [
+    { isResolved: false, isOutdated: false, path: 'src/refunds/retry.ts', line: 12, comments: { nodes: [{ author: { login: 'sam' }, body: '\nRetry only on 503.\nNot on 500.', url: 'https://github.com/acme/acme-api/pull/41#discussion_r1' }] } },
+    { isResolved: true, isOutdated: false, comments: { nodes: [{ author: { login: 'kim' }, body: 'Fixed', url: 'https://github.com/acme/acme-api/pull/41#discussion_r2' }] } },
+    { isResolved: false, isOutdated: true, comments: { nodes: [] } },
+  ]
+  expect(threadsOf(JSON.stringify({ data: { repository: { pullRequest: { reviewThreads: { nodes } } } } }))).toEqual([
+    { status: 'open', author: 'sam', text: 'Retry only on 503.', url: 'https://github.com/acme/acme-api/pull/41#discussion_r1', path: 'src/refunds/retry.ts', line: 12 },
+    { status: 'resolved', author: 'kim', text: 'Fixed', url: 'https://github.com/acme/acme-api/pull/41#discussion_r2' },
+    { status: 'outdated', author: '', text: '' },
+  ])
+})
+
+test('the comments row lists every comment, open ones first, with its author, status in words and a link to its line', () => {
+  const url = 'https://github.com/o/r/pull/41'
+  const registry = { ...REGISTRY, lanes: REGISTRY.lanes.slice(0, 1).map(lane => ({ ...lane, state: 'approved', prUrl: url })) }
+  const threads = [
+    { status: 'resolved', author: 'kim', text: 'Fixed', url: `${url}#r2` },
+    { status: 'open', author: 'sam', text: 'Retry only on 503.', url: `${url}#r1`, path: 'src/refunds/retry.ts', line: 12 },
+  ]
+  const signal = { ci: null, review: null, reviewers: [{ login: 'kim', review: 'approved' }], conflicts: false, draft: false, state: 'open', additions: 1, deletions: 1, files: 1, openThreads: 1, threads, pictures: { sam: 'data:image/png;base64,AAAA' } }
+  const tree = ticketTree(EMPTY, { ...VIEW, registry }, 'vscode', { [url]: signal as never })
+  const find = (node: TreeNode, key: string): TreeNode | undefined => node.key === key ? node : node.children.map(child => find(child, key)).find(Boolean)
+  const comments = find(tree, 'S1·1:comments')!
+  expect([comments.title, comments.count, comments.fold]).toEqual(['1 open comment', '1 resolved or outdated', { open: true }])
+  expect(comments.children.map(row => [row.title, row.count, row.ref?.text, row.avatar?.login, row.avatar?.picture])).toEqual([
+    ['Retry only on 503.', 'open', 'retry.ts:12', 'sam', 'data:image/png;base64,AAAA'],
+    ['Fixed', 'resolved', 'comment', 'kim', undefined],
+  ])
+  const drawn = JSON.stringify(pane(EMPTY, ui, { ...VIEW, registry }, { signals: { [url]: signal as never }, folds: { 'S1·1': true, 'S1·1:comments': true } }))
+  expect(drawn).toContain('data:image/png;base64,AAAA')
 })
