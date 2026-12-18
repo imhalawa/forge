@@ -164,6 +164,12 @@ const watch = (on: On): Seen => {
   on('ui.open', (_, event) => { seen.opened.push(event.id); return { value: { isPlaced: true } } })
   return seen
 }
+const passPrompts = (on: unknown) =>
+  (on as (event: string, hook: (...first: any[]) => unknown) => void)('prompt.submit', (_$: unknown, event: { text: string }) => ({ text: event.text }))
+
+const workOn = ($: { prompt: { submit: (event: never) => Promise<unknown> } }, key = 'PROJ-1') =>
+  $.prompt.submit({ text: `Carry on with ${key}` } as never)
+
 const report = ($: { tool: { call: (event: never) => Promise<unknown> } }, report: ForgeReport) =>
   $.tool.call({ tool: TOOL, ...report } as never)
 
@@ -546,7 +552,9 @@ test('a conductor outside any repo reads the run from the home folder', async ($
   on('fs.list', (_, event) => { listed.push(event.path); return { value: Object.keys(files).map(name => ({ name, kind: 'file', size: 1, mtimeMs: 1, isLink: false })) } })
   on('fs.stat', () => ({ value: { kind: 'file', size: 1, mtimeMs: 1, isLink: false } }))
   on('fs.read', () => ({ value: files['PROJ-1.json'].text }))
+  passPrompts(on)
   await $.session.start({ cwd: '/w', surface: 'desktop', isInteractive: true })
+  await workOn($)
   expect(listed).toEqual(['/home/me/.forge', '/home/me/.claude/forge'])
   expect(seen.opened).toEqual([])
   const mounted = await $.ui.mount({ ...PANE, surface: 'desktop' })
@@ -562,7 +570,9 @@ test('a PR reaching review sends one notification in plain words, and no toast',
   const clock = mock.clock(on)
   const files = { 'PROJ-1.json': { mtimeMs: 1, text: json(VIEW) } }
   serve(on, files)
+  passPrompts(on)
   await $.session.start({ cwd: '/repo', surface: 'desktop', isInteractive: true })
+  await workOn($)
   files['PROJ-1.json'] = { mtimeMs: 2, text: json(withLane('wt-2', 'review')) }
   await clock.advance(5000)
   expect(notified).toEqual(['Wt 2 is ready for your review.'])
@@ -826,7 +836,9 @@ test('the pane draws the runs the forge store holds', async ($, on) => {
   engineStart(on)
   mock.clock(on)
   store(on, [row(withUrl)])
+  passPrompts(on)
   await $.session.start({ cwd: '/w', surface: 'desktop', isInteractive: true })
+  await workOn($)
   const mounted = await $.ui.mount({ ...PANE, surface: 'desktop' })
   expect(lines(await mounted.drawn()).join('\n')).toContain('Remove config')
   await mounted.unmount()
@@ -838,7 +850,9 @@ test('a deploy fact in the store draws under its merged PR', async ($, on) => {
   mock.clock(on)
   const facts = { [URL]: { teamcity: { facet: { tracks: [{ env: { testing: { state: 'done' }, production: { state: 'pending' } } }] }, readAt: 1, ok: true, why: null } } }
   store(on, [row(withUrl, facts)])
+  passPrompts(on)
   await $.session.start({ cwd: '/w', surface: 'terminal', isInteractive: true })
+  await workOn($)
   const mounted = await $.ui.mount({ ...PANE, surface: 'terminal' })
   expect(lines(await mounted.drawn()).join('\n')).toContain('[✓] Test passed')
   await mounted.unmount()
@@ -897,7 +911,9 @@ test('the pane goes on from the state files when the store is not running', asyn
   mock.clock(on)
   on('mcp.call', () => { throw new Error('no server') })
   serve(on, { 'PROJ-1.json': { mtimeMs: 1, text: json(withLane('wt-2', 'review')) } })
+  passPrompts(on)
   await $.session.start({ cwd: '/repo', surface: 'desktop', isInteractive: true })
+  await workOn($)
   expect(seen.toasts).toEqual([])
   const mounted = await $.ui.mount({ ...PANE, surface: 'desktop' })
   expect(lines(await mounted.drawn()).join('\n')).toContain('Review and stage the change')
@@ -1077,7 +1093,9 @@ test('in the engine\'s own desktop drawing, every chevron Button holds its card 
   engineStart(on)
   mock.clock(on)
   store(on, [row(withUrl, {})])
+  passPrompts(on)
   await $.session.start({ cwd: '/w', surface: 'desktop', isInteractive: true })
+  await workOn($)
   const mounted = await $.ui.mount({ ...PANE, surface: 'desktop' })
   const buttons = find(await mounted.drawn(), node => node.type === 'Button' && String(node.props?.key ?? '').startsWith('chevron:'))
   expect(buttons.length).toBeGreaterThan(0)
@@ -1091,7 +1109,9 @@ test('in the engine\'s own desktop drawing, the refresh icon is centred both way
   engineStart(on)
   mock.clock(on)
   store(on, [row(withUrl, {})])
+  passPrompts(on)
   await $.session.start({ cwd: '/w', surface: 'desktop', isInteractive: true })
+  await workOn($)
   const mounted = await $.ui.mount({ ...PANE, surface: 'desktop' })
   const icons = find(await mounted.drawn(), node => node.type === 'Box' && String(node.props?.key ?? '').startsWith('icon:refresh:'))
   expect(icons.length).toBe(1)
@@ -1104,7 +1124,9 @@ test('in the engine\'s own desktop drawing, every chevron press target is its 8p
   engineStart(on)
   mock.clock(on)
   store(on, [row(withUrl, {})])
+  passPrompts(on)
   await $.session.start({ cwd: '/w', surface: 'desktop', isInteractive: true })
+  await workOn($)
   const mounted = await $.ui.mount({ ...PANE, surface: 'desktop' })
   const drawn = await mounted.drawn()
   const targets = find(drawn, node => node.type === 'Box' && String(node.props?.key ?? '').startsWith('chevron-target:'))
@@ -1217,4 +1239,17 @@ test('the comments row lists every comment, open ones first, with its author, st
   ])
   const drawn = JSON.stringify(pane(EMPTY, ui, { ...VIEW, registry }, { signals: { [url]: signal as never }, folds: { 'S1·1': true, 'S1·1:comments': true } }))
   expect(drawn).toContain('data:image/png;base64,AAAA')
+})
+
+test('a new session that names no ticket draws no stored run, even when the store holds one', async ($, on) => {
+  watch(on)
+  engineStart(on)
+  mock.clock(on)
+  store(on, [row(withUrl)])
+  await $.session.start({ cwd: '/w', surface: 'desktop', isInteractive: true })
+  const mounted = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  const drawn = lines(await mounted.drawn()).join('\n')
+  expect(drawn).not.toContain('Remove config')
+  expect(drawn).toContain('No forge run in this session')
+  await mounted.unmount()
 })

@@ -50,9 +50,9 @@ test('a run with an unstarted PR is active; all merged is not', () => {
   expect(isActive(done)).toBe(false)
 })
 
-test('current prefers the ticket on view, else the active registry', () => {
+test('current is the ticket on view, or the run whose branch the session is on, never another stored run', () => {
   expect(current(registriesItem(REGISTRY), 'PROJ-1')?.key).toBe('PROJ-1')
-  expect(current(registriesItem(REGISTRY))?.key).toBe('PROJ-1')
+  expect(current(registriesItem(REGISTRY))).toBeUndefined()
   expect(current(registriesItem(REGISTRY), 'PROJ-9')).toBeUndefined()
   expect(current(NO_REGISTRIES)).toBeUndefined()
 })

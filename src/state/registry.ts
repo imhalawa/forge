@@ -195,8 +195,5 @@ export const current = (registries: Registries, ticket?: string): { key: string;
   const own = ticket ? registries.files[ticket] : undefined
   if (ticket) return own && { key: ticket, registry: own.registry }
   const fromBranch = registries.branch ? keysIn(registries.branch).find(key => registries.files[key]) : undefined
-  if (fromBranch) return { key: fromBranch, registry: registries.files[fromBranch]!.registry }
-  const [found] = relevant(registries)
-    .sort(([, first], [, second]) => second.mtimeMs - first.mtimeMs)
-  return found && { key: found[0], registry: found[1].registry }
+  return fromBranch ? { key: fromBranch, registry: registries.files[fromBranch]!.registry } : undefined
 }
