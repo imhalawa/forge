@@ -6,6 +6,9 @@ import { conductor, lane, laneOf, REGISTRY, SCENARIOS } from './fixtures'
 import { pane } from '../../src/views/pane'
 import { type Node as TreeNode, STATE_ICON, ticketTree, trackedTree } from '../../src/views/nodes'
 import { RUN_STATES } from '../../src/kit'
+import { problemsOf } from '../../src/state/json-schema'
+import { TREE_SCHEMA } from '../../src/views/tree-schema'
+import { schemaBreaks, treeOf } from '../../src/views/tracker'
 import { apply, EMPTY } from '../../src/state/report'
 import { checksOf, ciOf, openThreadsOf, parseSignal, type Signal, threadsOf, waitingOn } from '../../src/adapters/github/parse'
 import { read, STATES } from '../fixtures/states'
@@ -1264,4 +1267,59 @@ test("a run's own sub-tasks never show again as separate roots beside its tree",
   expect(keys.filter(key => key.includes('tracked:PROJ-3'))).toEqual([])
   expect(keys.some(key => key.includes('tracked:PROJ-90'))).toBe(true)
   expect(keys.some(key => key.endsWith('PROJ-3'))).toBe(true)
+})
+
+const LANE_STATES = [...Object.keys(RUN_STATES), 'dropped']
+const shapeProblems = (tree: unknown) => problemsOf(JSON.parse(JSON.stringify(tree)), TREE_SCHEMA)
+
+test('every tree forge draws matches the node schema: each lane state, GitHub, TeamCity, verify, gaps, clean up and Jira', () => {
+  const url = 'https://github.com/o/r/pull/42'
+  const signal = {
+    ci: 'failed', checks: { passed: 1, total: 3 }, review: 'changes', conflicts: false, draft: false, state: 'open', additions: 3, deletions: 1, files: 2, openThreads: 1,
+    reviewers: [{ login: 'sam', review: 'approved' }, { login: 'kim', review: 'changes' }, { login: 'acme/payments', review: 'pending' }],
+    threads: [{ status: 'open', author: 'sam', text: 'Retry only on 503.', url: `${url}#r1`, path: 'src/retry.ts', line: 4 }, { status: 'resolved', author: 'kim', text: 'Fixed', url: `${url}#r2` }, { status: 'outdated', author: '', text: '' }],
+    pictures: { sam: 'data:image/png;base64,AAAA' },
+  }
+  const plan = {
+    ...REGISTRY.plan!,
+    parent: { key: 'PROJ-1', title: '[Widget] Retire the old card readers', type: 'story' as const },
+    prs: REGISTRY.plan!.prs.map(row => ({ ...row, rules: ['When a 503 comes back, it retries.'], steps: [['Given a 503', 'When it is sent', 'Then it retries']], tests: [['Refunds.Retries_on_503']] })),
+    done: [{ criterion: 'Nothing reads the config', by: 'forge' as const, subTask: 'PROJ-2', source: 'Datadog', steps: ['Given the config', 'Then nothing reads it'] }, { criterion: 'The ticket holds', by: 'you' as const }],
+    tasks: [{ key: 'PROJ-4', title: 'Tell the team', status: 'Resolved' }],
+  }
+  const trees = LANE_STATES.flatMap(state => {
+    const registry = {
+      ...REGISTRY, plan,
+      lanes: REGISTRY.lanes.map(lane => (lane.id === 'wt-2' ? { ...lane, state, prNumber: 42, prUrl: url, rules: { done: [0], now: null } } : { ...lane, prUrl: URL41 })),
+      verify: { 0: 'passed' as const }, gaps: { 0: { gap: 'The cart still reads the flag', state: 'planning' as const } }, cleanup: { 'PROJ-2': { worktrees: true }, pruned: false },
+    }
+    const facts = deployFact([{ env: { 'Build & Publish': { state: 'done', build: { number: '7' } }, 'Deploy to Testing': { state: 'failed' } }, kinds: { 'Deploy to Testing': 'deploy' } }])
+    const jira = { 'PROJ-1': { key: 'PROJ-1', summary: '[Widget] Retire the old card readers', type: 'story', status: 'Open', category: 'todo' }, 'PROJ-3': { key: 'PROJ-3', summary: 'Remove the scope', type: 'task', status: 'Closed', category: 'done', resolution: 'cancelled' } }
+    return [
+      ticketTree(EMPTY, { ...VIEW, registry, facts, states: STATES } as never, 'vscode', { [url]: signal as never }),
+      ticketTree(EMPTY, { ...VIEW, registry, facts, states: STATES, jira } as never, 'vscode', { [url]: signal as never }),
+      ticketTree(EMPTY, { ...VIEW, registry: { ...registry, plan: { prs: [] }, lanes: [] } } as never),
+    ]
+  })
+  const tracking = {
+    site: 'https://acme.atlassian.net',
+    items: {
+      'PROJ-12': { key: 'PROJ-12', summary: 'Retire the card readers', type: 'story', status: 'In Progress', category: 'progress' },
+      'PROJ-13': { key: 'PROJ-13', summary: 'Drop the flag', type: 'task', status: 'Done', category: 'done', parent: 'PROJ-12' },
+    },
+    pullRequests: { 'PROJ-13': [{ number: 41, title: 'Drop the flag', state: 'merged', url: 'https://github.com/acme/acme-api/pull/41', repository: 'acme/acme-api' }] },
+  }
+  trees.push(trackedTree('PROJ-12', tracking as never), trackedTree('PROJ-99', tracking as never))
+  for (const tree of trees) expect([tree.key, shapeProblems(tree)]).toEqual([tree.key, []])
+})
+
+test('every scenario run drawn from its reports matches the node schema', () => {
+  for (const scenario of Object.values(SCENARIOS)) expect(shapeProblems(ticketTree(fold(scenario), VIEW))).toEqual([])
+})
+
+test('a node outside the schema shows as one line naming the break, so it is never silent', () => {
+  const tree = ticketTree(EMPTY, VIEW)
+  const broken = { ...tree, children: [{ ...tree.children[0]!, icon: 'review' as const, title: '' }] }
+  expect(schemaBreaks([tree])).toEqual([])
+  expect(JSON.stringify(treeOf([broken], ui))).toContain('Forge drew a node outside schemas/tree.schema.json')
 })

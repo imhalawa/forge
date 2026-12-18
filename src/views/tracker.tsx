@@ -11,6 +11,8 @@ import { groupReviews, type Node, ticketTree } from './nodes'
 import { withBreakPoints } from './text'
 import { type Signal, waitingOn } from '../adapters/github/parse'
 import { type View } from '../state/tree'
+import { problemsOf } from '../state/json-schema'
+import { TREE_SCHEMA } from './tree-schema'
 
 const TYPE_ROLE: Partial<Record<IconName, 'danger' | 'success' | 'info'>> = { bug: 'danger', story: 'success', task: 'info' }
 
@@ -150,12 +152,16 @@ export type TrackerOptions = {
   folds?: Record<string, boolean>; toggle?: (key: string, open: boolean) => unknown
 }
 
+export const schemaBreaks = (roots: Node[]): string[] => roots.flatMap(root => problemsOf(JSON.parse(JSON.stringify(root)), TREE_SCHEMA))
+
 export const treeOf = (roots: Node[], ui: Ui, options: TrackerOptions = {}): RenderElement => {
-  const { Box } = ui.t
+  const { Box, Text } = ui.t
   const rows = roots.flatMap(root => flatten(groupReviews(root), options.folds ?? {}))
   const toggle = options.toggle ?? (() => undefined)
+  const [firstBreak] = schemaBreaks(roots)
   return (
     <Box flexDirection="column" rowGap={0}>
+      {firstBreak ? <Text key="schema-break" color={roleColor(ui, 'failed')}>{`Forge drew a node outside schemas/tree.schema.json: ${firstBreak}`}</Text> : null}
       {rows.map(row => line(row, ui, options.open ?? (() => undefined), toggle))}
     </Box>
   )
