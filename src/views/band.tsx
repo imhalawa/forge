@@ -16,6 +16,6 @@ export const latest = (state: LensState, key: string): ForgeReport | undefined =
 
 export const calls = (state: LensState): Call[] =>
   state.needsYou.flatMap(key => {
-    const r = latest(state, key)
-    return r ? [{ key, ask: r.ask ?? r.title }] : []
+    const report = latest(state, key)
+    return report ? [{ key, ask: report.ask ?? report.title }] : []
   })

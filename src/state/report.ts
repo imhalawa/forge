@@ -12,70 +12,70 @@ export const STATES = ['pending', 'building', 'queue', 'waits', 'stopped', 'revi
 
 export const EMPTY: LensState = { lanes: {}, feed: [], needsYou: [] }
 
-const isPair = (v: unknown) => Array.isArray(v) && v.length === 2 && v.every(isString)
-const listOf = <T>(v: unknown, ok: (x: unknown) => boolean) =>
-  Array.isArray(v) && v.every(ok) ? (v as T[]) : undefined
+const isPair = (value: unknown) => Array.isArray(value) && value.length === 2 && value.every(isString)
+const listOf = <T>(value: unknown, ok: (item: unknown) => boolean) =>
+  Array.isArray(value) && value.every(ok) ? (value as T[]) : undefined
 
-export const clean = (r: ForgeReport): ForgeReport => {
-  const x = r as Record<string, unknown>
-  const pr = x.pr
-  const okPr = isObject(pr) && typeof pr.number === 'number' && isString(pr.base)
+export const clean = (report: ForgeReport): ForgeReport => {
+  const record = report as Record<string, unknown>
+  const pullRequest = record.pr
+  const okPr = isObject(pullRequest) && typeof pullRequest.number === 'number' && isString(pullRequest.base)
   return {
-    ticket: r.ticket,
-    kind: r.kind,
-    needsYou: r.needsYou,
-    title: r.title,
-    line: r.line,
-    lane: isString(x.lane) && x.lane !== '' ? x.lane : undefined,
-    ask: isString(x.ask) ? x.ask : undefined,
-    step: isString(x.step) ? x.step : undefined,
-    session: isString(x.session) && x.session !== '' ? x.session : undefined,
-    template: isString(x.template) ? x.template : undefined,
-    fill: isObject(x.fill) ? x.fill : undefined,
-    state: (STATES as readonly unknown[]).includes(x.state) ? r.state : undefined,
-    facts: listOf(x.facts, isPair),
-    sections: listOf(x.sections, s => isObject(s) && isString(s.label) && !!listOf(s.items, isString)),
-    evidence: listOf(x.evidence, e => isObject(e) && isString(e.label) && isString(e.text)),
-    choices: listOf(x.choices, c => isObject(c) && isString(c.label) && isString(c.then)),
+    ticket: report.ticket,
+    kind: report.kind,
+    needsYou: report.needsYou,
+    title: report.title,
+    line: report.line,
+    lane: isString(record.lane) && record.lane !== '' ? record.lane : undefined,
+    ask: isString(record.ask) ? record.ask : undefined,
+    step: isString(record.step) ? record.step : undefined,
+    session: isString(record.session) && record.session !== '' ? record.session : undefined,
+    template: isString(record.template) ? record.template : undefined,
+    fill: isObject(record.fill) ? record.fill : undefined,
+    state: (STATES as readonly unknown[]).includes(record.state) ? report.state : undefined,
+    facts: listOf(record.facts, isPair),
+    sections: listOf(record.sections, state => isObject(state) && isString(state.label) && !!listOf(state.items, isString)),
+    evidence: listOf(record.evidence, event => isObject(event) && isString(event.label) && isString(event.text)),
+    choices: listOf(record.choices, cell => isObject(cell) && isString(cell.label) && isString(cell.then)),
     pr: okPr ? {
-      number: pr.number as number,
-      base: pr.base as string,
-      checks: Array.isArray(pr.checks) && pr.checks.length === 2 && pr.checks.every(n => typeof n === 'number')
-        ? (pr.checks as [number, number]) : undefined,
-      approvals: typeof pr.approvals === 'number' ? pr.approvals : undefined,
-      fixed: typeof pr.fixed === 'number' ? pr.fixed : undefined,
+      number: pullRequest.number as number,
+      base: pullRequest.base as string,
+      checks: Array.isArray(pullRequest.checks) && pullRequest.checks.length === 2 && pullRequest.checks.every(count => typeof count === 'number')
+        ? (pullRequest.checks as [number, number]) : undefined,
+      approvals: typeof pullRequest.approvals === 'number' ? pullRequest.approvals : undefined,
+      fixed: typeof pullRequest.fixed === 'number' ? pullRequest.fixed : undefined,
     } : undefined,
   }
 }
 
 const STAGE_LIMIT = 3
-const stageOf = (r: ForgeReport) => r.step || r.title
+const stageOf = (report: ForgeReport) => report.step || report.title
 
-const upsertStage = (stages: ForgeReport[], r: ForgeReport): ForgeReport[] => {
-  const at = stages.findIndex(s => stageOf(s) === stageOf(r))
-  if (at >= 0) return stages.map((s, i) => (i === at ? r : s))
-  return [...stages, r].slice(0, STAGE_LIMIT)
+const upsertStage = (stages: ForgeReport[], report: ForgeReport): ForgeReport[] => {
+  const at = stages.findIndex(reportItem => stageOf(reportItem) === stageOf(report))
+  if (at >= 0) return stages.map((reportItem, index) => (index === at ? report : reportItem))
+  return [...stages, report].slice(0, STAGE_LIMIT)
 }
 
-export const accepts = (state: LensState, r: ForgeReport): boolean =>
-  !r.lane || !state.ticket || state.ticket === r.ticket
+export const accepts = (state: LensState, report: ForgeReport): boolean =>
+  !report.lane || !state.ticket || state.ticket === report.ticket
 
-export const apply = (prev: LensState, input: ForgeReport): LensState => {
-  const r = clean(input)
-  if (!accepts(prev, r)) return prev
-  const state = prev.ticket && prev.ticket !== r.ticket ? { ...EMPTY, ticket: r.ticket } : prev
-  const key = r.lane ?? CONDUCTOR
-  const waits = r.needsYou
+export const apply = (previous: LensState, input: ForgeReport): LensState => {
+  const report = clean(input)
+  if (!accepts(previous, report)) return previous
+  const state = previous.ticket && previous.ticket !== report.ticket ? { ...EMPTY, ticket: report.ticket } : previous
+  const key = report.lane ?? CONDUCTOR
+  const waits = report.needsYou
     ? (state.needsYou.includes(key) ? state.needsYou : [...state.needsYou, key])
-    : state.needsYou.filter(k => k !== key)
-  const delivered = !r.lane && r.kind === 'delivered'
+    : state.needsYou.filter(keyItem => keyItem !== key)
+  const delivered = !report.lane && report.kind === 'delivered'
   return {
-    ticket: r.ticket,
-    title: !r.lane && r.kind === 'started' && r.title ? r.title : state.title,
-    planning: r.kind === 'planning' && !r.lane ? upsertStage(state.planning ?? [], r) : state.planning,
-    conductor: r.lane ? state.conductor : r,
-    lanes: r.lane ? { ...state.lanes, [r.lane]: r } : state.lanes,
-    feed: [...state.feed, r].slice(-FEED_LIMIT),
+    ticket: report.ticket,
+    title: !report.lane && report.kind === 'started' && report.title ? report.title : state.title,
+    planning: report.kind === 'planning' && !report.lane ? upsertStage(state.planning ?? [], report) : state.planning,
+    conductor: report.lane ? state.conductor : report,
+    lanes: report.lane ? { ...state.lanes, [report.lane]: report } : state.lanes,
+    feed: [...state.feed, report].slice(-FEED_LIMIT),
     needsYou: delivered ? [] : waits,
     delivered: delivered ? true : state.delivered,
   }
@@ -84,9 +84,9 @@ export const apply = (prev: LensState, input: ForgeReport): LensState => {
 export const counts = (state: LensState) => {
   const lanes = Object.values(state.lanes)
   return {
-    merged: lanes.filter(l => l.state === 'merged').length,
+    merged: lanes.filter(report => report.state === 'merged').length,
     total: lanes.length,
-    building: lanes.filter(l => l.state === 'building').length,
+    building: lanes.filter(report => report.state === 'building').length,
     needsYou: state.needsYou.length,
   }
 }

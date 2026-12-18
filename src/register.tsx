@@ -126,13 +126,13 @@ const readerOf = async ($: EngineInterface) => stateReader(await loadStates($), 
 
 const CYCLE_MS = 15_000
 
-const viewOf = (regs: Registries, state: LensState, known: States): View | undefined => {
-  const run = current(regs, state.ticket)
-  return run && { ...run, remote: regs.remote, place: regs.place, facts: regs.files[run.key]?.facts, tests: regs.files[run.key]?.tests, states: known }
+const viewOf = (registries: Registries, state: LensState, known: States): View | undefined => {
+  const run = current(registries, state.ticket)
+  return run && { ...run, remote: registries.remote, place: registries.place, facts: registries.files[run.key]?.facts, tests: registries.files[run.key]?.tests, states: known }
 }
 
-const inLane = (regs: Registries) =>
-  !!regs.branch && Object.values(regs.files).some(file => file.registry.lanes.some(lane => lane.branch === regs.branch))
+const inLane = (registries: Registries) =>
+  !!registries.branch && Object.values(registries.files).some(file => file.registry.lanes.some(lane => lane.branch === registries.branch))
 
 let stopWatch: (() => void) | undefined
 let refreshNow: (() => Promise<void>) | undefined
@@ -147,7 +147,7 @@ const openPane = ($: { ui: { open: (target: { id: string; title: string }) => Pr
   $.ui.open({ id: PANE, title: 'Forge' })
 
 const storeOf = ($: EngineInterface) =>
-  storeOver((tool, args) => callStore({ call: (server, toolName, toolArguments) => $.mcp.call(server, toolName, toolArguments) }, tool, args))
+  storeOver((tool, argumentList) => callStore({ call: (server, toolName, toolArguments) => $.mcp.call(server, toolName, toolArguments) }, tool, argumentList))
 
 const recordTests = async ($: EngineInterface, lane: { key: string; pr: string }, folder: string, agent?: string) => {
   const entries = await $.fs.list(folder).catch(() => []) as { name: string }[]
@@ -178,11 +178,11 @@ const noticed = async ($: EngineInterface, change: (before: Mentions) => Mention
   const before = await read($, mentions)
   const after = change(before)
   if (after === before) return
-  const regs = await read($, registries)
-  const opening = inLane(regs) ? undefined : toOpen(after)
+  const registriesItem = await read($, registries)
+  const opening = inLane(registriesItem) ? undefined : toOpen(after)
   await update($, mentions, () => (opening ? promote(after, opening) : after))
   if (opening) {
-    if (regs.files[opening]) await update($, lens, state => (state.ticket === opening ? state : { ...EMPTY, ticket: opening }))
+    if (registriesItem.files[opening]) await update($, lens, state => (state.ticket === opening ? state : { ...EMPTY, ticket: opening }))
     await openPane($).catch(() => undefined)
   }
   if (Object.keys(after.scores).some(key => !(key in before.scores))) void track($).catch(() => undefined)
@@ -203,21 +203,21 @@ const watch = async ($: EngineInterface) => {
     session: { repo: () => $.session.repo() },
   }
   const store = storeOf($)
-  const load = async (prev: Registries): Promise<Registries> => {
-    const found = { ...prev, ...await discover(io).catch(() => ({})) }
+  const load = async (previous: Registries): Promise<Registries> => {
+    const found = { ...previous, ...await discover(io).catch(() => ({})) }
     return scanStore(store, found).catch(async (error: unknown) => {
       const storeError = error instanceof Error ? error.message : String(error)
       return { ...await scan(io, found).catch(() => NO_REGISTRIES), storeError }
     })
   }
-  const keep = async (regs: Registries) => {
-    await update($, registries, () => regs)
-    await update($, signals, () => signalsOf(regs))
+  const keep = async (registriesItem: Registries) => {
+    await update($, registries, () => registriesItem)
+    await update($, signals, () => signalsOf(registriesItem))
   }
-  const regs = await load(NO_REGISTRIES)
-  await keep(regs)
+  const thisRegistries = await load(NO_REGISTRIES)
+  await keep(thisRegistries)
   void githubValues(argv => $.process.run(argv, { env: { PATH: TOOL_PATH } })).then(found => saveStates($, found)).catch(() => undefined)
-  if (regs.dirs?.length) {
+  if (thisRegistries.dirs?.length) {
     stopWatch?.()
     const timer = $.clock.every(POLL_MS, () => {
       void (async () => {
@@ -234,7 +234,7 @@ const watch = async ($: EngineInterface) => {
       })().catch(() => undefined)
     })
     const host: Host = {
-      run: (argv, opts) => $.process.run(argv, opts),
+      run: (argv, options) => $.process.run(argv, options),
       fetch: (url, init) => $.http.fetch(url, init),
       token: async server => (server === 'teamcity.example.com'
         ? await $.env.get('TEAMCITY_TOKEN').catch(() => undefined)
@@ -288,13 +288,13 @@ export const register: Register = on => {
     trackTimer?.cancel()
     trackTimer = await Promise.resolve().then(() => $.clock.every(TRACK_MS, () => {
       void (async () => {
-        const regs = await read($, registries)
-        await noticed($, before => onBranch(before, regs.branch))
+        const registriesItem = await read($, registries)
+        await noticed($, before => onBranch(before, registriesItem.branch))
         await track($)
       })().catch(() => undefined)
     })).catch(() => undefined)
-    const regs = await read($, registries)
-    await noticed($, before => onBranch(before, regs.branch)).catch(() => undefined)
+    const thisRegistries = await read($, registries)
+    await noticed($, before => onBranch(before, thisRegistries.branch)).catch(() => undefined)
     return next(event)
   })
 
@@ -395,9 +395,9 @@ export const register: Register = on => {
   on('ui.render', { component: 'Pane', requestId: PANE }, async ($, event) => {
     if (!watching) void watch($).catch(() => { watching = false })
     const state = await read($, lens)
-    const regs = await read($, registries)
-    return pane(state, { surface: event.surface, t: $.ui.resolve(event) }, viewOf(regs, state, await read($, states)), {
-      storeError: regs.storeError,
+    const registriesItem = await read($, registries)
+    return pane(state, { surface: event.surface, t: $.ui.resolve(event) }, viewOf(registriesItem, state, await read($, states)), {
+      storeError: registriesItem.storeError,
       signals: await read($, signals),
       open: (command: string[]) => $.process.run(command, { env: { PATH: TOOL_PATH } }).catch(() => undefined),
       refresh: () => refreshNow?.(),
@@ -408,7 +408,7 @@ export const register: Register = on => {
         return { roots: trackedRoots(scores, main, known, confirmed ?? []), tracking: known, main }
       })(),
       toggle: async (key: string, open: boolean) => {
-        await update($, folds, f => ({ ...f, [key]: !open }))
+        await update($, folds, record => ({ ...record, [key]: !open }))
         $.ui.invalidate('ui.render')
       },
     })

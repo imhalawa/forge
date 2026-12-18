@@ -29,7 +29,7 @@ test('the plugin server is tried by its listed name, then by its plain one', asy
 })
 
 test('a server that answers with plain error text, not JSON, is skipped for the next name', async () => {
-  const text = (t: string): Raw => ({ content: [{ type: 'text', text: t }], isError: false })
+  const text = (track: string): Raw => ({ content: [{ type: 'text', text: track }], isError: false })
   const mcp = { call: async (server: string) => (server === 'forge' ? text('Error: no MCP server named forge') : ok([1])) }
   expect(await callStore(mcp, 'runs')).toEqual([1])
 })
@@ -46,8 +46,8 @@ test('a store that answers nowhere throws', async () => {
 
 test('runs are read as a list of stamps, then each run by its status, so no one answer is large', async () => {
   const calls: string[] = []
-  const call: Call = async (tool, args) => {
-    calls.push(tool === 'status' ? `status ${(args as { key: string }).key}` : tool)
+  const call: Call = async (tool, argumentList) => {
+    calls.push(tool === 'status' ? `status ${(argumentList as { key: string }).key}` : tool)
     return tool === 'run_stamps' ? [{ key: 'A-1', mtimeMs: 5 }, { key: 'B-2', mtimeMs: 7 }]
       : { registry: { lanes: [] }, live: ['s'], facts: { u: {} }, refreshAt: 9 }
   }
@@ -60,7 +60,7 @@ test('runs are read as a list of stamps, then each run by its status, so no one 
 
 test('the store client maps each method to its tool and arguments', async () => {
   const calls: [string, unknown][] = []
-  const call: Call = async (tool, args) => { calls.push([tool, args]); return [] }
+  const call: Call = async (tool, argumentList) => { calls.push([tool, argumentList]); return [] }
   const store = storeOver(call)
   await store.runs()
   await store.factsPut('u', 'github', { a: 1 })

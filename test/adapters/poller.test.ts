@@ -10,14 +10,14 @@ const run = (over: Partial<RunRow> = {}, lanes = [lane('wt-1', 'https://github.c
   ({ key: 'PROJ-1', mtimeMs: 1, registry: { parent: 'PROJ-1', lanes } as never, facts: {}, live: [], refreshAt: null, ...over })
 const fact = (age: number, facet: unknown = {}): Fact => ({ facet, readAt: NOW - age, ok: true, why: null })
 
-const fake = (rows: RunRow[], opts: { held?: boolean; events?: StoreEvent[] } = {}) => {
+const fake = (rows: RunRow[], options: { held?: boolean; events?: StoreEvent[] } = {}) => {
   const log: unknown[][] = []
   const store: Store = {
     runs: async () => rows,
     factsPut: async (url, adapter, facet, why, link) => { log.push(['put', url, adapter, facet, why]); if (link) log.push(['link', url, adapter, link]) },
-    events: async () => opts.events ?? [],
+    events: async () => options.events ?? [],
     eventsSeen: async ids => { log.push(['seen', ids]) },
-    lease: async () => ({ held: opts.held ?? true, owner: 'x', until: 0 }),
+    lease: async () => ({ held: options.held ?? true, owner: 'x', until: 0 }),
     refresh: async key => { log.push(['refresh', key]) },
     testsPut: async () => null,
   }
@@ -26,22 +26,22 @@ const fake = (rows: RunRow[], opts: { held?: boolean; events?: StoreEvent[] } = 
 
 const adapter = (id: string, answer: Result<unknown> | (() => Result<unknown>), next = () => 0, applies = () => true) => {
   const seen: PrRef[] = []
-  const a: Adapter = {
+  const adapter: Adapter = {
     id, applies, next,
-    read: async pr => { seen.push(pr); return typeof answer === 'function' ? answer() : answer },
+    read: async pullRequest => { seen.push(pullRequest); return typeof answer === 'function' ? answer() : answer },
   }
-  return { a, seen }
+  return { a: adapter, seen }
 }
 
-const make = (rows: RunRow[], adapters: Adapter[], opts: Parameters<typeof fake>[1] = {}, notify: (t: string, k: string) => void = () => {}) => {
-  const f = fake(rows, opts)
+const make = (rows: RunRow[], adapters: Adapter[], options: Parameters<typeof fake>[1] = {}, notify: (track: string, key: string) => void = () => {}) => {
+  const fill = fake(rows, options)
   const poller = createPoller({
-    store: f.store, adapters, owner: 'me', now: () => NOW * 1000, notify,
+    store: fill.store, adapters, owner: 'me', now: () => NOW * 1000, notify,
     host: { run: async () => ({ exitCode: 0, stdout: '' }), fetch: async () => ({ status: 200, ok: true, text: '' }), token: async () => undefined },
     pipelines: async () => ({}),
     states: async () => ({}),
   })
-  return { ...f, poller }
+  return { ...fill, poller }
 }
 
 test('only the session that holds the lease reads', async () => {
@@ -142,7 +142,7 @@ test('a PR carries its run key and the repo its lane names', async () => {
 test('events are told once, in plain words, then marked seen', async () => {
   const told: [string, string][] = []
   const { a } = adapter('github', { ok: true, facet: {} })
-  const { poller, log } = make([run()], [a], { events: [{ id: 4, run: 'PROJ-1', kind: 'deploy', text: 'Add the queue is live in production.' }] }, (t, k) => told.push([t, k]))
+  const { poller, log } = make([run()], [a], { events: [{ id: 4, run: 'PROJ-1', kind: 'deploy', text: 'Add the queue is live in production.' }] }, (track, key) => told.push([track, key]))
   await poller.cycle()
   expect(told).toEqual([['Add the queue is live in production.', 'PROJ-1']])
   expect(log).toContainEqual(['seen', [4]])

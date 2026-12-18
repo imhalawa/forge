@@ -90,10 +90,10 @@ const stageRow = (key: string, title: string, done: boolean, current: boolean, m
 const plainRow = (key: string, title: string, done: boolean): Node =>
   ({ key, icon: done ? 'done' : 'pending', title, tone: done ? undefined : 'dim', children: [] })
 
-const pullRequestName = (view: View, pr: string, pullRequests: PullRequest[]) =>
-  view.registry.plan?.prs.find(row => row.pr === pr)?.name
-  ?? humanize(pullRequests.find(pullRequest => pullRequest.pr === pr)?.branch, view.key)
-  ?? pr
+const pullRequestName = (view: View, pullRequestItem: string, pullRequests: PullRequest[]) =>
+  view.registry.plan?.prs.find(row => row.pr === pullRequestItem)?.name
+  ?? humanize(pullRequests.find(pullRequest => pullRequest.pr === pullRequestItem)?.branch, view.key)
+  ?? pullRequestItem
 
 const CHECK_ICON: Record<string, IconName> = { passed: 'done', failed: 'fail', running: 'progress' }
 const REVIEW_ICON: Record<string, IconName> = { approved: 'done', changes: 'fail' }
@@ -157,7 +157,7 @@ const pullRequestHead = (pullRequest: PullRequest, view: View, only: boolean, ed
   const planRow = view.registry.plan?.prs.find(row => row.pr === pullRequest.pr)
   const lane = view.registry.lanes.find(candidate => candidate.pr === pullRequest.pr && candidate.state !== 'dropped')
   const name = planRow?.name ?? humanize(pullRequest.branch, view.key) ?? pullRequest.pr
-  const ref = pullRequest.number ? { text: `#${pullRequest.number}`, href: pullRequest.url } : undefined
+  const reference = pullRequest.number ? { text: `#${pullRequest.number}`, href: pullRequest.url } : undefined
 
   if (pullRequest.state === 'review' && !pullRequest.number) {
     const target = lane?.worktree ? editorCommand(lane.worktree, editor) : null
@@ -173,7 +173,7 @@ const pullRequestHead = (pullRequest: PullRequest, view: View, only: boolean, ed
     ? (planRow?.hold ? `Held: ${planRow.hold}` : `Merges after ${waitsFor?.name ?? planRow!.mergeAfter!.pr} is in ${planRow!.mergeAfter!.deployedTo}`)
     : undefined
   if (heldBecause) {
-    return { key: pullRequest.pr, icon: 'waiting', ref, title: name, tone: 'dim', note: heldBecause, signal, children: [] }
+    return { key: pullRequest.pr, icon: 'waiting', ref: reference, title: name, tone: 'dim', note: heldBecause, signal, children: [] }
   }
 
   const closed = signal?.state === 'closed'
@@ -184,7 +184,7 @@ const pullRequestHead = (pullRequest: PullRequest, view: View, only: boolean, ed
   const rules = lane?.state === 'building' || allRules.some(rule => rule.icon === 'fail') ? allRules : []
   const rulesDone = rules.filter(rule => rule.icon === 'done').length
   return {
-    key: pullRequest.pr, icon: signal?.state === 'merged' ? 'merged' : closed ? 'closed' : STATE_ICON[pullRequest.state], ref, title: name,
+    key: pullRequest.pr, icon: signal?.state === 'merged' ? 'merged' : closed ? 'closed' : STATE_ICON[pullRequest.state], ref: reference, title: name,
     tone: pullRequest.needsYou ? 'you' : WAITING_STATES.has(pullRequest.state) ? 'dim' : undefined,
     count: rules.length > 0 ? `${rulesDone} of ${rules.length} rules` : undefined,
     fold: rules.length > 0 ? { open: true } : undefined,
@@ -205,11 +205,11 @@ const testRows = (ruleKey: string, names: string[], results: Record<string, { ou
   })
 
 const ruleRows = (
-  pr: string, rules: string[], steps: string[][], progress: { done: number[]; now: number | null } | undefined,
+  pullRequest: string, rules: string[], steps: string[][], progress: { done: number[]; now: number | null } | undefined,
   tests: string[][], results: Record<string, { outcome: string }>,
 ): Node[] =>
   rules.map((rule, ruleIndex) => {
-    const key = `${pr}:rule:${ruleIndex}`
+    const key = `${pullRequest}:rule:${ruleIndex}`
     const children = testRows(key, tests[ruleIndex] ?? [], results)
     const failed = children.some(child => child.icon === 'fail')
     const done = !failed && (progress?.done.includes(ruleIndex) ?? false)
@@ -282,7 +282,7 @@ const workItemRow = (item: WorkItem, view: View, criteria: DoneCriterion[], last
 }
 
 const gapRows = (registry: Registry): Node[] => {
-  const gaps = Object.entries(registry.gaps ?? {}).filter(([, gap]) => gap.state === 'planning').sort(([a], [b]) => Number(a) - Number(b))
+  const gaps = Object.entries(registry.gaps ?? {}).filter(([, gap]) => gap.state === 'planning').sort(([first], [second]) => Number(first) - Number(second))
   return gaps.map(([index, gap]) => ({
     key: `gap:${index}`, icon: 'progress', strong: true, title: 'Planning a missing piece', note: gap.gap, children: [],
   }))

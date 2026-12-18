@@ -21,16 +21,16 @@ const stage = (step: 'Problem' | 'Approach' | 'Sub-tasks', state: State, extra: 
   conductor('planning', step, { step, state, ...extra })
 
 export const lane = (wt: Wt, kind: ForgeReport['kind'], state: State, extra: Extra = {}): ForgeReport => {
-  const l = LANES[wt]
+  const laneItem = LANES[wt]
   return {
-    ticket: TICKET, lane: l.name, kind, state, needsYou: false,
-    title: `${l.name} · ${state}`, line: `${l.name} is ${state}.`,
-    facts: [['branch', l.branch], ['base', l.base]],
+    ticket: TICKET, lane: laneItem.name, kind, state, needsYou: false,
+    title: `${laneItem.name} · ${state}`, line: `${laneItem.name} is ${state}.`,
+    facts: [['branch', laneItem.branch], ['base', laneItem.base]],
     ...extra,
   }
 }
 
-const pr = (wt: Wt, more: Partial<NonNullable<ForgeReport['pr']>> = {}) =>
+const pullRequest = (wt: Wt, more: Partial<NonNullable<ForgeReport['pr']>> = {}) =>
   ({ number: LANES[wt].pr, base: LANES[wt].base, ...more })
 
 const started = conductor('started', TITLE)
@@ -140,23 +140,23 @@ export const SCENARIOS: Record<1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11, Forg
 
   7: [
     ...working,
-    lane('wt-1', 'raised', 'open', { pr: pr('wt-1'), step: 'waiting for review' }),
+    lane('wt-1', 'raised', 'open', { pr: pullRequest('wt-1'), step: 'waiting for review' }),
     lane('wt-1', 'comment', 'fixed', {
       title: 'PR #41 · comment fixed',
       line: 'Renamed the tag to provider, as the reviewer asked, and pushed.',
-      pr: pr('wt-1', { checks: [5, 7], fixed: 1 }),
+      pr: pullRequest('wt-1', { checks: [5, 7], fixed: 1 }),
       step: 'checks running',
     }),
   ],
 
   8: [
     started,
-    lane('wt-1', 'raised', 'open', { pr: pr('wt-1', { checks: [7, 7] }) }),
+    lane('wt-1', 'raised', 'open', { pr: pullRequest('wt-1', { checks: [7, 7] }) }),
     lane('wt-2', 'progress', 'building', { step: 'criterion 2 of 2' }),
     lane('wt-3', 'ci', 'failed', {
       title: 'PR #43 · check failed, not this change',
       line: 'The integration suite timed out on main too; Forge re-runs it.',
-      pr: pr('wt-3', { checks: [6, 7] }),
+      pr: pullRequest('wt-3', { checks: [6, 7] }),
       step: 're-running integration',
       evidence: [{ label: 'main, build 1882', text: 'IntegrationTests timed out after 600s' }],
     }),
@@ -169,43 +169,43 @@ export const SCENARIOS: Record<1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11, Forg
       ask: 'Merge PR #41',
       title: 'PR #41 · ready to merge',
       line: 'Checks passed and two approvals; every merge rule is met.',
-      pr: pr('wt-1', { checks: [7, 7], approvals: 2 }),
+      pr: pullRequest('wt-1', { checks: [7, 7], approvals: 2 }),
       step: 'all merge rules met',
       choices: [
         { label: 'Merge', then: 'Forge merges PR #41 and rebases wt-3 onto main' },
         { label: 'Wait', then: 'Forge holds PR #41 and carries on' },
       ],
     }),
-    lane('wt-2', 'raised', 'open', { pr: pr('wt-2', { checks: [7, 7], approvals: 1 }) }),
-    lane('wt-3', 'ci', 'ci', { pr: pr('wt-3', { checks: [4, 7] }) }),
+    lane('wt-2', 'raised', 'open', { pr: pullRequest('wt-2', { checks: [7, 7], approvals: 1 }) }),
+    lane('wt-3', 'ci', 'ci', { pr: pullRequest('wt-3', { checks: [4, 7] }) }),
     lane('wt-4', 'progress', 'waits', { step: 'waits on wt-3' }),
   ],
 
   10: [
     started,
-    lane('wt-1', 'merged', 'merged', { pr: pr('wt-1', { checks: [7, 7], approvals: 2 }) }),
-    lane('wt-2', 'raised', 'open', { pr: pr('wt-2', { checks: [7, 7], approvals: 1 }) }),
+    lane('wt-1', 'merged', 'merged', { pr: pullRequest('wt-1', { checks: [7, 7], approvals: 2 }) }),
+    lane('wt-2', 'raised', 'open', { pr: pullRequest('wt-2', { checks: [7, 7], approvals: 1 }) }),
     lane('wt-3', 'restacked', 'rebased', {
       title: 'Stack rebased onto main',
       line: 'PR #43 and PR #44 now sit on main after PR #41 merged.',
-      pr: pr('wt-3', { checks: [0, 7] }),
+      pr: pullRequest('wt-3', { checks: [0, 7] }),
       step: 'checks running',
     }),
-    lane('wt-4', 'restacked', 'rebased', { pr: pr('wt-4', { checks: [0, 7] }) }),
+    lane('wt-4', 'restacked', 'rebased', { pr: pullRequest('wt-4', { checks: [0, 7] }) }),
   ],
 
   11: [
     started,
-    lane('wt-1', 'merged', 'merged', { pr: pr('wt-1', { checks: [7, 7], approvals: 2 }) }),
-    lane('wt-2', 'merged', 'merged', { pr: pr('wt-2', { checks: [7, 7], approvals: 2 }) }),
-    lane('wt-3', 'merged', 'merged', { pr: pr('wt-3', { checks: [7, 7], approvals: 2 }) }),
-    lane('wt-4', 'merged', 'merged', { pr: pr('wt-4', { checks: [7, 7], approvals: 2 }) }),
+    lane('wt-1', 'merged', 'merged', { pr: pullRequest('wt-1', { checks: [7, 7], approvals: 2 }) }),
+    lane('wt-2', 'merged', 'merged', { pr: pullRequest('wt-2', { checks: [7, 7], approvals: 2 }) }),
+    lane('wt-3', 'merged', 'merged', { pr: pullRequest('wt-3', { checks: [7, 7], approvals: 2 }) }),
+    lane('wt-4', 'merged', 'merged', { pr: pullRequest('wt-4', { checks: [7, 7], approvals: 2 }) }),
     conductor('delivered', TITLE, { state: 'done', line: 'All 4 PRs merged; the parent stays open for you.' }),
   ],
 }
 
-export const laneOf = (id: string, pr: string, subTask: string, state: string, extra: Partial<Lane> = {}): Lane =>
-  ({ id, pr, subTask, branch: `PROJ-1-${id}`, base: 'main', state, ...extra })
+export const laneOf = (id: string, pullRequest: string, subTask: string, state: string, extra: Partial<Lane> = {}): Lane =>
+  ({ id, pr: pullRequest, subTask, branch: `PROJ-1-${id}`, base: 'main', state, ...extra })
 
 export const REGISTRY: Registry = {
   parent: 'PROJ-1',

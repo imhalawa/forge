@@ -20,13 +20,13 @@ beforeEach(() => {
 
 afterEach(() => database.close())
 
-function call(tool: string, args: JsonObject = {}): JsonObject {
-  const reply = handle(database, { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: tool, arguments: args } })
+function call(tool: string, argumentList: JsonObject = {}): JsonObject {
+  const reply = handle(database, { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: tool, arguments: argumentList } })
   return reply?.result as JsonObject
 }
 
-function data(tool: string, args: JsonObject = {}): any {
-  const result = call(tool, args)
+function data(tool: string, argumentList: JsonObject = {}): any {
+  const result = call(tool, argumentList)
   expect(result.isError).toBeUndefined()
   return JSON.parse(((result.content as JsonObject[])[0] as JsonObject).text as string)
 }

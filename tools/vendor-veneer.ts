@@ -9,9 +9,9 @@ const KIT = join(FORGE, 'src', 'kit')
 const COPIED_FROM = /`src\/` at tag `[^`]+`, commit `[^`]+`/
 const USAGE = 'Usage: bun tools/vendor-veneer.ts <tag> [veneer folder]'
 
-const git = (folder: string, args: string[]): string => {
-  const run = spawnSync('git', args, { cwd: folder, encoding: 'utf8' })
-  if (run.status !== 0) throw new Error(`git ${args.join(' ')}: ${run.stderr.trim()}`)
+const git = (folder: string, argumentList: string[]): string => {
+  const run = spawnSync('git', argumentList, { cwd: folder, encoding: 'utf8' })
+  if (run.status !== 0) throw new Error(`git ${argumentList.join(' ')}: ${run.stderr.trim()}`)
   return run.stdout.trim()
 }
 

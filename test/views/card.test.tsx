@@ -12,39 +12,39 @@ const table = { Box: make('Box'), Text: make('Text'), Svg: make('Svg'), Code: ma
 const ui = { surface: 'desktop', t: table } as const
 const uiTerminal = { surface: 'terminal', t: table } as const
 
-const kids = (n: Node): unknown[] => {
-  const c = n.children ?? n.props?.children
-  return (Array.isArray(c) ? c : [c]).flat(Infinity as 1)
+const kids = (node: Node): unknown[] => {
+  const cell = node.children ?? node.props?.children
+  return (Array.isArray(cell) ? cell : [cell]).flat(Infinity as 1)
 }
-const isNode = (v: unknown): v is Node => typeof v === 'object' && v !== null && 'type' in v
+const isNode = (value: unknown): value is Node => typeof value === 'object' && value !== null && 'type' in value
 
-const lines = (v: unknown): string[] => {
-  if (typeof v === 'string' || typeof v === 'number') return [String(v)]
-  if (!isNode(v)) return []
-  if (v.type === 'Svg') return []
-  if (v.type === 'engine') return ['engine']
-  if (v.type === 'Code') return String(v.props.source).split('\n')
-  if (v.type === 'Text') return [kids(v).filter(k => typeof k === 'string' || typeof k === 'number').join('')]
-  const inner = kids(v).map(lines)
-  if (v.props?.flexDirection === 'row') {
+const lines = (value: unknown): string[] => {
+  if (typeof value === 'string' || typeof value === 'number') return [String(value)]
+  if (!isNode(value)) return []
+  if (value.type === 'Svg') return []
+  if (value.type === 'engine') return ['engine']
+  if (value.type === 'Code') return String(value.props.source).split('\n')
+  if (value.type === 'Text') return [kids(value).filter(key => typeof key === 'string' || typeof key === 'number').join('')]
+  const inner = kids(value).map(lines)
+  if (value.props?.flexDirection === 'row') {
     const one = inner.flat().filter(Boolean).join(' ')
     return one ? [one] : []
   }
   return inner.flat()
 }
-const find = (v: unknown, ok: (n: Node) => boolean): Node[] =>
-  isNode(v) ? [...(ok(v) ? [v] : []), ...kids(v).flatMap(k => find(k, ok))] : []
+const find = (value: unknown, ok: (node: Node) => boolean): Node[] =>
+  isNode(value) ? [...(ok(value) ? [value] : []), ...kids(value).flatMap(key => find(key, ok))] : []
 
-const blocks = (v: unknown) =>
-  isNode(v) ? kids(v).filter(isNode).map(n => String(n.props.key ?? '').split(':')[0]) : []
-const buttons = (v: unknown) => find(v, n => n.type === 'Button')
-const rowCount = (v: unknown) => lines(v).reduce((n, l) => n + Math.max(1, Math.ceil(l.length / 40)), 0)
+const blocks = (value: unknown) =>
+  isNode(value) ? kids(value).filter(isNode).map(node => String(node.props.key ?? '').split(':')[0]) : []
+const buttons = (value: unknown) => find(value, node => node.type === 'Button')
+const rowCount = (value: unknown) => lines(value).reduce((count, lane) => count + Math.max(1, Math.ceil(lane.length / 40)), 0)
 
-const asking = (n: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11) => SCENARIOS[n].findLast(r => r.needsYou)!
-const withItems = (n: number): ForgeReport =>
-  conductor('progress', 'Many items', { sections: [{ label: 'Changed', items: Array.from({ length: n }, (_, i) => `file${i + 1}.cs`) }] })
-const withEvidenceLines = (n: number): ForgeReport =>
-  conductor('progress', 'Long log', { evidence: [{ label: 'dotnet test', text: Array.from({ length: n }, (_, i) => `line ${i + 1}`).join('\n') }] })
+const asking = (count: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11) => SCENARIOS[count].findLast(report => report.needsYou)!
+const withItems = (count: number): ForgeReport =>
+  conductor('progress', 'Many items', { sections: [{ label: 'Changed', items: Array.from({ length: count }, (_, index) => `file${index + 1}.cs`) }] })
+const withEvidenceLines = (count: number): ForgeReport =>
+  conductor('progress', 'Long log', { evidence: [{ label: 'dotnet test', text: Array.from({ length: count }, (_, index) => `line ${index + 1}`).join('\n') }] })
 
 test('a card is always drawn in full, expanded or not', () =>
   expect(blocks(card(SCENARIOS[6].at(-1)!, ui))).toEqual(blocks(card(SCENARIOS[6].at(-1)!, ui, true))))
@@ -68,14 +68,14 @@ test('fyi card has no outline and no tag', () => {
 test('fyi card has no buttons', () => expect(buttons(card(SCENARIOS[7].at(-1)!, ui))).toEqual([]))
 
 test('a section lists every item as a bullet, never "+n more"', () => {
-  const l = lines(card(withItems(5), ui, true))
-  expect(l.filter(x => x.startsWith('• ') && x.includes('file'))).toHaveLength(5)
-  expect(l.some(x => x.includes('more'))).toBe(false)
+  const lane = lines(card(withItems(5), ui, true))
+  expect(lane.filter(item => item.startsWith('• ') && item.includes('file'))).toHaveLength(5)
+  expect(lane.some(item => item.includes('more'))).toBe(false)
 })
 
 test('evidence never shows on a card', () => {
   const tree = card(asking(2), ui, true)
-  expect(find(tree, n => n.type === 'Code')).toEqual([])
+  expect(find(tree, node => node.type === 'Code')).toEqual([])
   expect(lines(tree)).not.toContain('src/Refunds/RefundHandler.cs:48')
 })
 
@@ -92,7 +92,7 @@ test('the terminal card uses the needs-you glyph', () =>
   expect(lines(card(asking(9), uiTerminal))[0]).toBe('! PR #41 · ready to merge'))
 
 test('verdict sections become one checklist under the sentence', () => {
-  const r = conductor('planning', 'Sub-tasks: 1 sub-task, 2 stacked PRs', {
+  const report = conductor('planning', 'Sub-tasks: 1 sub-task, 2 stacked PRs', {
     needsYou: true, ask: 'Approve the sub-tasks?', line: 'Add the rule first, then the schema arguments on top.',
     sections: [
       { label: 'Requirements mapped', items: ['Pass'] },
@@ -101,7 +101,7 @@ test('verdict sections become one checklist under the sentence', () => {
       { label: 'Notes', items: ['Not a verdict'] },
     ],
   })
-  expect(lines(card(r, uiTerminal))).toEqual([
+  expect(lines(card(report, uiTerminal))).toEqual([
     '! Sub-tasks: 1 sub-task, 2 stacked PRs',
     'Add the rule first, then the schema arguments on top.',
     '✓ Requirements mapped',
@@ -113,17 +113,17 @@ test('verdict sections become one checklist under the sentence', () => {
 })
 
 test('no Text in a card truncates', () => {
-  for (const t of find(card(SCENARIOS[6].at(-1)!, ui), n => n.type === 'Text')) expect(t.props.wrap ?? 'wrap').toBe('wrap')
+  for (const node of find(card(SCENARIOS[6].at(-1)!, ui), node => node.type === 'Text')) expect(node.props.wrap ?? 'wrap').toBe('wrap')
 })
 
 test('only the accent and the icon carry colour', () => {
-  const coloured = find(card(asking(5), uiTerminal), n => n.props.color !== undefined || n.props.borderColor !== undefined)
-  for (const n of coloured) expect([ACCENT, 'suggestion', 'warning', ...Object.values(TOKENS.color)]).toContain(n.props.color ?? n.props.borderColor)
+  const coloured = find(card(asking(5), uiTerminal), node => node.props.color !== undefined || node.props.borderColor !== undefined)
+  for (const nodeItem of coloured) expect([ACCENT, 'suggestion', 'warning', ...Object.values(TOKENS.color)]).toContain(nodeItem.props.color ?? nodeItem.props.borderColor)
 })
 
 test('every scenario report draws a card on both tables', () => {
   for (const reports of Object.values(SCENARIOS)) {
-    for (const r of reports) for (const u of [ui, uiTerminal]) expect(() => card(r, u)).not.toThrow()
+    for (const report of reports) for (const unit of [ui, uiTerminal]) expect(() => card(report, unit)).not.toThrow()
   }
 })
 
@@ -146,21 +146,21 @@ const asked = (...texts: string[]) => ({
 }) as const
 const ASK = asked('Merge PR #41?')
 
-const engine = (on: (...a: never[]) => unknown) =>
-  (on as (event: string, hook: ($: any, e: any) => unknown) => void)('ui.render', ($, e) => {
-    if (e.component === 'AskUserQuestion') return { type: 'engine', ref: 0 }
-    const { Text } = $.ui.resolve(e)
+const engine = (on: (...first: never[]) => unknown) =>
+  (on as (event: string, hook: ($: any, event: any) => unknown) => void)('ui.render', ($, event) => {
+    if (event.component === 'AskUserQuestion') return { type: 'engine', ref: 0 }
+    const { Text } = $.ui.resolve(event)
     return <Text>engine</Text>
   })
-const quiet = (on: (...a: never[]) => unknown) => {
-  const o = on as (event: string, hook: (...a: any[]) => unknown) => void
-  o('ui.status', () => ({ value: undefined }))
-  o('ui.toast', () => ({ value: undefined }))
-  o('audio.play', () => ({ value: undefined }))
-  o('ui.open', () => ({ value: { isPlaced: true } }))
+const quiet = (on: (...first: never[]) => unknown) => {
+  const option = on as (event: string, hook: (...first: any[]) => unknown) => void
+  option('ui.status', () => ({ value: undefined }))
+  option('ui.toast', () => ({ value: undefined }))
+  option('audio.play', () => ({ value: undefined }))
+  option('ui.open', () => ({ value: { isPlaced: true } }))
 }
-const report = ($: { tool: { call: (e: never) => Promise<unknown> } }, r: ForgeReport) =>
-  $.tool.call({ tool: TOOL, ...r } as never)
+const report = ($: { tool: { call: (event: never) => Promise<unknown> } }, report: ForgeReport) =>
+  $.tool.call({ tool: TOOL, ...report } as never)
 
 test('a forge_report row draws its card on every surface', async ($, on) => {
   engine(on)
@@ -187,8 +187,8 @@ test('a forge_report row with a broken input is left to the engine', async ($, o
 
 test('an interrupted forge_report row is left to the engine', async ($, on) => {
   engine(on)
-  const r = ROW(SCENARIOS[5].at(-1))
-  const row = await $.ui.mount({ ...r, props: { ...r.props, isInterrupted: true }, surface: 'desktop' } as never)
+  const report = ROW(SCENARIOS[5].at(-1))
+  const row = await $.ui.mount({ ...report, props: { ...report.props, isInterrupted: true }, surface: 'desktop' } as never)
   expect(lines(await row.drawn())).toEqual(['engine'])
   await row.unmount()
 })
@@ -203,10 +203,10 @@ const GROUP = (...tools: string[]) => ({
   },
 }) as const
 
-const foldingEngine = (on: (...a: never[]) => unknown) =>
-  (on as (event: string, hook: ($: any, e: any) => unknown) => void)('ui.render', ($, e) => {
-    const { Text } = $.ui.resolve(e)
-    return <Text>{e.props.isExpanded ? 'unfolded' : 'folded'}</Text>
+const foldingEngine = (on: (...first: never[]) => unknown) =>
+  (on as (event: string, hook: ($: any, event: any) => unknown) => void)('ui.render', ($, event) => {
+    const { Text } = $.ui.resolve(event)
+    return <Text>{event.props.isExpanded ? 'unfolded' : 'folded'}</Text>
   })
 
 test('a tool group holding a forge_report unfolds, so its card draws', async ($, on) => {
@@ -239,8 +239,8 @@ test('a forge_report result draws nothing under its card', async ($, on) => {
 
 test('an errored forge_report result, or another tool\'s, is the engine\'s', async ($, on) => {
   engine(on)
-  for (const r of [RESULT(TOOL, true), RESULT('Bash')]) {
-    const row = await $.ui.mount({ ...r, surface: 'desktop' } as never)
+  for (const report of [RESULT(TOOL, true), RESULT('Bash')]) {
+    const row = await $.ui.mount({ ...report, surface: 'desktop' } as never)
     expect(lines(await row.drawn())).toEqual(['engine'])
     await row.unmount()
   }
@@ -266,7 +266,7 @@ test('forge_report takes a template with right blanks, and refuses wrong ones by
 
 test('the prompt hook passes every prompt on unchanged', async ($, on) => {
   quiet(on)
-  ;(on as (event: string, hook: (...a: any[]) => unknown) => void)('prompt.submit', (_$: unknown, e: { text: string }) => ({ text: e.text }))
+  ;(on as (event: string, hook: (...first: any[]) => unknown) => void)('prompt.submit', (_$: unknown, event: { text: string }) => ({ text: event.text }))
   for (const text of ['/forge PROJ-123', 'compare PROJ-1 with PROJ-2', 'hello']) {
     expect(await $.prompt.submit({ text } as never)).toMatchObject({ text })
   }

@@ -34,9 +34,9 @@ export const openThreadsOf = (text: string): number | undefined => {
 
 
 export const parseSignal = (text: string, read: StateReader): Signal | null => {
-  let v: unknown
-  try { v = JSON.parse(text) } catch { return null }
-  if (!isObject(v)) return null
+  let value: unknown
+  try { value = JSON.parse(text) } catch { return null }
+  if (!isObject(value)) return null
   const unmapped: string[] = []
   const meaningIn = (field: string) => (raw: unknown): string => {
     const meaning = read('github', field, raw)
@@ -45,46 +45,46 @@ export const parseSignal = (text: string, read: StateReader): Signal | null => {
   }
   const reviewMeaning = meaningIn('review')
   const reviewers: Reviewer[] = []
-  for (const r of Array.isArray(v.latestReviews) ? v.latestReviews : []) {
-    const login = isObject(r) && isObject(r.author) && typeof r.author.login === 'string' ? r.author.login : null
-    const review = isObject(r) ? reviewMeaning(r.state) : ''
+  for (const report of Array.isArray(value.latestReviews) ? value.latestReviews : []) {
+    const login = isObject(report) && isObject(report.author) && typeof report.author.login === 'string' ? report.author.login : null
+    const review = isObject(report) ? reviewMeaning(report.state) : ''
     if (login && (review === 'approved' || review === 'changes')) reviewers.push({ login, review })
   }
-  for (const r of Array.isArray(v.reviewRequests) ? v.reviewRequests : []) {
-    const name = isObject(r) ? (r.login ?? r.slug ?? r.name) : null
-    if (typeof name === 'string' && !reviewers.some(x => x.login === name)) reviewers.push({ login: name, review: 'pending' })
+  for (const reportItem of Array.isArray(value.reviewRequests) ? value.reviewRequests : []) {
+    const name = isObject(reportItem) ? (reportItem.login ?? reportItem.slug ?? reportItem.name) : null
+    if (typeof name === 'string' && !reviewers.some(reviewer => reviewer.login === name)) reviewers.push({ login: name, review: 'pending' })
   }
-  const num = (k: string) => (typeof v[k] === 'number' ? v[k] as number : 0)
-  const mergedAt = typeof v.mergedAt === 'string' ? v.mergedAt : null
-  const rollup = Array.isArray(v.statusCheckRollup) ? v.statusCheckRollup as Check[] : null
+  const numberItem = (key: string) => (typeof value[key] === 'number' ? value[key] as number : 0)
+  const mergedAt = typeof value.mergedAt === 'string' ? value.mergedAt : null
+  const rollup = Array.isArray(value.statusCheckRollup) ? value.statusCheckRollup as Check[] : null
   const checks = checksOf(rollup, meaningIn('check'))
   const signal: Signal = {
     ci: ciOf(rollup, meaningIn('check')),
-    review: reviewMeaning(v.reviewDecision) || null,
+    review: reviewMeaning(value.reviewDecision) || null,
     reviewers,
-    conflicts: meaningIn('mergeable')(v.mergeable) === 'conflicts',
-    draft: v.isDraft === true,
-    state: mergedAt ? 'merged' : v.closed === true ? 'closed' : 'open',
-    additions: num('additions'),
-    deletions: num('deletions'),
-    files: num('changedFiles'),
-    mergeCommit: isObject(v.mergeCommit) && typeof v.mergeCommit.oid === 'string' ? v.mergeCommit.oid : null,
+    conflicts: meaningIn('mergeable')(value.mergeable) === 'conflicts',
+    draft: value.isDraft === true,
+    state: mergedAt ? 'merged' : value.closed === true ? 'closed' : 'open',
+    additions: numberItem('additions'),
+    deletions: numberItem('deletions'),
+    files: numberItem('changedFiles'),
+    mergeCommit: isObject(value.mergeCommit) && typeof value.mergeCommit.oid === 'string' ? value.mergeCommit.oid : null,
     mergedAt,
     ...(checks ? { checks } : {}),
   }
   return unmapped.length ? { ...signal, unmapped } : signal
 }
 
-export const waitingOn = (s: Signal): readonly [string, Role] | null => {
-  if (s.state === 'merged') return null
-  if (s.state === 'closed') return ['Closed', 'failed']
-  if (s.unmapped?.length) return [`No meaning for ${s.unmapped.join(', ')} in states.json`, 'you']
-  if (s.conflicts) return ['Conflicts', 'failed']
-  if (s.review === 'changes') return ['Changes requested', 'failed']
-  if (s.draft) return ['Draft', 'muted']
-  if (s.ci === 'failed') return ['Checks failing', 'failed']
-  if (s.review === 'approved') return ['Ready to merge', 'done']
-  const pending = s.reviewers.filter(r => r.review === 'pending').map(r => r.login)
+export const waitingOn = (signal: Signal): readonly [string, Role] | null => {
+  if (signal.state === 'merged') return null
+  if (signal.state === 'closed') return ['Closed', 'failed']
+  if (signal.unmapped?.length) return [`No meaning for ${signal.unmapped.join(', ')} in states.json`, 'you']
+  if (signal.conflicts) return ['Conflicts', 'failed']
+  if (signal.review === 'changes') return ['Changes requested', 'failed']
+  if (signal.draft) return ['Draft', 'muted']
+  if (signal.ci === 'failed') return ['Checks failing', 'failed']
+  if (signal.review === 'approved') return ['Ready to merge', 'done']
+  const pending = signal.reviewers.filter(reviewer => reviewer.review === 'pending').map(reviewer => reviewer.login)
   if (pending.length) return [`Waiting on ${pending[0]}${pending.length > 1 ? ` +${pending.length - 1}` : ''}`, 'muted']
   return ['Waiting on review', 'muted']
 }

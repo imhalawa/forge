@@ -10,48 +10,48 @@ export type CardUi = Ui & { t: Ui['t'] & Pick<ElementTable<'terminal'>, 'Code'> 
 
 type State = NonNullable<ForgeReport['state']>
 
-export const stateOf = (r: ForgeReport): State =>
-  r.state ?? (r.needsYou ? 'call' : r.kind === 'delivered' ? 'done' : 'building')
+export const reportState = (report: ForgeReport): State =>
+  report.state ?? (report.needsYou ? 'call' : report.kind === 'delivered' ? 'done' : 'building')
 
-export const consequence = (c: { label: string; then: string }) => `${c.label} — ${c.then}`
+export const consequence = (cell: { label: string; then: string }) => `${cell.label} — ${cell.then}`
 
 const VERDICT = /^(pass|passes|passed|ok|fail|fails|failed)\b/iu
-const isVerdict = (s: { items: string[] }) => s.items.length === 1 && VERDICT.test(s.items[0]!)
+const isVerdict = (state: { items: string[] }) => state.items.length === 1 && VERDICT.test(state.items[0]!)
 const PASSING_CHECK = /^(pass|passes|passed|ok)\b/iu
-export const checks = (r: ForgeReport): { label: string; ok: boolean }[] =>
-  (r.sections ?? []).flatMap(s => (isVerdict(s)
-    ? [{ label: s.label, ok: PASSING_CHECK.test(s.items[0]!) }] : []))
+export const checks = (report: ForgeReport): { label: string; ok: boolean }[] =>
+  (report.sections ?? []).flatMap(state => (isVerdict(state)
+    ? [{ label: state.label, ok: PASSING_CHECK.test(state.items[0]!) }] : []))
 
 const checklist = (list: { label: string; ok: boolean }[], ui: CardUi): RenderElement => {
   const { Box, Text } = ui.t
   return (
     <Box key="checks" flexDirection="column" marginTop={1}>
-      {list.map(c => (
-        <Box key={`check:${c.label}`} flexDirection="row" gap={1}>
-          {glyph(c.ok ? 'check' : 'fail', ui.surface, ui.t)}
-          <Text dimColor={c.ok}>{c.label}</Text>
+      {list.map(cell => (
+        <Box key={`check:${cell.label}`} flexDirection="row" gap={1}>
+          {glyph(cell.ok ? 'check' : 'fail', ui.surface, ui.t)}
+          <Text dimColor={cell.ok}>{cell.label}</Text>
         </Box>
       ))}
     </Box>
   )
 }
 
-const title = (r: ForgeReport, ui: CardUi): RenderElement => {
+const title = (report: ForgeReport, ui: CardUi): RenderElement => {
   const { Box, Text } = ui.t
   return (
     <Box key="title" flexDirection="row" gap={1}>
-      {r.needsYou ? glyph('you', ui.surface, ui.t) : glyph(STATE_ICON[stateOf(r)], ui.surface, ui.t)}
-      <Text weight="medium">{r.title}</Text>
+      {report.needsYou ? glyph('you', ui.surface, ui.t) : glyph(STATE_ICON[reportState(report)], ui.surface, ui.t)}
+      <Text weight="medium">{report.title}</Text>
     </Box>
   )
 }
 
-const section = (s: { label: string; items: string[] }, i: number, ui: CardUi): RenderElement => {
+const section = (state: { label: string; items: string[] }, index: number, ui: CardUi): RenderElement => {
   const { Box, Text } = ui.t
   return (
-    <Box key={`section:${i}`} flexDirection="column" marginTop={1}>
-      <Text bold>{s.label}</Text>
-      {s.items.map(item => <Text>{`• ${item}`}</Text>)}
+    <Box key={`section:${index}`} flexDirection="column" marginTop={1}>
+      <Text bold>{state.label}</Text>
+      {state.items.map(item => <Text>{`• ${item}`}</Text>)}
     </Box>
   )
 }
@@ -60,25 +60,25 @@ const choices = (list: NonNullable<ForgeReport['choices']>, ui: CardUi): RenderE
   const { Box, Text } = ui.t
   return (
     <Box key="choices" flexDirection="column" marginTop={1}>
-      {list.map(c => <Text>{consequence(c)}</Text>)}
+      {list.map(cell => <Text>{consequence(cell)}</Text>)}
     </Box>
   )
 }
 
-export const card = (r: ForgeReport, ui: CardUi, _full = true): RenderElement =>
-  r.template && r.fill && checkFill(r.template, r.fill).length === 0
-    ? templateCard(r.template as TemplateName, r.fill, ui)
-    : detail(r, ui)
+export const card = (report: ForgeReport, ui: CardUi, _full = true): RenderElement =>
+  report.template && report.fill && checkFill(report.template, report.fill).length === 0
+    ? templateCard(report.template as TemplateName, report.fill, ui)
+    : detail(report, ui)
 
-const detail = (r: ForgeReport, ui: CardUi): RenderElement => {
+const detail = (report: ForgeReport, ui: CardUi): RenderElement => {
   const { Box, Text } = ui.t
   return (
     <Box flexDirection="column">
-      {title(r, ui)}
-      <Box key="line"><Text>{r.line}</Text></Box>
-      {checks(r).length > 0 && checklist(checks(r), ui)}
-      {(r.sections ?? []).filter(s => !isVerdict(s)).map((s, i) => section(s, i, ui))}
-      {r.choices && r.choices.length > 0 && choices(r.choices, ui)}
+      {title(report, ui)}
+      <Box key="line"><Text>{report.line}</Text></Box>
+      {checks(report).length > 0 && checklist(checks(report), ui)}
+      {(report.sections ?? []).filter(state => !isVerdict(state)).map((state, index) => section(state, index, ui))}
+      {report.choices && report.choices.length > 0 && choices(report.choices, ui)}
     </Box>
   )
 }

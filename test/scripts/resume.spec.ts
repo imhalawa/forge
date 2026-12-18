@@ -6,8 +6,8 @@ import { resumeLine, type Lane, type Registry } from '../../src/scripts/resume'
 
 const SCRIPT = join(import.meta.dir, '..', '..', 'src', 'scripts', 'resume.ts')
 
-function lane(id: string, pr: string, state: string, extra: Partial<Lane> = {}): Lane {
-  return { id, pr, state, branch: `PROJ-1-${id}`, ...extra }
+function lane(id: string, pullRequest: string, state: string, extra: Partial<Lane> = {}): Lane {
+  return { id, pr: pullRequest, state, branch: `PROJ-1-${id}`, ...extra }
 }
 
 const PLAN: Registry['plan'] = {

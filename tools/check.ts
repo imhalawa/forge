@@ -26,8 +26,8 @@ const STEPS: { name: string; command: () => string[] }[] = [
 
 export const check = (folder = FORGE): boolean => {
   for (const step of STEPS) {
-    const [program, ...args] = step.command()
-    const run = spawnSync(program!, args, { cwd: folder, encoding: 'utf8' })
+    const [program, ...argumentList] = step.command()
+    const run = spawnSync(program!, argumentList, { cwd: folder, encoding: 'utf8' })
     const passed = run.status === 0
     console.log(`${passed ? 'pass' : 'FAIL'}  ${step.name}`)
     if (!passed) {

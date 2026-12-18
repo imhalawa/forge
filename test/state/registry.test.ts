@@ -8,16 +8,16 @@ import {
   current, type Io, isActive, NO_REGISTRIES, nameOf, parseRegistry, relevant, scan, scanStore, transitions,
 } from '../../src/state/registry'
 
-const regs = (registry: Registry, mtimeMs = 1): Registries =>
+const registriesItem = (registry: Registry, mtimeMs = 1): Registries =>
   ({ dirs: ['/r/.git/forge'], place: '/r', files: { 'PROJ-1': { path: '/r/.git/forge/PROJ-1.json', mtimeMs, registry } } })
 
 const withLane = (registry: Registry, id: string, state: string): Registry =>
-  ({ ...registry, lanes: registry.lanes.map(l => (l.id === id ? { ...l, state } : l)) })
+  ({ ...registry, lanes: registry.lanes.map(lane => (lane.id === id ? { ...lane, state } : lane)) })
 
 test('a registry parses its lanes and plan', () => {
-  const r = parseRegistry(JSON.stringify(REGISTRY))
-  expect(r?.lanes).toHaveLength(2)
-  expect(r?.plan?.prs).toHaveLength(3)
+  const report = parseRegistry(JSON.stringify(REGISTRY))
+  expect(report?.lanes).toHaveLength(2)
+  expect(report?.plan?.prs).toHaveLength(3)
 })
 
 test('bad JSON, or no lanes, is not a registry', () => {
@@ -29,20 +29,20 @@ test('a lane missing its fields is left out', () =>
   expect(parseRegistry('{"lanes": [{"id": "wt-1"}]}')?.lanes).toEqual([]))
 
 test('a lane moving to review alerts once', () => {
-  const before = regs(REGISTRY)
-  const after = regs(withLane(REGISTRY, 'wt-2', 'review'), 2)
+  const before = registriesItem(REGISTRY)
+  const after = registriesItem(withLane(REGISTRY, 'wt-2', 'review'), 2)
   expect(transitions(before, after)).toEqual([{ key: 'PROJ-1', text: 'Wt 2 is ready for your review.' }])
   expect(transitions(after, after)).toEqual([])
 })
 
 test('a stop and a merge alert too; building does not', () => {
-  expect(transitions(regs(REGISTRY), regs(withLane(REGISTRY, 'wt-2', 'stopped'))))
+  expect(transitions(registriesItem(REGISTRY), registriesItem(withLane(REGISTRY, 'wt-2', 'stopped'))))
     .toEqual([{ key: 'PROJ-1', text: 'Wt 2 stopped: forge needs your answer.' }])
-  expect(transitions(regs(withLane(REGISTRY, 'wt-2', 'review')), regs(REGISTRY))).toEqual([])
+  expect(transitions(registriesItem(withLane(REGISTRY, 'wt-2', 'review')), registriesItem(REGISTRY))).toEqual([])
 })
 
 test('a registry read for the first time alerts nothing', () =>
-  expect(transitions(NO_REGISTRIES, regs(withLane(REGISTRY, 'wt-2', 'review')))).toEqual([]))
+  expect(transitions(NO_REGISTRIES, registriesItem(withLane(REGISTRY, 'wt-2', 'review')))).toEqual([]))
 
 test('a run with an unstarted PR is active; all merged is not', () => {
   expect(isActive(REGISTRY)).toBe(true)
@@ -51,9 +51,9 @@ test('a run with an unstarted PR is active; all merged is not', () => {
 })
 
 test('current prefers the ticket on view, else the active registry', () => {
-  expect(current(regs(REGISTRY), 'PROJ-1')?.key).toBe('PROJ-1')
-  expect(current(regs(REGISTRY))?.key).toBe('PROJ-1')
-  expect(current(regs(REGISTRY), 'PROJ-9')?.key).toBe('PROJ-1')
+  expect(current(registriesItem(REGISTRY), 'PROJ-1')?.key).toBe('PROJ-1')
+  expect(current(registriesItem(REGISTRY))?.key).toBe('PROJ-1')
+  expect(current(registriesItem(REGISTRY), 'PROJ-9')?.key).toBe('PROJ-1')
   expect(current(NO_REGISTRIES)).toBeUndefined()
 })
 
@@ -101,16 +101,16 @@ const homeRegs = (place: string): Registries => ({
   dirs: ['/home/me/.forge'],
   place,
   files: { 'PROJ-1': { path: HOME_PATH, mtimeMs: 1, registry: {
-    ...REGISTRY, lanes: REGISTRY.lanes.map(l => ({ ...l, repo: '/w/shared/aws', worktree: `/w/shared/aws/.worktrees/${l.branch}` })),
+    ...REGISTRY, lanes: REGISTRY.lanes.map(lane => ({ ...lane, repo: '/w/shared/aws', worktree: `/w/shared/aws/.worktrees/${lane.branch}` })),
   } } },
 })
 
 test('a run in the home folder shows in the repo its lanes change', () =>
-  expect(relevant(homeRegs('/w/shared/aws')).map(([k]) => k)).toEqual(['PROJ-1']))
+  expect(relevant(homeRegs('/w/shared/aws')).map(([key]) => key)).toEqual(['PROJ-1']))
 
 test('a run shows in the folder that holds its clones, and in a lane worktree', () => {
-  expect(relevant(homeRegs('/w')).map(([k]) => k)).toEqual(['PROJ-1'])
-  expect(relevant(homeRegs('/w/shared/aws/.worktrees/PROJ-1-wt-2')).map(([k]) => k)).toEqual(['PROJ-1'])
+  expect(relevant(homeRegs('/w')).map(([key]) => key)).toEqual(['PROJ-1'])
+  expect(relevant(homeRegs('/w/shared/aws/.worktrees/PROJ-1-wt-2')).map(([key]) => key)).toEqual(['PROJ-1'])
 })
 
 test('a run is not shown in an unrelated repo', () => {
@@ -121,8 +121,8 @@ test('a run is not shown in an unrelated repo', () => {
 
 test('the home registry wins over an older copy in the repo', async () => {
   const io: Io = { ...fakeIo({ 'PROJ-1.json': { mtimeMs: 1, text: JSON.stringify(REGISTRY) } }, []) }
-  const regs = await scan(io, { dirs: ['/home/me/.forge', '/r/.git/forge'], files: {} })
-  expect(regs.files['PROJ-1']?.path).toBe('/home/me/.forge/PROJ-1.json')
+  const registries = await scan(io, { dirs: ['/home/me/.forge', '/r/.git/forge'], files: {} })
+  expect(registries.files['PROJ-1']?.path).toBe('/home/me/.forge/PROJ-1.json')
 })
 
 test('a PR is named by the plan, else by its branch in words', () => {
@@ -184,15 +184,15 @@ test('ticketUrl rejects a non-https base', () => {
 
 test('a store that fails is remembered in the registries so the pane can say why, and clears when it answers', async () => {
   const bad = { runs: async () => { throw new Error('no server answered forge') } }
-  const prev = { files: {} } as never
-  await expect(scanStore(bad as never, prev)).rejects.toThrow('no server answered forge')
+  const previous = { files: {} } as never
+  await expect(scanStore(bad as never, previous)).rejects.toThrow('no server answered forge')
   const ok = await scanStore({ runs: async () => [] } as never, { files: {}, storeError: 'old' } as never)
   expect(ok.storeError).toBeUndefined()
 })
 
 test('a folder inside a lane in work names its run and plan row; any other folder, or a finished lane, names none', () => {
   const registry = { ...REGISTRY, lanes: REGISTRY.lanes.map(lane => ({ ...lane, worktree: `/r/.worktrees/PROJ-1-${lane.id}` })) }
-  const at = (folder: string, lanes = registry.lanes) => laneAt(regs({ ...registry, lanes } as Registry), folder)
+  const at = (folder: string, lanes = registry.lanes) => laneAt(registriesItem({ ...registry, lanes } as Registry), folder)
   const first = registry.lanes.find(lane => lane.state === 'building')!
   expect(at(`/r/.worktrees/PROJ-1-${first.id}/src/Api`)).toEqual({ key: 'PROJ-1', pr: first.pr })
   expect(at(`/r/.worktrees/PROJ-1-${first.id}`)).toEqual({ key: 'PROJ-1', pr: first.pr })

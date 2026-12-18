@@ -248,14 +248,14 @@ function isValidMergeAfter(after: JsonValue, rows: JsonObject[]): boolean {
     && DEPLOYED_TO.includes(after.deployedTo)
 }
 
-export function patchRow(registry: Registry, pr: string, fields: JsonObject): Registry {
+export function patchRow(registry: Registry, pullRequest: string, fields: JsonObject): Registry {
   const unknown = Object.keys(fields).filter((field) => !ROW_FIELDS.includes(field)).sort()
   if (unknown.length > 0) {
     throw new RegistryError(`row takes only ${formatList([...ROW_FIELDS].sort())}, not ${formatList(unknown)}`)
   }
   const rows = asList(asObject(registry.plan).prs).filter(isObject)
-  const row = rows.find((existing) => existing.pr === pr)
-  if (!row) throw new RegistryError(`no plan row ${pr}`)
+  const row = rows.find((existing) => existing.pr === pullRequest)
+  if (!row) throw new RegistryError(`no plan row ${pullRequest}`)
   const after = fields.mergeAfter
   if (isPresent(after) && !isValidMergeAfter(after as JsonValue, rows)) {
     throw new RegistryError('mergeAfter is {pr: <a plan row>, deployedTo: testing|acceptance|production}')

@@ -54,8 +54,8 @@ function planRows(registry: Registry): readonly PlanRow[] {
 function prsOf(registry: Registry): PlannedPr[] {
   const rows = planRows(registry)
   const lanes = registry.lanes ?? []
-  const laneOf = (pr: string | undefined): Lane | undefined => {
-    const sharing = lanes.filter((lane) => lane.pr === pr)
+  const laneOf = (pullRequest: string | undefined): Lane | undefined => {
+    const sharing = lanes.filter((lane) => lane.pr === pullRequest)
     return sharing.find((lane) => lane.state !== 'dropped') ?? sharing.at(-1)
   }
   const planned = rows.map((row) => ({ pr: row.pr, lane: laneOf(row.pr) }))
@@ -64,8 +64,8 @@ function prsOf(registry: Registry): PlannedPr[] {
 }
 
 function isActive(registry: Registry): boolean {
-  const prs = prsOf(registry)
-  return prs.length > 0 && prs.some(({ lane }) => lane === undefined || !FINAL_STATES.has(lane.state ?? ''))
+  const pullRequests = prsOf(registry)
+  return pullRequests.length > 0 && pullRequests.some(({ lane }) => lane === undefined || !FINAL_STATES.has(lane.state ?? ''))
 }
 
 function touches(registry: Registry, place: string): boolean {
@@ -103,7 +103,7 @@ function pickKey(active: Record<string, RunEntry>, place: string, branch: string
   }
   const here = Object.entries(active)
     .filter(([, entry]) => touches(entry.registry, place))
-    .sort(([keyA, a], [keyB, b]) => b.modified - a.modified || (keyB < keyA ? -1 : keyB > keyA ? 1 : 0))
+    .sort(([firstKey, first], [secondKey, second]) => second.modified - first.modified || (secondKey < firstKey ? -1 : secondKey > firstKey ? 1 : 0))
   return here[0]?.[0]
 }
 

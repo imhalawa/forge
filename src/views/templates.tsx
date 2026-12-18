@@ -7,34 +7,34 @@ import { glyph, roleColor, type IconName, type Role } from './roles'
 import { gherkin, plural } from './text'
 import { isObject } from '../state/guards'
 
-type Spec = 'str' | 'str?' | 'num' | 'num?' | 'bool?' | readonly string[] | { arr: Spec | Shape; opt?: boolean }
-  | { obj: Shape; opt?: boolean }
+type Spec = 'text' | 'text?' | 'number' | 'number?' | 'flag?' | readonly string[] | { listOf: Spec | Shape; optional?: boolean }
+  | { shapeOf: Shape; optional?: boolean }
 type Shape = { readonly [key: string]: Spec }
 
 
 const isRecord = (value: unknown): value is Record<string, unknown> => isObject(value) && !Array.isArray(value)
 
-const problems = (spec: Spec | Shape, v: unknown, at: string): string[] => {
+const problems = (spec: Spec | Shape, value: unknown, at: string): string[] => {
   if (typeof spec === 'string') {
     const optional = spec.endsWith('?')
-    if (v === undefined || v === null) return optional ? [] : [`${at} is missing`]
+    if (value === undefined || value === null) return optional ? [] : [`${at} is missing`]
     const type = spec.replace('?', '')
-    if (type === 'str') return typeof v === 'string' && v.trim() !== '' ? [] : [`${at} must be text`]
-    if (type === 'num') return typeof v === 'number' && Number.isFinite(v) ? [] : [`${at} must be a number`]
-    return typeof v === 'boolean' ? [] : [`${at} must be true or false`]
+    if (type === 'text') return typeof value === 'string' && value.trim() !== '' ? [] : [`${at} must be text`]
+    if (type === 'number') return typeof value === 'number' && Number.isFinite(value) ? [] : [`${at} must be a number`]
+    return typeof value === 'boolean' ? [] : [`${at} must be true or false`]
   }
-  if (Array.isArray(spec)) return spec.includes(v as string) ? [] : [`${at} must be one of ${spec.join(', ')}`]
-  if ('arr' in spec) {
-    if (v === undefined || v === null) return spec.opt ? [] : [`${at} is missing`]
-    if (!Array.isArray(v)) return [`${at} must be a list`]
-    return v.flatMap((item, i) => problems(spec.arr as Spec | Shape, item, `${at}[${i}]`))
+  if (Array.isArray(spec)) return spec.includes(value as string) ? [] : [`${at} must be one of ${spec.join(', ')}`]
+  if ('listOf' in spec) {
+    if (value === undefined || value === null) return spec.optional ? [] : [`${at} is missing`]
+    if (!Array.isArray(value)) return [`${at} must be a list`]
+    return value.flatMap((item, index) => problems(spec.listOf as Spec | Shape, item, `${at}[${index}]`))
   }
-  if ('obj' in spec) {
-    if (v === undefined || v === null) return spec.opt ? [] : [`${at} is missing`]
-    return problems(spec.obj, v, at)
+  if ('shapeOf' in spec) {
+    if (value === undefined || value === null) return spec.optional ? [] : [`${at} is missing`]
+    return problems(spec.shapeOf, value, at)
   }
-  if (!isRecord(v)) return [`${at} must be an object`]
-  return Object.entries(spec as Shape).flatMap(([k, s]) => problems(s, v[k], at ? `${at}.${k}` : k))
+  if (!isRecord(value)) return [`${at} must be an object`]
+  return Object.entries(spec as Shape).flatMap(([key, spec]) => problems(spec, value[key], at ? `${at}.${key}` : key))
 }
 
 const CHECK_STATES = ['passed', 'running', 'waiting', 'skipped', 'cancelled'] as const
@@ -43,51 +43,51 @@ const CRITERION_STATES = ['passed', 'failed', 'pending'] as const
 const ENVS = ['testing', 'acceptance', 'production'] as const
 
 const SHAPES = {
-  review: { name: 'str', repo: 'str', files: 'num', rules: { arr: 'str' }, nothingStaged: 'bool?', worktree: 'str?' },
-  commit: { name: 'str', repo: 'str', prTitle: 'str', commit: 'str', files: { arr: { path: 'str', added: 'num', removed: 'num' } } },
-  'rule-start': { name: 'str', n: 'num', total: 'num', rule: 'str' },
-  'rule-done': { name: 'str', n: 'num', total: 'num', rule: 'str' },
+  review: { name: 'text', repo: 'text', files: 'number', rules: { listOf: 'text' }, nothingStaged: 'flag?', worktree: 'text?' },
+  commit: { name: 'text', repo: 'text', prTitle: 'text', commit: 'text', files: { listOf: { path: 'text', added: 'number', removed: 'number' } } },
+  'rule-start': { name: 'text', n: 'number', total: 'number', rule: 'text' },
+  'rule-done': { name: 'text', n: 'number', total: 'number', rule: 'text' },
   'checks-failing': {
-    name: 'str', case: ['ours', 'base', 'unknown'], base: 'str?', why: 'str?',
-    failing: { arr: { check: 'str', link: 'str?', count: 'num?', failures: { arr: { location: 'str?', reason: 'str', count: 'num?' } } } },
-    others: { arr: { check: 'str', state: CHECK_STATES }, opt: true },
+    name: 'text', case: ['ours', 'base', 'unknown'], base: 'text?', why: 'text?',
+    failing: { listOf: { check: 'text', link: 'text?', count: 'number?', failures: { listOf: { location: 'text?', reason: 'text', count: 'number?' } } } },
+    others: { listOf: { check: 'text', state: CHECK_STATES }, optional: true },
   },
   merge: {
-    name: 'str', repo: 'str', number: 'num', link: 'str?', base: 'str', checks: { obj: { passed: 'num', total: 'num' } },
-    approvals: { obj: { who: { arr: 'str' }, got: 'num', needed: 'num' }, opt: true },
-    method: ['squash', 'merge', 'rebase'], moves: { arr: 'str', opt: true }, subTask: 'str?',
+    name: 'text', repo: 'text', number: 'number', link: 'text?', base: 'text', checks: { shapeOf: { passed: 'number', total: 'number' } },
+    approvals: { shapeOf: { who: { listOf: 'text' }, got: 'number', needed: 'number' }, optional: true },
+    method: ['squash', 'merge', 'rebase'], moves: { listOf: 'text', optional: true }, subTask: 'text?',
   },
   merged: {
-    name: 'str', repo: 'str', number: 'num', link: 'str?', base: 'str', case: ['clean', 'conflict', 'outside'],
-    method: ['squash', 'merge', 'rebase'], moves: { arr: 'str', opt: true }, subTask: 'str?',
-    conflict: { obj: { name: 'str', files: { arr: 'str' } }, opt: true },
+    name: 'text', repo: 'text', number: 'number', link: 'text?', base: 'text', case: ['clean', 'conflict', 'outside'],
+    method: ['squash', 'merge', 'rebase'], moves: { listOf: 'text', optional: true }, subTask: 'text?',
+    conflict: { shapeOf: { name: 'text', files: { listOf: 'text' } }, optional: true },
   },
   missing: {
-    what: 'str', found: ['building', 'deploying', 'verifying'], foundIn: 'str?', effect: 'str', ticket: 'str',
-    needs: { arr: { kind: ['rule', 'done'], text: 'str' } },
-    where: { arr: { repo: 'str', covered: 'bool?', locations: { arr: { location: 'str?', reason: 'str' }, opt: true } } },
+    what: 'text', found: ['building', 'deploying', 'verifying'], foundIn: 'text?', effect: 'text', ticket: 'text',
+    needs: { listOf: { kind: ['rule', 'done'], text: 'text' } },
+    where: { listOf: { repo: 'text', covered: 'flag?', locations: { listOf: { location: 'text?', reason: 'text' }, optional: true } } },
   },
   'deploy-failed': {
-    subTask: 'str', title: 'str', env: ENVS, link: 'str?', step: 'str', reason: 'str',
-    envs: { obj: { testing: ENV_STATES, acceptance: ENV_STATES, production: ENV_STATES } },
+    subTask: 'text', title: 'text', env: ENVS, link: 'text?', step: 'text', reason: 'text',
+    envs: { shapeOf: { testing: ENV_STATES, acceptance: ENV_STATES, production: ENV_STATES } },
   },
   'verify-ask': {
-    n: 'num', total: 'num', criterion: 'str', steps: { arr: 'str' }, scenario: { arr: 'str', opt: true },
-    criteria: { arr: { text: 'str', state: CRITERION_STATES, by: 'str' } },
+    n: 'number', total: 'number', criterion: 'text', steps: { listOf: 'text' }, scenario: { listOf: 'text', optional: true },
+    criteria: { listOf: { text: 'text', state: CRITERION_STATES, by: 'text' } },
   },
   'verify-failed': {
-    n: 'num', total: 'num', criterion: 'str', found: 'str', source: 'str', link: 'str?', scenario: { arr: 'str', opt: true },
-    criteria: { arr: { text: 'str', state: CRITERION_STATES, by: 'str' } },
+    n: 'number', total: 'number', criterion: 'text', found: 'text', source: 'text', link: 'text?', scenario: { listOf: 'text', optional: true },
+    criteria: { listOf: { text: 'text', state: CRITERION_STATES, by: 'text' } },
   },
   cleanup: {
-    ticket: 'str', sessions: 'num?', closes: { arr: 'str' },
-    removes: { arr: { repo: 'str', worktrees: { arr: { name: 'str', what: 'str' } } } },
-    keeps: { arr: { repo: 'str', worktrees: { arr: { name: 'str', why: 'str' } } }, opt: true },
+    ticket: 'text', sessions: 'number?', closes: { listOf: 'text' },
+    removes: { listOf: { repo: 'text', worktrees: { listOf: { name: 'text', what: 'text' } } } },
+    keeps: { listOf: { repo: 'text', worktrees: { listOf: { name: 'text', why: 'text' } } }, optional: true },
   },
   done: {
-    ticket: 'str', title: 'str', since: 'str',
-    subTasks: { arr: { key: 'str', title: 'str', link: 'str?', prs: { arr: { number: 'num', name: 'str', link: 'str?' } } } },
-    criteria: { arr: { text: 'str', by: 'str' } },
+    ticket: 'text', title: 'text', since: 'text',
+    subTasks: { listOf: { key: 'text', title: 'text', link: 'text?', prs: { listOf: { number: 'number', name: 'text', link: 'text?' } } } },
+    criteria: { listOf: { text: 'text', by: 'text' } },
   },
 } as const satisfies Record<string, Shape>
 
@@ -107,7 +107,7 @@ const sentence = (text: string) => {
   const trimmed = text.trim()
   return trimmed !== '' && SENTENCE_ENDINGS.includes(trimmed.slice(-1)) ? trimmed : `${trimmed}.`
 }
-const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
+const cap = (state: string) => state.charAt(0).toUpperCase() + state.slice(1)
 const METHOD: Record<string, (base: string) => string> = {
   squash: base => `Squashed into one commit on ${base}`,
   merge: base => `Merged into ${base} with a merge commit`,
@@ -156,44 +156,44 @@ const wrapRow = (rows: Row[], ui: Ui, key: string): RenderElement => {
   const { Box, Text } = ui.t
   return (
     <Box key={`wrap:${key}`} flexDirection="row" flexWrap="wrap" columnGap={2} marginTop={1}>
-      {rows.map(r => (
-        <Box key={`item:${key}:${r.key}`} flexDirection="row" columnGap={1}>
-          {r.icon && glyph(r.icon, ui.surface, ui.t, r.role)}
-          <Text dimColor>{r.text}</Text>
+      {rows.map(rowItem => (
+        <Box key={`item:${key}:${rowItem.key}`} flexDirection="row" columnGap={1}>
+          {rowItem.icon && glyph(rowItem.icon, ui.surface, ui.t, rowItem.role)}
+          <Text dimColor>{rowItem.text}</Text>
         </Box>
       ))}
     </Box>
   )
 }
 
-export const drawCard = (d: Drawn, ui: Ui): RenderElement => {
+export const drawCard = (drawn: Drawn, ui: Ui): RenderElement => {
   const { Box, Text, Link } = ui.t
   const indent = 3
-  const link = d.para.link
+  const link = drawn.para.link
   return (
     <Box flexDirection="column">
       <Box key="title" flexDirection="row" columnGap={1} alignItems="flex-start">
-        {glyph(d.icon, ui.surface, ui.t, d.role)}
-        <Box flexGrow={1} flexShrink={1} minWidth={0}><Text weight="medium">{d.title}</Text></Box>
+        {glyph(drawn.icon, ui.surface, ui.t, drawn.role)}
+        <Box flexGrow={1} flexShrink={1} minWidth={0}><Text weight="medium">{drawn.title}</Text></Box>
       </Box>
       <Box key="line" paddingLeft={indent}>
         <Text>
-          {link ? d.para.text.split('{link}')[0] : d.para.text}
+          {link ? drawn.para.text.split('{link}')[0] : drawn.para.text}
           {link && (link.href && Link ? <Link href={link.href} label={link.label} /> : link.label)}
-          {link ? d.para.text.split('{link}')[1] ?? '' : ''}
+          {link ? drawn.para.text.split('{link}')[1] ?? '' : ''}
         </Text>
       </Box>
-      {d.sections.map((s, i) => (
-        <Box key={`section:${i}`} flexDirection="column" paddingLeft={indent} marginTop={1}>
-          {s.label && <Text weight="medium">{s.label}</Text>}
-          {s.wrap ? wrapRow(s.rows, ui, `s${i}`) : s.rows.flatMap(row => rowLine(row, ui, [], `s${i}`))}
+      {drawn.sections.map((sectionItem, index) => (
+        <Box key={`section:${index}`} flexDirection="column" paddingLeft={indent} marginTop={1}>
+          {sectionItem.label && <Text weight="medium">{sectionItem.label}</Text>}
+          {sectionItem.wrap ? wrapRow(sectionItem.rows, ui, `s${index}`) : sectionItem.rows.flatMap(row => rowLine(row, ui, [], `s${index}`))}
         </Box>
       ))}
     </Box>
   )
 }
 
-const ruleRows = (rules: string[], key: string): Row[] => rules.map((text, i) => ({ key: `${key}${i}`, icon: 'point', text }))
+const ruleRows = (rules: string[], key: string): Row[] => rules.map((text, index) => ({ key: `${key}${index}`, icon: 'point', text }))
 
 const CHECK_ICON: Record<string, [IconName, Role?]> = {
   passed: ['done'], running: ['progress'], waiting: ['waiting'], skipped: ['skipped'], cancelled: ['cancelled'],
@@ -202,188 +202,188 @@ const STEP_ICON: Record<string, [IconName, Role?]> = {
   done: ['done'], passed: ['done'], running: ['progress'], failed: ['fail'], pending: ['pending'],
 }
 
-const scenarioSection = (f: Fill) => (f.scenario?.length
-  ? [{ label: 'Scenario', rows: gherkin(f.scenario).map((step, index): Row => ({ key: `g${index}`, icon: 'point', lead: step.keyword, text: step.text })) }]
+const scenarioSection = (fill: Fill) => (fill.scenario?.length
+  ? [{ label: 'Scenario', rows: gherkin(fill.scenario).map((step, index): Row => ({ key: `g${index}`, icon: 'point', lead: step.keyword, text: step.text })) }]
   : [])
 
-const criteriaRows = (f: Fill): Row[] =>
-  (f.criteria as Fill[]).map((c, i) => {
-    const current = i === f.n - 1
-    const [icon, role] = current && c.state === 'pending' ? ['you', undefined] as [IconName, undefined] : STEP_ICON[c.state]!
-    return { key: `c${i}`, icon, role, text: c.text, note: c.by, dim: !current }
+const criteriaRows = (fill: Fill): Row[] =>
+  (fill.criteria as Fill[]).map((fillItem, index) => {
+    const current = index === fill.n - 1
+    const [icon, role] = current && fillItem.state === 'pending' ? ['you', undefined] as [IconName, undefined] : STEP_ICON[fillItem.state]!
+    return { key: `c${index}`, icon, role, text: fillItem.text, note: fillItem.by, dim: !current }
   })
 
-const BUILD: Record<TemplateName, (f: Fill) => Drawn> = {
-  review: f => ({
-    icon: 'you', title: `Review the ${f.name}`, needsYou: true, kind: 'review', state: 'review',
-    para: { text: f.nothingStaged ? `Nothing is staged yet for the ${f.name} in ${f.repo}.` : `${plural(f.files, 'file')} ready to stage in ${f.repo}.` },
-    sections: [{ label: 'Rules', rows: ruleRows(f.rules, 'r') }],
+const BUILD: Record<TemplateName, (fill: Fill) => Drawn> = {
+  review: fill => ({
+    icon: 'you', title: `Review the ${fill.name}`, needsYou: true, kind: 'review', state: 'review',
+    para: { text: fill.nothingStaged ? `Nothing is staged yet for the ${fill.name} in ${fill.repo}.` : `${plural(fill.files, 'file')} ready to stage in ${fill.repo}.` },
+    sections: [{ label: 'Rules', rows: ruleRows(fill.rules, 'r') }],
   }),
-  commit: f => ({
-    icon: 'you', title: `Open a pull request for the ${f.name}`, needsYou: true, kind: 'review', state: 'review',
-    para: { text: `${plural(f.files.length, 'file')} staged in ${f.repo}.` },
+  commit: fill => ({
+    icon: 'you', title: `Open a pull request for the ${fill.name}`, needsYou: true, kind: 'review', state: 'review',
+    para: { text: `${plural(fill.files.length, 'file')} staged in ${fill.repo}.` },
     sections: [{
       rows: [{
-        key: 'pr', icon: 'pr', text: f.prTitle,
+        key: 'pr', icon: 'pr', text: fill.prTitle,
         children: [{
-          key: 'commit', icon: 'commit', text: f.commit,
-          children: (f.files as Fill[]).map((x, i) => ({ key: `f${i}`, text: x.path, mono: true, plus: [x.added, x.removed] as [number, number] })),
+          key: 'commit', icon: 'commit', text: fill.commit,
+          children: (fill.files as Fill[]).map((fill, index) => ({ key: `f${index}`, text: fill.path, mono: true, plus: [fill.added, fill.removed] as [number, number] })),
         }],
       }],
     }],
   }),
-  'rule-start': f => ({
-    icon: 'progress', title: `Building rule ${f.n} of ${f.total} in the ${f.name}`, needsYou: false, kind: 'progress', state: 'building',
-    para: { text: f.rule }, sections: [],
+  'rule-start': fill => ({
+    icon: 'progress', title: `Building rule ${fill.n} of ${fill.total} in the ${fill.name}`, needsYou: false, kind: 'progress', state: 'building',
+    para: { text: fill.rule }, sections: [],
   }),
-  'rule-done': f => ({
-    icon: 'done', title: `Rule ${f.n} of ${f.total} holds in the ${f.name}`, needsYou: false, kind: 'progress', state: 'building',
-    para: { text: f.rule }, sections: [],
+  'rule-done': fill => ({
+    icon: 'done', title: `Rule ${fill.n} of ${fill.total} holds in the ${fill.name}`, needsYou: false, kind: 'progress', state: 'building',
+    para: { text: fill.rule }, sections: [],
   }),
-  'checks-failing': f => {
-    const failing = f.failing as Fill[]
-    const names = failing.map(c => c.check as string)
+  'checks-failing': fill => {
+    const failing = fill.failing as Fill[]
+    const names = failing.map(fill => fill.check as string)
     const one = names[0]!
-    const base = f.base ?? 'the base'
-    const many = failing.reduce((n, c) => n + (c.count ?? (c.failures as Fill[]).reduce((m, x) => m + (x.count ?? 1), 0)), 0) > 1
+    const base = fill.base ?? 'the base'
+    const many = failing.reduce((countItem, fill) => countItem + (fill.count ?? (fill.failures as Fill[]).reduce((match, fill) => match + (fill.count ?? 1), 0)), 0) > 1
     const heads: Record<string, Pick<Drawn, 'icon' | 'title' | 'needsYou' | 'state'> & { para: string }> = {
-      ours: { icon: 'fail', title: `${and(names)} ${names.length > 1 ? 'fail' : fails(one)} on the ${f.name}`, needsYou: false, state: 'failed',
+      ours: { icon: 'fail', title: `${and(names)} ${names.length > 1 ? 'fail' : fails(one)} on the ${fill.name}`, needsYou: false, state: 'failed',
         para: `Forge is fixing ${many ? 'them' : 'it'} and pushes when ${many ? 'they pass' : 'it passes'}.` },
       base: { icon: 'waiting', title: `${and(names)} ${names.length > 1 ? 'fail' : fails(one)} on ${base} too`, needsYou: false, state: 'failed',
         para: `Forge runs ${names.length > 1 ? 'them' : 'it'} again once ${base} passes.` },
       unknown: { icon: 'you', title: `${and(names)} ${names.length > 1 ? 'fail' : fails(one)}, cause unknown`, needsYou: true, state: 'stopped',
-        para: f.why ? sentence(f.why) : `${cap(base)} never ran ${names.length > 1 ? 'them' : 'it'}, so forge can't compare.` },
+        para: fill.why ? sentence(fill.why) : `${cap(base)} never ran ${names.length > 1 ? 'them' : 'it'}, so forge can't compare.` },
     }
-    const h = heads[f.case]!
-    const tree: Row[] = failing.map((c, i) => ({
-      key: `k${i}`, icon: 'fail', text: c.check, link: c.link, count: c.count,
-      children: (c.failures as Fill[]).map((x, j) => (x.location
-        ? { key: `x${j}`, text: x.location, mono: true, count: x.count, sub: sentence(x.reason) }
-        : { key: `x${j}`, text: sentence(x.reason), dim: true, count: x.count })),
+    const heading = heads[fill.case]!
+    const tree: Row[] = failing.map((fill, index) => ({
+      key: `k${index}`, icon: 'fail', text: fill.check, link: fill.link, count: fill.count,
+      children: (fill.failures as Fill[]).map((fill, position) => (fill.location
+        ? { key: `x${position}`, text: fill.location, mono: true, count: fill.count, sub: sentence(fill.reason) }
+        : { key: `x${position}`, text: sentence(fill.reason), dim: true, count: fill.count })),
     }))
-    const others = (f.others ?? []) as Fill[]
+    const others = (fill.others ?? []) as Fill[]
     return {
-      ...h, kind: 'ci', para: { text: h.para },
+      ...heading, kind: 'ci', para: { text: heading.para },
       sections: [
         { rows: tree },
-        ...(others.length ? [{ wrap: true, rows: others.map((o, i) => ({ key: `o${i}`, icon: CHECK_ICON[o.state]![0], text: o.check })) }] : []),
+        ...(others.length ? [{ wrap: true, rows: others.map((fill, index) => ({ key: `o${index}`, icon: CHECK_ICON[fill.state]![0], text: fill.check })) }] : []),
       ],
     }
   },
-  merge: f => {
+  merge: fill => {
     const rules: Row[] = [
-      { key: 'checks', icon: 'done', text: `${f.checks.passed} of ${f.checks.total} checks passed` },
-      ...(f.approvals ? [{ key: 'approvals', icon: 'done' as IconName, text: `Approved by ${and(f.approvals.who)}, ${f.approvals.got} of ${f.approvals.needed} needed` }] : []),
+      { key: 'checks', icon: 'done', text: `${fill.checks.passed} of ${fill.checks.total} checks passed` },
+      ...(fill.approvals ? [{ key: 'approvals', icon: 'done' as IconName, text: `Approved by ${and(fill.approvals.who)}, ${fill.approvals.got} of ${fill.approvals.needed} needed` }] : []),
       { key: 'threads', icon: 'done', text: 'Every review thread resolved' },
-      { key: 'base', icon: 'done', text: `Up to date with ${f.base}, no conflicts` },
+      { key: 'base', icon: 'done', text: `Up to date with ${fill.base}, no conflicts` },
     ]
     const after: Row[] = [
-      { key: 'method', icon: 'merged', role: 'muted', text: METHOD[f.method]!(f.base) },
-      ...((f.moves ?? []) as string[]).map((m, i) => ({ key: `m${i}`, icon: 'ship' as IconName, text: `The ${m} moves onto ${f.base} and its pull request targets ${f.base}` })),
-      ...(f.subTask ? [{ key: 'sub', icon: 'ticket' as IconName, text: `${f.subTask} moves to done` }] : []),
+      { key: 'method', icon: 'merged', role: 'muted', text: METHOD[fill.method]!(fill.base) },
+      ...((fill.moves ?? []) as string[]).map((match, index) => ({ key: `m${index}`, icon: 'ship' as IconName, text: `The ${match} moves onto ${fill.base} and its pull request targets ${fill.base}` })),
+      ...(fill.subTask ? [{ key: 'sub', icon: 'ticket' as IconName, text: `${fill.subTask} moves to done` }] : []),
     ]
     return {
-      icon: 'you', title: `Ready to merge: the ${f.name}`, needsYou: true, kind: 'merge-ready', state: 'call',
-      para: { text: 'Every merge rule is met in {link}.', link: { label: `${f.repo} #${f.number}`, href: f.link } },
+      icon: 'you', title: `Ready to merge: the ${fill.name}`, needsYou: true, kind: 'merge-ready', state: 'call',
+      para: { text: 'Every merge rule is met in {link}.', link: { label: `${fill.repo} #${fill.number}`, href: fill.link } },
       sections: [{ rows: rules }, { label: 'When it merges', rows: after }],
     }
   },
-  merged: f => {
-    const conflict = f.case === 'conflict' ? f.conflict as Fill | undefined : undefined
-    const moves = ((f.moves ?? []) as string[]).filter(m => m !== conflict?.name)
+  merged: fill => {
+    const conflict = fill.case === 'conflict' ? fill.conflict as Fill | undefined : undefined
+    const moves = ((fill.moves ?? []) as string[]).filter(match => match !== conflict?.name)
     const rows: Row[] = [
-      ...(f.case !== 'outside' ? [{ key: 'method', icon: 'done' as IconName, text: METHOD[f.method]!(f.base) }] : []),
-      ...moves.map((m, i) => ({ key: `m${i}`, icon: 'done' as IconName, text: `The ${m} moved onto ${f.base}; its checks run again` })),
+      ...(fill.case !== 'outside' ? [{ key: 'method', icon: 'done' as IconName, text: METHOD[fill.method]!(fill.base) }] : []),
+      ...moves.map((match, index) => ({ key: `m${index}`, icon: 'done' as IconName, text: `The ${match} moved onto ${fill.base}; its checks run again` })),
       ...(conflict ? [{
         key: 'conflict', icon: 'fail' as IconName, text: `The ${conflict.name} conflicts in`,
-        children: (conflict.files as string[]).map((x, i) => ({ key: `c${i}`, text: x, mono: true })),
+        children: (conflict.files as string[]).map((item, index) => ({ key: `c${index}`, text: item, mono: true })),
       }] : []),
-      ...(f.subTask ? [{ key: 'sub', icon: 'done' as IconName, text: `${f.subTask} is done` }] : []),
+      ...(fill.subTask ? [{ key: 'sub', icon: 'done' as IconName, text: `${fill.subTask} is done` }] : []),
     ]
     const heads = {
-      clean: { icon: 'merged' as IconName, title: `Merged: the ${f.name}`, para: { text: `{link} is on ${f.base}.`, link: { label: `${f.repo} #${f.number}`, href: f.link } }, needsYou: false },
-      conflict: { icon: 'you' as IconName, title: `Merged, but the ${conflict?.name ?? 'next change'} conflicts with ${f.base}`,
-        para: { text: 'Its pull request now targets {base}, but its commits don\'t apply cleanly.'.replace('{base}', f.base) }, needsYou: true },
-      outside: { icon: 'merged' as IconName, title: `Merged on GitHub: the ${f.name}`, para: { text: 'Forge saw it merge and carried on from there.' }, needsYou: false },
+      clean: { icon: 'merged' as IconName, title: `Merged: the ${fill.name}`, para: { text: `{link} is on ${fill.base}.`, link: { label: `${fill.repo} #${fill.number}`, href: fill.link } }, needsYou: false },
+      conflict: { icon: 'you' as IconName, title: `Merged, but the ${conflict?.name ?? 'next change'} conflicts with ${fill.base}`,
+        para: { text: 'Its pull request now targets {base}, but its commits don\'t apply cleanly.'.replace('{base}', fill.base) }, needsYou: true },
+      outside: { icon: 'merged' as IconName, title: `Merged on GitHub: the ${fill.name}`, para: { text: 'Forge saw it merge and carried on from there.' }, needsYou: false },
     }
-    const h = heads[f.case as keyof typeof heads]
-    return { ...h, kind: 'merged', state: h.needsYou ? 'stopped' : 'merged', sections: [{ rows }] }
+    const heading = heads[fill.case as keyof typeof heads]
+    return { ...heading, kind: 'merged', state: heading.needsYou ? 'stopped' : 'merged', sections: [{ rows }] }
   },
-  missing: f => ({
-    icon: 'you', title: `Missing: ${f.what}`, needsYou: true, kind: 'finding', state: 'stopped',
-    para: { text: `Found while ${f.found === 'building' && f.foundIn ? `building the ${f.foundIn}` : f.found}. Without it, ${sentence(f.effect)}` },
+  missing: fill => ({
+    icon: 'you', title: `Missing: ${fill.what}`, needsYou: true, kind: 'finding', state: 'stopped',
+    para: { text: `Found while ${fill.found === 'building' && fill.foundIn ? `building the ${fill.foundIn}` : fill.found}. Without it, ${sentence(fill.effect)}` },
     sections: [
-      { label: 'Needs it', rows: (f.needs as Fill[]).map((x, i) => ({ key: `n${i}`, icon: (x.kind === 'rule' ? 'point' : 'target') as IconName, text: x.text })) },
+      { label: 'Needs it', rows: (fill.needs as Fill[]).map((fill, index) => ({ key: `n${index}`, icon: (fill.kind === 'rule' ? 'point' : 'target') as IconName, text: fill.text })) },
       {
         label: 'Where it lives',
-        rows: (f.where as Fill[]).map((w, i) => ({
-          key: `w${i}`, icon: 'folder', text: w.repo, mono: true, note: w.covered === false ? 'no sub-task covers this repo' : undefined,
-          children: ((w.locations ?? []) as Fill[]).map((l, j) => (l.location
-            ? { key: `l${j}`, text: l.location, mono: true, sub: sentence(l.reason) }
-            : { key: `l${j}`, text: sentence(l.reason), dim: true })),
+        rows: (fill.where as Fill[]).map((fill, index) => ({
+          key: `w${index}`, icon: 'folder', text: fill.repo, mono: true, note: fill.covered === false ? 'no sub-task covers this repo' : undefined,
+          children: ((fill.locations ?? []) as Fill[]).map((fill, position) => (fill.location
+            ? { key: `l${position}`, text: fill.location, mono: true, sub: sentence(fill.reason) }
+            : { key: `l${position}`, text: sentence(fill.reason), dim: true })),
         })),
       },
     ],
   }),
-  'deploy-failed': f => {
-    const env = f.env as typeof ENVS[number]
-    const live = ENVS.filter(e => f.envs[e] === 'done')
+  'deploy-failed': fill => {
+    const env = fill.env as typeof ENVS[number]
+    const live = ENVS.filter(event => fill.envs[event] === 'done')
     const later = ENVS.slice(ENVS.indexOf(env) + 1)
-    const where = live.length ? `${f.title} is live in ${and(live)}.` : `${f.title} isn't live anywhere yet.`
+    const where = live.length ? `${fill.title} is live in ${and(live)}.` : `${fill.title} isn't live anywhere yet.`
     const stop = later.length ? ` The chain stopped at ${env}, so ${and(later)} won't start.` : ` The chain stopped at ${env}.`
     return {
-      icon: 'you', title: `${cap(env)} deploy failed: ${f.subTask}`, needsYou: true, kind: 'finding', state: 'failed',
+      icon: 'you', title: `${cap(env)} deploy failed: ${fill.subTask}`, needsYou: true, kind: 'finding', state: 'failed',
       para: { text: where + stop },
       sections: [
-        { label: 'What failed', rows: [{ key: 'deploy', icon: 'fail', text: `Deploy to ${env}`, link: f.link,
-          children: [{ key: 'step', text: f.step, sub: sentence(f.reason) }] }] },
-        { label: 'Environments', rows: ENVS.map(e => ({ key: e, icon: STEP_ICON[f.envs[e]]![0], text: cap(e), dim: f.envs[e] === 'pending' })) },
+        { label: 'What failed', rows: [{ key: 'deploy', icon: 'fail', text: `Deploy to ${env}`, link: fill.link,
+          children: [{ key: 'step', text: fill.step, sub: sentence(fill.reason) }] }] },
+        { label: 'Environments', rows: ENVS.map(event => ({ key: event, icon: STEP_ICON[fill.envs[event]]![0], text: cap(event), dim: fill.envs[event] === 'pending' })) },
       ],
     }
   },
-  'verify-ask': f => ({
-    icon: 'you', title: `Check in production: done criterion ${f.n} of ${f.total}`, needsYou: true, kind: 'finding', state: 'call',
-    para: { text: f.criterion },
+  'verify-ask': fill => ({
+    icon: 'you', title: `Check in production: done criterion ${fill.n} of ${fill.total}`, needsYou: true, kind: 'finding', state: 'call',
+    para: { text: fill.criterion },
     sections: [
-      ...scenarioSection(f),
-      { label: 'How to check', rows: ruleRows(f.steps, 's') },
-      { label: 'Done criteria', rows: criteriaRows(f) },
+      ...scenarioSection(fill),
+      { label: 'How to check', rows: ruleRows(fill.steps, 's') },
+      { label: 'Done criteria', rows: criteriaRows(fill) },
     ],
   }),
-  'verify-failed': f => ({
-    icon: 'you', title: `Doesn't hold in production: done criterion ${f.n} of ${f.total}`, needsYou: true, kind: 'finding', state: 'failed',
-    para: { text: f.criterion },
+  'verify-failed': fill => ({
+    icon: 'you', title: `Doesn't hold in production: done criterion ${fill.n} of ${fill.total}`, needsYou: true, kind: 'finding', state: 'failed',
+    para: { text: fill.criterion },
     sections: [
-      ...scenarioSection(f),
-      { label: 'What forge found', rows: [{ key: 'found', icon: 'fail', text: sentence(f.found),
-        children: f.link ? [{ key: 'open', text: `Open in ${f.source}`, link: f.link }] : [] }] },
-      { label: 'Done criteria', rows: criteriaRows(f) },
+      ...scenarioSection(fill),
+      { label: 'What forge found', rows: [{ key: 'found', icon: 'fail', text: sentence(fill.found),
+        children: fill.link ? [{ key: 'open', text: `Open in ${fill.source}`, link: fill.link }] : [] }] },
+      { label: 'Done criteria', rows: criteriaRows(fill) },
     ],
   }),
-  cleanup: f => {
-    const keeps = (f.keeps ?? []) as Fill[]
+  cleanup: fill => {
+    const keeps = (fill.keeps ?? []) as Fill[]
     return {
-      icon: 'you', title: `Clean up ${f.ticket}`, needsYou: true, kind: 'finding', state: 'call',
+      icon: 'you', title: `Clean up ${fill.ticket}`, needsYou: true, kind: 'finding', state: 'call',
       para: { text: 'Every done criterion holds in production. Forge removes what it made for this ticket. It does not change the tracker.' },
       sections: [
         { label: 'Removes', rows: [
-          ...(f.removes as Fill[]).map((r, i) => ({ key: `r${i}`, icon: 'folder' as IconName, text: r.repo, mono: true,
-            children: (r.worktrees as Fill[]).map((w, j) => ({ key: `w${j}`, icon: 'worktree' as IconName, text: w.name, mono: true, sub: w.what })) })),
-          ...(f.sessions ? [{ key: 'sessions', icon: 'session' as IconName, text: `${plural(f.sessions, 'building session')}, archived` }] : []),
+          ...(fill.removes as Fill[]).map((fill, index) => ({ key: `r${index}`, icon: 'folder' as IconName, text: fill.repo, mono: true,
+            children: (fill.worktrees as Fill[]).map((fill, position) => ({ key: `w${position}`, icon: 'worktree' as IconName, text: fill.name, mono: true, sub: fill.what })) })),
+          ...(fill.sessions ? [{ key: 'sessions', icon: 'session' as IconName, text: `${plural(fill.sessions, 'building session')}, archived` }] : []),
         ] },
-        ...(keeps.length ? [{ label: 'Keeps', rows: keeps.map((r, i) => ({ key: `k${i}`, icon: 'folder' as IconName, text: r.repo, mono: true,
-          children: (r.worktrees as Fill[]).map((w, j) => ({ key: `w${j}`, icon: 'worktree' as IconName, role: 'you' as Role, text: w.name, mono: true, sub: sentence(w.why) })) })) }] : []),
-        ...((f.closes as string[]).length ? [{ label: 'Marks done', rows: [{ key: 'closes', icon: 'ticket' as IconName, text: and(f.closes as string[]) }] }] : []),
+        ...(keeps.length ? [{ label: 'Keeps', rows: keeps.map((fill, index) => ({ key: `k${index}`, icon: 'folder' as IconName, text: fill.repo, mono: true,
+          children: (fill.worktrees as Fill[]).map((fill, position) => ({ key: `w${position}`, icon: 'worktree' as IconName, role: 'you' as Role, text: fill.name, mono: true, sub: sentence(fill.why) })) })) }] : []),
+        ...((fill.closes as string[]).length ? [{ label: 'Marks done', rows: [{ key: 'closes', icon: 'ticket' as IconName, text: and(fill.closes as string[]) }] }] : []),
       ],
     }
   },
-  done: f => ({
-    icon: 'done', title: `${f.ticket} is done`, needsYou: false, kind: 'delivered', state: 'done',
-    para: { text: `${f.title} is live in production since ${f.since}, every done criterion holds, and everything forge made is cleaned up.` },
+  done: fill => ({
+    icon: 'done', title: `${fill.ticket} is done`, needsYou: false, kind: 'delivered', state: 'done',
+    para: { text: `${fill.title} is live in production since ${fill.since}, every done criterion holds, and everything forge made is cleaned up.` },
     sections: [
-      { label: 'Sub-tasks', rows: (f.subTasks as Fill[]).map((s, i) => ({ key: `s${i}`, icon: 'done', text: `${s.key} ${s.title}`, link: s.link,
-        children: (s.prs as Fill[]).map((p, j) => ({ key: `p${j}`, icon: 'merged' as IconName, text: `#${p.number} the ${p.name}`, link: p.link })) })) },
-      { label: 'Done criteria', rows: (f.criteria as Fill[]).map((c, i) => ({ key: `c${i}`, icon: 'done', text: c.text, note: c.by })) },
+      { label: 'Sub-tasks', rows: (fill.subTasks as Fill[]).map((fill, index) => ({ key: `s${index}`, icon: 'done', text: `${fill.key} ${fill.title}`, link: fill.link,
+        children: (fill.prs as Fill[]).map((fill, position) => ({ key: `p${position}`, icon: 'merged' as IconName, text: `#${fill.number} the ${fill.name}`, link: fill.link })) })) },
+      { label: 'Done criteria', rows: (fill.criteria as Fill[]).map((fill, index) => ({ key: `c${index}`, icon: 'done', text: fill.text, note: fill.by })) },
     ],
   }),
 }
@@ -395,7 +395,7 @@ export const complete = (input: Record<string, unknown>): { report: Record<strin
   if (input.template === undefined) return { report: input }
   const wrong = checkFill(String(input.template), input.fill)
   if (wrong.length) return { problems: wrong }
-  const d = drawn(input.template as TemplateName, input.fill as Fill)
-  const line = d.para.link ? d.para.text.replace('{link}', d.para.link.label) : d.para.text
-  return { report: { ...input, kind: d.kind, needsYou: d.needsYou, state: d.state, title: d.title, line } }
+  const drawnItem = drawn(input.template as TemplateName, input.fill as Fill)
+  const line = drawnItem.para.link ? drawnItem.para.text.replace('{link}', drawnItem.para.link.label) : drawnItem.para.text
+  return { report: { ...input, kind: drawnItem.kind, needsYou: drawnItem.needsYou, state: drawnItem.state, title: drawnItem.title, line } }
 }

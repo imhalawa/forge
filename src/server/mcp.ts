@@ -3,7 +3,7 @@ import type { Database } from 'bun:sqlite'
 import { isObject, isText, isTruthy, RegistryError, type JsonObject, type JsonValue } from '../scripts/json'
 import * as store from './store'
 
-export type Tool = { description: string; inputSchema: JsonObject; run: (database: Database, args: JsonObject) => JsonValue }
+export type Tool = { description: string; inputSchema: JsonObject; run: (database: Database, argumentList: JsonObject) => JsonValue }
 type Reply = JsonObject
 
 const DEFAULT_PROTOCOL_VERSION = '2025-06-18'
@@ -19,30 +19,30 @@ function schema(properties: Record<string, JsonValue> = {}): JsonObject {
   }
 }
 
-function required(args: JsonObject, name: string): JsonValue {
-  const value = args[name]
+function required(argumentList: JsonObject, name: string): JsonValue {
+  const value = argumentList[name]
   if (value === undefined) throw new RegistryError(name)
   return value
 }
 
-function requiredText(args: JsonObject, name: string): string {
-  const value = required(args, name)
+function requiredText(argumentList: JsonObject, name: string): string {
+  const value = required(argumentList, name)
   if (!isText(value)) throw new RegistryError(`${name} must be a string`)
   return value
 }
 
-function optionalText(args: JsonObject, name: string): string | null {
-  const value = args[name]
+function optionalText(argumentList: JsonObject, name: string): string | null {
+  const value = argumentList[name]
   return isText(value) ? value : null
 }
 
-function optionalObject(args: JsonObject, name: string): JsonObject | null {
-  const value = args[name]
+function optionalObject(argumentList: JsonObject, name: string): JsonObject | null {
+  const value = argumentList[name]
   return isObject(value) ? value : null
 }
 
-function requiredNumber(args: JsonObject, name: string): number {
-  const value = required(args, name)
+function requiredNumber(argumentList: JsonObject, name: string): number {
+  const value = required(argumentList, name)
   if (typeof value !== 'number') throw new RegistryError(`${name} must be a number`)
   return value
 }
@@ -51,14 +51,14 @@ export const TOOLS: Readonly<Record<string, Tool>> = {
   registry_get: {
     description: "A run's registry: plan, lanes, deploy, verify, cleanup, gaps. Deploy states come from what the adapters read.",
     inputSchema: schema({ key: 'string' }),
-    run: (database, args) => store.show(database, requiredText(args, 'key')),
+    run: (database, argumentList) => store.show(database, requiredText(argumentList, 'key')),
   },
   registry_apply: {
     description: 'One registry command on a run, in a transaction: upsert, patch, set-plan, fill, merge, row, slots, restack. '
       + '`arg` is the lane id, row id, record name or merged lane; `payload` is the JSON object.',
     inputSchema: schema({ key: 'string', command: 'string', arg: 'string', payload: OBJECT_SCHEMA }),
-    run: (database, args) => store.apply(
-      database, requiredText(args, 'key'), requiredText(args, 'command'), optionalText(args, 'arg'), optionalObject(args, 'payload'),
+    run: (database, argumentList) => store.apply(
+      database, requiredText(argumentList, 'key'), requiredText(argumentList, 'command'), optionalText(argumentList, 'arg'), optionalObject(argumentList, 'payload'),
     ),
   },
   run_stamps: {
@@ -74,36 +74,36 @@ export const TOOLS: Readonly<Record<string, Tool>> = {
   status: {
     description: 'One run: registry, the sub-tasks live in the last environment, adapter facts per PR, and the last refresh request.',
     inputSchema: schema({ key: 'string' }),
-    run: (database, args) => store.status(database, requiredText(args, 'key')),
+    run: (database, argumentList) => store.status(database, requiredText(argumentList, 'key')),
   },
   facts_put: {
     description: 'Store what an adapter read for one PR URL. A deploy fact from `teamcity` updates the PR\'s deploys and may raise an event. '
       + 'A failed read has no facet and says why.',
     inputSchema: schema({ pr_url: 'string', adapter: 'string', facet: OBJECT_SCHEMA, ok: 'boolean', why: 'string', link: 'string' }),
-    run: (database, args) => store.factsPut(database, requiredText(args, 'pr_url'), requiredText(args, 'adapter'), optionalObject(args, 'facet'), {
-      ok: args.ok === undefined ? true : isTruthy(args.ok), why: optionalText(args, 'why'), link: optionalText(args, 'link'),
+    run: (database, argumentList) => store.factsPut(database, requiredText(argumentList, 'pr_url'), requiredText(argumentList, 'adapter'), optionalObject(argumentList, 'facet'), {
+      ok: argumentList.ok === undefined ? true : isTruthy(argumentList.ok), why: optionalText(argumentList, 'why'), link: optionalText(argumentList, 'link'),
     }),
   },
   tests_put: {
     description: "Store a test run's outcomes for one plan row of a run. Each result is {name, outcome: passed|failed|skipped}; `agent` is the subagent that ran it.",
     inputSchema: schema({ key: 'string', pr: 'string', results: { type: 'array', items: OBJECT_SCHEMA }, agent: 'string' }),
-    run: (database, args) => {
-      const results = required(args, 'results')
+    run: (database, argumentList) => {
+      const results = required(argumentList, 'results')
       if (!Array.isArray(results)) throw new RegistryError('results must be a list')
-      return store.testsPut(database, requiredText(args, 'key'), requiredText(args, 'pr'),
-        results.filter(isObject).map((result) => ({ name: String(result.name), outcome: String(result.outcome) })), optionalText(args, 'agent'))
+      return store.testsPut(database, requiredText(argumentList, 'key'), requiredText(argumentList, 'pr'),
+        results.filter(isObject).map((result) => ({ name: String(result.name), outcome: String(result.outcome) })), optionalText(argumentList, 'agent'))
     },
   },
   events: {
     description: 'Events not yet seen: what to tell the person once.',
     inputSchema: schema({ since: 'integer' }),
-    run: (database, args) => store.events(database, typeof args.since === 'number' ? args.since : 0),
+    run: (database, argumentList) => store.events(database, typeof argumentList.since === 'number' ? argumentList.since : 0),
   },
   events_seen: {
     description: 'Mark events as seen.',
     inputSchema: schema({ ids: { type: 'array', items: { type: 'integer' } } }),
-    run: (database, args) => {
-      const ids = required(args, 'ids')
+    run: (database, argumentList) => {
+      const ids = required(argumentList, 'ids')
       if (!Array.isArray(ids)) throw new RegistryError('ids must be a list')
       return store.eventsSeen(database, ids.filter((id): id is number => typeof id === 'number'))
     },
@@ -111,12 +111,12 @@ export const TOOLS: Readonly<Record<string, Tool>> = {
   lease: {
     description: 'Take or renew a named lease for `ttl` seconds; only one owner holds it at a time. Used so one session polls.',
     inputSchema: schema({ name: 'string', owner: 'string', ttl: 'number' }),
-    run: (database, args) => store.lease(database, requiredText(args, 'name'), requiredText(args, 'owner'), requiredNumber(args, 'ttl')),
+    run: (database, argumentList) => store.lease(database, requiredText(argumentList, 'name'), requiredText(argumentList, 'owner'), requiredNumber(argumentList, 'ttl')),
   },
   refresh: {
     description: "Ask the poller to read this run's PRs now.",
     inputSchema: schema({ key: 'string' }),
-    run: (database, args) => store.refresh(database, requiredText(args, 'key')),
+    run: (database, argumentList) => store.refresh(database, requiredText(argumentList, 'key')),
   },
 }
 

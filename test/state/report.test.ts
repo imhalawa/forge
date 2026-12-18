@@ -13,7 +13,7 @@ const conductor = (kind: ForgeReport['kind'], needsYou = false): ForgeReport => 
 const started = (title = 't', ticket = 'PROJ-1'): ForgeReport => ({ ...base, ticket, kind: 'started', title })
 const fold = (reports: ForgeReport[]) => reports.reduce(apply, EMPTY)
 const run = (reports: ForgeReport[]) => fold([started(), ...reports])
-const range = (n: number) => Array.from({ length: n }, (_, i) => i)
+const range = (count: number) => Array.from({ length: count }, (_, index) => index)
 
 test('planning reports fill the three stages', () =>
   expect(apply(EMPTY, plan('Problem', 'review')).planning).toHaveLength(1))
@@ -36,7 +36,7 @@ test('counts', () =>
     .toEqual({ merged: 1, total: 3, building: 1, needsYou: 1 }))
 
 test('feed keeps the last 50', () =>
-  expect(run(range(60).map(i => lane(`wt-${i}`, 'building'))).feed).toHaveLength(50))
+  expect(run(range(60).map(index => lane(`wt-${index}`, 'building'))).feed).toHaveLength(50))
 
 test('malformed optional fields do not throw', () => {
   const bad = { ...lane('wt-1', 'building'), facts: 'x', sections: null, pr: 7 } as unknown as ForgeReport
@@ -57,15 +57,15 @@ test('a planning stage is replaced in place', () => {
 
 test('planning keeps the three stages in first-seen order', () =>
   expect(fold([plan('Problem', 'review'), plan('Approach', 'pending'), plan('Sub-tasks', 'pending'),
-    plan('Problem', 'confirmed')]).planning?.map(s => s.title)).toEqual(['Problem', 'Approach', 'Sub-tasks']))
+    plan('Problem', 'confirmed')]).planning?.map(report => report.title)).toEqual(['Problem', 'Approach', 'Sub-tasks']))
 
 test('the stage is the step when there is one', () =>
   expect(fold([{ ...plan('a', 'review'), step: 'Problem' }, { ...plan('b', 'confirmed'), step: 'Problem' }])
     .planning).toHaveLength(1))
 
 test('planning never overwrites the ticket title', () => {
-  const s = fold([conductor('started'), plan('Problem', 'review')])
-  expect(s.title).toBe('t')
+  const lensState = fold([conductor('started'), plan('Problem', 'review')])
+  expect(lensState.title).toBe('t')
   expect(fold([plan('Problem', 'review')]).title).toBeUndefined()
 })
 
@@ -74,16 +74,16 @@ test('a conductor report clears its own needsYou', () =>
 
 test('malformed pr and sections are dropped', () => {
   for (const bad of [{ pr: { number: 'x' } }, { pr: null }, { sections: null }, { sections: [{ label: 1, items: [] }] }]) {
-    const r = run([{ ...lane('wt-1', 'building'), ...bad } as unknown as ForgeReport]).lanes['wt-1']
-    expect(r?.pr).toBeUndefined()
-    expect(r?.sections).toBeUndefined()
+    const report = run([{ ...lane('wt-1', 'building'), ...bad } as unknown as ForgeReport]).lanes['wt-1']
+    expect(report?.pr).toBeUndefined()
+    expect(report?.sections).toBeUndefined()
   }
 })
 
 test('the ticket title comes from the conductor\'s started report only', () => {
-  const s = fold([{ ...conductor('started'), title: 'Retry failed refunds' },
+  const lensState = fold([{ ...conductor('started'), title: 'Retry failed refunds' },
     { ...conductor('restacked'), title: 'Stack rebased' }, { ...conductor('delivered'), title: 'PROJ-123 delivered' }])
-  expect(s.title).toBe('Retry failed refunds')
+  expect(lensState.title).toBe('Retry failed refunds')
   expect(fold([{ ...conductor('progress'), title: 'Lanes running' }]).title).toBeUndefined()
 })
 
@@ -100,20 +100,20 @@ test('the session id is kept, and a blank one dropped', () => {
 })
 
 test('a new ticket starts a fresh view', () => {
-  const s = fold([
+  const lensState = fold([
     { ...conductor('started'), title: 'A' },
     { ...lane('wt-1', 'review', true), ask: 'Review wt-1' },
     { ...conductor('delivered') },
     { ...plan('Problem', 'review'), ticket: 'PROJ-2', step: 'Problem' },
     { ...conductor('started'), ticket: 'PROJ-2', title: 'B' },
   ])
-  expect(s.ticket).toBe('PROJ-2')
-  expect(s.title).toBe('B')
-  expect(s.lanes).toEqual({})
-  expect(s.needsYou).toEqual([])
-  expect(s.delivered).toBeUndefined()
-  expect(s.planning?.map(p => p.step)).toEqual(['Problem'])
-  expect(s.feed.every(r => r.ticket === 'PROJ-2')).toBe(true)
+  expect(lensState.ticket).toBe('PROJ-2')
+  expect(lensState.title).toBe('B')
+  expect(lensState.lanes).toEqual({})
+  expect(lensState.needsYou).toEqual([])
+  expect(lensState.delivered).toBeUndefined()
+  expect(lensState.planning?.map(report => report.step)).toEqual(['Problem'])
+  expect(lensState.feed.every(report => report.ticket === 'PROJ-2')).toBe(true)
 })
 
 test('an empty started title keeps the one before', () =>
@@ -123,17 +123,17 @@ test('an empty step falls back to the title', () =>
   expect(fold([{ ...plan('Problem', 'review'), step: '' }, plan('Problem', 'confirmed')]).planning).toHaveLength(1))
 
 test('the conductor\'s latest report is kept apart from the feed', () => {
-  const s = run([{ ...conductor('merge-ready', true), ask: 'Merge PR #41' }, ...range(60).map(i => lane(`wt-${i}`, 'building'))])
-  expect(s.feed.some(r => !r.lane)).toBe(false)
-  expect(s.conductor?.kind).toBe('merge-ready')
-  expect(s.needsYou).toEqual(['conductor'])
-  expect(counts(s).needsYou).toBe(1)
+  const lensState = run([{ ...conductor('merge-ready', true), ask: 'Merge PR #41' }, ...range(60).map(index => lane(`wt-${index}`, 'building'))])
+  expect(lensState.feed.some(report => !report.lane)).toBe(false)
+  expect(lensState.conductor?.kind).toBe('merge-ready')
+  expect(lensState.needsYou).toEqual(['conductor'])
+  expect(counts(lensState).needsYou).toBe(1)
 })
 
 test('a delivered conductor report clears every call', () => {
-  const s = run([lane('wt-1', 'review', true), conductor('merge-ready', true), conductor('delivered')])
-  expect(s.needsYou).toEqual([])
-  expect(s.delivered).toBe(true)
+  const lensState = run([lane('wt-1', 'review', true), conductor('merge-ready', true), conductor('delivered')])
+  expect(lensState.needsYou).toEqual([])
+  expect(lensState.delivered).toBe(true)
 })
 
 test('a call sent again keeps its place', () =>
@@ -141,21 +141,21 @@ test('a call sent again keeps its place', () =>
     .toEqual(['wt-1', 'wt-2']))
 
 test('a lane report with no ticket on view yet takes its own ticket (after a reload, no started report needed)', () => {
-  const s = fold([lane('wt-1', 'building')])
-  expect(s.ticket).toBe('PROJ-1')
-  expect(Object.keys(s.lanes)).toHaveLength(1)
+  const lensState = fold([lane('wt-1', 'building')])
+  expect(lensState.ticket).toBe('PROJ-1')
+  expect(Object.keys(lensState.lanes)).toHaveLength(1)
 })
 
 test('a lane report for another ticket is ignored', () => {
-  const s = run([lane('wt-1', 'building'), { ...lane('wt-9', 'review', true), ticket: 'PROJ-2' }])
-  expect(s.ticket).toBe('PROJ-1')
-  expect(Object.keys(s.lanes)).toEqual(['wt-1'])
-  expect(s.needsYou).toEqual([])
+  const lensState = run([lane('wt-1', 'building'), { ...lane('wt-9', 'review', true), ticket: 'PROJ-2' }])
+  expect(lensState.ticket).toBe('PROJ-1')
+  expect(Object.keys(lensState.lanes)).toEqual(['wt-1'])
+  expect(lensState.needsYou).toEqual([])
 })
 
 test('only a conductor report switches the ticket', () => {
-  const s = run([lane('wt-1', 'building'), started('B', 'PROJ-2'), { ...lane('wt-1', 'review'), ticket: 'PROJ-2' }])
-  expect(s.ticket).toBe('PROJ-2')
-  expect(s.title).toBe('B')
-  expect(s.lanes['wt-1']?.state).toBe('review')
+  const lensState = run([lane('wt-1', 'building'), started('B', 'PROJ-2'), { ...lane('wt-1', 'review'), ticket: 'PROJ-2' }])
+  expect(lensState.ticket).toBe('PROJ-2')
+  expect(lensState.title).toBe('B')
+  expect(lensState.lanes['wt-1']?.state).toBe('review')
 })
