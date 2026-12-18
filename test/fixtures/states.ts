@@ -20,7 +20,8 @@ export const STATES: States = {
   },
   "jira": {
     "category": { "new": "todo", "indeterminate": "progress", "done": "done" },
-    "status": { "Done": "done", "Closed": "done", "Resolved": "done" }
+    "status": { "Done": "done", "Closed": "done", "Resolved": "done" },
+    "resolution": { "Done": "done", "Fixed": "done", "Won't Do": "cancelled", "Duplicate": "cancelled", "Cannot Reproduce": "cancelled" }
   },
   "tests": {
     "trx": { "Passed": "passed", "Failed": "failed", "NotExecuted": "skipped", "Inconclusive": "skipped", "Timeout": "skipped", "Error": "skipped", "Aborted": "skipped" },

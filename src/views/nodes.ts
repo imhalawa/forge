@@ -326,10 +326,8 @@ export const ticketTree = (state: LensState, view: View, editor = 'vscode', sign
 
 const TYPE_ICON: Record<string, IconName> = { Story: 'story', Bug: 'bug', Task: 'task', 'Sub-task': 'task', Subtask: 'task', Epic: 'ticket' }
 const CATEGORY_ICON: Record<string, IconName> = { done: 'done', progress: 'progress', todo: 'pending' }
-const CANCELLED_STATUS = /won'?t|cancel|reject|duplicate|obsolete/i
-
-const statusIcon = (item: { status: string; category: string } | undefined): IconName =>
-  item?.category === 'done' && CANCELLED_STATUS.test(item.status) ? 'cancelled' : CATEGORY_ICON[item?.category ?? ''] ?? 'pending'
+const statusIcon = (item: { category: string; resolution?: string } | undefined): IconName =>
+  item?.resolution === 'cancelled' ? 'cancelled' : CATEGORY_ICON[item?.category ?? ''] ?? 'pending'
 const PULL_REQUEST_ICON: Record<string, IconName> = { merged: 'merged', closed: 'closed', open: 'pr' }
 
 const pullRequestNode = (pullRequest: LinkedPullRequest): Node => ({
