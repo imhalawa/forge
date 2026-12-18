@@ -266,7 +266,7 @@ const workItemRow = (item: WorkItem, view: View, criteria: DoneCriterion[], last
   const firstLive = item.prs.find(pullRequest => !pullRequest.dropped)
   const heading = {
     key: item.key, ref: { text: item.key, href: item.url }, type: 'task' as IconName,
-    ...splitTitle(item.title || (firstLive && pullRequestName(view, firstLive.pr, item.prs))),
+    ...splitTitle(view.jira?.[item.key]?.summary || item.title || (firstLive && pullRequestName(view, firstLive.pr, item.prs))),
   }
   const owned = criteria.flatMap((criterion, index): OwnedCriterion[] => (criterion.subTask === item.key ? [[criterion, index]] : []))
   const cleanup = registry.cleanup?.[item.key]
@@ -323,8 +323,13 @@ const closeRows = (view: View, criteria: DoneCriterion[], everyItemDone: boolean
 const headerIcon = (view: View, finished: boolean): IconName => {
   const parent = view.jira?.[view.key]
   if (parent?.category === 'done') return statusIcon(parent)
-  return finished ? 'done' : view.registry.plan?.parent?.type ?? 'story'
+  return finished ? 'done' : parentType(view)
 }
+
+const JIRA_TYPE_ICON: Record<string, IconName> = { story: 'story', bug: 'bug', task: 'task' }
+
+const parentType = (view: View): IconName =>
+  JIRA_TYPE_ICON[view.jira?.[view.key]?.type ?? ''] ?? view.registry.plan?.parent?.type ?? 'story'
 
 export const ticketTree = (state: LensState, view: View, editor = 'vscode', signals: Signals = {}, refresh?: () => unknown): Node => {
   const registry = view.registry
@@ -335,9 +340,9 @@ export const ticketTree = (state: LensState, view: View, editor = 'vscode', sign
   const ticketIsItsOwnWorkItem = items.length === 1 && items[0]!.key === view.key
   const itemsDone = itemRows.filter(row => row.icon === 'done').length
   const close = closeRows(view, criteria, items.length > 0 && itemsDone === itemRows.length)
-  const heading = splitPrefix((state.ticket === view.key ? state.title : undefined) ?? registry.plan?.parent?.title ?? '')
+  const heading = splitPrefix(view.jira?.[view.key]?.summary ?? (state.ticket === view.key ? state.title : undefined) ?? registry.plan?.parent?.title ?? '')
   return {
-    key: view.key, icon: headerIcon(view, items.length > 0 && itemsDone === itemRows.length && close.every(row => row.icon === 'done')), type: registry.plan?.parent?.type ?? 'story', ref: { text: view.key, href: ticketUrl(registry.plan?.trackerUrl, view.key) },
+    key: view.key, icon: headerIcon(view, items.length > 0 && itemsDone === itemRows.length && close.every(row => row.icon === 'done')), type: parentType(view), ref: { text: view.key, href: ticketUrl(registry.plan?.trackerUrl, view.key) },
     title: heading.rest, strong: true,
     count: itemRows.length > 1 ? `${itemsDone} of ${itemRows.length} work items done` : undefined,
     action: refresh ? { label: 'Refresh', press: refresh, icon: 'refresh', always: true } : undefined,

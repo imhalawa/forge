@@ -1,0 +1,675 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/imhalawa/forge/schemas/registry.schema.json",
+  "title": "Forge run registry",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "lanes"
+  ],
+  "properties": {
+    "parent": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "maxLanes": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "plan": {
+      "$ref": "#/$defs/plan"
+    },
+    "lanes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/lane"
+      }
+    },
+    "deploy": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[A-Z][A-Z0-9]*-[0-9]+$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "propertyNames": {
+          "$ref": "#/$defs/environment"
+        },
+        "additionalProperties": {
+          "$ref": "#/$defs/stepState"
+        }
+      }
+    },
+    "verify": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[0-9]+$"
+      },
+      "additionalProperties": {
+        "enum": [
+          "passed",
+          "failed"
+        ]
+      }
+    },
+    "cleanup": {
+      "type": "object",
+      "properties": {
+        "pruned": {
+          "type": "boolean"
+        }
+      },
+      "propertyNames": {
+        "anyOf": [
+          {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9]*-[0-9]+$"
+          },
+          {
+            "const": "pruned"
+          }
+        ]
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/cleanup"
+      }
+    },
+    "gaps": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[0-9]+$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/gap"
+      }
+    },
+    "watchers": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "deploy": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/runner"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "$defs": {
+    "environment": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "stepState": {
+      "enum": [
+        "pending",
+        "running",
+        "done",
+        "failed",
+        "passed",
+        "waiting"
+      ]
+    },
+    "laneState": {
+      "enum": [
+        "pending",
+        "building",
+        "queue",
+        "waits",
+        "stopped",
+        "review",
+        "call",
+        "open",
+        "ci",
+        "passed",
+        "failed",
+        "changes",
+        "fixed",
+        "approved",
+        "merged",
+        "rebased",
+        "done",
+        "confirmed",
+        "dropped"
+      ]
+    },
+    "issueType": {
+      "enum": [
+        "story",
+        "bug",
+        "task"
+      ]
+    },
+    "runner": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "session",
+            "agent"
+          ]
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "plan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "prs"
+      ],
+      "properties": {
+        "parent": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "key"
+          ],
+          "properties": {
+            "key": {
+              "type": "string",
+              "pattern": "^[A-Z][A-Z0-9]*-[0-9]+$"
+            },
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "pattern": "^(?![A-Z][A-Z0-9]+-[0-9]+)"
+            },
+            "type": {
+              "$ref": "#/$defs/issueType"
+            }
+          }
+        },
+        "trackerUrl": {
+          "type": "string",
+          "pattern": "^https://"
+        },
+        "environments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/environment"
+          }
+        },
+        "doneStatus": {
+          "type": "string",
+          "minLength": 1
+        },
+        "done": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/criterion"
+          }
+        },
+        "tasks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "key"
+            ],
+            "properties": {
+              "key": {
+                "type": "string",
+                "pattern": "^[A-Z][A-Z0-9]*-[0-9]+$"
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 160,
+                "pattern": "^(?!\\[)(?![A-Z][A-Z0-9]+-[0-9]+)"
+              },
+              "status": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "prs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/row"
+          }
+        }
+      }
+    },
+    "criterion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "criterion",
+        "by"
+      ],
+      "properties": {
+        "criterion": {
+          "type": "string",
+          "minLength": 1
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "subTask": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9]*-[0-9]+$"
+        },
+        "by": {
+          "enum": [
+            "forge",
+            "you"
+          ]
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "how": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "row": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pr",
+        "subTask",
+        "base"
+      ],
+      "properties": {
+        "pr": {
+          "type": "string",
+          "pattern": "^S[0-9]+·[0-9]+$"
+        },
+        "subTask": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9]*-[0-9]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "pattern": "^(?!\\[)(?![A-Z][A-Z0-9]+-[0-9]+)"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "pattern": "^(?!\\[)(?![A-Z][A-Z0-9]+-[0-9]+)"
+        },
+        "repo": {
+          "type": "string",
+          "minLength": 1
+        },
+        "base": {
+          "type": "string",
+          "minLength": 1
+        },
+        "criteria": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "tests": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "dependsOn": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^S[0-9]+·[0-9]+$"
+          }
+        },
+        "slug": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+        },
+        "hold": {
+          "type": "string",
+          "minLength": 1
+        },
+        "mergeAfter": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "pr",
+            "deployedTo"
+          ],
+          "properties": {
+            "pr": {
+              "type": "string",
+              "pattern": "^S[0-9]+·[0-9]+$"
+            },
+            "deployedTo": {
+              "$ref": "#/$defs/environment"
+            }
+          }
+        }
+      }
+    },
+    "lane": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "subTask",
+        "pr",
+        "branch",
+        "base",
+        "state"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^wt-[0-9]+$"
+        },
+        "subTask": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9]*-[0-9]+$"
+        },
+        "pr": {
+          "type": "string",
+          "pattern": "^S[0-9]+·[0-9]+$"
+        },
+        "repo": {
+          "type": "string",
+          "minLength": 1
+        },
+        "branch": {
+          "type": "string",
+          "minLength": 1
+        },
+        "base": {
+          "type": "string",
+          "minLength": 1
+        },
+        "baseRef": {
+          "type": "string",
+          "minLength": 1
+        },
+        "baseSha": {
+          "type": "string",
+          "minLength": 1
+        },
+        "worktree": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "runner": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/runner"
+            }
+          ]
+        },
+        "dependsOn": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^wt-[0-9]+$"
+          }
+        },
+        "state": {
+          "$ref": "#/$defs/laneState"
+        },
+        "prNumber": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "prUrl": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "prDraftOf": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "prClosed": {
+          "type": "boolean"
+        },
+        "readyAt": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "deferredAt": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "stoppedFrom": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/laneState"
+            }
+          ]
+        },
+        "finding": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "summary"
+              ],
+              "properties": {
+                "summary": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "evidence": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "options": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "seen": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "reviews": {
+              "type": "number"
+            },
+            "reviewComments": {
+              "type": "number"
+            },
+            "issueComments": {
+              "type": "number"
+            }
+          }
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "text"
+            ],
+            "properties": {
+              "at": {
+                "type": "string",
+                "minLength": 1
+              },
+              "kind": {
+                "enum": [
+                  "note",
+                  "rejected",
+                  "dismissed",
+                  "question"
+                ]
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "rules": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "done",
+            "now"
+          ],
+          "properties": {
+            "done": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "now": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "gap": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "gap",
+        "state"
+      ],
+      "properties": {
+        "gap": {
+          "type": "string",
+          "minLength": 1
+        },
+        "found": {
+          "enum": [
+            "implement",
+            "deploy",
+            "verify"
+          ]
+        },
+        "state": {
+          "enum": [
+            "planning",
+            "planned",
+            "moved",
+            "waiting"
+          ]
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1
+        },
+        "subTasks": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9]*-[0-9]+$"
+          }
+        }
+      }
+    },
+    "cleanup": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "worktrees": {
+          "type": "boolean"
+        },
+        "branches": {
+          "type": "boolean"
+        },
+        "sessions": {
+          "type": "boolean"
+        },
+        "closed": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

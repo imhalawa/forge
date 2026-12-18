@@ -13,8 +13,8 @@ import { importJson } from '../../src/server/store-import'
 const PLAN = {
   parent: { key: 'PROJ-1', title: 'T' },
   prs: [
-    { pr: 'S1.1', subTask: 'PROJ-2', name: 'Add the queue', base: 'main' },
-    { pr: 'S1.2', subTask: 'PROJ-3', name: 'Switch the stream', base: 'main' },
+    { pr: 'S1·1', subTask: 'PROJ-2', name: 'Add the queue', base: 'main' },
+    { pr: 'S1·2', subTask: 'PROJ-3', name: 'Switch the stream', base: 'main' },
   ],
 }
 const FIRST_URL = 'https://github.com/o/r/pull/1'
@@ -45,8 +45,8 @@ afterEach(() => database.close())
 
 function seed(): void {
   apply(database, 'PROJ-1', 'set-plan', null, PLAN)
-  apply(database, 'PROJ-1', 'upsert', null, lane('wt-1', 'S1.1', 'PROJ-2', FIRST_URL))
-  apply(database, 'PROJ-1', 'upsert', null, lane('wt-2', 'S1.2', 'PROJ-3', SECOND_URL))
+  apply(database, 'PROJ-1', 'upsert', null, lane('wt-1', 'S1·1', 'PROJ-2', FIRST_URL))
+  apply(database, 'PROJ-1', 'upsert', null, lane('wt-2', 'S1·2', 'PROJ-3', SECOND_URL))
 }
 
 describe('registry', () => {
@@ -87,7 +87,7 @@ describe('registry', () => {
     seed()
     const connections = [0, 1, 2].map(() => connect(directory))
     for (let round = 0; round < 10; round += 1) {
-      connections.forEach((connection, index) => apply(connection, 'PROJ-1', 'merge', 'gaps', { [`${index}-${round}`]: { gap: 'x' } }))
+      connections.forEach((connection, index) => apply(connection, 'PROJ-1', 'merge', 'gaps', { [String(index * 100 + round)]: { gap: 'x', state: 'planning' } }))
     }
     connections.forEach((connection) => connection.close())
     expect(Object.keys(show(database, 'PROJ-1').gaps as JsonObject)).toHaveLength(30)
@@ -102,7 +102,7 @@ describe('import', () => {
   }
 
   test('a json registry is imported once and kept as imported', () => {
-    const path = writeRun('PROJ-5', { parent: 'PROJ-5', maxLanes: 4, lanes: [lane('wt-1', 'S1.1', 'PROJ-6', FIRST_URL)] })
+    const path = writeRun('PROJ-5', { parent: 'PROJ-5', maxLanes: 4, lanes: [lane('wt-1', 'S1·1', 'PROJ-6', FIRST_URL)] })
     expect(importJson(database, directory)).toEqual(['PROJ-5'])
     expect(show(database, 'PROJ-5').lanes[0]?.id).toBe('wt-1')
     expect(existsSync(`${path}.imported`)).toBe(true)
@@ -111,8 +111,8 @@ describe('import', () => {
   })
 
   test('a run already in the store is not overwritten by a late file', () => {
-    apply(database, 'PROJ-5', 'upsert', null, lane('wt-1', 'S1.1', 'PROJ-6', FIRST_URL, 'review'))
-    const path = writeRun('PROJ-5', { parent: 'PROJ-5', maxLanes: 4, lanes: [lane('wt-1', 'S1.1', 'PROJ-6', FIRST_URL, 'building')] })
+    apply(database, 'PROJ-5', 'upsert', null, lane('wt-1', 'S1·1', 'PROJ-6', FIRST_URL, 'review'))
+    const path = writeRun('PROJ-5', { parent: 'PROJ-5', maxLanes: 4, lanes: [lane('wt-1', 'S1·1', 'PROJ-6', FIRST_URL, 'building')] })
     expect(importJson(database, directory)).toEqual([])
     expect(show(database, 'PROJ-5').lanes[0]?.state).toBe('review')
     expect(existsSync(`${path}.imported`)).toBe(true)
@@ -135,7 +135,7 @@ describe('facts', () => {
 
   test('a sub-task is in an environment only when every pr is', () => {
     seed()
-    apply(database, 'PROJ-1', 'upsert', null, lane('wt-3', 'S1.3', 'PROJ-2', 'https://github.com/o/r/pull/3'))
+    apply(database, 'PROJ-1', 'upsert', null, lane('wt-3', 'S1·3', 'PROJ-2', 'https://github.com/o/r/pull/3'))
     factsPut(database, FIRST_URL, 'teamcity', facet({ testing: 'done' }))
     factsPut(database, 'https://github.com/o/r/pull/3', 'teamcity', facet({ testing: 'queued' }))
     const deploy = show(database, 'PROJ-1').deploy as JsonObject
@@ -298,10 +298,10 @@ describe('lease, refresh and runs', () => {
 describe('tests', () => {
   test('a test run is kept per row, each test with its last outcome and who ran it', () => {
     seed()
-    testsPut(database, 'PROJ-1', 'S1.1', [{ name: 'A.retries', outcome: 'passed' }, { name: 'A.gives_up', outcome: 'failed' }], 'agent-7', 100)
-    testsPut(database, 'PROJ-1', 'S1.1', [{ name: 'A.gives_up', outcome: 'passed' }], null, 200)
+    testsPut(database, 'PROJ-1', 'S1·1', [{ name: 'A.retries', outcome: 'passed' }, { name: 'A.gives_up', outcome: 'failed' }], 'agent-7', 100)
+    testsPut(database, 'PROJ-1', 'S1·1', [{ name: 'A.gives_up', outcome: 'passed' }], null, 200)
     expect(status(database, 'PROJ-1').tests).toEqual({
-      'S1.1': {
+      'S1·1': {
         'A.retries': { outcome: 'passed', at: 100, agent: 'agent-7' },
         'A.gives_up': { outcome: 'passed', at: 200, agent: null },
       },
@@ -311,12 +311,12 @@ describe('tests', () => {
   test('a test run moves the run stamp so the pane reads it', () => {
     seed()
     const before = runStamps(database)[0]!.mtimeMs
-    testsPut(database, 'PROJ-1', 'S1.1', [{ name: 'A.retries', outcome: 'passed' }], null, before / 1000 + 50)
+    testsPut(database, 'PROJ-1', 'S1·1', [{ name: 'A.retries', outcome: 'passed' }], null, before / 1000 + 50)
     expect(runStamps(database)[0]!.mtimeMs).toBe(before + 50_000)
   })
 
   test('an outcome other than passed, failed or skipped is refused', () => {
     seed()
-    expect(() => testsPut(database, 'PROJ-1', 'S1.1', [{ name: 'A', outcome: 'maybe' }], null)).toThrow('outcome')
+    expect(() => testsPut(database, 'PROJ-1', 'S1·1', [{ name: 'A', outcome: 'maybe' }], null)).toThrow('outcome')
   })
 })

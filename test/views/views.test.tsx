@@ -1244,3 +1244,24 @@ test('a new session that names no ticket draws no stored run, even when the stor
   expect(drawn).toContain('No forge run in this session')
   await mounted.unmount()
 })
+
+test("a sub-task row and the header show Jira's own summary and type once Jira is read, never the plan's prefixed text", () => {
+  const registry = { ...REGISTRY, plan: { ...REGISTRY.plan!, parent: { key: 'PROJ-1', title: 'PROJ-1 Old title', type: 'story' as const } } }
+  const jira = {
+    'PROJ-1': { key: 'PROJ-1', summary: '[Widget] Retire the old card readers', type: 'bug', status: 'Open', category: 'todo' },
+    'PROJ-3': { key: 'PROJ-3', summary: 'Remove the scope', type: 'task', status: 'Open', category: 'todo' },
+  }
+  const tree = ticketTree(EMPTY, { ...VIEW, registry, jira })
+  expect([tree.title, tree.type]).toEqual(['Retire the old card readers', 'bug'])
+  const row = tree.children.find(child => child.key === 'PROJ-3')!
+  expect([row.title, row.note]).toEqual(['Remove the scope', undefined])
+})
+
+test("a run's own sub-tasks never show again as separate roots beside its tree", () => {
+  const tracking = { site: 'https://acme.atlassian.net', items: {}, pullRequests: {} }
+  const drawn = pane({ ...EMPTY, ticket: 'PROJ-1' }, ui, VIEW, { tracked: { roots: ['PROJ-3', 'PROJ-90'], tracking } })
+  const keys = find(drawn, node => String(node.props.key ?? '').startsWith('row:')).map(node => String(node.props.key))
+  expect(keys.filter(key => key.includes('tracked:PROJ-3'))).toEqual([])
+  expect(keys.some(key => key.includes('tracked:PROJ-90'))).toBe(true)
+  expect(keys.some(key => key.endsWith('PROJ-3'))).toBe(true)
+})

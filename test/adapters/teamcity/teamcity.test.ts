@@ -190,10 +190,10 @@ test('a finished build carries its finish time, asked for with the start and fin
   expect(urls.some(unit => unit.includes('startDate,finishDate'))).toBe(true)
 })
 
-test('a step takes its kind from the type TeamCity gives it, through states.json, and a type with no meaning gives none', () =>
+test('a step takes its kind from the type TeamCity gives it, through states.json, and a type that means nothing gives none', () =>
   expect(stepKinds([
     { id: 'B', name: 'Build', type: 'regular' },
     { id: 'D', name: 'Deploy to testing', type: 'deployment' },
     { id: 'C', name: 'Checks', type: 'composite' },
     { id: 'X', name: 'Untyped' },
-  ], read)).toEqual({ Build: 'build', 'Deploy to testing': 'deploy', Checks: 'checks' }))
+  ], read)).toEqual({ 'Deploy to testing': 'deploy', Checks: 'checks' }))

@@ -10,6 +10,8 @@ import {
   emptyRegistry, freeSlots, homeDir, merge, patch, restackOrder, upsert, type Registry,
 } from '../scripts/registry'
 import { fill, patchRow, setPlan } from '../scripts/registry-plan'
+import { tidyRegistry } from '../scripts/registry-tidy'
+import { registryProblems } from '../scripts/schema'
 
 export type RunStamp = { key: string; mtimeMs: number }
 export type RunSummary = RunStamp & { registry: Registry; facts: JsonObject; tests: JsonObject; live: string[]; refreshAt: number | null }
@@ -76,7 +78,26 @@ export function inTransaction<Result>(database: Database, work: () => Result): R
 
 function loadRun(database: Database, key: string): Registry {
   const row = database.query<{ registry: string }, [string]>('select registry from runs where key=?').get(key)
-  return row ? (JSON.parse(row.registry) as Registry) : emptyRegistry()
+  return row ? (tidyRegistry(JSON.parse(row.registry)) as Registry) : emptyRegistry()
+}
+
+const SCHEMA_PROBLEMS_SHOWN = 10
+
+export function checkRegistry(registry: Registry): void {
+  const problems = registryProblems(registry)
+  if (problems.length === 0) return
+  const more = problems.length > SCHEMA_PROBLEMS_SHOWN ? `\n…and ${problems.length - SCHEMA_PROBLEMS_SHOWN} more` : ''
+  throw new RegistryError(`the write breaks schemas/registry.schema.json, so nothing was stored:\n${problems.slice(0, SCHEMA_PROBLEMS_SHOWN).join('\n')}${more}`)
+}
+
+export function tidyRuns(database: Database): string[] {
+  const rows = database.query<{ key: string; registry: string; at: number }, []>('select key, registry, at from runs').all()
+  return rows.flatMap(row => {
+    const tidied = JSON.stringify(tidyRegistry(JSON.parse(row.registry)))
+    if (tidied === row.registry) return []
+    database.run('update runs set registry=? where key=?', [tidied, row.key])
+    return [row.key]
+  })
 }
 
 export function saveRun(database: Database, key: string, registry: Registry, now?: number): void {
@@ -109,7 +130,10 @@ export function apply(database: Database, key: string, command: string, argument
   return inTransaction(database, () => {
     const registry = loadRun(database, key)
     const result = runCommand(registry, command, argument ?? '', payload)
-    if (command !== 'slots' && command !== 'restack') saveRun(database, key, registry)
+    if (command !== 'slots' && command !== 'restack') {
+      checkRegistry(registry)
+      saveRun(database, key, registry)
+    }
     return result
   })
 }

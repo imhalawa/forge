@@ -17,7 +17,7 @@ export const STATES: States = {
   "teamcity": {
     "state": { "queued": "queued", "running": "running", "finished": "finished" },
     "status": { "SUCCESS": "passed", "FAILURE": "failed", "ERROR": "failed", "UNKNOWN": "unknown" },
-    "type": { "regular": "build", "composite": "checks", "deployment": "deploy" }
+    "type": { "regular": "", "composite": "checks", "deployment": "deploy" }
   },
   "jira": {
     "category": { "new": "todo", "indeterminate": "progress", "done": "done" },
