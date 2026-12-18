@@ -29,6 +29,7 @@ import { Sparkline } from './components/sparkline'
 import { StatusBar } from './components/status-bar'
 import { Switcher } from './components/switcher'
 import { Tag } from './components/tag'
+import { TextLink } from './components/text-link'
 import { TextField } from './components/text-field'
 import { TreeRow } from './components/tree-row'
 import { Trace } from './components/trace'
@@ -81,6 +82,7 @@ export type { SearchFieldProps } from './components/search-field'
 export type { StatusBarProps, StatusItem } from './components/status-bar'
 export type { SwitcherOption, SwitcherProps } from './components/switcher'
 export type { TagProps } from './components/tag'
+export type { TextLinkProps } from './components/text-link'
 export type { TreeRowProps } from './components/tree-row'
 export type { TraceEntry, TraceKind, TraceProps } from './components/trace'
 export type { VendorProps } from './components/vendor'
@@ -95,7 +97,7 @@ const PARTS = {
   Icon, Shape, Pressable, Hoverable, Cell,
   Tag, Notice, Divider, Card, Meter, StatusBar, ScrollArea,
   Action, Avatar, IconButton, Chips, Switcher, Dropdown, SearchField, TreeRow, Vendor,
-  Section, Field, TextField, Sparkline, Level, Mark, Connector, Flow, Chart, Histogram, Gauge, StatusTimeline, Budget, TopList, Percentiles, Waterfall, Bars, Trace, Lanes,
+  Section, Field, TextField, Sparkline, Level, Mark, Connector, Flow, Chart, Histogram, Gauge, StatusTimeline, Budget, TopList, Percentiles, Waterfall, Bars, Trace, Lanes, TextLink,
 }
 
 type Bound = { [N in keyof typeof PARTS]: (p: Styled<Parameters<(typeof PARTS)[N]>[1]>) => ReturnType<(typeof PARTS)[N]> }
