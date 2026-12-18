@@ -4,7 +4,7 @@ import { mergeTokens } from '../../src/kit/tokens'
 import type { ForgeReport, LensState } from '../../types'
 import { conductor, lane, laneOf, REGISTRY, SCENARIOS } from './fixtures'
 import { pane } from '../../src/views/pane'
-import { type Node as TreeNode, STATE_ICON, ticketTree, trackedTree } from '../../src/views/nodes'
+import { type Node as TreeNode, readableTestName, STATE_ICON, ticketTree, trackedTree } from '../../src/views/nodes'
 import { RUN_STATES } from '../../src/kit'
 import { problemsOf } from '../../src/state/json-schema'
 import { TREE_SCHEMA } from '../../src/views/tree-schema'
@@ -610,10 +610,10 @@ test("a rule's tests sit folded under it with their last outcome, and a failing 
   const lane = lines(pane(EMPTY, uiTerminal, view)).join('\n')
   expect(lane).toContain('quantity rule 1 of 2 rules')
   expect(lane).toContain('[✓] When a, then b.')
-  expect(lane).not.toContain('Quantity.Allows_b')
+  expect(lane).not.toContain('Allows b')
   expect(lane).toContain('[✗] When c, then d.')
-  expect(lane).toContain('[✗] Quantity.Blocks_d')
-  expect(lane).toContain('[○] Quantity.Logs_d')
+  expect(lane).toContain('[✗] Blocks d')
+  expect(lane).toContain('[○] Logs d')
   expect(lane).toContain('Not run yet')
 })
 
@@ -932,7 +932,7 @@ const testRunSession = (on: On, worktree: string, results: Record<string, string
     return { value: { exitCode: 0, stdout: '', stderr: '', isStdoutTruncated: false, isStderrTruncated: false } }
   })
   on('fs.list', (_, event) => ({ value: Object.keys(results).filter(path => path.startsWith(`${event.path}/`))
-    .map(path => ({ name: path.slice(event.path.length + 1), kind: 'file', size: 1, mtimeMs: 1, isLink: false })) }))
+    .map(path => ({ name: path.slice(event.path.length + 1), kind: 'file', size: 1, mtimeMs: Number.MAX_SAFE_INTEGER, isLink: false })) }))
   on('fs.read', (_, event) => {
     const text = results[event.path]
     if (text === undefined) throw new Error('no such file')
@@ -1322,4 +1322,45 @@ test('a node outside the schema shows as one line naming the break, so it is nev
   const broken = { ...tree, children: [{ ...tree.children[0]!, icon: 'review' as const, title: '' }] }
   expect(schemaBreaks([tree])).toEqual([])
   expect(JSON.stringify(treeOf([broken], ui))).toContain('Forge drew a node outside schemas/tree.schema.json')
+})
+
+test('a test run that names its own results folder is still recorded, from the files it wrote in that run', async ($, on) => {
+  watch(on)
+  engineStart(on)
+  mock.clock(on)
+  const folder = '/home/me/.forge/tests/full'
+  const trx = '<TestRun><Results><UnitTestResult testName="Refunds.Retries_on_503" outcome="Passed" /><UnitTestResult testName="Refunds.Gives_up" outcome="Failed" /></Results></TestRun>'
+  const session = testRunSession(on, '/w/.worktrees/PROJ-1-wt-2', { [`${folder}/run.trx`]: trx, '/home/me/.forge/config/states.json': JSON.stringify(STATES) })
+  on('fs.stat', (_, event) => ({ value: { kind: event.path === folder ? 'dir' : 'file', size: 1, mtimeMs: Number.MAX_SAFE_INTEGER, isLink: false } }))
+  await $.session.start({ cwd: '/w/.worktrees/PROJ-1-wt-2', surface: 'desktop', isInteractive: true })
+  await $.tool.call({ tool: 'Bash', command: 'dotnet test --results-directory ~/.forge/tests/full --logger trx', tool_use_id: 'toolu_10' } as never)
+  expect(session.commands).toEqual(['dotnet test --results-directory ~/.forge/tests/full --logger trx'])
+  expect(session.stored).toEqual([{ key: 'PROJ-1', pr: 'S2·1', results: [
+    { name: 'Refunds.Retries_on_503', outcome: 'passed' }, { name: 'Refunds.Gives_up', outcome: 'failed' },
+  ] }])
+  expect(session.argvs.some(argv => argv[0] === 'rm')).toBe(false)
+})
+
+test("a rule is done only when its tests passed: the agent saying so is not enough, and an unrun test keeps it open", () => {
+  const plan = testedPlan([['Quantity.Allows_b'], ['Quantity.Blocks_d']])
+  const registry = { ...REGISTRY, plan, lanes: laneIn('building').map(lane => ({ ...lane, rules: { done: [0, 1], now: null } })) }
+  const tree = ticketTree(EMPTY, { ...VIEW, registry, tests: { 'S1·1': { 'Quantity.Allows_b': { outcome: 'passed', at: 1, agent: null } } } } as never)
+  const rules = tree.children[0]!.children[0]!.children.filter(child => child.key.includes(':rule:'))
+  expect(rules.map(rule => rule.icon)).toEqual(['done', 'pending'])
+  expect(tree.children[0]!.children[0]!.count).toBe('1 of 2 rules')
+})
+
+test("a finished or waiting rule is one line: only the rule being built or a failed one shows its Gherkin", () => {
+  const base = testedPlan([['Quantity.Allows_b'], ['Quantity.Blocks_d'], ['Quantity.Logs_f']])
+  const plan = { ...base, prs: base.prs.map((row, index) => (index === 0 ? { ...row, rules: ['When a, then b.', 'When c, then d.', 'When e, then f.'], steps: [['Given a', 'Then b'], ['Given c', 'Then d'], ['Given e', 'Then f']] } : row)) }
+  const registry = { ...REGISTRY, plan, lanes: laneIn('building').map(lane => ({ ...lane, rules: { done: [0], now: 1 } })) }
+  const tests = { 'S1·1': { 'Quantity.Allows_b': { outcome: 'passed', at: 1, agent: null } } }
+  const rules = ticketTree(EMPTY, { ...VIEW, registry, tests } as never).children[0]!.children[0]!.children.filter(child => child.key.includes(':rule:'))
+  expect(rules.map(rule => [rule.icon, Boolean(rule.steps?.length), rule.fold?.open ?? null])).toEqual([['done', false, false], ['progress', true, true], ['pending', false, false]])
+})
+
+test("a test named like a method reads as words; a test named in words stays as written", () => {
+  expect(readableTestName('AdyenStoreCardTests.Store_KnownCountry_SendsOneCardOnFileRequest')).toBe('Store, known country, sends one card on file request')
+  expect(readableTestName('Refunds.Retries_on_503')).toBe('Retries on 503')
+  expect(readableTestName('the stack template passes cfn-lint')).toBe('the stack template passes cfn-lint')
 })

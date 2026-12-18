@@ -25,6 +25,28 @@ const RUNNERS: readonly Runner[] = [
   { invocation: PYTEST, alreadySet: PYTEST_REPORTER_SET, extension: '.xml', flags: file => ` --junitxml='${file}'` },
 ]
 
+const GIVEN_PATH = '(?:=|\\s+)(\'[^\']+\'|"[^"]+"|[^\\s;&|)]+)'
+const GIVEN_LOCATIONS: readonly { invocation: RegExp; location: RegExp; fallback?: string }[] = [
+  { invocation: DOTNET_TEST, location: new RegExp(`--results-directory${GIVEN_PATH}`, 'g'), fallback: 'TestResults' },
+  { invocation: BUN_TEST, location: new RegExp(`--reporter-outfile${GIVEN_PATH}`, 'g') },
+  { invocation: VITEST, location: new RegExp(`--outputFile(?:\\.junit)?${GIVEN_PATH}`, 'g') },
+  { invocation: JEST, location: new RegExp(`--outputFile${GIVEN_PATH}`, 'g') },
+  { invocation: PYTEST, location: new RegExp(`--junitxml${GIVEN_PATH}`, 'g') },
+]
+const QUOTES = /^['"]|['"]$/g
+const HOME_PREFIX = /^~(?=\/|$)/
+
+export const reportLocations = (command: string, cwd: string, home: string): string[] =>
+  GIVEN_LOCATIONS.flatMap(runner => {
+    if (!new RegExp(runner.invocation.source).test(command)) return []
+    const given = [...command.matchAll(runner.location)].map(match => match[1]!.replace(QUOTES, ''))
+    const paths = given.length ? given : runner.fallback && DOTNET_REPORTER_SET.test(command) ? [runner.fallback] : []
+    return paths.map(found => {
+      const expanded = found.replace(HOME_PREFIX, home)
+      return expanded.startsWith('/') ? expanded : `${cwd}/${expanded}`
+    })
+  })
+
 export const withReporters = (command: string, folder: string): string | null => {
   let fileIndex = 0
   let rewritten = command
