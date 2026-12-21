@@ -4,7 +4,7 @@ import { missingParentKey, parentKey } from '../../src/scripts/keys'
 
 const SCRIPT = join(import.meta.dir, '..', '..', 'src', 'scripts', 'keys.ts')
 
-function checkWithStdin(text: string): { stdout: string; exitCode: number } {
+function checkWithStdin(text: string): { stdout: string; exitCode: number | null } {
   const result = Bun.spawnSync(['bun', SCRIPT, 'check', 'PROJ-123'], { stdin: new TextEncoder().encode(text) })
   return { stdout: result.stdout.toString(), exitCode: result.exitCode }
 }

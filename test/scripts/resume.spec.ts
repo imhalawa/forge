@@ -91,7 +91,7 @@ describe('resumeLine', () => {
   })
 })
 
-function runScript(stdin: string, files: Record<string, string> = {}): { stdout: string; exitCode: number } {
+function runScript(stdin: string, files: Record<string, string> = {}): { stdout: string; exitCode: number | null } {
   const home = mkdtempSync(join(tmpdir(), 'forge-home-'))
   try {
     for (const [name, content] of Object.entries(files)) {

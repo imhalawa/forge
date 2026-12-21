@@ -2,7 +2,7 @@ import type { RenderElement, RenderSurface } from 'claude-code'
 
 import type { ForgeReport } from '../../types'
 import { type ColorRole, type IconName, makeKit, RUN_STATES } from '../kit'
-import type { Ui } from './band'
+import { ACCENT, type Ui } from './band'
 
 import type { Role } from './role'
 export type { Role }
@@ -10,9 +10,9 @@ export type { IconName }
 
 export const KIT_ROLE: Record<Role, ColorRole> = { you: 'warning', progress: 'accent', done: 'success', merged: 'brand', failed: 'danger', muted: 'muted' }
 
-const THEME_BLUE = { color: { info: 'ide' } }
+const THEME_LINK = { color: { info: ACCENT } }
 
-export const kitOf = (ui: Ui) => makeKit(ui.t, ui.surface, ui.surface === 'terminal' ? { tokens: THEME_BLUE } : {})
+export const kitOf = (ui: Ui) => makeKit(ui.t, ui.surface, ui.surface === 'terminal' ? { tokens: THEME_LINK } : {})
 
 export const roleColor = (ui: Ui, role: Role): string => kitOf(ui).tokens.color[KIT_ROLE[role]]
 

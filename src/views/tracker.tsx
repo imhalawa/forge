@@ -35,7 +35,7 @@ const signalLine = (nodeKey: string, signal: Signal, ui: Ui): RenderElement => {
     <Box key={`signal:${nodeKey}`} flexDirection="row" flexWrap="wrap" columnGap={ui.surface === 'terminal' ? 2 : 1} alignItems="center">
       {status && (signal.state === 'closed' && desktop
         ? kitOf(ui).Tag({ id: `closed:${nodeKey}`, text: status[0], tone: 'danger' })
-        : <Text color={roleColor(ui, status[1])} weight="medium">{withBreakPoints(status[0])}</Text>)}
+        : <Text color={roleColor(ui, status[1])} weight="medium">{ui.surface === 'terminal' ? status[0] : withBreakPoints(status[0])}</Text>)}
       {signal.files > 0 && <Text dimColor>{`${signal.files} file${signal.files === 1 ? '' : 's'}`}</Text>}
       {signal.files > 0 && <Text color={roleColor(ui, 'done')}>{`+${signal.additions}`}</Text>}
       {signal.files > 0 && <Text color={roleColor(ui, 'failed')}>{`−${signal.deletions}`}</Text>}

@@ -1035,7 +1035,7 @@ test('in the terminal a work item key is coloured by its type too', () => {
   const keys = find(pane(EMPTY, uiTerminal, VIEW), node => node.type === 'Button' && String(node.props.key ?? '').startsWith('ref:'))
   const colourOf = (label: string) => find(keys.find(node => node.props.label === label), node => node.type === 'Text')[0]?.props.color
   expect(colourOf('PROJ-1')).toBe(mergeTokens().color.success)
-  expect(colourOf('PROJ-2')).toBe('ide')
+  expect(colourOf('PROJ-2')).toBe('suggestion')
 })
 
 test('a tree row draws no empty time column or action slot', () => {
@@ -1172,6 +1172,13 @@ test('a sub-task whose pull request fails keeps the failed icon whatever Jira sa
   const registry = { ...REGISTRY, lanes: REGISTRY.lanes.map(lane => (lane.id === 'wt-2' ? { ...lane, state: 'failed' } : lane)) }
   const tree = ticketTree(EMPTY, { ...VIEW, registry, jira: { 'PROJ-3': jiraItem('PROJ-3', 'In Progress', 'progress') } })
   expect(iconOf(tree, 'PROJ-3')).toBe('fail')
+})
+
+test('a sub-task whose open pull request waits on you is not done, whatever Jira says', () => {
+  const jira = { 'PROJ-2': jiraItem('PROJ-2', 'Resolved', 'done') }
+  const waiting = ticketTree(EMPTY, { ...VIEW, registry: openChange, jira } as never, 'vscode', { [URL41]: threadsSignal(['open']) } as never)
+  const settled = ticketTree(EMPTY, { ...VIEW, registry: openChange, jira } as never, 'vscode', { [URL41]: threadsSignal(['resolved']) } as never)
+  expect([iconOf(waiting, 'PROJ-2'), iconOf(settled, 'PROJ-2')]).toEqual(['progress', 'done'])
 })
 
 test('a tracked item shows its Jira state: resolved is done, a resolution states.json calls cancelled is cancelled, and a resolved story drops its type icon', () => {
@@ -1398,6 +1405,12 @@ test('beside an open comment, the resolved and outdated ones fold into one row t
   expect(opened).toContain('Comment 0')
   expect(opened).toContain('Comment 2')
   expect(schemaBreaks([ticketTree(EMPTY, view, 'vscode', signals)])).toEqual([])
+})
+
+test('the terminal draws no zero-width break points, which it shows as text', () => {
+  const signal = { ...threadsSignal([]), reviewers: [{ login: 'acme/domain-refund-payments', review: 'pending' }] }
+  const drawn = lines(pane(EMPTY, uiTerminal, { ...VIEW, registry: openChange } as never, { signals: { [URL41]: signal } as never })).join('\n')
+  expect(drawn).toContain('Waiting on acme/domain-refund-payments')
 })
 
 test('in a narrow terminal a long file name goes under its comment, and the header keeps its title over its count', () => {

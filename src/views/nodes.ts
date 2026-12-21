@@ -327,7 +327,8 @@ const workItemRow = (item: WorkItem, view: View, criteria: DoneCriterion[], last
     ref: heading.ref, type: heading.type, note: heading.note, children: rows.length ? rows : tail,
     count: pullRequests.length > 1 ? `${pullRequests.filter(pullRequest => pullRequest.state === 'merged').length} of ${pullRequests.length} merged` : undefined,
   })
-  return withJiraState(row, view.jira?.[item.key])
+  const openWaitsOnPerson = rows.some((pullRequestNode, index) => pullRequests[index]!.state !== 'merged' && anyNeedsPerson([pullRequestNode]))
+  return openWaitsOnPerson ? row : withJiraState(row, view.jira?.[item.key])
 }
 
 const withJiraState = (row: Node, item: { category: string; resolution?: string } | undefined): Node => {
