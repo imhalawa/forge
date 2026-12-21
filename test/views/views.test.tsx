@@ -1,4 +1,5 @@
 import { expect, mock, test } from 'claude-code/testing'
+import { countIcons, noteIcons } from '../../src/views/terminal-icons'
 import { toFix } from '../../src/state/comments'
 import { mergeTokens } from '../../src/kit/tokens'
 
@@ -293,9 +294,9 @@ const links = (value: unknown) => find(value, node => node.type === 'Link').map(
 
 test('the tracker shows each work item with its PRs directly under it, all hanging off a base line under the story', () =>
   expect(lines(pane(EMPTY, uiTerminal, VIEW)).map(line => (line.startsWith('┬─') ? '┬─' : line))).toEqual([
-    '▮ PROJ-1 Retire the old card readers 0 of 2 done',
+    '▮ PROJ-1 Retire the old card readers 0/2',
     '┬─',
-    '├─[◐] PROJ-2 Remove config 1 of 2 merged',
+    '├─[◐] PROJ-2 Remove config ● 1/2',
     '│ ├──[●] #41 Remove the config',
     '│ └──[○] Remove the config docs',
     '└─[◐] PROJ-3 Remove scope',
@@ -330,7 +331,7 @@ test('a PR that is not merged has no deploy line, even if a fact exists', () => 
 
 test('a deploy nobody started, and a pipeline that could not be read, are said under the PR', () => {
   const waiting = deployFact([{ env: { testing: { state: 'waiting' }, production: { state: 'pending' } } }])
-  expect(lines(pane(EMPTY, uiTerminal, { ...VIEW, registry: merged41, facts: waiting } as never)).join('\n')).toContain('│ │ ├──[!] Test waiting for you\n│ │ ├──[○] Production')
+  expect(lines(pane(EMPTY, uiTerminal, { ...VIEW, registry: merged41, facts: waiting } as never)).join('\n')).toContain('│ │ ├──[!] Test\n│ │ ├──[○] Production')
   expect(lines(pane(EMPTY, uiTerminal, { ...VIEW, registry: merged41, facts: waiting } as never)).join('\n')).toContain('No deploy has started in Test: start it in TeamCity')
   const unmapped = { [URL41]: { teamcity: { facet: null, readAt: 1, ok: false, why: 'unmapped' } } }
   expect(lines(pane(EMPTY, uiTerminal, { ...VIEW, registry: merged41, facts: unmapped } as never)).join('\n')).toContain('No pipeline is mapped for this repo')
@@ -366,7 +367,7 @@ test('a work item\'s criteria sit under one Acceptance criteria row on its last 
   } as never
   const lane = lines(pane(EMPTY, uiTerminal, { ...VIEW, registry }))
   expect(lane).toContain('│ └─[○] Remove the config docs')
-  expect(lane).toContain('│   └─[!] Acceptance criteria 1 of 2')
+  expect(lane).toContain('│   └─[!] Acceptance criteria 1/2')
   expect(lane).toContain('│     ├──[✓] No service calls the scope')
   expect(lane).toContain('│     │   Forge checks it in Datadog')
   expect(lane).toContain('│     └──[!] The settings page still loads')
@@ -440,7 +441,7 @@ test('a PR lists its children in order: rules, checks, approvals, comments, then
   } as never
   const signals = { [url]: { ci: 'running', checks: { passed: 3, total: 5 }, review: null, reviewers: [{ login: 'sam', review: 'approved' }, { login: 'kim', review: 'pending' }], conflicts: false, draft: false, state: 'open', additions: 1, deletions: 1, files: 1, openThreads: 2 } }
   const titles = lines(pane(EMPTY, uiTerminal, { ...VIEW, registry }, { signals: signals as never })).map(row => row.replace(/^[│├└─\s]*(\[.\] )?/u, ''))
-  const order = ['Config is gone', 'Checks 3 of 5', 'Approvals 1 of 2', '2 open comments', 'Nothing reads it']
+  const order = ['Config is gone', 'Checks 3/5', 'Approvals 1/2', '¶ 2', 'Nothing reads it']
   const positions = order.map(title => titles.findIndex(row => row.startsWith(title)))
   expect(positions.every(position => position >= 0)).toBe(true)
   expect([...positions].sort((first, second) => first - second)).toEqual(positions)
@@ -450,7 +451,7 @@ test('a ticket with no sub-tasks is its own work item: its stages sit directly u
   const plan = { ...REGISTRY.plan!, prs: REGISTRY.plan!.prs.map(planRow => ({ ...planRow, subTask: 'PROJ-1' })) }
   const lane = lines(pane(EMPTY, uiTerminal, { ...VIEW, registry: { ...REGISTRY, plan } })).join('\n')
   expect(lane).toContain('├──[●] #41 Remove the config')
-  expect(lane).not.toContain('of 1 done')
+  expect(lane).not.toContain('readers 1/1')
   expect(lane.split('PROJ-1')).toHaveLength(2)
 })
 
@@ -459,9 +460,9 @@ test('a PR row carries on-my-watch signals: whose move, checks, reviewers, size'
   const registry = { ...REGISTRY, lanes: REGISTRY.lanes.map(lane => (lane.id === 'wt-1' ? { ...lane, state: 'passed', prUrl: url } : lane)) }
   const signals = { [url]: { ci: 'passed', review: 'approved', reviewers: [{ login: 'sam', review: 'approved' }], conflicts: false, draft: false, state: 'open', additions: 90, deletions: 109, files: 17 } as const }
   const laneItem = lines(pane(EMPTY, uiTerminal, { ...VIEW, registry }, { signals: signals as never }))
-  expect(laneItem.join('\n')).toContain('Ready to merge 17 files +90 −109')
+  expect(laneItem.join('\n')).toContain('Ready to merge ▤ 17 +90 −109')
   expect(laneItem.join('\n')).toContain('├──[✓] Checks')
-  expect(laneItem.join('\n')).toContain('└─[✓] Approvals 1 of 1')
+  expect(laneItem.join('\n')).toContain('└─[✓] Approvals 1/1')
 })
 
 test('waiting on: conflicts first, then changes, then ready, then who is asked', () => {
@@ -593,7 +594,7 @@ test('a building change lists its rules under its own row, one level in, ticked 
   const plan = { ...REGISTRY.plan!, prs: REGISTRY.plan!.prs.map((planRow, index) => (index === 0 ? { ...planRow, name: 'quantity rule', rules: ['When a, then b.', 'When c, then d.', 'When e, then f.'] } : planRow)) }
   const lanes = REGISTRY.lanes.map((lane, index) => (index === 0 ? { ...lane, state: 'building', rules: { done: [0], now: 1 } } : lane))
   const laneItem = lines(pane(EMPTY, uiTerminal, { ...VIEW, registry: { ...REGISTRY, plan, lanes } }))
-  const at = laneItem.findIndex(item => item.includes('quantity rule 1 of 3 rules'))
+  const at = laneItem.findIndex(item => item.includes('quantity rule 1/3'))
   expect(at).toBeGreaterThan(0)
   const indent = (item: string) => item.search(/─\[/)
   const rules = laneItem.slice(at + 1, at + 4)
@@ -610,7 +611,7 @@ test("a rule's tests sit folded under it with their last outcome, and a failing 
   const tests = { 'S1·1': { 'Shop.Quantity.Allows_b': { outcome: 'passed', at: 1, agent: null }, 'Shop.Quantity.Blocks_d': { outcome: 'failed', at: 1, agent: 'agent-7' } } }
   const view = { ...VIEW, registry: { ...REGISTRY, plan, lanes: laneIn('building') }, tests }
   const lane = lines(pane(EMPTY, uiTerminal, view)).join('\n')
-  expect(lane).toContain('quantity rule 1 of 2 rules')
+  expect(lane).toContain('quantity rule 1/2')
   expect(lane).toContain('[✓] When a, then b.')
   expect(lane).not.toContain('Allows b')
   expect(lane).toContain('[✗] When c, then d.')
@@ -646,7 +647,7 @@ test('a sub-task with no pull request shows, and holds Implement open and Verify
   const registry = { ...REGISTRY, plan, lanes: REGISTRY.lanes.slice(0, 1), deploy: { [REGISTRY.plan!.prs[0]!.subTask]: { testing: 'done', acceptance: 'done', production: 'done' } } } as never
   const lane = lines(pane(EMPTY, uiTerminal, { ...VIEW, registry })).join('\n')
   expect(lane).toContain('PROJ-9 Archive the pipeline')
-  expect(lane).toContain('no pull request')
+  expect(lane).toContain('⇡ 0')
   expect(lane).not.toContain('Verify 0 of')
   const doneReg = { ...(registry as object), plan: { ...plan, tasks: [{ key: 'PROJ-9', title: 'Archive the pipeline', status: 'Done' }] } } as never
   expect(lines(pane(EMPTY, uiTerminal, { ...VIEW, registry: doneReg, states: STATES })).join('\n')).toContain('No done criteria yet')
@@ -655,7 +656,7 @@ test('a sub-task with no pull request shows, and holds Implement open and Verify
 test('a held pull request waits and says why, not amber', () => {
   const plan = { ...REGISTRY.plan!, prs: REGISTRY.plan!.prs.map((planRow, index) => (index === 1 ? { ...planRow, hold: 'Wait for the platform team' } : planRow)) }
   const lane = lines(pane(EMPTY, uiTerminal, { ...VIEW, registry: { ...REGISTRY, plan } })).join('\n')
-  expect(lane).toContain('Held: Wait for the platform team')
+  expect(lane).toContain('‖ Wait for the platform team')
 })
 
 test('an old call card stops asking once the registry moves past it', () => {
@@ -689,7 +690,7 @@ test('nothing sits in a column at the right: every label is inline or under the 
   const tree = pane(EMPTY, ui, { ...VIEW, registry: { ...REGISTRY, plan } })
   expect(JSON.stringify(tree)).not.toContain('"key":"right:')
   const lane = lines(pane(EMPTY, uiTerminal, { ...VIEW, registry: { ...REGISTRY, plan } })).join('\n')
-  expect(lane).toContain('PROJ-9 Archive the pipeline no pull request')
+  expect(lane).toContain('PROJ-9 Archive the pipeline ⇡ 0')
   expect(lane).toContain('infra')
 })
 
@@ -703,7 +704,7 @@ test('a title\'s [prefix] moves under it, and long words get break points on the
 
 test('a step opens and folds on the person\'s toggle', () => {
   const closed = lines(pane(EMPTY, uiTerminal, VIEW, { folds: { 'PROJ-2': false } } as never))
-  expect(closed).not.toContain('│ ├─[◐] Build · 1 of 2 merged')
+  expect(closed).not.toContain('│ ├─[◐] Build · ● 1/2')
   expect(lines(pane(EMPTY, uiTerminal, VIEW)).join('\n')).toContain('│ ├──[●] #41 Remove the config')
 })
 
@@ -717,7 +718,7 @@ test('a merged pull request shows no checks, reviewers or size', () => {
   const url = 'https://github.com/o/r/pull/41'
   const registry = { ...REGISTRY, lanes: REGISTRY.lanes.map(lane => (lane.id === 'wt-1' ? { ...lane, prUrl: url } : lane)) }
   const signals = { [url]: { ci: 'passed', review: 'approved', reviewers: [], conflicts: false, draft: false, state: 'merged', additions: 1, deletions: 2, files: 3 } }
-  expect(lines(pane(EMPTY, uiTerminal, { ...VIEW, registry }, { signals: signals as never })).join('\n')).not.toContain('3 files')
+  expect(lines(pane(EMPTY, uiTerminal, { ...VIEW, registry }, { signals: signals as never })).join('\n')).not.toContain('▤ 3')
 })
 
 test('on the terminal a ticket key is a button that opens its URL, and no Link draws the URL after it', () => {
@@ -778,7 +779,7 @@ test('a closed pull request does not turn its step red', () => {
   const registry = { ...REGISTRY, lanes: REGISTRY.lanes.map(lane => (lane.id === 'wt-1' ? { ...lane, state: 'passed', prUrl: url } : lane)) }
   const signals = { [url]: { ci: null, review: null, reviewers: [], conflicts: false, draft: false, state: 'closed', additions: 0, deletions: 0, files: 0 } as const }
   const laneItem = lines(pane(EMPTY, uiTerminal, { ...VIEW, registry }, { signals: signals as never }))
-  expect(laneItem).toContain('├─[◐] PROJ-2 Remove config 0 of 2 merged')
+  expect(laneItem).toContain('├─[◐] PROJ-2 Remove config ● 0/2')
   expect(laneItem.join('\n')).toContain('[✗] #41 Remove the config')
 })
 
@@ -969,7 +970,7 @@ test('with no run, the pane shows each tracked item: the main one open with its 
   }
   const tracked = { roots: ['PROJ-12', 'PROJ-90'], tracking, main: 'PROJ-12' }
   const lane = lines(pane(EMPTY, uiTerminal, undefined, { tracked, folds: { 'tracked:PROJ-13': true } })).join('\n')
-  expect(lane).toContain('PROJ-12 Retire the card readers 1 of 1 done')
+  expect(lane).toContain('PROJ-12 Retire the card readers 1/1')
   expect(lane).toContain('PROJ-13 Drop the flag Done')
   expect(lane).toContain('acme-api #41 merged')
   expect(lane).toContain('PROJ-90 Fix the receipt')
@@ -1355,7 +1356,7 @@ test('a token problem several merged PRs share shows once under the story, with 
   const view = { ...VIEW, registry, facts: { [URL41]: noToken, [URL42]: noToken } } as never
   const tree = pane(EMPTY, uiTerminal, view)
   const drawn = lines(tree).join('\n')
-  expect(drawn).toContain('├──[!] Claude has no TeamCity token 2 pull requests')
+  expect(drawn).toContain('├──[!] Claude has no TeamCity token ⇡ 2')
   expect(drawn.split('Claude has no TeamCity token')).toHaveLength(2)
   expect(drawn).toContain('Add TEAMCITY_TOKEN (or TEAMCITY_TOKEN_SECOND) under env in ~/.claude/settings.json')
   expect(find(tree, node => node.type === 'Button' && node.props.label === 'Create a token')).toHaveLength(1)
@@ -1372,8 +1373,8 @@ test('beside an open comment, the resolved and outdated ones fold into one row t
   const view = { ...VIEW, registry: openChange } as never
   const signals = { [URL41]: threadsSignal(['resolved', 'open', 'outdated']) } as never
   const folded = lines(pane(EMPTY, uiTerminal, view, { signals })).join('\n')
-  expect(folded).toContain('[!] 1 open comment')
-  expect(folded).toContain('[✓] 2 resolved or outdated')
+  expect(folded).toContain('[!] ¶ 1')
+  expect(folded).toContain('[✓] ¶ 2')
   expect(folded).not.toContain('Comment 0')
   const opened = lines(pane(EMPTY, uiTerminal, view, { signals, folds: { 'S1·1:comments:closed': true } })).join('\n')
   expect(opened).toContain('Comment 0')
@@ -1384,7 +1385,7 @@ test('beside an open comment, the resolved and outdated ones fold into one row t
 test('the terminal draws no zero-width break points, which it shows as text', () => {
   const signal = { ...threadsSignal([]), reviewers: [{ login: 'acme/domain-refund-payments', review: 'pending' }] }
   const drawn = lines(pane(EMPTY, uiTerminal, { ...VIEW, registry: openChange } as never, { signals: { [URL41]: signal } as never })).join('\n')
-  expect(drawn).toContain('Waiting on acme/domain-refund-payments')
+  expect(drawn).toContain('◌ acme/domain-refund-payments')
 })
 
 test('in the terminal a comment is its file link with a box under it: the author and severity, then the text with its code coloured and no backticks', () => {
@@ -1394,7 +1395,7 @@ test('in the terminal a comment is its file link with a box under it: the author
   const box = find(tree, node => String(node.props.key).startsWith('comment-box:'))
   expect(box).toHaveLength(1)
   expect(box[0]!.props.borderStyle).toBe('round')
-  expect(lines(box[0]).filter(row => !row.startsWith('─'))).toEqual([' S  sam ▲ High', 'Rename Retry before Refund runs.'])
+  expect(lines(box[0]).filter(row => !row.startsWith('─'))).toEqual([' S  sam ▲', 'Rename Retry before Refund runs.'])
 })
 
 test('an open comment has Fix and Reply, Copilot gets no Reply, and the comments row turns auto-fix on', () => {
@@ -1437,4 +1438,11 @@ test('forge_auto_fix gives this session the open comments, and refuses a pull re
 test('in a narrow terminal the header drops its count so its title stays', () => {
   const view = { ...VIEW, registry: openChange } as never
   expect(lines(pane(EMPTY, { ...uiTerminal, columns: 40 }, view))[0]).toBe('▮ PROJ-1 Retire the old card readers')
+})
+
+test('terminal icons replace only status words, never a title or a tracker status that reads like one', () => {
+  expect(['3 of 5 rules', 'no pull request', 'outdated', 'Closed'].map(countIcons)).toEqual(['3/5', '⇡ 0', '⊖', 'Closed'])
+  expect(['Merges after Add config is in production', 'Held: Freeze', 'running the tests'].map(noteIcons)).toEqual(['↳ Add config ⇪ production', '‖ Freeze', 'running the tests'])
+  const plan = { ...REGISTRY, plan: { ...REGISTRY.plan, prs: REGISTRY.plan!.prs.map((item, index) => (index ? item : { ...item, name: 'No open comments' })) } }
+  expect(lines(pane(EMPTY, uiTerminal, { ...VIEW, registry: plan } as never)).join('\n')).toContain('No open comments')
 })

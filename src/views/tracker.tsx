@@ -11,6 +11,7 @@ import { groupReviews, type Node, ticketTree } from './nodes'
 import { withBreakPoints } from './text'
 import { type Signal, waitingOn } from '../adapters/github/parse'
 import { isCopilot } from '../state/comments'
+import { autoFixIcon, commentsTitle, countIcons, FILES, FIX, noteIcons, REPLY, statusIcons, stepIcons } from './terminal-icons'
 import { type View } from '../state/tree'
 import { problemsOf } from '../state/json-schema'
 import { TREE_SCHEMA } from './tree-schema'
@@ -36,8 +37,8 @@ const signalLine = (nodeKey: string, signal: Signal, ui: Ui): RenderElement => {
     <Box key={`signal:${nodeKey}`} flexDirection="row" flexWrap="wrap" columnGap={ui.surface === 'terminal' ? 2 : 1} alignItems="center">
       {status && (signal.state === 'closed' && desktop
         ? kitOf(ui).Tag({ id: `closed:${nodeKey}`, text: status[0], tone: 'danger' })
-        : <Text color={roleColor(ui, status[1])} weight="medium">{ui.surface === 'terminal' ? status[0] : withBreakPoints(status[0])}</Text>)}
-      {signal.files > 0 && <Text dimColor>{`${signal.files} file${signal.files === 1 ? '' : 's'}`}</Text>}
+        : <Text color={roleColor(ui, status[1])} weight="medium">{ui.surface === 'terminal' ? statusIcons(status[0]) : withBreakPoints(status[0])}</Text>)}
+      {signal.files > 0 && <Text dimColor>{ui.surface === 'terminal' ? `${FILES} ${signal.files}` : `${signal.files} file${signal.files === 1 ? '' : 's'}`}</Text>}
       {signal.files > 0 && <Text color={roleColor(ui, 'done')}>{`+${signal.additions}`}</Text>}
       {signal.files > 0 && <Text color={roleColor(ui, 'failed')}>{`−${signal.deletions}`}</Text>}
     </Box>
@@ -76,6 +77,7 @@ const deployLine = (nodeKey: string, deploy: NonNullable<Node['deploy']>, ui: Ui
 const OPENER_COLUMNS = 3
 const BRACKET_COLUMNS = 2
 const NARROW_COLUMNS = 60
+const COMMENTS_KEY = /:comments(:closed)?$/
 const COMMENT_KEY = /:comment:\d+$/
 
 const openerOf = (node: Node) => {
@@ -88,7 +90,7 @@ const isNarrowTerminal = (ui: Ui): boolean => ui.surface === 'terminal' && (ui.c
 const hasCommentBox = (node: Node, ui: Ui): boolean => ui.surface === 'terminal' && COMMENT_KEY.test(node.key) && !!node.ref?.href
 
 const SEVERITY: Record<NonNullable<Node['severity']>, { label: string; role: Role }> = {
-  high: { label: '▲ High', role: 'failed' }, medium: { label: '◆ Medium', role: 'you' }, low: { label: '▽ Low', role: 'muted' },
+  high: { label: '▲', role: 'failed' }, medium: { label: '◆', role: 'you' }, low: { label: '▽', role: 'muted' },
 }
 
 export type CommentActions = {
@@ -96,6 +98,11 @@ export type CommentActions = {
   reply: (comment: string) => unknown
   autoFix: (pullRequest: string) => unknown
   autoFixed: string[]
+}
+
+const iconButton = (ui: Ui, id: string, name: string, icon: string, onPress: () => unknown): RenderElement => {
+  const { Button, Text } = kitOf(ui)
+  return <Button key={id} plain label={name} onPress={onPress}><Text color={roleColor(ui, 'progress')}>{` ${icon} `}</Text></Button>
 }
 
 const commentBox = (node: Node, ui: Ui, comments: CommentActions | undefined): RenderElement => {
@@ -117,9 +124,9 @@ const commentBox = (node: Node, ui: Ui, comments: CommentActions | undefined): R
         {node.title.split(/`([^`]+)`/).map((part, index) => (index % 2 ? <Text key={`code:${index}`} color={roleColor(ui, 'progress')}>{part}</Text> : part))}
       </Text>
       {isOpen && comments && (
-        <Box key={`comment-actions:${node.key}`} flexDirection="row" columnGap={3} paddingTop={1}>
-          {kit.Pressable({ id: `fix:${node.key}`, label: 'Fix', onPress: () => comments.fix(href.split('#')[0]!, href) })}
-          {!isCopilot(login) && kit.Pressable({ id: `reply:${node.key}`, label: 'Reply', onPress: () => comments.reply(href) })}
+        <Box key={`comment-actions:${node.key}`} flexDirection="row" columnGap={1} paddingTop={1}>
+          {iconButton(ui, `fix:${node.key}`, 'Fix', FIX, () => comments.fix(href.split('#')[0]!, href))}
+          {!isCopilot(login) && iconButton(ui, `reply:${node.key}`, 'Reply', REPLY, () => comments.reply(href))}
         </Box>
       )}
     </Box>
@@ -137,7 +144,7 @@ const detailOf = (node: Node, depth: number, ui: Ui, open: (command: string[]) =
         {step.keyword ? ` ${soft(step.text)}` : soft(step.text)}
       </Text>
     )),
-    ...(node.note ? node.note.split('\n').map((noteLine, noteIndex) => <Text key={`note:${node.key}:${noteIndex}`} dimColor>{soft(noteLine)}</Text>) : []),
+    ...(node.note ? node.note.split('\n').map((noteLine, noteIndex) => <Text key={`note:${node.key}:${noteIndex}`} dimColor>{ui.surface === 'terminal' ? noteIcons(noteLine) : soft(noteLine)}</Text>) : []),
     ...(node.signal ? [signalLine(node.key, node.signal, ui)] : []),
     ...(node.deploy ? deployLine(node.key, node.deploy, ui, open) : []),
   ]
@@ -167,15 +174,16 @@ const leadOf = (node: Node, depth: number, ui: Ui, open: (command: string[]) => 
   )
 }
 
-const WORD_THE_MARK_SAYS = /^(passed|running|failed|not started) ?/
-
 const line = (row: Flat, ui: Ui, open: (command: string[]) => unknown, toggle: (key: string, open: boolean) => unknown, comments: CommentActions | undefined): RenderElement => {
   const { node } = row
   const kit = kitOf(ui)
   const depth = row.last.length
-  const title = kit.can.draw ? withBreakPoints(node.title) : hasCommentBox(node, ui) ? '' : node.title
+  const title = kit.can.draw ? withBreakPoints(node.title) : hasCommentBox(node, ui) ? '' : COMMENTS_KEY.test(node.key) ? commentsTitle(node.title) : node.title
   const href = node.ref?.href ?? undefined
-  const count = depth === 0 && isNarrowTerminal(ui) ? undefined : node.kind && !kit.can.draw ? node.count?.replace(WORD_THE_MARK_SAYS, '') : node.count
+  const count = depth === 0 && isNarrowTerminal(ui) ? undefined : kit.can.draw || !node.count ? node.count : node.kind ? stepIcons(node.count) : countIcons(node.count)
+  const isAutoFixed = !!node.pullRequest && !!comments?.autoFixed.includes(node.pullRequest)
+  const autoFixName = `Auto-fix ${isAutoFixed ? 'on' : 'off'}`
+  const pressAutoFix = () => comments?.autoFix(node.pullRequest!)
   const action = kit.can.draw || !node.action?.target ? node.action : undefined
   return kit.TreeRow({
     id: `row:${node.key}`, depth, last: row.last, selected: false, base: depth === 0 && node.children.length > 0, compact: true,
@@ -195,7 +203,9 @@ const line = (row: Flat, ui: Ui, open: (command: string[]) => unknown, toggle: (
     ...(comments && node.pullRequest ? {
       reveal: {
         pinned: true,
-        children: kit.Pressable({ id: `auto-fix:${node.key}`, label: `Auto-fix ${comments.autoFixed.includes(node.pullRequest) ? 'on' : 'off'}`, onPress: () => comments.autoFix(node.pullRequest!) }),
+        children: kit.can.draw
+          ? kit.IconButton({ id: `auto-fix:${node.key}`, icon: 'hammer', alt: autoFixName, pressed: isAutoFixed, onPress: pressAutoFix })
+          : iconButton(ui, `auto-fix:${node.key}`, autoFixName, autoFixIcon(isAutoFixed), pressAutoFix),
       },
     } : {}),
     ...(action ? {
