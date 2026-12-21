@@ -13,6 +13,7 @@ import { TOOL_PATH } from './adapters/github/github'
 import type { Signal } from './adapters/github/parse'
 import { callServer, callStore, StoreRefusal, storeOver } from './adapters/store'
 import { parseResults, reportLocations, withReporters } from './adapters/tests/runner'
+import { type AutoFix, fixPrompt, replyPrompt, toFix } from './state/comments'
 import type { View } from './state/tree'
 import { byUser, confirm, mention, type Mentions, NO_MENTIONS, onBranch, promote, toOpen, unconfirmed, WEIGHT } from './state/mentions'
 import { childrenOf, fetchItems, fetchPullRequests, jiraSourceOf, NO_TRACKING, siteOf, type Tracking, workItemsOf } from './adapters/tracking'
@@ -27,6 +28,8 @@ const GIT_COMMAND = /^\s*(gh|git)\s/u
 const TRACK_MS = 120_000
 const TOOL = 'mcp__forge__forge_report'
 const TRACK_TOOL = 'mcp__forge__forge_track'
+const PANE_TOOL = 'mcp__forge__forge_pane'
+const AUTO_FIX_TOOL = 'mcp__forge__forge_auto_fix'
 const trackNote = (keys: string[]) =>
   `forge saw ${keys.join(', ')} in this prompt. If this session works on any of them, call forge_track with those keys so forge-lens shows them. Leave out keys only named in passing or about another session's work.`
 export const COMMAND = 'forge-pane'
@@ -38,6 +41,24 @@ export const folds = atom({ plugin: 'forge', key: 'folds' } as const, {} as Reco
 export const mentions = atom({ plugin: 'forge', key: 'mentions' } as const, NO_MENTIONS)
 export const tracking = atom({ plugin: 'forge', key: 'tracking' } as const, NO_TRACKING)
 export const states = atom({ plugin: 'forge', key: 'states' } as const, {} as States)
+
+export const autoFix = atom({ plugin: 'forge', key: 'autoFix' } as const, {} as AutoFix)
+
+const fixNewComments = async ($: EngineInterface) => {
+  for (const { pullRequest, comments } of toFix(await read($, autoFix), await read($, signals))) {
+    await update($, autoFix, known => ({ ...known, [pullRequest]: [...(known[pullRequest] ?? []), ...comments] }))
+    void $.prompt.submit({ text: fixPrompt(pullRequest, comments) }).catch(() =>
+      update($, autoFix, known => (known[pullRequest] ? { ...known, [pullRequest]: known[pullRequest].filter(comment => !comments.includes(comment)) } : known)))
+  }
+}
+
+const setAutoFix = async ($: EngineInterface, pullRequest: string, isOn: boolean) => {
+  await update($, autoFix, known => {
+    const { [pullRequest]: handled, ...others } = known
+    return isOn ? { ...others, [pullRequest]: handled ?? [] } : others
+  })
+  $.ui.invalidate('ui.render')
+}
 
 const saveStates = async ($: EngineInterface, found: readonly Found[] = []) => {
   const after = await writeStates($, found)
@@ -159,6 +180,7 @@ const watch = async ($: EngineInterface) => {
   if (thisRegistries.dirs?.length) {
     stopWatch?.()
     const timer = $.clock.every(POLL_MS, () => {
+      void fixNewComments($).catch(() => undefined)
       void (async () => {
         const before = await read($, registries)
         const after = await load(before)
@@ -202,6 +224,13 @@ const watch = async ($: EngineInterface) => {
   }
 }
 
+const showPane = async ($: EngineInterface): Promise<string> => {
+  if (!watching) await watch($).catch(() => { watching = false })
+  else await refreshNow?.().catch(() => undefined)
+  const opened = await openPane($)
+  return (opened as { isPlaced?: boolean }).isPlaced === false ? 'The forge pane waits for room.' : 'Forge pane opened.'
+}
+
 export const register: Register = on => {
   on('session.start', async ($, event, next) => {
     await $.tool.register({
@@ -216,6 +245,16 @@ export const register: Register = on => {
       description: 'Tell forge-lens which work items this session works on, by key, so its pane shows them. Call it once you know a ticket key named in the conversation is the work of this session; never for keys only named in passing.',
       inputSchema: { type: 'object', properties: { keys: { type: 'array', items: { type: 'string' }, description: 'Work item keys, e.g. PROJ-12' } }, required: ['keys'] },
       isDeferred: false,
+    })
+    await $.tool.register({
+      name: 'forge_pane',
+      description: 'Open the forge pane, reading GitHub and TeamCity first.',
+      inputSchema: { type: 'object', properties: {} },
+    })
+    await $.tool.register({
+      name: 'forge_auto_fix',
+      description: 'Turn auto-fix on or off for one pull request in this session. While on, each open review comment is given to this session to fix, once. Only when the user asks for it.',
+      inputSchema: { type: 'object', properties: { pullRequest: { type: 'string', description: 'The pull request URL' }, on: { type: 'boolean' } }, required: ['pullRequest', 'on'] },
     })
     await $.command.register({ name: COMMAND, description: 'Open the forge-lens pane' })
     await watch($)
@@ -258,11 +297,16 @@ export const register: Register = on => {
     return { result: `forge-lens tracks ${known.join(', ')}.` }
   })
 
-  on('command.run', { command: COMMAND }, async $ => {
-    if (!watching) await watch($).catch(() => { watching = false })
-    else await refreshNow?.().catch(() => undefined)
-    const opened = await openPane($)
-    return { text: (opened as { isPlaced?: boolean }).isPlaced === false ? 'The forge pane waits for room.' : 'Forge pane opened.' }
+  on('command.run', { command: COMMAND }, async $ => ({ text: await showPane($) }))
+
+  on('tool.call', { tool: PANE_TOOL }, async $ => ({ result: await showPane($) }))
+
+  on('tool.call', { tool: AUTO_FIX_TOOL }, async ($, event) => {
+    const { pullRequest, on: isOn } = event as unknown as { pullRequest?: unknown; on?: unknown }
+    if (typeof pullRequest !== 'string' || typeof isOn !== 'boolean') return { result: 'forge_auto_fix needs pullRequest, a URL, and on, true or false.', isError: true }
+    if (isOn && !(await read($, signals))[pullRequest]) return { result: `forge follows no pull request at ${pullRequest}.`, isError: true }
+    await setAutoFix($, pullRequest, isOn)
+    return { result: `Auto-fix is ${isOn ? 'on' : 'off'} for ${pullRequest}.` }
   })
 
   on('tool.call', { tool: 'Skill' }, async ($, event, next) => {
@@ -340,6 +384,12 @@ export const register: Register = on => {
       signals: await read($, signals),
       open: (command: string[]) => $.process.run(command, { env: { PATH: TOOL_PATH } }).catch(() => undefined),
       folds: await read($, folds),
+      comments: {
+        fix: (pullRequest: string, comment: string) => { void $.prompt.submit({ text: fixPrompt(pullRequest, [comment]) }).catch(() => undefined) },
+        reply: (comment: string) => { void $.prompt.submit({ text: replyPrompt(comment) }).catch(() => undefined) },
+        autoFix: async (pullRequest: string) => setAutoFix($, pullRequest, !(await read($, autoFix))[pullRequest]),
+        autoFixed: Object.keys(await read($, autoFix)),
+      },
       tracked: await (async () => {
         const { scores, main, confirmed } = await read($, mentions)
         const known = await read($, tracking)

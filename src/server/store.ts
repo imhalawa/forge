@@ -314,6 +314,17 @@ function syncDeploys(database: Database, url: string, facet: JsonObject, now: nu
   }
 }
 
+function tellNewComments(database: Database, url: string, before: JsonObject, after: JsonObject, now: number): void {
+  if (!Array.isArray(before.threads)) return
+  const known = new Set(asList(before.threads).filter(isObject).map(thread => thread.url))
+  const fresh = asList(after.threads).filter(isObject).filter(thread => thread.status === 'open' && isText(thread.url) && !known.has(thread.url))
+  const owner = fresh.length ? ownerOf(database, url) : null
+  if (!owner) return
+  const high = fresh.filter(thread => thread.severity === 'high').length
+  const text = `${fresh.length} new review comment${fresh.length === 1 ? '' : 's'} on ${owner.name}${high ? `, ${high} high` : ''}.`
+  database.run('insert into events(run, ts, kind, text) values(?,?,?,?)', [owner.run, now, 'comment', text])
+}
+
 export function factsPut(
   database: Database, url: string, adapter: string, facet: JsonObject | null | undefined, options: FactsPutOptions = {},
 ): null {
@@ -328,6 +339,7 @@ export function factsPut(
       [url, adapter, kept ? JSON.stringify(kept) : null, now, (options.ok ?? true) ? 1 : 0, options.why ?? null, options.link ?? null],
     )
     if (adapter === 'teamcity' && facet) syncDeploys(database, url, facet, now)
+    if (adapter === 'github' && facet && old?.facet) tellNewComments(database, url, asObject(JSON.parse(old.facet)), facet, now)
   })
   return null
 }

@@ -534,6 +534,10 @@
           "type": "string",
           "pattern": "^[0-9]+ resolved or outdated$"
         },
+        "pullRequest": {
+          "type": "string",
+          "minLength": 1
+        },
         "children": {
           "type": "array",
           "items": {

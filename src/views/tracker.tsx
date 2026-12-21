@@ -10,6 +10,7 @@ import { type Chip } from './deploy'
 import { groupReviews, type Node, ticketTree } from './nodes'
 import { withBreakPoints } from './text'
 import { type Signal, waitingOn } from '../adapters/github/parse'
+import { isCopilot } from '../state/comments'
 import { type View } from '../state/tree'
 import { problemsOf } from '../state/json-schema'
 import { TREE_SCHEMA } from './tree-schema'
@@ -90,26 +91,46 @@ const SEVERITY: Record<NonNullable<Node['severity']>, { label: string; role: Rol
   high: { label: '▲ High', role: 'failed' }, medium: { label: '◆ Medium', role: 'you' }, low: { label: '▽ Low', role: 'muted' },
 }
 
-const commentBox = (node: Node, ui: Ui): RenderElement => {
-  const { Text } = ui.t
-  const isOpen = node.icon === 'you'
-  const severity = node.severity && SEVERITY[node.severity]
-  return kitOf(ui).Section({
-    id: `comment-box:${node.key}`, title: node.avatar?.login || 'Unknown author',
-    ...(severity ? { trailing: <Text color={roleColor(ui, severity.role)}>{severity.label}</Text> } : {}),
-    children: (
-      <Text dimColor={!isOpen}>
-        {node.title.split(/`([^`]+)`/).map((part, index) => (index % 2 ? <Text key={`code:${index}`} color={roleColor(ui, 'progress')}>{part}</Text> : part))}
-      </Text>
-    ),
-  })
+export type CommentActions = {
+  fix: (pullRequest: string, comment: string) => unknown
+  reply: (comment: string) => unknown
+  autoFix: (pullRequest: string) => unknown
+  autoFixed: string[]
 }
 
-const detailOf = (node: Node, depth: number, ui: Ui, open: (command: string[]) => unknown): RenderElement | undefined => {
+const commentBox = (node: Node, ui: Ui, comments: CommentActions | undefined): RenderElement => {
+  const { Box, Text } = ui.t
+  const kit = kitOf(ui)
+  const login = node.avatar?.login || 'Unknown author'
+  const href = node.ref!.href!
+  const isOpen = node.icon === 'you'
+  const severity = node.severity && SEVERITY[node.severity]
+  return (
+    <Box key={`comment-box:${node.key}`} flexDirection="column" paddingX={1} borderStyle="round" borderColor={kit.tokens.color.borderStrong}>
+      <Box key={`comment-head:${node.key}`} flexDirection="row" columnGap={1}>
+        <Text inverse>{` ${login[0]!.toUpperCase()} `}</Text>
+        <Box flexGrow={1} minWidth={0}><Text bold>{login}</Text></Box>
+        {severity && <Box flexShrink={0}><Text color={roleColor(ui, severity.role)}>{severity.label}</Text></Box>}
+      </Box>
+      {kit.Divider({ id: `comment-rule:${node.key}`, direction: 'horizontal', tone: 'dim' })}
+      <Text key={`comment-text:${node.key}`} dimColor={!isOpen}>
+        {node.title.split(/`([^`]+)`/).map((part, index) => (index % 2 ? <Text key={`code:${index}`} color={roleColor(ui, 'progress')}>{part}</Text> : part))}
+      </Text>
+      {isOpen && comments && (
+        <Box key={`comment-actions:${node.key}`} flexDirection="row" columnGap={3} paddingTop={1}>
+          {kit.Pressable({ id: `fix:${node.key}`, label: 'Fix', onPress: () => comments.fix(href.split('#')[0]!, href) })}
+          {!isCopilot(login) && kit.Pressable({ id: `reply:${node.key}`, label: 'Reply', onPress: () => comments.reply(href) })}
+        </Box>
+      )}
+    </Box>
+  )
+}
+
+const detailOf = (node: Node, depth: number, ui: Ui, open: (command: string[]) => unknown, comments: CommentActions | undefined): RenderElement | undefined => {
   const { Box, Text } = ui.t
   const soft = (text: string) => (ui.surface !== 'terminal' ? withBreakPoints(text) : text)
   const parts = [
-    ...(hasCommentBox(node, ui) ? [commentBox(node, ui)] : []),
+    ...(hasCommentBox(node, ui) ? [commentBox(node, ui, comments)] : []),
     ...(node.steps ?? []).map((step, stepIndex) => (
       <Text key={`step:${node.key}:${stepIndex}`} dimColor>
         {step.keyword && <Text weight="bold">{step.keyword}</Text>}
@@ -148,7 +169,7 @@ const leadOf = (node: Node, depth: number, ui: Ui, open: (command: string[]) => 
 
 const WORD_THE_MARK_SAYS = /^(passed|running|failed|not started) ?/
 
-const line = (row: Flat, ui: Ui, open: (command: string[]) => unknown, toggle: (key: string, open: boolean) => unknown): RenderElement => {
+const line = (row: Flat, ui: Ui, open: (command: string[]) => unknown, toggle: (key: string, open: boolean) => unknown, comments: CommentActions | undefined): RenderElement => {
   const { node } = row
   const kit = kitOf(ui)
   const depth = row.last.length
@@ -169,8 +190,14 @@ const line = (row: Flat, ui: Ui, open: (command: string[]) => unknown, toggle: (
       })),
     } : {}),
     leading: leadOf(node, depth, ui, open),
-    detail: detailOf(node, depth, ui, open),
+    detail: detailOf(node, depth, ui, open, comments),
     ...(node.fold && node.children.length > 0 ? { chevron: { open: row.open, onToggle: () => toggle(node.key, row.open) } } : {}),
+    ...(comments && node.pullRequest ? {
+      reveal: {
+        pinned: true,
+        children: kit.Pressable({ id: `auto-fix:${node.key}`, label: `Auto-fix ${comments.autoFixed.includes(node.pullRequest) ? 'on' : 'off'}`, onPress: () => comments.autoFix(node.pullRequest!) }),
+      },
+    } : {}),
     ...(action ? {
       reveal: {
         pinned: action.always,
@@ -185,7 +212,7 @@ const line = (row: Flat, ui: Ui, open: (command: string[]) => unknown, toggle: (
 }
 
 export type TrackerOptions = {
-  editor?: string; signals?: Record<string, Signal>; open?: (command: string[]) => unknown
+  editor?: string; signals?: Record<string, Signal>; open?: (command: string[]) => unknown; comments?: CommentActions
   folds?: Record<string, boolean>; toggle?: (key: string, open: boolean) => unknown
 }
 
@@ -199,7 +226,7 @@ export const treeOf = (roots: Node[], ui: Ui, options: TrackerOptions = {}): Ren
   return (
     <Box flexDirection="column" rowGap={0}>
       {firstBreak ? <Text key="schema-break" color={roleColor(ui, 'failed')}>{`Forge drew a node outside schemas/tree.schema.json: ${firstBreak}`}</Text> : null}
-      {rows.map(row => line(row, ui, options.open ?? (() => undefined), toggle))}
+      {rows.map(row => line(row, ui, options.open ?? (() => undefined), toggle, options.comments))}
     </Box>
   )
 }

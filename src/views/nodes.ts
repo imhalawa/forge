@@ -41,6 +41,7 @@ export type Node = {
   review?: { label: string; target: string[] }
   avatar?: { login: string; review?: string; picture?: string }
   severity?: ReviewThread['severity']
+  pullRequest?: string
   children: Node[]
 }
 
@@ -109,7 +110,7 @@ const stepKindFromName = (name: string): IconName => {
   return words.includes('deploy') ? 'deploy' : words.includes('build') ? 'hammer' : 'ci'
 }
 
-const signalRows = (key: string, signal: Signal | undefined): Node[] => {
+const signalRows = (key: string, signal: Signal | undefined, url: string | null | undefined): Node[] => {
   if (!signal || signal.state !== 'open') return []
   const checks: Node[] = signal.ci ? [{
     key: `${key}:checks`, icon: CHECK_ICON[signal.ci] ?? 'you', title: 'Checks',
@@ -143,7 +144,7 @@ const signalRows = (key: string, signal: Signal | undefined): Node[] => {
   const closedGroup: Node = { key: `${key}:comments:closed`, icon: 'done', title: closedTitle, tone: 'dim', fold: { open: false }, children: closedRows }
   const comments: Node[] = open === undefined ? [] : [{
     key: `${key}:comments`, icon: open > 0 ? 'you' : 'done', title: open > 0 ? plural(open, 'open comment') : 'No open comments',
-    count: closedRows.length > 0 && !splitClosed ? closedTitle : undefined,
+    count: closedRows.length > 0 && !splitClosed ? closedTitle : undefined, ...(url ? { pullRequest: url } : {}),
     tone: open > 0 ? 'you' : undefined, fold: threadRows.length ? { open: open > 0 } : undefined, children: splitClosed ? [...openRows, closedGroup] : threadRows,
   }]
   return [...checks, ...approvals, ...comments]
@@ -190,7 +191,7 @@ const withoutSharedTokenNotes = (items: WorkItem[], view: View): { rows: Node[];
 const pullRequestRow = (pullRequest: PullRequest, view: View, only: boolean, editor: string, signals: Signals, tail: Node[]): Node => {
   const signal = pullRequest.url ? signals[pullRequest.url] : undefined
   const head = pullRequestHead(pullRequest, view, only, editor, signal)
-  const children = [...head.children, ...signalRows(pullRequest.pr, signal), ...stageRows(pullRequest, view), ...tail]
+  const children = [...head.children, ...signalRows(pullRequest.pr, signal, pullRequest.url), ...stageRows(pullRequest, view), ...tail]
   if (!children.length) return head
   return { ...head, children, fold: { open: pullRequest.state !== 'merged' || !everyDone(children) } }
 }

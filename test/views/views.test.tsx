@@ -1,4 +1,5 @@
 import { expect, mock, test } from 'claude-code/testing'
+import { toFix } from '../../src/state/comments'
 import { mergeTokens } from '../../src/kit/tokens'
 
 import type { ForgeReport, LensState } from '../../types'
@@ -204,7 +205,7 @@ test('forge_report is in the prompt\'s tool list, and /forge-pane is registered'
   watch(on)
   const registered = engineStart(on)
   await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
-  expect(registered.tools).toEqual([expect.objectContaining({ name: 'forge_report', isDeferred: false }), expect.objectContaining({ name: 'forge_track', isDeferred: false })])
+  expect(registered.tools).toEqual([expect.objectContaining({ name: 'forge_report', isDeferred: false }), expect.objectContaining({ name: 'forge_track', isDeferred: false }), expect.objectContaining({ name: 'forge_pane' }), expect.objectContaining({ name: 'forge_auto_fix' })])
   expect(registered.commands).toEqual([expect.objectContaining({ name: 'forge-pane' })])
 })
 
@@ -1393,7 +1394,44 @@ test('in the terminal a comment is its file link with a box under it: the author
   const box = find(tree, node => String(node.props.key).startsWith('comment-box:'))
   expect(box).toHaveLength(1)
   expect(box[0]!.props.borderStyle).toBe('round')
-  expect(lines(box[0])).toEqual(['sam ▲ High', 'Rename Retry before Refund runs.'])
+  expect(lines(box[0]).filter(row => !row.startsWith('─'))).toEqual([' S  sam ▲ High', 'Rename Retry before Refund runs.'])
+})
+
+test('an open comment has Fix and Reply, Copilot gets no Reply, and the comments row turns auto-fix on', () => {
+  const pressed: unknown[][] = []
+  const comments = { fix: (...values: unknown[]) => pressed.push(['fix', ...values]), reply: (...values: unknown[]) => pressed.push(['reply', ...values]), autoFix: (...values: unknown[]) => pressed.push(['auto', ...values]), autoFixed: [] }
+  const threads = ['sam', 'copilot-pull-request-reviewer'].map((author, index) => ({ status: 'open', author, text: 'Fix it', url: `${URL41}#r${index}` }))
+  const signal = { ...threadsSignal(['open', 'open']), threads: [...threads, { status: 'resolved', author: 'kim', text: 'Done', url: `${URL41}#r9` }] }
+  const tree = pane(EMPTY, uiTerminal, { ...VIEW, registry: openChange } as never, { signals: { [URL41]: signal }, comments } as never)
+  const labelled = (label: string) => find(tree, node => node.type === 'Button' && node.props.label === label)
+  expect([labelled('Fix').length, labelled('Reply').length, labelled('Auto-fix off').length]).toEqual([2, 1, 1])
+  for (const label of ['Fix', 'Reply', 'Auto-fix off']) (labelled(label)[0]!.props.onPress as () => void)()
+  expect(pressed).toEqual([['fix', URL41, `${URL41}#r0`], ['reply', `${URL41}#r0`], ['auto', URL41]])
+})
+
+test('auto-fix hands each open comment of a watched pull request to the session once', () => {
+  const signals = { [URL41]: { ...threadsSignal(['open', 'open', 'resolved']), threads: [1, 2, 3].map(index => ({ status: index === 3 ? 'resolved' : 'open', author: 'sam', text: 'x', url: `${URL41}#r${index}` })) } } as never
+  expect(toFix({}, signals)).toEqual([])
+  expect(toFix({ [URL41]: [`${URL41}#r1`] }, signals)).toEqual([{ pullRequest: URL41, comments: [`${URL41}#r2`] }])
+  expect(toFix({ [URL41]: [`${URL41}#r1`, `${URL41}#r2`] }, signals)).toEqual([])
+})
+
+test('forge_auto_fix gives this session the open comments, and refuses a pull request forge does not follow', async ($, on) => {
+  watch(on)
+  engineStart(on)
+  const clock = mock.clock(on)
+  const facet = { ...threadsSignal(['open']), threads: [{ status: 'open', author: 'sam', text: 'Retry only on 503.', url: `${URL}#r1` }] }
+  store(on, [row({ ...withUrl, lanes: withUrl.lanes.map(lane => (lane.id === 'wt-1' ? { ...lane, state: 'open' } : lane)) }, { [URL]: { github: { facet, readAt: 1, ok: true, why: null } } })])
+  const prompts: string[] = []
+  on('prompt.submit', (_, event) => { prompts.push(event.text); return { text: event.text } })
+  await $.session.start({ cwd: '/w', surface: 'terminal', isInteractive: true })
+  const call = (pullRequest: string) => $.tool.call({ tool: 'mcp__forge__forge_auto_fix', pullRequest, on: true } as never) as Promise<{ isError?: boolean }>
+  expect((await call('https://github.com/o/r/pull/999')).isError).toBe(true)
+  await call(URL)
+  await clock.advance(5000)
+  await call(URL)
+  await clock.advance(5000)
+  expect(prompts.filter(prompt => prompt.includes(`${URL}#r1`))).toHaveLength(1)
 })
 
 test('in a narrow terminal the header drops its count so its title stays', () => {

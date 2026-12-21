@@ -196,6 +196,16 @@ describe('facts', () => {
 })
 
 describe('events', () => {
+  test('a new open review comment is told once, and the first read tells nothing', () => {
+    apply(database, 'PROJ-1', 'upsert', null, lane('wt-1', 'S1·1', 'PROJ-2', FIRST_URL, 'open'))
+    const thread = (number: number, status = 'open') => ({ status, author: 'sam', text: 'x', url: `${FIRST_URL}#r${number}`, ...(number === 3 ? { severity: 'high' } : {}) })
+    factsPut(database, FIRST_URL, 'github', { threads: [thread(1)] })
+    expect(events(database)).toEqual([])
+    factsPut(database, FIRST_URL, 'github', { threads: [thread(1), thread(2), thread(3), thread(4, 'resolved')] })
+    factsPut(database, FIRST_URL, 'github', { threads: [thread(1), thread(2), thread(3), thread(4, 'resolved')] })
+    expect(events(database).map(event => event.text)).toEqual(['2 new review comments on S1·1, 1 high.'])
+  })
+
   test('a first read raises nothing', () => {
     seed()
     factsPut(database, FIRST_URL, 'teamcity', facet({ testing: 'done', acceptance: 'done', production: 'done' }))

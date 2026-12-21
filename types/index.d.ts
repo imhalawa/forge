@@ -136,6 +136,6 @@ export type Tracking = { source?: JiraSource; site?: string; items: Record<strin
 
 declare module 'claude-code' {
   interface PluginState {
-    forge: { lens: LensState; registries: Registries; signals: Record<string, Signal>; folds: Record<string, boolean>; mentions: Mentions; tracking: Tracking; states: States }
+    forge: { lens: LensState; registries: Registries; signals: Record<string, Signal>; folds: Record<string, boolean>; autoFix: Record<string, string[]>; mentions: Mentions; tracking: Tracking; states: States }
   }
 }
