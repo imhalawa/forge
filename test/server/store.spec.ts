@@ -1,6 +1,6 @@
 import { Database } from 'bun:sqlite'
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
-import { existsSync, mkdtempSync, writeFileSync } from 'node:fs'
+import { chmodSync, existsSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
@@ -116,6 +116,17 @@ describe('import', () => {
     expect(importJson(database, directory)).toEqual([])
     expect(show(database, 'PROJ-5').lanes[0]?.state).toBe('review')
     expect(existsSync(`${path}.imported`)).toBe(true)
+  })
+
+  test('a file that cannot be moved aside yet is still imported, once', () => {
+    writeRun('PROJ-5', { parent: 'PROJ-5', maxLanes: 4, lanes: [lane('wt-1', 'S1·1', 'PROJ-6', FIRST_URL)] })
+    chmodSync(directory, 0o555)
+    try {
+      expect(importJson(database, directory)).toEqual(['PROJ-5'])
+      expect(importJson(database, directory)).toEqual([])
+    } finally {
+      chmodSync(directory, 0o755)
+    }
   })
 
   test('a corrupt file is left alone', () => {

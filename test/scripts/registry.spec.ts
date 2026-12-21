@@ -139,7 +139,7 @@ describe('command line', () => {
       prUrl: 'https://github.com/acme/acme-api/pull/1', readyAt: '2026-12-18T10:00:00Z', deferredAt: '2026-12-19T10:00:00Z', prDraftOf: 'wt-2',
     }
     const children = Object.entries(patches).map(([field, value]) => {
-      const child = spawn(process.execPath, [SCRIPT, path, 'patch', 'wt-1'])
+      const child = spawn(process.execPath, [SCRIPT, path, 'patch', 'wt-1'], { stdio: ['pipe', 'ignore', 'inherit'] })
       child.stdin.end(JSON.stringify({ [field]: value }))
       return child
     })
