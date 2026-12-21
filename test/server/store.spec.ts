@@ -1,6 +1,6 @@
 import { Database } from 'bun:sqlite'
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
-import { chmodSync, existsSync, mkdtempSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
@@ -116,17 +116,6 @@ describe('import', () => {
     expect(importJson(database, directory)).toEqual([])
     expect(show(database, 'PROJ-5').lanes[0]?.state).toBe('review')
     expect(existsSync(`${path}.imported`)).toBe(true)
-  })
-
-  test('a file that cannot be moved aside yet is still imported, once', () => {
-    writeRun('PROJ-5', { parent: 'PROJ-5', maxLanes: 4, lanes: [lane('wt-1', 'S1·1', 'PROJ-6', FIRST_URL)] })
-    chmodSync(directory, 0o555)
-    try {
-      expect(importJson(database, directory)).toEqual(['PROJ-5'])
-      expect(importJson(database, directory)).toEqual([])
-    } finally {
-      chmodSync(directory, 0o755)
-    }
   })
 
   test('a corrupt file is left alone', () => {
@@ -330,4 +319,19 @@ describe('tests', () => {
     seed()
     expect(() => testsPut(database, 'PROJ-1', 'S1·1', [{ name: 'A', outcome: 'maybe' }], null)).toThrow('outcome')
   })
+})
+
+test('opening a new store waits for another process that holds it', async () => {
+  const folder = mkdtempSync(join(tmpdir(), 'forge-store-'))
+  const holder = new Database(join(folder, 'forge.db'))
+  holder.run('pragma busy_timeout = 5000')
+  holder.run('create table held (one integer)')
+  holder.run('begin immediate')
+  const store = join(import.meta.dir, '..', '..', 'src', 'server', 'store.ts')
+  const opener = Bun.spawn([process.execPath, '-e', `const { connect } = await import(${JSON.stringify(store)}); console.log('opening'); connect(${JSON.stringify(folder)}).close()`], { stdout: 'pipe', stderr: 'inherit' })
+  await opener.stdout.getReader().read()
+  await Bun.sleep(200)
+  holder.run('commit')
+  holder.close()
+  expect(await opener.exited).toBe(0)
 })

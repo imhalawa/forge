@@ -27,6 +27,7 @@ type DeployRow = { pullRequestUrl: string; environment: string; state: string }
 const ENVIRONMENTS: readonly string[] = ['testing', 'acceptance', 'production']
 const COMMANDS: readonly string[] = ['upsert', 'patch', 'set-plan', 'fill', 'merge', 'row', 'slots', 'restack']
 const BUSY_TIMEOUT_MILLISECONDS = 15000
+const BUSY_RETRY_MILLISECONDS = 20
 const SCHEMA = `
 create table if not exists runs (key text primary key, registry text not null, at real not null);
 create table if not exists facts (pr_url text not null, adapter text not null, facet text, read_at real not null,
@@ -52,12 +53,26 @@ function nowInSeconds(): number {
   return Date.now() / 1000
 }
 
+function useWriteAheadLog(database: Database): void {
+  const deadline = Date.now() + BUSY_TIMEOUT_MILLISECONDS
+  while (true) {
+    try {
+      database.run('pragma journal_mode = wal')
+      return
+    } catch (error) {
+      const isBusy = error instanceof Error && 'code' in error && String(error.code).startsWith('SQLITE_BUSY')
+      if (!isBusy || Date.now() > deadline) throw error
+      Bun.sleepSync(BUSY_RETRY_MILLISECONDS)
+    }
+  }
+}
+
 export function connect(directory?: string): Database {
   const folder = directory || home()
   mkdirSync(folder, { recursive: true })
   const database = new Database(join(folder, 'forge.db'))
   database.run(`pragma busy_timeout = ${BUSY_TIMEOUT_MILLISECONDS}`)
-  database.run('pragma journal_mode = wal')
+  useWriteAheadLog(database)
   database.exec(SCHEMA)
   const columns = database.query<{ name: string }, []>('pragma table_info(facts)').all()
   if (!columns.some((column) => column.name === 'link')) database.run('alter table facts add column link text')

@@ -8,7 +8,6 @@ import { inTransaction, saveRun } from './store'
 
 const IMPORTED_SUFFIX = '.imported'
 const JSON_SUFFIX = '.json'
-const MOVED_OR_HELD_ELSEWHERE: readonly unknown[] = ['ENOENT', 'EPERM', 'EBUSY', 'EACCES']
 
 function readImportable(path: string): { registry: Registry; modifiedAt: number } | null {
   try {
@@ -25,7 +24,7 @@ function moveAside(path: string): void {
   try {
     renameSync(path, path + IMPORTED_SUFFIX)
   } catch (error) {
-    if (!(error instanceof Error && 'code' in error && MOVED_OR_HELD_ELSEWHERE.includes(error.code))) throw error
+    if (!(error instanceof Error && 'code' in error && error.code === 'ENOENT')) throw error
   }
 }
 
