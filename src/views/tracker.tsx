@@ -2,7 +2,7 @@ import type { RenderElement } from 'claude-code'
 
 import type { LensState } from '../../types'
 import type { Ui } from './band'
-import { type AvatarReview, ICON_META } from '../kit'
+import { type AvatarReview, EMOJI, ICON_META } from '../kit'
 import { glyph, type IconName, KIT_ROLE, kitOf, type Role, roleColor } from './roles'
 
 export { kitOf }
@@ -11,7 +11,7 @@ import { groupReviews, type Node, ticketTree } from './nodes'
 import { withBreakPoints } from './text'
 import { type Signal, waitingOn } from '../adapters/github/parse'
 import { isCopilot } from '../state/comments'
-import { autoFixIcon, commentsTitle, countIcons, FILES, FIX, noteIcons, REPLY, SEVERITY_ICON, statusIcons, stepIcons } from './terminal-icons'
+import { autoFixIcon, commentsTitle, countIcons, noteIcons, statusIcons, stepIcons } from './terminal-icons'
 import { type View } from '../state/tree'
 import { problemsOf } from '../state/json-schema'
 import { TREE_SCHEMA } from './tree-schema'
@@ -38,7 +38,7 @@ const signalLine = (nodeKey: string, signal: Signal, ui: Ui): RenderElement => {
       {status && (signal.state === 'closed' && desktop
         ? kitOf(ui).Tag({ id: `closed:${nodeKey}`, text: status[0], tone: 'danger' })
         : <Text color={roleColor(ui, status[1])} weight="medium">{ui.surface === 'terminal' ? statusIcons(status[0]) : withBreakPoints(status[0])}</Text>)}
-      {signal.files > 0 && <Text dimColor>{ui.surface === 'terminal' ? `${FILES} ${signal.files}` : `${signal.files} file${signal.files === 1 ? '' : 's'}`}</Text>}
+      {signal.files > 0 && <Text dimColor>{ui.surface === 'terminal' ? `${EMOJI.file} ${signal.files}` : `${signal.files} file${signal.files === 1 ? '' : 's'}`}</Text>}
       {signal.files > 0 && <Text color={roleColor(ui, 'done')}>{`+${signal.additions}`}</Text>}
       {signal.files > 0 && <Text color={roleColor(ui, 'failed')}>{`−${signal.deletions}`}</Text>}
     </Box>
@@ -90,7 +90,7 @@ const isNarrowTerminal = (ui: Ui): boolean => ui.surface === 'terminal' && (ui.c
 const hasCommentBox = (node: Node, ui: Ui): boolean => ui.surface === 'terminal' && COMMENT_KEY.test(node.key) && !!node.ref?.href
 
 const SEVERITY: Record<NonNullable<Node['severity']>, { label: string; role: Role }> = {
-  high: { label: SEVERITY_ICON.high, role: 'failed' }, medium: { label: SEVERITY_ICON.medium, role: 'you' }, low: { label: SEVERITY_ICON.low, role: 'muted' },
+  high: { label: EMOJI['severity-high'], role: 'failed' }, medium: { label: EMOJI['severity-medium'], role: 'you' }, low: { label: EMOJI['severity-low'], role: 'muted' },
 }
 
 export type CommentActions = {
@@ -100,11 +100,6 @@ export type CommentActions = {
   autoFixed: string[]
 }
 
-const iconButton = (ui: Ui, id: string, name: string, icon: string, onPress: () => unknown): RenderElement => {
-  const { Button, Text } = kitOf(ui)
-  return <Button key={id} plain label={name} onPress={onPress}><Text color={roleColor(ui, 'progress')}>{` ${icon} `}</Text></Button>
-}
-
 const commentBox = (node: Node, ui: Ui, comments: CommentActions | undefined): RenderElement => {
   const { Box, Text } = ui.t
   const kit = kitOf(ui)
@@ -112,25 +107,22 @@ const commentBox = (node: Node, ui: Ui, comments: CommentActions | undefined): R
   const href = node.ref!.href!
   const isOpen = node.icon === 'you'
   const severity = node.severity && SEVERITY[node.severity]
-  return (
-    <Box key={`comment-box:${node.key}`} flexDirection="column" paddingX={1} borderStyle="round" borderColor={kit.tokens.color.borderStrong}>
-      <Box key={`comment-head:${node.key}`} flexDirection="row" columnGap={1}>
-        <Text inverse>{` ${login[0]!.toUpperCase()} `}</Text>
-        <Box flexGrow={1} minWidth={0}><Text bold>{login}</Text></Box>
-        {severity && <Box flexShrink={0}><Text color={roleColor(ui, severity.role)}>{severity.label}</Text></Box>}
-      </Box>
-      {kit.Divider({ id: `comment-rule:${node.key}`, direction: 'horizontal', tone: 'dim' })}
+  return kit.Section({
+    id: `comment-box:${node.key}`, title: login, avatar: login,
+    ...(severity ? { trailing: <Text color={roleColor(ui, severity.role)}>{severity.label}</Text> } : {}),
+    children: [
+      kit.Divider({ id: `comment-rule:${node.key}`, direction: 'horizontal', tone: 'dim' }),
       <Text key={`comment-text:${node.key}`} dimColor={!isOpen}>
         {node.title.split(/`([^`]+)`/).map((part, index) => (index % 2 ? <Text key={`code:${index}`} color={roleColor(ui, 'progress')}>{part}</Text> : part))}
-      </Text>
-      {isOpen && comments && (
+      </Text>,
+      isOpen && comments && (
         <Box key={`comment-actions:${node.key}`} flexDirection="row" columnGap={1} paddingTop={1}>
-          {iconButton(ui, `fix:${node.key}`, 'Fix', FIX, () => comments.fix(href.split('#')[0]!, href))}
-          {!isCopilot(login) && iconButton(ui, `reply:${node.key}`, 'Reply', REPLY, () => comments.reply(href))}
+          {kit.IconButton({ id: `fix:${node.key}`, icon: 'hammer', emoji: EMOJI.fix, alt: 'Fix', onPress: () => comments.fix(href.split('#')[0]!, href) })}
+          {!isCopilot(login) && kit.IconButton({ id: `reply:${node.key}`, icon: 'draft', emoji: EMOJI.reply, alt: 'Reply', onPress: () => comments.reply(href) })}
         </Box>
-      )}
-    </Box>
-  )
+      ),
+    ],
+  })
 }
 
 const detailOf = (node: Node, depth: number, ui: Ui, open: (command: string[]) => unknown, comments: CommentActions | undefined): RenderElement | undefined => {
@@ -203,9 +195,7 @@ const line = (row: Flat, ui: Ui, open: (command: string[]) => unknown, toggle: (
     ...(comments && node.pullRequest ? {
       reveal: {
         pinned: true,
-        children: kit.can.draw
-          ? kit.IconButton({ id: `auto-fix:${node.key}`, icon: 'hammer', alt: autoFixName, pressed: isAutoFixed, onPress: pressAutoFix })
-          : iconButton(ui, `auto-fix:${node.key}`, autoFixName, autoFixIcon(isAutoFixed), pressAutoFix),
+        children: kit.IconButton({ id: `auto-fix:${node.key}`, icon: 'hammer', emoji: autoFixIcon(isAutoFixed), alt: autoFixName, pressed: isAutoFixed, onPress: pressAutoFix }),
       },
     } : {}),
     ...(action ? {

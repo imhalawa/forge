@@ -184,3 +184,11 @@ export const RUN_STATES = {
   done: { icon: 'delivered', glyph: '⚑', alt: 'Delivered', role: 'success' },
   confirmed: { icon: 'done', glyph: '✓', alt: 'Confirmed', role: 'success' },
 } as const satisfies Record<string, { icon: IconName; glyph: string; alt: string; role: ColorRole }>
+
+/** Two-cell terminal icons, for where a one-cell glyph draws too small to read. */
+export const EMOJI = {
+  fix: '🔧', reply: '📝', comment: '💬', file: '📄', pr: '🔀', reviewer: '👤',
+  waits: '⏳', deploy: '🚀', held: '✋', draft: '🚧', closed: '🚫', skipped: '⏩', outdated: '⌛', done: '✅',
+  agent: '🤖', watching: '👀', asleep: '💤',
+  'severity-high': '🔺', 'severity-medium': '🔶', 'severity-low': '🔹',
+} as const

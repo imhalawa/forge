@@ -45,7 +45,7 @@ import { surfaceOf, type Options, type Surface, type SurfaceName } from './surfa
 
 
 export { scopeOf } from './hover-scope'
-export { ICONS, ICON_META, RUN_STATES, type IconName } from './icons'
+export { EMOJI, ICONS, ICON_META, RUN_STATES, type IconName } from './icons'
 export { PALETTE, TOKENS, type ColorRole, type Tokens, type TokenOverrides, type Tone } from './tokens'
 export type { Defaults, Layout, Styled } from './style'
 export type { Options, Surface, SurfaceName } from './surface'

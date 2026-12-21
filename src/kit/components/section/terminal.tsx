@@ -9,6 +9,7 @@ export function terminal(k: Surface, p: SectionProps) {
     <k.Box key={p.id} flexDirection="column" paddingX={space.inset} borderStyle="round" borderColor={color.borderStrong}>
       <k.Box key={`head:${p.id}`} flexDirection="row" columnGap={space.gap}>
         {glyph && <k.Text color={color.muted}>{glyph}</k.Text>}
+        {p.avatar && <k.Text inverse>{` ${p.avatar[0]!.toUpperCase()} `}</k.Text>}
         <k.Box key={`title:${p.id}`} flexGrow={1} minWidth={0}><k.Text {...type.title}>{p.title}</k.Text></k.Box>
         {p.trailing && <k.Box key={`trailing:${p.id}`} flexShrink={0}>{p.trailing}</k.Box>}
       </k.Box>

@@ -1,11 +1,6 @@
-export const FIX = '🔧'
-export const REPLY = '📝'
-export const FILES = '📄'
-export const SEVERITY_ICON = { high: '🔺', medium: '🔶', low: '🔹' }
-export const autoFixIcon = (isOn: boolean): string => `🤖 ${isOn ? '👀' : '💤'}`
+import { EMOJI } from '../kit'
 
-const COMMENT = '💬'
-const PULL_REQUEST = '🔀'
+export const autoFixIcon = (isOn: boolean): string => `${EMOJI.agent} ${isOn ? EMOJI.watching : EMOJI.asleep}`
 
 type Words = readonly (readonly [RegExp, string])[]
 
@@ -15,30 +10,30 @@ const swap = (words: Words) => (text: string): string => {
 }
 
 export const commentsTitle = swap([
-  [/^(\d+) open comments?$/, `${COMMENT} $1`],
-  [/^No open comments$/, `${COMMENT} 0`],
-  [/^(\d+) resolved or outdated$/, `${COMMENT} $1`],
+  [/^(\d+) open comments?$/, `${EMOJI.comment} $1`],
+  [/^No open comments$/, `${EMOJI.comment} 0`],
+  [/^(\d+) resolved or outdated$/, `${EMOJI.comment} $1`],
 ])
 
 export const countIcons = swap([
-  [/^(\d+) resolved or outdated$/, '✅ $1'],
-  [/^outdated$/, '⌛'],
-  [/^(\d+) of (\d+) merged$/, `${PULL_REQUEST} $1/$2`],
+  [/^(\d+) resolved or outdated$/, `${EMOJI.done} $1`],
+  [/^outdated$/, EMOJI.outdated],
+  [/^(\d+) of (\d+) merged$/, `${EMOJI.pr} $1/$2`],
   [/^(\d+) of (\d+)( done| rules)?$/, '$1/$2'],
-  [/^(\d+) pull requests$/, `${PULL_REQUEST} $1`],
-  [/^no pull request$/, `${PULL_REQUEST} 0`],
+  [/^(\d+) pull requests$/, `${EMOJI.pr} $1`],
+  [/^no pull request$/, `${EMOJI.pr} 0`],
 ])
 
 export const stepIcons = swap([[/^(passed|running|queued|failed|waiting for you|not started) ?/, '']])
 
 export const noteIcons = swap([
-  [/^Skipped$/, '⏩'],
-  [/^Merges after (.+) is in (\S+)$/, '⏳ $1 🚀 $2'],
-  [/^Held: /, '✋ '],
+  [/^Skipped$/, EMOJI.skipped],
+  [/^Merges after (.+) is in (\S+)$/, `${EMOJI.waits} $1 ${EMOJI.deploy} $2`],
+  [/^Held: /, `${EMOJI.held} `],
 ])
 
 export const statusIcons = swap([
-  [/^Waiting on /, '👤 '],
-  [/^Closed$/, '🚫'],
-  [/^Draft$/, '🚧'],
+  [/^Waiting on /, `${EMOJI.reviewer} `],
+  [/^Closed$/, EMOJI.closed],
+  [/^Draft$/, EMOJI.draft],
 ])
