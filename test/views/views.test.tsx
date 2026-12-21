@@ -202,30 +202,29 @@ const engineStart = (on: On) => {
   return registered
 }
 
-test('forge_report is in the prompt\'s tool list, and /forge-pane is registered', async ($, on) => {
+test('forge_report is in the prompt\'s tool list, and no command is needed for the pane', async ($, on) => {
   watch(on)
   const registered = engineStart(on)
   await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
   expect(registered.tools).toEqual([expect.objectContaining({ name: 'forge_report', isDeferred: false }), expect.objectContaining({ name: 'forge_track', isDeferred: false }), expect.objectContaining({ name: 'forge_pane' }), expect.objectContaining({ name: 'forge_auto_fix' })])
-  expect(registered.commands).toEqual([expect.objectContaining({ name: 'forge-pane' })])
+  expect(registered.commands).toEqual([])
 })
 
-test('/forge-pane opens the pane', async ($, on) => {
+test('forge_pane opens the pane', async ($, on) => {
   const seen = watch(on)
   engineStart(on)
   await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
-  const { text: out } = await $.command.run({ command: 'forge-pane' } as never) as { text?: string }
+  const { result: out } = await $.tool.call({ tool: 'mcp__forge__forge_pane' } as never) as { result?: string }
   expect(seen.opened).toEqual(['forge'])
   expect(out).toBe('Forge pane opened.')
 })
 
-test('typing /forge opens the pane; other prompts and /forge-pane typed as a prompt do not', async ($, on) => {
+test('typing /forge opens the pane; other prompts do not', async ($, on) => {
   const seen = watch(on)
   engineStart(on)
   ;(on as (event: string, hook: (...first: any[]) => unknown) => void)('prompt.submit', (_$: unknown, event: { text: string }) => ({ text: event.text }))
   await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
   await $.prompt.submit({ text: 'hello' } as never)
-  await $.prompt.submit({ text: '/forge-pane' } as never)
   expect(seen.opened).toEqual([])
   await $.prompt.submit({ text: '/forge PROJ-1' } as never)
   expect(seen.opened).toEqual(['forge'])
@@ -528,6 +527,19 @@ test('a session opened where a run is in flight opens nothing until forge is sta
   expect(seen.status).toEqual([])
 })
 
+test('naming a ticket forge runs opens the pane once, so a closed pane stays closed', async ($, on) => {
+  const seen = watch(on)
+  engineStart(on)
+  passPrompts(on)
+  serve(on, { 'PROJ-1.json': { mtimeMs: 1, text: json(withLane('wt-2', 'review')) } })
+  await $.session.start({ cwd: '/repo', surface: 'terminal', isInteractive: true })
+  await $.prompt.submit({ text: 'carry on with PROJ-77' } as never)
+  expect(seen.opened).toEqual([])
+  await workOn($)
+  await workOn($)
+  expect(seen.opened).toEqual(['forge'])
+})
+
 test('a session working inside the run opens nothing', async ($, on) => {
   const seen = watch(on)
   engineStart(on)
@@ -562,7 +574,7 @@ test('a conductor outside any repo reads the run from the home folder', async ($
   await $.session.start({ cwd: '/w', surface: 'desktop', isInteractive: true })
   await workOn($)
   expect(listed).toEqual(['/home/me/.forge', '/home/me/.claude/forge'])
-  expect(seen.opened).toEqual([])
+  expect(seen.opened).toEqual(['forge'])
   const mounted = await $.ui.mount({ ...PANE, surface: 'desktop' })
   expect(lines(await mounted.drawn()).join('\n')).toContain('Review and stage the change')
   await mounted.unmount()
@@ -878,13 +890,13 @@ test('an event the shared server holds is one OS notification, taken so no other
   expect(calls.filter(([tool]) => tool === 'events_take').length).toBeGreaterThan(1)
 })
 
-test('/forge-pane asks the shared server to read now, in any session', async ($, on) => {
+test('forge_pane opens at once and asks the shared server to read now, in any session', async ($, on) => {
   watch(on)
   engineStart(on)
   mock.clock(on)
   const calls = store(on, [row(withUrl)])
   await $.session.start({ cwd: '/w', surface: 'desktop', isInteractive: true })
-  await $.command.run({ command: 'forge-pane' } as never)
+  await $.tool.call({ tool: 'mcp__forge__forge_pane' } as never)
   expect(calls.some(([tool]) => tool === 'poll_now')).toBe(true)
 })
 

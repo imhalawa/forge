@@ -32,7 +32,6 @@ const PANE_TOOL = 'mcp__forge__forge_pane'
 const AUTO_FIX_TOOL = 'mcp__forge__forge_auto_fix'
 const trackNote = (keys: string[]) =>
   `forge saw ${keys.join(', ')} in this prompt. If this session works on any of them, call forge_track with those keys so forge-lens shows them. Leave out keys only named in passing or about another session's work.`
-export const COMMAND = 'forge-pane'
 
 export const lens = atom({ plugin: 'forge', key: 'lens' } as const, EMPTY)
 export const registries = atom({ plugin: 'forge', key: 'registries' } as const, NO_REGISTRIES)
@@ -226,7 +225,7 @@ const watch = async ($: EngineInterface) => {
 
 const showPane = async ($: EngineInterface): Promise<string> => {
   if (!watching) await watch($).catch(() => { watching = false })
-  else await refreshNow?.().catch(() => undefined)
+  else void refreshNow?.().catch(() => undefined)
   const opened = await openPane($)
   return (opened as { isPlaced?: boolean }).isPlaced === false ? 'The forge pane waits for room.' : 'Forge pane opened.'
 }
@@ -248,7 +247,7 @@ export const register: Register = on => {
     })
     await $.tool.register({
       name: 'forge_pane',
-      description: 'Open the forge pane, reading GitHub and TeamCity first.',
+      description: 'Open the forge pane and read GitHub and TeamCity again. The pane opens by itself for this ticket, so call this only when the user asks to see or refresh it.',
       inputSchema: { type: 'object', properties: {} },
     })
     await $.tool.register({
@@ -256,7 +255,6 @@ export const register: Register = on => {
       description: 'Turn auto-fix on or off for one pull request in this session. While on, each open review comment is given to this session to fix, once. Only when the user asks for it.',
       inputSchema: { type: 'object', properties: { pullRequest: { type: 'string', description: 'The pull request URL' }, on: { type: 'boolean' } }, required: ['pullRequest', 'on'] },
     })
-    await $.command.register({ name: COMMAND, description: 'Open the forge-lens pane' })
     await watch($)
     trackTimer?.cancel()
     trackTimer = await Promise.resolve().then(() => $.clock.every(TRACK_MS, () => {
@@ -276,8 +274,9 @@ export const register: Register = on => {
     if (!byUser((event as { origin?: { kind: string } }).origin)) return next(event)
     if (FORGE_COMMAND.test(text)) await openPane($).catch(() => undefined)
     await noticed($, before => mention(before, text, WEIGHT.prompt)).catch(() => undefined)
-    const unsure = unconfirmed(await read($, mentions), text)
     const key = namedRun(await read($, registries), text)
+    if (key) await noticed($, before => confirm(before, [key])).catch(() => undefined)
+    const unsure = unconfirmed(await read($, mentions), text)
     if (key) {
       const before = await read($, lens)
       if (before.ticket !== key) {
@@ -296,8 +295,6 @@ export const register: Register = on => {
     await noticed($, before => confirm(before, known))
     return { result: `forge-lens tracks ${known.join(', ')}.` }
   })
-
-  on('command.run', { command: COMMAND }, async $ => ({ text: await showPane($) }))
 
   on('tool.call', { tool: PANE_TOOL }, async $ => ({ result: await showPane($) }))
 

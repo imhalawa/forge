@@ -20,7 +20,7 @@ A missing piece found later goes back to Plan: forge works out the gap, fits it 
 
 ## What you see
 
-- **The pane:** a tree of the five steps. Each sub-task has its pull requests under it, with CI, reviewers and size. While a change builds, a section below the tree ticks off its rules. Amber marks what needs you, and nothing else is amber.
+- **The pane:** opens by itself once you name a ticket forge runs, or Claude works on one. It is a tree of the five steps. Each sub-task has its pull requests under it, with CI, reviewers and size. While a change builds, a section below the tree ticks off its rules. Amber marks what needs you, and nothing else is amber.
 - **Cards in the chat:** every report is drawn from a fixed template (review, commit, checks failing, ready to merge, merged, missing piece, deploy failed, verify, clean up, done). Forge fills in the blanks and the mod writes the words, so every card of one kind reads the same.
 - **Questions:** always the question dialog, never prose. "Other" always lets you type your own answer.
 
