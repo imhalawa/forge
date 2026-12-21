@@ -1,11 +1,11 @@
-import { ICON_META, type IconName } from '../kit'
+export const FIX = '🔧'
+export const REPLY = '📝'
+export const FILES = '📄'
+export const SEVERITY_ICON = { high: '🔺', medium: '🔶', low: '🔹' }
+export const autoFixIcon = (isOn: boolean): string => `🤖 ${isOn ? '👀' : '💤'}`
 
-const icon = (name: IconName): string => ICON_META[name]?.glyph ?? ''
-
-export const FIX = '⚒'
-export const REPLY = icon('draft')
-export const FILES = icon('folder')
-export const autoFixIcon = (isOn: boolean): string => `${FIX} ${icon(isOn ? 'bell' : 'bell-off')}`
+const COMMENT = '💬'
+const PULL_REQUEST = '🔀'
 
 type Words = readonly (readonly [RegExp, string])[]
 
@@ -15,30 +15,30 @@ const swap = (words: Words) => (text: string): string => {
 }
 
 export const commentsTitle = swap([
-  [/^(\d+) open comments?$/, `${icon('comment')} $1`],
-  [/^No open comments$/, `${icon('comment')} 0`],
-  [/^(\d+) resolved or outdated$/, `${icon('comment')} $1`],
+  [/^(\d+) open comments?$/, `${COMMENT} $1`],
+  [/^No open comments$/, `${COMMENT} 0`],
+  [/^(\d+) resolved or outdated$/, `${COMMENT} $1`],
 ])
 
 export const countIcons = swap([
-  [/^(\d+) resolved or outdated$/, `${icon('done')} $1`],
-  [/^outdated$/, icon('skipped')],
-  [/^(\d+) of (\d+) merged$/, `${icon('merged')} $1/$2`],
+  [/^(\d+) resolved or outdated$/, '✅ $1'],
+  [/^outdated$/, '⌛'],
+  [/^(\d+) of (\d+) merged$/, `${PULL_REQUEST} $1/$2`],
   [/^(\d+) of (\d+)( done| rules)?$/, '$1/$2'],
-  [/^(\d+) pull requests$/, `${icon('pr')} $1`],
-  [/^no pull request$/, `${icon('pr')} 0`],
+  [/^(\d+) pull requests$/, `${PULL_REQUEST} $1`],
+  [/^no pull request$/, `${PULL_REQUEST} 0`],
 ])
 
 export const stepIcons = swap([[/^(passed|running|queued|failed|waiting for you|not started) ?/, '']])
 
 export const noteIcons = swap([
-  [/^Skipped$/, icon('skipped')],
-  [/^Merges after (.+) is in (\S+)$/, `${icon('waits')} $1 ${icon('deploy')} $2`],
-  [/^Held: /, `${icon('pause')} `],
+  [/^Skipped$/, '⏩'],
+  [/^Merges after (.+) is in (\S+)$/, '⏳ $1 🚀 $2'],
+  [/^Held: /, '✋ '],
 ])
 
 export const statusIcons = swap([
-  [/^Waiting on /, `${icon('waiting')} `],
-  [/^Closed$/, icon('closed')],
-  [/^Draft$/, icon('draft')],
+  [/^Waiting on /, '👤 '],
+  [/^Closed$/, '🚫'],
+  [/^Draft$/, '🚧'],
 ])

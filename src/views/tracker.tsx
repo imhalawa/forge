@@ -11,7 +11,7 @@ import { groupReviews, type Node, ticketTree } from './nodes'
 import { withBreakPoints } from './text'
 import { type Signal, waitingOn } from '../adapters/github/parse'
 import { isCopilot } from '../state/comments'
-import { autoFixIcon, commentsTitle, countIcons, FILES, FIX, noteIcons, REPLY, statusIcons, stepIcons } from './terminal-icons'
+import { autoFixIcon, commentsTitle, countIcons, FILES, FIX, noteIcons, REPLY, SEVERITY_ICON, statusIcons, stepIcons } from './terminal-icons'
 import { type View } from '../state/tree'
 import { problemsOf } from '../state/json-schema'
 import { TREE_SCHEMA } from './tree-schema'
@@ -90,7 +90,7 @@ const isNarrowTerminal = (ui: Ui): boolean => ui.surface === 'terminal' && (ui.c
 const hasCommentBox = (node: Node, ui: Ui): boolean => ui.surface === 'terminal' && COMMENT_KEY.test(node.key) && !!node.ref?.href
 
 const SEVERITY: Record<NonNullable<Node['severity']>, { label: string; role: Role }> = {
-  high: { label: '▲', role: 'failed' }, medium: { label: '◆', role: 'you' }, low: { label: '▽', role: 'muted' },
+  high: { label: SEVERITY_ICON.high, role: 'failed' }, medium: { label: SEVERITY_ICON.medium, role: 'you' }, low: { label: SEVERITY_ICON.low, role: 'muted' },
 }
 
 export type CommentActions = {
