@@ -10,7 +10,9 @@ export type { IconName }
 
 export const KIT_ROLE: Record<Role, ColorRole> = { you: 'warning', progress: 'accent', done: 'success', merged: 'brand', failed: 'danger', muted: 'muted' }
 
-export const kitOf = (ui: Ui) => makeKit(ui.t, ui.surface)
+const THEME_BLUE = { color: { info: 'ide' } }
+
+export const kitOf = (ui: Ui) => makeKit(ui.t, ui.surface, ui.surface === 'terminal' ? { tokens: THEME_BLUE } : {})
 
 export const roleColor = (ui: Ui, role: Role): string => kitOf(ui).tokens.color[KIT_ROLE[role]]
 

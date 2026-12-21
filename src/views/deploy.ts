@@ -7,10 +7,14 @@ const label = (env: string) => (env === 'testing' ? 'Test' : env.charAt(0).toUpp
 
 const WHY: Record<string, string> = {
   unmapped: 'No pipeline is mapped for this repo: add it to pipelines.json',
-  notoken: 'Claude has no TeamCity token: add TEAMCITY_TOKEN (or TEAMCITY_TOKEN_SECOND) under env in ~/.claude/settings.json',
+  notoken: 'Claude has no TeamCity token',
   unauthorised: 'TeamCity refused the token: replace it with a valid read-only one',
   unreachable: 'TeamCity did not answer',
   unknown: 'TeamCity answered something forge could not read',
+}
+
+const HELP: Record<string, string> = {
+  notoken: 'Add TEAMCITY_TOKEN (or TEAMCITY_TOKEN_SECOND) under env in ~/.claude/settings.json',
 }
 
 const across = (cells: Cell[]): Chip['state'] => {
@@ -22,7 +26,7 @@ const across = (cells: Cell[]): Chip['state'] => {
   return 'pending'
 }
 
-export type Deploy = { chips: Chip[]; note?: string; failed?: true; action?: { label: string; url: string } }
+export type Deploy = { chips: Chip[]; note?: string; help?: string; failed?: true; action?: { label: string; url: string } }
 
 export const deployOf = (fact: Fact | undefined): Deploy => {
   if (!fact) return { chips: [] }
@@ -40,5 +44,6 @@ export const deployOf = (fact: Fact | undefined): Deploy => {
   const note = !fact.ok ? WHY[fact.why ?? 'unknown'] ?? WHY.unknown
     : waiting ? `No deploy has started in ${waiting.label}: start it in TeamCity` : undefined
   const action = !fact.ok && fact.link && (fact.why === 'notoken' || fact.why === 'unauthorised') ? { label: 'Create a token', url: fact.link } : undefined
-  return { chips, ...(note ? { note } : {}), ...(!fact.ok ? { failed: true as const } : {}), ...(action ? { action } : {}) }
+  const help = fact.ok ? undefined : HELP[fact.why ?? 'unknown']
+  return { chips, ...(note ? { note } : {}), ...(help ? { help } : {}), ...(!fact.ok ? { failed: true as const } : {}), ...(action ? { action } : {}) }
 }

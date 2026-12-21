@@ -32,7 +32,7 @@ const signalLine = (nodeKey: string, signal: Signal, ui: Ui): RenderElement => {
   const desktop = ui.surface !== 'terminal' && !!ui.t.Svg
   const status = waitingOn(signal)
   return (
-    <Box key={`signal:${nodeKey}`} flexDirection="row" flexWrap="wrap" columnGap={1} alignItems="center">
+    <Box key={`signal:${nodeKey}`} flexDirection="row" flexWrap="wrap" columnGap={ui.surface === 'terminal' ? 2 : 1} alignItems="center">
       {status && (signal.state === 'closed' && desktop
         ? kitOf(ui).Tag({ id: `closed:${nodeKey}`, text: status[0], tone: 'danger' })
         : <Text color={roleColor(ui, status[1])} weight="medium">{withBreakPoints(status[0])}</Text>)}
@@ -65,17 +65,34 @@ const deployLine = (nodeKey: string, deploy: NonNullable<Node['deploy']>, ui: Ui
     ...(deploy.chips.length ? [chips] : []),
     ...(deploy.note || deploy.action ? [
       <Box key={`deploy-note:${nodeKey}`} flexDirection="row" flexWrap="wrap" columnGap={1}>
-        <Text color={waiting ? roleColor(ui, 'you') : undefined} dimColor={!waiting}>{deploy.note}</Text>
+        {deploy.note && <Text color={waiting ? roleColor(ui, 'you') : undefined} dimColor={!waiting}>{deploy.note}</Text>}
         {deploy.action && (kit.can.draw && Link ? <Link href={deploy.action.url}>{deploy.action.label}</Link>
           : kit.Pressable({ id: `link:token:${nodeKey}`, label: deploy.action.label, onPress: () => open(['open', deploy.action!.url]) }))}
       </Box>] : []),
   ]
 }
 
-const detailOf = (node: Node, ui: Ui, open: (command: string[]) => unknown): RenderElement | undefined => {
+const OPENER_COLUMNS = 3
+const BRACKET_COLUMNS = 2
+const NARROW_COLUMNS = 60
+const SHORT_REFERENCE = 12
+
+const openerOf = (node: Node) => {
+  const target = node.action?.icon !== 'refresh' ? node.action?.target : undefined
+  return node.review ?? (target && { label: node.action!.label, target })
+}
+
+const isNarrowTerminal = (ui: Ui): boolean => ui.surface === 'terminal' && (ui.columns ?? NARROW_COLUMNS) < NARROW_COLUMNS
+
+const referenceGoesUnder = (node: Node, ui: Ui): boolean =>
+  isNarrowTerminal(ui) && !!node.ref?.href && node.ref.text.length > SHORT_REFERENCE
+
+const detailOf = (node: Node, depth: number, ui: Ui, open: (command: string[]) => unknown): RenderElement | undefined => {
   const { Box, Text } = ui.t
   const soft = (text: string) => (ui.surface !== 'terminal' ? withBreakPoints(text) : text)
+  const reference = referenceGoesUnder(node, ui) ? node.ref : undefined
   const parts = [
+    ...(reference ? [kitOf(ui).Pressable({ id: `link:reference:${node.key}`, label: reference.text, onPress: () => open(['open', reference.href!]) })] : []),
     ...(node.steps ?? []).map((step, stepIndex) => (
       <Text key={`step:${node.key}:${stepIndex}`} dimColor>
         {step.keyword && <Text weight="bold">{step.keyword}</Text>}
@@ -86,15 +103,15 @@ const detailOf = (node: Node, ui: Ui, open: (command: string[]) => unknown): Ren
     ...(node.signal ? [signalLine(node.key, node.signal, ui)] : []),
     ...(node.deploy ? deployLine(node.key, node.deploy, ui, open) : []),
   ]
-  return parts.length > 0 ? <Box key={`detail:${node.key}`} flexDirection="column">{parts}</Box> : undefined
+  const underName = ui.surface === 'terminal' && depth > 0 ? BRACKET_COLUMNS + (openerOf(node) ? OPENER_COLUMNS : 0) : 0
+  return parts.length > 0 ? <Box key={`detail:${node.key}`} flexDirection="column" {...(underName ? { paddingLeft: underName } : {})}>{parts}</Box> : undefined
 }
 
 const leadOf = (node: Node, depth: number, ui: Ui, open: (command: string[]) => unknown): RenderElement => {
   const { Box, Text } = ui.t
   const kit = kitOf(ui)
   const icon = node.avatar && kit.can.draw ? kit.Avatar({ id: `who:${node.key}`, login: node.avatar.login, ...(node.avatar.review ? { review: node.avatar.review as AvatarReview } : {}), ...(node.avatar.picture ? { picture: node.avatar.picture } : {}) }) : glyph(kit.can.draw && node.kind ? node.kind : node.icon, ui.surface, ui.t, node.role)
-  const editorTarget = node.action?.icon !== 'refresh' ? node.action?.target : undefined
-  const opener = node.review ?? (editorTarget && { label: node.action!.label, target: editorTarget })
+  const opener = openerOf(node)
   if (kit.can.draw) {
     return (
       <Box key={`lead:${node.key}`} flexDirection="row" columnGap={1} flexShrink={0} alignItems="center">
@@ -118,13 +135,14 @@ const line = (row: Flat, ui: Ui, open: (command: string[]) => unknown, toggle: (
   const depth = row.last.length
   const title = kit.can.draw ? withBreakPoints(node.title) : node.title
   const href = node.ref?.href ?? undefined
+  const count = depth === 0 && isNarrowTerminal(ui) ? undefined : node.count ?? (!kit.can.draw && node.icon === 'merged' && node.title !== 'merged' ? 'merged' : undefined)
   const action = kit.can.draw || node.action?.icon === 'refresh' || !node.action?.target ? node.action : undefined
   return kit.TreeRow({
     id: `row:${node.key}`, depth, last: row.last, selected: false, base: depth === 0 && node.children.length > 0, compact: true,
     reserve: { meta: !!node.meta, slot: false, ...(depth === 0 && !node.fold ? { chevron: false } : {}) },
     name: node.ref && !href ? `${node.ref.text} ${title}` : title,
-    ...(node.ref && href ? { ref: { text: node.ref.text, href, onOpen: (url: string) => open(['open', url]), ...(node.type && TYPE_ROLE[node.type] ? { role: TYPE_ROLE[node.type] } : {}) } } : {}),
-    ...(node.count ? { count: node.count } : {}),
+    ...(node.ref && href && !referenceGoesUnder(node, ui) ? { ref: { text: node.ref.text, href, onOpen: (url: string) => open(['open', url]), ...(node.type && TYPE_ROLE[node.type] ? { role: TYPE_ROLE[node.type] } : {}) } } : {}),
+    ...(count ? { count } : {}),
     ...(node.meta ? { meta: node.meta } : {}),
     ...(node.counts?.length ? {
       counts: node.counts.map(count => ({
@@ -132,7 +150,7 @@ const line = (row: Flat, ui: Ui, open: (command: string[]) => unknown, toggle: (
       })),
     } : {}),
     leading: leadOf(node, depth, ui, open),
-    detail: detailOf(node, ui, open),
+    detail: detailOf(node, depth, ui, open),
     ...(node.fold && node.children.length > 0 ? { chevron: { open: row.open, onToggle: () => toggle(node.key, row.open) } } : {}),
     ...(action ? {
       reveal: {

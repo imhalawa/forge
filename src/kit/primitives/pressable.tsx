@@ -1,7 +1,5 @@
 import type { Surface } from '../surface'
 
-const LINK = '#0969DA'
-
 export type PressableProps = {
   id: string
   label: string
@@ -17,5 +15,5 @@ export function Pressable(k: Surface, { id, label, onPress, selected, letter, ch
   const hotkey = letter ? k.hotkey(letter) : undefined
   return selected
     ? <k.Button key={id} variant="primary" hotkey={hotkey} label={label} onPress={onPress} {...rest} />
-    : <k.Button key={id} plain hotkey={hotkey} label={label} onPress={onPress} {...rest}><k.Text color={LINK} underline>{label}</k.Text></k.Button>
+    : <k.Button key={id} plain hotkey={hotkey} label={label} onPress={onPress} {...rest}><k.Text color={k.tokens.color.accent} underline>{label}</k.Text></k.Button>
 }

@@ -56,6 +56,9 @@
           "items": {
             "anyOf": [
               {
+                "$ref": "#/$defs/deployNote"
+              },
+              {
                 "$ref": "#/$defs/gap"
               },
               {
@@ -539,6 +542,49 @@
             "anyOf": [
               {
                 "$ref": "#/$defs/comment"
+              },
+              {
+                "$ref": "#/$defs/closedComments"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "closedComments": {
+      "type": "object",
+      "required": [
+        "key",
+        "icon",
+        "title",
+        "children"
+      ],
+      "x-title-from": "fixed, with the count",
+      "x-agent-writes": [],
+      "x-fixed": [],
+      "x-updates": [
+        "GitHub poll"
+      ],
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": ":comments:closed$"
+        },
+        "title": {
+          "type": "string",
+          "pattern": "^[0-9]+ resolved or outdated$"
+        },
+        "icon": {
+          "enum": [
+            "done"
+          ]
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/comment"
               }
             ]
           }
@@ -641,7 +687,7 @@
         "title",
         "children"
       ],
-      "x-title-from": "forge fixed text for the deploy state",
+      "x-title-from": "forge fixed text for the deploy state; under the story once when several PRs share a token problem",
       "x-agent-writes": [],
       "x-fixed": [],
       "x-updates": [
@@ -661,6 +707,10 @@
             "you",
             "pending"
           ]
+        },
+        "count": {
+          "type": "string",
+          "pattern": "^[0-9]+ pull requests$"
         },
         "children": {
           "type": "array",

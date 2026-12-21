@@ -9,7 +9,8 @@ export function nameTail(k: Surface, p: TreeRowProps, px?: { gap: number; chip: 
   return [
     p.count !== undefined && (px
       ? <k.Box key={`count:${p.id}`} flexDirection="row" alignItems="center">{lead(`count:${p.id}`)}<k.Text color={color.muted}>{p.count}</k.Text></k.Box>
-      : <k.Text key={`count:${p.id}`} color={color.muted}>{p.count}</k.Text>),
+      : k.can.draw ? <k.Text key={`count:${p.id}`} color={color.muted}>{p.count}</k.Text>
+        : <k.Box key={`count:${p.id}`} flexShrink={0}><k.Text color={color.muted}>{p.count}</k.Text></k.Box>),
     ...(p.counts ?? []).map((c, i) => (
       <k.Box key={`chip:${p.id}:${i}`} flexDirection="row" alignItems="center" columnGap={px ? 0 : k.can.draw ? space.insetX : space.gap} flexShrink={0}>
         {lead(`chip:${p.id}:${i}`)}

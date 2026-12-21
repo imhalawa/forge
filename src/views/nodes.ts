@@ -134,10 +134,15 @@ const signalRows = (key: string, signal: Signal | undefined): Node[] => {
     ...(thread.url ? { ref: { text: thread.path ? `${thread.path.split('/').at(-1)}${thread.line ? `:${thread.line}` : ''}` : 'comment', href: thread.url } } : {}),
     tone: thread.status === 'open' ? undefined : 'dim', children: [],
   }))
+  const openRows = threadRows.filter(row => row.count === 'open')
+  const closedRows = threadRows.filter(row => row.count !== 'open')
+  const closedTitle = `${closedRows.length} resolved or outdated`
+  const splitClosed = openRows.length > 0 && closedRows.length > 1
+  const closedGroup: Node = { key: `${key}:comments:closed`, icon: 'done', title: closedTitle, tone: 'dim', fold: { open: false }, children: closedRows }
   const comments: Node[] = open === undefined ? [] : [{
     key: `${key}:comments`, icon: open > 0 ? 'you' : 'done', title: open > 0 ? plural(open, 'open comment') : 'No open comments',
-    count: threads.length > open ? `${threads.length - open} resolved or outdated` : undefined,
-    tone: open > 0 ? 'you' : undefined, fold: threadRows.length ? { open: open > 0 } : undefined, children: threadRows,
+    count: closedRows.length > 0 && !splitClosed ? closedTitle : undefined,
+    tone: open > 0 ? 'you' : undefined, fold: threadRows.length ? { open: open > 0 } : undefined, children: splitClosed ? [...openRows, closedGroup] : threadRows,
   }]
   return [...checks, ...approvals, ...comments]
 }
@@ -155,10 +160,29 @@ const stageRows = (pullRequest: PullRequest, view: View): Node[] => {
   }))
   const note: Node[] = deploy.note ? [{
     key: `${pullRequest.pr}:deploy-note`, icon: deploy.failed ? 'you' : deploy.chips.some(chip => chip.state === 'waiting') ? 'you' : 'pending',
-    title: deploy.note, ...(deploy.failed ? { tone: 'you' as const, strong: true } : {}),
+    title: deploy.note, ...(deploy.help ? { note: deploy.help } : {}), ...(deploy.failed ? { tone: 'you' as const, strong: true } : {}),
     ...(deploy.action ? { deploy: { chips: [], action: deploy.action } } : {}), children: [],
   }] : []
   return [...stages, ...note]
+}
+
+const withoutSharedTokenNotes = (items: WorkItem[], view: View): { rows: Node[]; view: View } => {
+  const affected = new Map<string, { deploy: Deploy; urls: Set<string> }>()
+  for (const { url, state, dropped } of items.flatMap(item => item.prs)) {
+    const deploy = !dropped && state === 'merged' && url ? deployOf(view.facts?.[url]?.teamcity) : undefined
+    if (!url || !deploy?.note || !deploy.action) continue
+    const name = `${deploy.note} ${deploy.action.url}`
+    affected.set(name, { deploy, urls: new Set([...(affected.get(name)?.urls ?? []), url]) })
+  }
+  const shared = [...affected.values()].filter(({ urls }) => urls.size > 1)
+  const hidden = new Set(shared.flatMap(({ urls }) => [...urls]))
+  return {
+    rows: shared.map(({ deploy, urls }, index) => ({
+      key: `shared:${index}:deploy-note`, icon: 'you', title: deploy.note!, tone: 'you', strong: true, count: `${urls.size} pull requests`,
+      ...(deploy.help ? { note: deploy.help } : {}), deploy: { chips: [], action: deploy.action! }, children: [],
+    })),
+    view: { ...view, facts: Object.fromEntries(Object.entries(view.facts ?? {}).filter(([url]) => !hidden.has(url))) },
+  }
 }
 
 const pullRequestRow = (pullRequest: PullRequest, view: View, only: boolean, editor: string, signals: Signals, tail: Node[]): Node => {
@@ -351,7 +375,8 @@ export const ticketTree = (state: LensState, view: View, editor = 'vscode', sign
   const items = workItems(view, state)
   const criteria = registry.plan?.done ?? []
   const lastEnvironment = (registry.plan?.environments?.length ? registry.plan.environments : DEFAULT_ENVIRONMENTS).at(-1)!
-  const itemRows = items.map(item => workItemRow(item, view, criteria, lastEnvironment, editor, signals))
+  const tokenNotes = withoutSharedTokenNotes(items, view)
+  const itemRows = items.map(item => workItemRow(item, tokenNotes.view, criteria, lastEnvironment, editor, signals))
   const ticketIsItsOwnWorkItem = items.length === 1 && items[0]!.key === view.key
   const itemsDone = itemRows.filter(row => row.icon === 'done').length
   const close = closeRows(view, criteria, items.length > 0 && itemsDone === itemRows.length)
@@ -361,7 +386,7 @@ export const ticketTree = (state: LensState, view: View, editor = 'vscode', sign
     title: heading.rest || NOT_READ, strong: true,
     count: itemRows.length > 1 ? `${itemsDone} of ${itemRows.length} work items done` : undefined,
     action: refresh ? { label: 'Refresh', press: refresh, icon: 'refresh', always: true } : undefined,
-    children: [...gapRows(registry), ...(ticketIsItsOwnWorkItem ? itemRows[0]!.children : itemRows), ...close],
+    children: [...tokenNotes.rows, ...gapRows(registry), ...(ticketIsItsOwnWorkItem ? itemRows[0]!.children : itemRows), ...close],
   }
 }
 

@@ -24,7 +24,7 @@ const words = (value: unknown): string => {
 }
 const lines = (value: unknown): string[] => {
   if (!isNode(value)) return typeof value === 'string' ? [value] : []
-  if (value.type === 'Text' || value.type === 'Link') return [words(value)]
+  if (value.type === 'Text' || value.type === 'Link') return [words(value).split('\n')[0]!]
   if (value.type === 'Svg') return []
   const inner = kids(value).map(lines)
   if (value.props?.flexDirection === 'row') {
@@ -155,13 +155,13 @@ test('commit: a tree from the PR to each staged file with its lines', () => {
   expect(lane).toContain('PROJ-200 Judge eligibility on price × quantity')
   expect(lane).toContain('EligibilityRule.cs +48 −12')
   expect(lane).toContain('Eligibility/')
-  expect(lane).toContain('└─ ')
+  expect(lane).toContain('└── ')
 })
 
 test('checks failing: the case in the title, every failure listed, a reason with no location', () => {
   const lane = lines(card(report('checks-failing'), terminal))
   expect(lane[0]).toBe('✗ Tests fail on the quantity rule')
-  expect(lane.join('\n')).toContain('├─ EligibilityRuleTests.cs 35\n│   src/')
+  expect(lane.join('\n')).toContain('├── EligibilityRuleTests.cs 35\n│   src/')
   expect(lane.join('\n')).toContain('Stopped after 30 minutes without a result.')
   expect(drawn('checks-failing', { ...FILLS['checks-failing'], case: 'base', base: 'main', failing: [{ check: 'Lint', failures: [{ reason: 'x' }] }] } as never).title)
     .toBe('Lint fails on main too')
@@ -171,7 +171,7 @@ test('checks failing: the case in the title, every failure listed, a reason with
 test('merged with a conflict lists the files and needs the person', () => {
   const drawnItem = drawn('merged', FILLS.merged as never)
   expect(drawnItem).toMatchObject({ needsYou: true, title: 'Merged, but the schema change conflicts with main' })
-  expect(lines(card(report('merged'), terminal)).join('\n')).toContain('└─ orders.graphql\n    schema/')
+  expect(lines(card(report('merged'), terminal)).join('\n')).toContain('└── orders.graphql\n    schema/')
 })
 
 test('deploy failed names where it is live and what will not start', () =>

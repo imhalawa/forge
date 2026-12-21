@@ -10,8 +10,11 @@ function trunk(p: TreeRowProps) {
   if (p.depth === 0) return ''
   const ends = p.last ?? []
   const trunks = Array.from({ length: p.depth - 1 }, (_, i) => (ends[i] ? '  ' : '│ ')).join('')
-  return `${trunks}${ends[p.depth - 1] ? '└' : '├'}─`
+  return `${trunks}${ends[p.depth - 1] ? '└' : '├'}${p.chevron ? '─' : '──'}`
 }
+
+// shortcut: a detail's tree line stops after 200 lines, raise it if a detail grows past that.
+const GUIDE_LINES = 200
 
 function trunkBelow(p: TreeRowProps) {
   const ends = p.last ?? []
@@ -22,6 +25,7 @@ function trunkBelow(p: TreeRowProps) {
 export function terminal(k: Surface, p: TreeRowProps) {
   const { color, space, type } = k.tokens
   const scope = scopeOf(p.id)
+  const ref = refButton(k, p) || refInline(k, p)
   const inline = !!p.detail && isInline(p) && k.breakpoint !== 'narrow'
   return (
     <k.Box key={p.id} flexDirection="column" position="relative" overflow="hidden" hover={{ scope }}>
@@ -33,7 +37,7 @@ export function terminal(k: Surface, p: TreeRowProps) {
           : p.depth === 0 && p.reserve?.chevron !== false && <k.Box key={`indent:${p.id}`} width={space.indent} flexShrink={0} />}
         {p.leading}
       </k.Box>
-      {refColumn(k, p, refButton(k, p) || refInline(k, p))}
+      {ref && Cell(k, { id: `ref-cell:${p.id}`, children: refColumn(k, p, ref) })}
       {Cell(k, {
         id: `name:${p.id}`, clip: true,
         children: p.onSelect
@@ -48,8 +52,12 @@ export function terminal(k: Surface, p: TreeRowProps) {
       </k.Box>
       {p.detail && !inline && (
         <k.Box key={`detail:${p.id}`} flexDirection="row">
-          <k.Text key={`detail-trunk:${p.id}`} color={color.muted}>{trunkBelow(p)}</k.Text>
-          <k.Box key={`detail-body:${p.id}`} minWidth={0} paddingLeft={p.detailAlign === 'start' ? 0 : p.depth === 0 ? 3 : p.chevron ? 2 : 1}>{p.detail}</k.Box>
+          <k.Box key={`detail-guide:${p.id}`} width={trunkBelow(p).length} flexShrink={0} position="relative" overflow="hidden">
+            <k.Box position="absolute" top={0} left={0}>
+              <k.Text key={`detail-trunk:${p.id}`} color={color.muted}>{Array(GUIDE_LINES).fill(trunkBelow(p)).join('\n')}</k.Text>
+            </k.Box>
+          </k.Box>
+          <k.Box key={`detail-body:${p.id}`} flexShrink={1} minWidth={0} paddingLeft={p.detailAlign === 'start' ? 0 : p.depth === 0 ? 3 : p.leading ? 2 : 1}>{p.detail}</k.Box>
         </k.Box>
       )}
       {p.base && p.depth === 0 && (

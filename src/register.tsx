@@ -335,7 +335,7 @@ export const register: Register = on => {
     if (!watching) void watch($).catch(() => { watching = false })
     const state = await read($, lens)
     const registriesItem = await read($, registries)
-    return pane(state, { surface: event.surface, t: $.ui.resolve(event) }, viewOf(registriesItem, state, await read($, states), (await read($, tracking)).items), {
+    return pane(state, { surface: event.surface, t: $.ui.resolve(event), columns: event.props.bodyColumns }, viewOf(registriesItem, state, await read($, states), (await read($, tracking)).items), {
       storeError: registriesItem.storeError,
       signals: await read($, signals),
       open: (command: string[]) => $.process.run(command, { env: { PATH: TOOL_PATH } }).catch(() => undefined),
