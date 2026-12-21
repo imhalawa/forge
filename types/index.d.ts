@@ -108,7 +108,7 @@ export type Registries = {
 export type States = Record<string, Record<string, Record<string, string>>>
 
 export type Reviewer = { login: string; review: string }
-export type ReviewThread = { status: 'open' | 'resolved' | 'outdated'; author: string; text: string; url?: string; path?: string; line?: number }
+export type ReviewThread = { status: 'open' | 'resolved' | 'outdated'; author: string; text: string; url?: string; path?: string; line?: number; severity?: 'low' | 'medium' | 'high' }
 export type Signal = {
   ci: string | null
   review: string | null

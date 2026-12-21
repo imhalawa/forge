@@ -339,7 +339,6 @@ export const register: Register = on => {
       storeError: registriesItem.storeError,
       signals: await read($, signals),
       open: (command: string[]) => $.process.run(command, { env: { PATH: TOOL_PATH } }).catch(() => undefined),
-      refresh: () => refreshNow?.(),
       folds: await read($, folds),
       tracked: await (async () => {
         const { scores, main, confirmed } = await read($, mentions)

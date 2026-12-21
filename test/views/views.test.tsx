@@ -37,13 +37,14 @@ const inline = (key: unknown): string => {
 const lines = (value: unknown): string[] => {
   if (typeof value === 'string' || typeof value === 'number') return [String(value)]
   if (!isNode(value)) return []
+  if (String(value.props?.key).startsWith('name-trunk')) return []
   if (value.type === 'Svg') return []
   if (value.type === 'Button' && /^(link|ref):/u.test(String(value.props.key))) return [String(value.props.label)]
   if (value.type === 'Button' && kids(value).some(key => isNode(key) && key.props.underline)) return []
   if (value.type === 'Text') return [kids(value).map(inline).join('').split('\n')[0]!]
   const inner = kids(value).map(lines)
   if (value.props?.flexDirection === 'row') {
-    const flush = value.props.columnGap === 0 || String(value.props.key).startsWith('lead:')
+    const flush = value.props.columnGap === 0 || /^(lead|guide):/u.test(String(value.props.key))
     const one = flush ? inner.map(lane => lane.join(' ')).join('') : inner.flat().filter(Boolean).join(' ')
     return one ? [one] : []
   }
@@ -291,10 +292,10 @@ const links = (value: unknown) => find(value, node => node.type === 'Link').map(
 
 test('the tracker shows each work item with its PRs directly under it, all hanging off a base line under the story', () =>
   expect(lines(pane(EMPTY, uiTerminal, VIEW)).map(line => (line.startsWith('┬─') ? '┬─' : line))).toEqual([
-    '▮ PROJ-1 Retire the old card readers 0 of 2 work items done',
+    '▮ PROJ-1 Retire the old card readers 0 of 2 done',
     '┬─',
     '├─[◐] PROJ-2 Remove config 1 of 2 merged',
-    '│ ├──[●] #41 Remove the config merged',
+    '│ ├──[●] #41 Remove the config',
     '│ └──[○] Remove the config docs',
     '└─[◐] PROJ-3 Remove scope',
     '  └──[◐] Wt 2',
@@ -307,7 +308,7 @@ const merged41 = { ...REGISTRY, lanes: REGISTRY.lanes.map(lane => (lane.id === '
 test('a merged PR lists each environment straight under it, with its state, and no Deploy row', () => {
   const facts = deployFact([{ env: { testing: { state: 'done', build: { number: '7', url: 'https://tc/7' } }, acceptance: { state: 'running' }, production: { state: 'pending' } } }])
   const lane = lines(pane(EMPTY, uiTerminal, { ...VIEW, registry: merged41, facts } as never)).join('\n')
-  expect(lane).toContain('│ ├─[●] #41 Remove the config merged\n│ │ ├──[✓] #7 Test passed\n│ │ ├──[◐] Acceptance running\n│ │ └──[○] Production not started')
+  expect(lane).toContain('│ ├─[●] #41 Remove the config\n│ │ ├──[✓] #7 Test\n│ │ ├──[◐] Acceptance\n│ │ └──[○] Production')
 })
 
 test('a merged PR whose rows are all done folds, and the build number of an environment links to its build', () => {
@@ -328,7 +329,7 @@ test('a PR that is not merged has no deploy line, even if a fact exists', () => 
 
 test('a deploy nobody started, and a pipeline that could not be read, are said under the PR', () => {
   const waiting = deployFact([{ env: { testing: { state: 'waiting' }, production: { state: 'pending' } } }])
-  expect(lines(pane(EMPTY, uiTerminal, { ...VIEW, registry: merged41, facts: waiting } as never)).join('\n')).toContain('│ │ ├──[!] Test waiting for you\n│ │ ├──[○] Production not started')
+  expect(lines(pane(EMPTY, uiTerminal, { ...VIEW, registry: merged41, facts: waiting } as never)).join('\n')).toContain('│ │ ├──[!] Test waiting for you\n│ │ ├──[○] Production')
   expect(lines(pane(EMPTY, uiTerminal, { ...VIEW, registry: merged41, facts: waiting } as never)).join('\n')).toContain('No deploy has started in Test: start it in TeamCity')
   const unmapped = { [URL41]: { teamcity: { facet: null, readAt: 1, ok: false, why: 'unmapped' } } }
   expect(lines(pane(EMPTY, uiTerminal, { ...VIEW, registry: merged41, facts: unmapped } as never)).join('\n')).toContain('No pipeline is mapped for this repo')
@@ -347,7 +348,7 @@ test('a missing or refused TeamCity token says so, with a link to create one', (
 test("the environments under a PR are the ones the pipeline has, not a fixed list", () => {
   const facts = deployFact([{ env: { staging: { state: 'done' }, production: { state: 'pending' } } }])
   const lane = lines(pane(EMPTY, uiTerminal, { ...VIEW, registry: merged41, facts } as never)).join('\n')
-  expect(lane).toContain('[✓] Staging passed')
+  expect(lane).toContain('[✓] Staging')
   expect(lane).toContain('[○] Production')
   expect(lane).not.toContain('Acceptance')
 })
@@ -364,7 +365,7 @@ test('a work item\'s criteria sit under one Acceptance criteria row on its last 
   } as never
   const lane = lines(pane(EMPTY, uiTerminal, { ...VIEW, registry }))
   expect(lane).toContain('│ └─[○] Remove the config docs')
-  expect(lane).toContain('│   └─[!] Acceptance criteria 1 of 2 met')
+  expect(lane).toContain('│   └─[!] Acceptance criteria 1 of 2')
   expect(lane).toContain('│     ├──[✓] No service calls the scope')
   expect(lane).toContain('│     │   Forge checks it in Datadog')
   expect(lane).toContain('│     └──[!] The settings page still loads')
@@ -438,7 +439,7 @@ test('a PR lists its children in order: rules, checks, approvals, comments, then
   } as never
   const signals = { [url]: { ci: 'running', checks: { passed: 3, total: 5 }, review: null, reviewers: [{ login: 'sam', review: 'approved' }, { login: 'kim', review: 'pending' }], conflicts: false, draft: false, state: 'open', additions: 1, deletions: 1, files: 1, openThreads: 2 } }
   const titles = lines(pane(EMPTY, uiTerminal, { ...VIEW, registry }, { signals: signals as never })).map(row => row.replace(/^[│├└─\s]*(\[.\] )?/u, ''))
-  const order = ['Config is gone', 'Checks 3 of 5 passed', 'Approvals 1 of 2 approved', '2 open comments', 'Nothing reads it']
+  const order = ['Config is gone', 'Checks 3 of 5', 'Approvals 1 of 2', '2 open comments', 'Nothing reads it']
   const positions = order.map(title => titles.findIndex(row => row.startsWith(title)))
   expect(positions.every(position => position >= 0)).toBe(true)
   expect([...positions].sort((first, second) => first - second)).toEqual(positions)
@@ -448,7 +449,7 @@ test('a ticket with no sub-tasks is its own work item: its stages sit directly u
   const plan = { ...REGISTRY.plan!, prs: REGISTRY.plan!.prs.map(planRow => ({ ...planRow, subTask: 'PROJ-1' })) }
   const lane = lines(pane(EMPTY, uiTerminal, { ...VIEW, registry: { ...REGISTRY, plan } })).join('\n')
   expect(lane).toContain('├──[●] #41 Remove the config')
-  expect(lane).not.toContain('work items done')
+  expect(lane).not.toContain('of 1 done')
   expect(lane.split('PROJ-1')).toHaveLength(2)
 })
 
@@ -459,7 +460,7 @@ test('a PR row carries on-my-watch signals: whose move, checks, reviewers, size'
   const laneItem = lines(pane(EMPTY, uiTerminal, { ...VIEW, registry }, { signals: signals as never }))
   expect(laneItem.join('\n')).toContain('Ready to merge 17 files +90 −109')
   expect(laneItem.join('\n')).toContain('├──[✓] Checks')
-  expect(laneItem.join('\n')).toContain('└─[✓] Approvals 1 of 1 approved')
+  expect(laneItem.join('\n')).toContain('└─[✓] Approvals 1 of 1')
 })
 
 test('waiting on: conflicts first, then changes, then ready, then who is asked', () => {
@@ -656,14 +657,6 @@ test('a held pull request waits and says why, not amber', () => {
   expect(lane).toContain('Held: Wait for the platform team')
 })
 
-test('the root row carries a refresh control when the pane can refresh', () => {
-  let pressed = 0
-  const tree = pane(EMPTY, ui, VIEW, { refresh: () => { pressed += 1 } })
-  const found = JSON.stringify(tree).includes('Refresh')
-  expect(found).toBe(true)
-  expect(pressed).toBe(0)
-})
-
 test('an old call card stops asking once the registry moves past it', () => {
   const asked = apply({ ...EMPTY, ticket: 'PROJ-1' }, { ticket: 'PROJ-1', lane: 'wt-1 · S1·1', kind: 'finding', state: 'stopped', needsYou: true, title: 'Conflicts', line: 'x' })
   const node = workItems(VIEW, asked).flatMap(sub => sub.prs).find(pullRequest => pullRequest.pr === 'S1·1')!
@@ -765,12 +758,6 @@ test("the ticket's [prefix] is dropped from the header, which keeps only the tit
   expect(lane).not.toContain('Payment Events')
 })
 
-test('on the desktop the refresh control is one refresh icon button, always shown', () => {
-  const desktop = pane(EMPTY, ui, VIEW, { refresh: () => undefined })
-  expect(find(desktop, node => node.type === 'Button' && node.props.label === 'Refresh')).toHaveLength(1)
-  expect(find(desktop, node => node.type === 'Box' && String(node.props.key).startsWith('reveal:') && node.props.display === 'flex')).toHaveLength(1)
-})
-
 test('on the desktop a closed pull request says Closed in a danger tag', () => {
   const url = 'https://github.com/o/r/pull/41'
   const registry = { ...REGISTRY, lanes: REGISTRY.lanes.map(lane => (lane.id === 'wt-1' ? { ...lane, state: 'passed', prUrl: url } : lane)) }
@@ -795,7 +782,7 @@ test('a closed pull request does not turn its step red', () => {
 })
 
 test('every row tints under the pointer, the header included', () => {
-  const tree = pane(EMPTY, ui, VIEW, { refresh: () => undefined })
+  const tree = pane(EMPTY, ui, VIEW)
   const row = (key: string) => find(tree, node => node.type === 'Box' && node.props.key === `row:${key}`)[0]!
   expect(row('PROJ-1').props.hover).toBeDefined()
   expect(row('PROJ-2').props.hover).toBeDefined()
@@ -857,7 +844,7 @@ test('a deploy fact in the store draws under its merged PR', async ($, on) => {
   await $.session.start({ cwd: '/w', surface: 'terminal', isInteractive: true })
   await workOn($)
   const mounted = await $.ui.mount({ ...PANE, surface: 'terminal' })
-  expect(lines(await mounted.drawn()).join('\n')).toContain('[✓] Test passed')
+  expect(lines(await mounted.drawn()).join('\n')).toContain('[✓] Test')
   await mounted.unmount()
 })
 
@@ -889,7 +876,7 @@ test('an event the shared server holds is one OS notification, taken so no other
   expect(calls.filter(([tool]) => tool === 'events_take').length).toBeGreaterThan(1)
 })
 
-test('Refresh asks the shared server to read now, in any session', async ($, on) => {
+test('/forge-pane asks the shared server to read now, in any session', async ($, on) => {
   watch(on)
   engineStart(on)
   mock.clock(on)
@@ -1063,10 +1050,11 @@ test('a missing piece being planned shows under the story with what is missing',
   expect(gap).not.toContain('Investigate')
 })
 
-test('the story row has only the refresh button at its right, with no last-read time', () => {
+test('the story row has no Refresh button and no last-read time', () => {
   const facts = deployFact([{ env: { testing: { state: 'done' } } }], { readAt: new Date(2026, 11, 17, 10, 42).getTime() / 1000 })
-  const lane = lines(pane(EMPTY, uiTerminal, { ...VIEW, registry: merged41, facts } as never, { refresh: () => undefined })).join('\n')
+  const lane = lines(pane(EMPTY, uiTerminal, { ...VIEW, registry: merged41, facts } as never)).join('\n')
   expect(lane).not.toContain('Checked')
+  expect(lane).not.toContain('Refresh')
   expect(lane).not.toContain('10:42')
   expect(lines(pane(EMPTY, uiTerminal, VIEW)).join('\n')).not.toContain('Checked')
 })
@@ -1097,21 +1085,6 @@ test('in the engine\'s own desktop drawing, every chevron Button holds its card 
   await mounted.unmount()
 })
 
-
-test('in the engine\'s own desktop drawing, the refresh icon is centred both ways in its card', async ($, on) => {
-  watch(on)
-  engineStart(on)
-  mock.clock(on)
-  store(on, [row(withUrl, {})])
-  passPrompts(on)
-  await $.session.start({ cwd: '/w', surface: 'desktop', isInteractive: true })
-  await workOn($)
-  const mounted = await $.ui.mount({ ...PANE, surface: 'desktop' })
-  const icons = find(await mounted.drawn(), node => node.type === 'Box' && String(node.props?.key ?? '').startsWith('icon:refresh:'))
-  expect(icons.length).toBe(1)
-  expect([icons[0]!.props.alignItems, icons[0]!.props.justifyContent]).toEqual(['center', 'center'])
-  await mounted.unmount()
-})
 
 test('in the engine\'s own desktop drawing, every chevron press target is its 8px glyph plus 4px on every side, 16px square, with the type icon outside it', async ($, on) => {
   watch(on)
@@ -1209,20 +1182,20 @@ test("a session whose ticket has no run yet shows that ticket first, never anoth
   expect(JSON.stringify(ticketTree(state, VIEW))).not.toContain('Run the servers on the new image')
 })
 
-test('each review thread comes out of GitHub with its author, first line, place and status', () => {
+test('each review thread comes out of GitHub with its author, first line, place, status and Copilot severity', () => {
   const nodes = [
-    { isResolved: false, isOutdated: false, path: 'src/refunds/retry.ts', line: 12, comments: { nodes: [{ author: { login: 'sam' }, body: '\nRetry only on 503.\nNot on 500.', url: 'https://github.com/acme/acme-api/pull/41#discussion_r1' }] } },
+    { isResolved: false, isOutdated: false, path: 'src/refunds/retry.ts', line: 12, comments: { nodes: [{ author: { login: 'sam' }, body: '\nRetry only on 503.\nNot on 500.', url: 'https://github.com/acme/acme-api/pull/41#discussion_r1', copilotCodeReviewSeverity: 'HIGH' }] } },
     { isResolved: true, isOutdated: false, comments: { nodes: [{ author: { login: 'kim' }, body: 'Fixed', url: 'https://github.com/acme/acme-api/pull/41#discussion_r2' }] } },
     { isResolved: false, isOutdated: true, comments: { nodes: [] } },
   ]
   expect(threadsOf(JSON.stringify({ data: { repository: { pullRequest: { reviewThreads: { nodes } } } } }))).toEqual([
-    { status: 'open', author: 'sam', text: 'Retry only on 503.', url: 'https://github.com/acme/acme-api/pull/41#discussion_r1', path: 'src/refunds/retry.ts', line: 12 },
+    { status: 'open', author: 'sam', text: 'Retry only on 503.', url: 'https://github.com/acme/acme-api/pull/41#discussion_r1', path: 'src/refunds/retry.ts', line: 12, severity: 'high' },
     { status: 'resolved', author: 'kim', text: 'Fixed', url: 'https://github.com/acme/acme-api/pull/41#discussion_r2' },
     { status: 'outdated', author: '', text: '' },
   ])
 })
 
-test('the comments row lists every comment, open ones first, with its author, status in words and a link to its line', () => {
+test('the comments row lists every comment, open ones first, with its author and a link to its line', () => {
   const url = 'https://github.com/o/r/pull/41'
   const registry = { ...REGISTRY, lanes: REGISTRY.lanes.slice(0, 1).map(lane => ({ ...lane, state: 'approved', prUrl: url })) }
   const threads = [
@@ -1235,8 +1208,8 @@ test('the comments row lists every comment, open ones first, with its author, st
   const comments = find(tree, 'S1·1:comments')!
   expect([comments.title, comments.count, comments.fold]).toEqual(['1 open comment', '1 resolved or outdated', { open: true }])
   expect(comments.children.map(row => [row.title, row.count, row.ref?.text, row.avatar?.login, row.avatar?.picture])).toEqual([
-    ['Retry only on 503.', 'open', 'retry.ts:12', 'sam', 'data:image/png;base64,AAAA'],
-    ['Fixed', 'resolved', 'comment', 'kim', undefined],
+    ['Retry only on 503.', undefined, 'retry.ts:12', 'sam', 'data:image/png;base64,AAAA'],
+    ['Fixed', undefined, 'comment', 'kim', undefined],
   ])
   const drawn = JSON.stringify(pane(EMPTY, ui, { ...VIEW, registry }, { signals: { [url]: signal as never }, folds: { 'S1·1': true, 'S1·1:comments': true } }))
   expect(drawn).toContain('data:image/png;base64,AAAA')
@@ -1413,13 +1386,17 @@ test('the terminal draws no zero-width break points, which it shows as text', ()
   expect(drawn).toContain('Waiting on acme/domain-refund-payments')
 })
 
-test('in a narrow terminal a long file name goes under its comment, and the header keeps its title over its count', () => {
+test('in the terminal a comment is its file link with a box under it: the author and severity, then the text with its code coloured and no backticks', () => {
+  const signal = { ...threadsSignal(['open']), threads: [{ status: 'open', author: 'sam', text: 'Rename `Retry` before `Refund` runs.', url: `${URL41}#r1`, path: 'src/RefundExtensions.cs', line: 1, severity: 'high' }] }
+  const tree = pane(EMPTY, uiTerminal, { ...VIEW, registry: openChange } as never, { signals: { [URL41]: signal } as never })
+  expect(lines(tree).some(row => row.endsWith('[!] RefundExtensions.cs:1'))).toBe(true)
+  const box = find(tree, node => String(node.props.key).startsWith('comment-box:'))
+  expect(box).toHaveLength(1)
+  expect(box[0]!.props.borderStyle).toBe('round')
+  expect(lines(box[0])).toEqual(['sam ▲ High', 'Rename Retry before Refund runs.'])
+})
+
+test('in a narrow terminal the header drops its count so its title stays', () => {
   const view = { ...VIEW, registry: openChange } as never
-  const options = { signals: { [URL41]: threadsSignal(['open']) } } as never
-  const narrow = lines(pane(EMPTY, { ...uiTerminal, columns: 40 }, view, options))
-  expect(narrow.some(row => row.includes('[!] Comment 0 open'))).toBe(true)
-  expect(narrow.some(row => row.endsWith('RefundExtensions.cs:1'))).toBe(true)
-  expect(narrow[0]).toBe('▮ PROJ-1 Retire the old card readers')
-  const wide = lines(pane(EMPTY, { ...uiTerminal, columns: 97 }, view, options))
-  expect(wide.some(row => row.includes('RefundExtensions.cs:1 Comment 0 open'))).toBe(true)
+  expect(lines(pane(EMPTY, { ...uiTerminal, columns: 40 }, view))[0]).toBe('▮ PROJ-1 Retire the old card readers')
 })

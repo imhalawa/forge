@@ -24,6 +24,7 @@ const words = (value: unknown): string => {
 }
 const lines = (value: unknown): string[] => {
   if (!isNode(value)) return typeof value === 'string' ? [value] : []
+  if (String(value.props?.key).startsWith('name-trunk')) return []
   if (value.type === 'Text' || value.type === 'Link') return [words(value).split('\n')[0]!]
   if (value.type === 'Svg') return []
   const inner = kids(value).map(lines)

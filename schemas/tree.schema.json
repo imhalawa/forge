@@ -22,9 +22,7 @@
       ],
       "x-title-from": "Jira summary of the ticket, its [Component] prefix dropped; the plan parent title until Jira is read",
       "x-agent-writes": [],
-      "x-fixed": [
-        "Refresh action"
-      ],
+      "x-fixed": [],
       "x-updates": [
         "Jira read",
         "store write"
@@ -49,7 +47,7 @@
         },
         "count": {
           "type": "string",
-          "pattern": "^[0-9]+ of [0-9]+ work items done$"
+          "pattern": "^[0-9]+ of [0-9]+ done$"
         },
         "children": {
           "type": "array",
@@ -391,7 +389,7 @@
         },
         "count": {
           "type": "string",
-          "pattern": "^[0-9]+ of [0-9]+ passed$"
+          "pattern": "^[0-9]+ of [0-9]+$"
         },
         "children": {
           "type": "array",
@@ -430,7 +428,7 @@
         },
         "count": {
           "type": "string",
-          "pattern": "^[0-9]+ of [0-9]+ approved$"
+          "pattern": "^[0-9]+ of [0-9]+$"
         },
         "children": {
           "type": "array",
@@ -622,7 +620,14 @@
         },
         "count": {
           "type": "string",
-          "pattern": "^(open|resolved|outdated)$"
+          "pattern": "^outdated$"
+        },
+        "severity": {
+          "enum": [
+            "low",
+            "medium",
+            "high"
+          ]
         },
         "children": {
           "type": "array",
@@ -750,7 +755,7 @@
         },
         "count": {
           "type": "string",
-          "pattern": "^[0-9]+ of [0-9]+ met$"
+          "pattern": "^[0-9]+ of [0-9]+$"
         },
         "children": {
           "type": "array",

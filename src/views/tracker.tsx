@@ -3,7 +3,7 @@ import type { RenderElement } from 'claude-code'
 import type { LensState } from '../../types'
 import type { Ui } from './band'
 import { type AvatarReview, ICON_META } from '../kit'
-import { glyph, type IconName, KIT_ROLE, kitOf, roleColor } from './roles'
+import { glyph, type IconName, KIT_ROLE, kitOf, type Role, roleColor } from './roles'
 
 export { kitOf }
 import { type Chip } from './deploy'
@@ -75,24 +75,41 @@ const deployLine = (nodeKey: string, deploy: NonNullable<Node['deploy']>, ui: Ui
 const OPENER_COLUMNS = 3
 const BRACKET_COLUMNS = 2
 const NARROW_COLUMNS = 60
-const SHORT_REFERENCE = 12
+const COMMENT_KEY = /:comment:\d+$/
 
 const openerOf = (node: Node) => {
-  const target = node.action?.icon !== 'refresh' ? node.action?.target : undefined
+  const target = node.action?.target
   return node.review ?? (target && { label: node.action!.label, target })
 }
 
 const isNarrowTerminal = (ui: Ui): boolean => ui.surface === 'terminal' && (ui.columns ?? NARROW_COLUMNS) < NARROW_COLUMNS
 
-const referenceGoesUnder = (node: Node, ui: Ui): boolean =>
-  isNarrowTerminal(ui) && !!node.ref?.href && node.ref.text.length > SHORT_REFERENCE
+const hasCommentBox = (node: Node, ui: Ui): boolean => ui.surface === 'terminal' && COMMENT_KEY.test(node.key) && !!node.ref?.href
+
+const SEVERITY: Record<NonNullable<Node['severity']>, { label: string; role: Role }> = {
+  high: { label: '▲ High', role: 'failed' }, medium: { label: '◆ Medium', role: 'you' }, low: { label: '▽ Low', role: 'muted' },
+}
+
+const commentBox = (node: Node, ui: Ui): RenderElement => {
+  const { Text } = ui.t
+  const isOpen = node.icon === 'you'
+  const severity = node.severity && SEVERITY[node.severity]
+  return kitOf(ui).Section({
+    id: `comment-box:${node.key}`, title: node.avatar?.login || 'Unknown author',
+    ...(severity ? { trailing: <Text color={roleColor(ui, severity.role)}>{severity.label}</Text> } : {}),
+    children: (
+      <Text dimColor={!isOpen}>
+        {node.title.split(/`([^`]+)`/).map((part, index) => (index % 2 ? <Text key={`code:${index}`} color={roleColor(ui, 'progress')}>{part}</Text> : part))}
+      </Text>
+    ),
+  })
+}
 
 const detailOf = (node: Node, depth: number, ui: Ui, open: (command: string[]) => unknown): RenderElement | undefined => {
   const { Box, Text } = ui.t
   const soft = (text: string) => (ui.surface !== 'terminal' ? withBreakPoints(text) : text)
-  const reference = referenceGoesUnder(node, ui) ? node.ref : undefined
   const parts = [
-    ...(reference ? [kitOf(ui).Pressable({ id: `link:reference:${node.key}`, label: reference.text, onPress: () => open(['open', reference.href!]) })] : []),
+    ...(hasCommentBox(node, ui) ? [commentBox(node, ui)] : []),
     ...(node.steps ?? []).map((step, stepIndex) => (
       <Text key={`step:${node.key}:${stepIndex}`} dimColor>
         {step.keyword && <Text weight="bold">{step.keyword}</Text>}
@@ -129,19 +146,21 @@ const leadOf = (node: Node, depth: number, ui: Ui, open: (command: string[]) => 
   )
 }
 
+const WORD_THE_MARK_SAYS = /^(passed|running|failed|not started) ?/
+
 const line = (row: Flat, ui: Ui, open: (command: string[]) => unknown, toggle: (key: string, open: boolean) => unknown): RenderElement => {
   const { node } = row
   const kit = kitOf(ui)
   const depth = row.last.length
-  const title = kit.can.draw ? withBreakPoints(node.title) : node.title
+  const title = kit.can.draw ? withBreakPoints(node.title) : hasCommentBox(node, ui) ? '' : node.title
   const href = node.ref?.href ?? undefined
-  const count = depth === 0 && isNarrowTerminal(ui) ? undefined : node.count ?? (!kit.can.draw && node.icon === 'merged' && node.title !== 'merged' ? 'merged' : undefined)
-  const action = kit.can.draw || node.action?.icon === 'refresh' || !node.action?.target ? node.action : undefined
+  const count = depth === 0 && isNarrowTerminal(ui) ? undefined : node.kind && !kit.can.draw ? node.count?.replace(WORD_THE_MARK_SAYS, '') : node.count
+  const action = kit.can.draw || !node.action?.target ? node.action : undefined
   return kit.TreeRow({
     id: `row:${node.key}`, depth, last: row.last, selected: false, base: depth === 0 && node.children.length > 0, compact: true,
     reserve: { meta: !!node.meta, slot: false, ...(depth === 0 && !node.fold ? { chevron: false } : {}) },
     name: node.ref && !href ? `${node.ref.text} ${title}` : title,
-    ...(node.ref && href && !referenceGoesUnder(node, ui) ? { ref: { text: node.ref.text, href, onOpen: (url: string) => open(['open', url]), ...(node.type && TYPE_ROLE[node.type] ? { role: TYPE_ROLE[node.type] } : {}) } } : {}),
+    ...(node.ref && href ? { ref: { text: node.ref.text, href, onOpen: (url: string) => open(['open', url]), ...(node.type && TYPE_ROLE[node.type] ? { role: TYPE_ROLE[node.type] } : {}) } } : {}),
     ...(count ? { count } : {}),
     ...(node.meta ? { meta: node.meta } : {}),
     ...(node.counts?.length ? {
@@ -156,9 +175,9 @@ const line = (row: Flat, ui: Ui, open: (command: string[]) => unknown, toggle: (
       reveal: {
         pinned: action.always,
         children: kit.IconButton({
-          id: `${action.icon ?? 'editor'}:${node.key}`, icon: action.icon ?? 'open-in-editor', alt: action.label,
-          role: action.always && action.icon !== 'refresh' ? 'warning' : 'muted',
-          onPress: () => (action.press ? action.press() : action.target && open(action.target)),
+          id: `editor:${node.key}`, icon: 'open-in-editor', alt: action.label,
+          role: action.always ? 'warning' : 'muted',
+          onPress: () => action.target && open(action.target),
         }),
       },
     } : {}),
@@ -166,7 +185,7 @@ const line = (row: Flat, ui: Ui, open: (command: string[]) => unknown, toggle: (
 }
 
 export type TrackerOptions = {
-  editor?: string; signals?: Record<string, Signal>; open?: (command: string[]) => unknown; refresh?: () => unknown
+  editor?: string; signals?: Record<string, Signal>; open?: (command: string[]) => unknown
   folds?: Record<string, boolean>; toggle?: (key: string, open: boolean) => unknown
 }
 
@@ -186,4 +205,4 @@ export const treeOf = (roots: Node[], ui: Ui, options: TrackerOptions = {}): Ren
 }
 
 export const tracker = (state: LensState, view: View, ui: Ui, options: TrackerOptions = {}): RenderElement =>
-  treeOf([ticketTree(state, view, options.editor, options.signals, options.refresh)], ui, options)
+  treeOf([ticketTree(state, view, options.editor, options.signals)], ui, options)

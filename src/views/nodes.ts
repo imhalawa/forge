@@ -1,5 +1,5 @@
 import type { DoneCriterion, Environment, ForgeReport, LensState, Registry, StepState } from '../../types'
-import type { Signal } from '../adapters/github/parse'
+import type { ReviewThread, Signal } from '../adapters/github/parse'
 import { humanize } from '../state/registry'
 import { finishedWithoutPr, type PullRequest, type View, type WorkItem, workItems } from '../state/tree'
 import { type Chip, type Deploy, deployOf } from './deploy'
@@ -35,11 +35,12 @@ export type Node = {
   note?: string
   steps?: GherkinStep[]
   fold?: { open: boolean }
-  action?: { label: string; target?: string[]; press?: () => unknown; icon?: 'open-in-editor' | 'refresh'; always: boolean }
+  action?: { label: string; target?: string[]; always: boolean }
   signal?: Signal
   deploy?: Deploy
   review?: { label: string; target: string[] }
   avatar?: { login: string; review?: string; picture?: string }
+  severity?: ReviewThread['severity']
   children: Node[]
 }
 
@@ -112,7 +113,7 @@ const signalRows = (key: string, signal: Signal | undefined): Node[] => {
   if (!signal || signal.state !== 'open') return []
   const checks: Node[] = signal.ci ? [{
     key: `${key}:checks`, icon: CHECK_ICON[signal.ci] ?? 'you', title: 'Checks',
-    count: signal.checks ? `${signal.checks.passed} of ${signal.checks.total} passed` : undefined,
+    count: signal.checks ? `${signal.checks.passed} of ${signal.checks.total}` : undefined,
     tone: signal.ci === 'passed' ? undefined : signal.ci === 'failed' ? undefined : 'dim', children: [],
   }] : []
   const reviewers: Node[] = signal.reviewers.map(reviewer => ({
@@ -122,7 +123,7 @@ const signalRows = (key: string, signal: Signal | undefined): Node[] => {
   const approved = signal.reviewers.filter(reviewer => reviewer.review === 'approved').length
   const approvals: Node[] = reviewers.length || signal.review ? [{
     key: `${key}:approvals`, icon: REVIEW_ICON[signal.review ?? ''] ?? 'pending', title: 'Approvals',
-    count: reviewers.length ? `${approved} of ${reviewers.length} approved` : undefined,
+    count: reviewers.length ? `${approved} of ${reviewers.length}` : undefined,
     fold: reviewers.length ? { open: signal.review === 'changes' } : undefined, children: reviewers,
   }] : []
   const open = signal.openThreads
@@ -130,12 +131,13 @@ const signalRows = (key: string, signal: Signal | undefined): Node[] => {
   const threadRows: Node[] = threads.map((thread, index) => ({
     key: `${key}:comment:${index}`, icon: thread.status === 'open' ? 'you' : 'done', title: thread.text || 'No text',
     avatar: { login: thread.author, picture: signal.pictures?.[thread.author] },
-    count: thread.status,
+    count: thread.status === 'outdated' ? thread.status : undefined,
+    ...(thread.severity ? { severity: thread.severity } : {}),
     ...(thread.url ? { ref: { text: thread.path ? `${thread.path.split('/').at(-1)}${thread.line ? `:${thread.line}` : ''}` : 'comment', href: thread.url } } : {}),
     tone: thread.status === 'open' ? undefined : 'dim', children: [],
   }))
-  const openRows = threadRows.filter(row => row.count === 'open')
-  const closedRows = threadRows.filter(row => row.count !== 'open')
+  const openRows = threadRows.filter(row => row.icon === 'you')
+  const closedRows = threadRows.filter(row => row.icon !== 'you')
   const closedTitle = `${closedRows.length} resolved or outdated`
   const splitClosed = openRows.length > 0 && closedRows.length > 1
   const closedGroup: Node = { key: `${key}:comments:closed`, icon: 'done', title: closedTitle, tone: 'dim', fold: { open: false }, children: closedRows }
@@ -294,7 +296,7 @@ const criteriaRow = (key: string, verify: Node[]): Node[] => {
   const allMet = met === verify.length
   return [{
     key: `${key}:criteria`, icon: failed ? 'fail' : allMet ? 'done' : waiting ? 'you' : 'pending', title: 'Acceptance criteria',
-    count: `${met} of ${verify.length} met`, ...(failed || allMet || waiting ? {} : { tone: 'dim' as const }), fold: { open: !allMet }, children: verify,
+    count: `${met} of ${verify.length}`, ...(failed || allMet || waiting ? {} : { tone: 'dim' as const }), fold: { open: !allMet }, children: verify,
   }]
 }
 
@@ -371,7 +373,7 @@ const JIRA_TYPE_ICON: Record<string, IconName> = { story: 'story', bug: 'bug', t
 const parentType = (view: View): IconName =>
   JIRA_TYPE_ICON[view.jira?.[view.key]?.type ?? ''] ?? view.registry.plan?.parent?.type ?? 'story'
 
-export const ticketTree = (state: LensState, view: View, editor = 'vscode', signals: Signals = {}, refresh?: () => unknown): Node => {
+export const ticketTree = (state: LensState, view: View, editor = 'vscode', signals: Signals = {}): Node => {
   const registry = view.registry
   const items = workItems(view, state)
   const criteria = registry.plan?.done ?? []
@@ -385,8 +387,7 @@ export const ticketTree = (state: LensState, view: View, editor = 'vscode', sign
   return {
     key: view.key, icon: headerIcon(view, items.length > 0 && itemsDone === itemRows.length && close.every(row => row.icon === 'done')), type: parentType(view), ref: { text: view.key, href: ticketUrl(registry.plan?.trackerUrl, view.key) },
     title: heading.rest || NOT_READ, strong: true,
-    count: itemRows.length > 1 ? `${itemsDone} of ${itemRows.length} work items done` : undefined,
-    action: refresh ? { label: 'Refresh', press: refresh, icon: 'refresh', always: true } : undefined,
+    count: itemRows.length > 1 ? `${itemsDone} of ${itemRows.length} done` : undefined,
     children: [...tokenNotes.rows, ...gapRows(registry), ...(ticketIsItsOwnWorkItem ? itemRows[0]!.children : itemRows), ...close],
   }
 }

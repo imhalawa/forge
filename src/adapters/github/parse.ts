@@ -23,9 +23,11 @@ export const checksOf = (rollup: Check[] | null | undefined, meaning: (raw: unkn
     ? { passed: rollup.filter(check => meaning(check.conclusion || check.state || check.status) === 'passed').length, total: rollup.length }
     : undefined
 
-export const THREADS_QUERY = 'query($owner:String!,$name:String!,$number:Int!){repository(owner:$owner,name:$name){pullRequest(number:$number){reviewThreads(first:100){nodes{isResolved isOutdated path line comments(first:1){nodes{author{login} body url}}}}}}}'
+export const THREADS_QUERY = 'query($owner:String!,$name:String!,$number:Int!){repository(owner:$owner,name:$name){pullRequest(number:$number){reviewThreads(first:100){nodes{isResolved isOutdated path line comments(first:1){nodes{author{login} body url copilotCodeReviewSeverity}}}}}}}'
 
-type ThreadNode = { isResolved?: boolean; isOutdated?: boolean; path?: string; line?: number | null; comments?: { nodes?: { author?: { login?: string } | null; body?: string; url?: string }[] } }
+type ThreadNode = { isResolved?: boolean; isOutdated?: boolean; path?: string; line?: number | null; comments?: { nodes?: { author?: { login?: string } | null; body?: string; url?: string; copilotCodeReviewSeverity?: string | null }[] } }
+
+const SEVERITIES: Record<string, ReviewThread['severity']> = { LOW: 'low', MEDIUM: 'medium', HIGH: 'high' }
 
 const firstLine = (body: string): string => body.split('\n').map(line => line.trim()).find(Boolean) ?? ''
 
@@ -36,6 +38,7 @@ export const threadsOf = (text: string): ReviewThread[] | undefined => {
     return nodes.filter(isObject).map(node => {
       const thread = node as ThreadNode
       const comment = thread.comments?.nodes?.[0]
+      const severity = SEVERITIES[comment?.copilotCodeReviewSeverity ?? '']
       return {
         status: thread.isResolved ? 'resolved' : thread.isOutdated ? 'outdated' : 'open',
         author: comment?.author?.login ?? '',
@@ -43,6 +46,7 @@ export const threadsOf = (text: string): ReviewThread[] | undefined => {
         ...(comment?.url ? { url: comment.url } : {}),
         ...(thread.path ? { path: thread.path } : {}),
         ...(typeof thread.line === 'number' ? { line: thread.line } : {}),
+        ...(severity ? { severity } : {}),
       }
     })
   } catch { return undefined }
