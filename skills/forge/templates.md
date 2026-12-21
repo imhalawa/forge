@@ -120,7 +120,7 @@ Sent when the ticket needs something no sub-task covers, found while building, d
 
 Every part of "Where it lives" but the repo is optional.
 
-Dropped: deploy-approve. The pipelines run testing, acceptance and production in a chain; nobody approves a deploy, and forge only follows it.
+Dropped: deploy-approve. The pipelines run testing, acceptance and production in a chain; nobody approves a deploy. Forge follows it, and starts one only when it waits and the user says yes.
 
 ## deploy-failed (agreed 2026-11-10)
 

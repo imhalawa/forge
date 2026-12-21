@@ -135,7 +135,7 @@ export const teamcity: Adapter = {
       const tracks: TrackBuilds[] = []
       for (const entry of entries) {
         const token = await context.host.token(entry.server)
-        if (!token) throw new Refused('notoken', TOKENS[entry.server] ? `set ${TOKENS[entry.server]} to a read-only TeamCity token` : `forge has no token variable for ${entry.server}`, tokenPage(entry.server))
+        if (!token) throw new Refused('notoken', TOKENS[entry.server] ? `set ${TOKENS[entry.server]} to a TeamCity token` : `forge has no token variable for ${entry.server}`, tokenPage(entry.server))
         const { ids, kinds } = await configurations(context, entry, token, repo)
         const envs: Record<string, Build[]> = {}
         for (const [env, id] of Object.entries(ids)) envs[env] = await buildsOf(context, entry, token, id)
