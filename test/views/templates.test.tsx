@@ -161,7 +161,7 @@ test('commit: a tree from the PR to each staged file with its lines', () => {
 
 test('checks failing: the case in the title, every failure listed, a reason with no location', () => {
   const lane = lines(card(report('checks-failing'), terminal))
-  expect(lane[0]).toBe('✗ Tests fail on the quantity rule')
+  expect(lane[0]).toBe('\uf00d Tests fail on the quantity rule')
   expect(lane.join('\n')).toContain('├── EligibilityRuleTests.cs 35\n│   src/')
   expect(lane.join('\n')).toContain('Stopped after 30 minutes without a result.')
   expect(drawn('checks-failing', { ...FILLS['checks-failing'], case: 'base', base: 'main', failing: [{ check: 'Lint', failures: [{ reason: 'x' }] }] } as never).title)

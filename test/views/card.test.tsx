@@ -89,7 +89,7 @@ test('a card with only a title and line has two blocks', () =>
   expect(blocks(card(conductor('started', 'Refund metric'), ui))).toEqual(['title', 'line']))
 
 test('the terminal card uses the needs-you glyph', () =>
-  expect(lines(card(asking(9), uiTerminal))[0]).toBe('! PR #41 · ready to merge'))
+  expect(lines(card(asking(9), uiTerminal))[0]).toBe('\uf0f3 PR #41 · ready to merge'))
 
 test('verdict sections become one checklist under the sentence', () => {
   const report = conductor('planning', 'Sub-tasks: 1 sub-task, 2 stacked PRs', {
@@ -102,11 +102,11 @@ test('verdict sections become one checklist under the sentence', () => {
     ],
   })
   expect(lines(card(report, uiTerminal))).toEqual([
-    '! Sub-tasks: 1 sub-task, 2 stacked PRs',
+    '\uf0f3 Sub-tasks: 1 sub-task, 2 stacked PRs',
     'Add the rule first, then the schema arguments on top.',
-    '✓ Requirements mapped',
-    '✓ Automated checks',
-    '✗ Scope',
+    '\uf00c Requirements mapped',
+    '\uf00c Automated checks',
+    '\uf00d Scope',
     'Notes',
     '• Not a verdict',
   ])

@@ -38,7 +38,7 @@ const signalLine = (nodeKey: string, signal: Signal, ui: Ui): RenderElement => {
       {status && (signal.state === 'closed' && desktop
         ? kitOf(ui).Tag({ id: `closed:${nodeKey}`, text: status[0], tone: 'danger' })
         : <Text color={roleColor(ui, status[1])} weight="medium">{ui.surface === 'terminal' ? statusIcons(status[0]) : withBreakPoints(status[0])}</Text>)}
-      {signal.files > 0 && <Text dimColor>{ui.surface === 'terminal' ? `${NERD_ICONS.file} ${signal.files}` : `${signal.files} file${signal.files === 1 ? '' : 's'}`}</Text>}
+      {signal.files > 0 && <Text dimColor>{ui.surface === 'terminal' ? `${NERD_ICONS.file}  ${signal.files}` : `${signal.files} file${signal.files === 1 ? '' : 's'}`}</Text>}
       {signal.files > 0 && <Text color={roleColor(ui, 'done')}>{`+${signal.additions}`}</Text>}
       {signal.files > 0 && <Text color={roleColor(ui, 'failed')}>{`−${signal.deletions}`}</Text>}
     </Box>
@@ -159,9 +159,9 @@ const leadOf = (node: Node, depth: number, ui: Ui, open: (command: string[]) => 
   }
   return (
     <Box key={`lead:${node.key}`} flexDirection="row" flexShrink={0}>
-      {depth > 0 ? <Text><Text color={roleColor(ui, 'muted')}>[</Text>{icon}<Text color={roleColor(ui, 'muted')}>]</Text></Text> : icon}
+      <Text>{depth > 0 ? ' ' : ''}{icon} </Text>
       {opener && <Text> </Text>}
-      {opener && <kit.Button key={`open:${node.key}`} plain label={opener.label} onPress={() => open(opener.target)}><Text color={roleColor(ui, 'progress')} underline>‹›</Text></kit.Button>}
+      {opener && <kit.Button key={`open:${node.key}`} plain label={opener.label} onPress={() => open(opener.target)}><Text color={roleColor(ui, 'progress')} underline>{NERD_ICONS.code}</Text></kit.Button>}
     </Box>
   )
 }

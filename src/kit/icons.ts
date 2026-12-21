@@ -185,10 +185,14 @@ export const RUN_STATES = {
   confirmed: { icon: 'done', glyph: '✓', alt: 'Confirmed', role: 'success' },
 } as const satisfies Record<string, { icon: IconName; glyph: string; alt: string; role: ColorRole }>
 
-/** Terminal icons from a Nerd Font, in the text's own color. Keep a space after each: terminals such as Ghostty may draw it wider there. */
+/** Terminal icons from a Nerd Font, in the text's own color. Status shapes stay apart at one cell, without their color. Keep a space after each: terminals such as Ghostty may draw it wider there. */
 export const NERD_ICONS = {
-  fix: '\uf0ad', reply: '\uf112', comment: '\uf075', file: '\uf15b', pr: '\uf407', reviewer: '\uf007',
-  waits: '\uf252', deploy: '\uf135', held: '\uf256', draft: '\uf040', closed: '\uf05e', skipped: '\uf04e', outdated: '\uf1da', done: '\uf00c',
-  on: '\uf205', off: '\uf204',
+  fix: '\uf0ad', reply: '\uf112', comment: '\uf075', file: '\uf15b', pr: '\uf126', reviewer: '\uf007', code: '\uf121',
+  waits: '\uf252', deploy: '\uf135', held: '\uf256', draft: '\uf040', outdated: '\uf1da', on: '\uf205', off: '\uf204',
   'severity-high': '\uf071', 'severity-medium': '\uf06a', 'severity-low': '\uf05a',
+  pending: '\uf10c', progress: '\uf042', you: '\uf0f3', waiting: '\uf017', queue: '\uf141', done: '\uf00c', check: '\uf00c', pass: '\uf00c', merged: '\uf126',
+  fail: '\uf00d', closed: '\uf00d', close: '\uf00d', blocked: '\uf05e', cancelled: '\uf05e', skipped: '\uf068', stopped: '\uf04d', call: '\uf04b', review: '\uf06e',
+  approved: '\uf00c', changes: '\uf128', fixed: '\uf00c', ci: '\uf021', rebased: '\uf126', delivered: '\uf024', hammer: '\uf0e3',
+  story: '\uf02e', bug: '\uf188', task: '\uf14a', ticket: '\uf145', folder: '\uf07b', worktree: '\uf0e8', commit: '\uf192', session: '\uf120',
+  investigate: '\uf002', breakdown: '\uf0ca', plan: '\uf03a', ship: '\uf062', verify: '\uf132', cleanup: '\uf12d', target: '\uf140',
 } as const
