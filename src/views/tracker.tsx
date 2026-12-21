@@ -2,7 +2,7 @@ import type { RenderElement } from 'claude-code'
 
 import type { LensState } from '../../types'
 import type { Ui } from './band'
-import { type AvatarReview, EMOJI, ICON_META } from '../kit'
+import { type AvatarReview, ICON_META, NERD_ICONS } from '../kit'
 import { glyph, type IconName, KIT_ROLE, kitOf, type Role, roleColor } from './roles'
 
 export { kitOf }
@@ -38,7 +38,7 @@ const signalLine = (nodeKey: string, signal: Signal, ui: Ui): RenderElement => {
       {status && (signal.state === 'closed' && desktop
         ? kitOf(ui).Tag({ id: `closed:${nodeKey}`, text: status[0], tone: 'danger' })
         : <Text color={roleColor(ui, status[1])} weight="medium">{ui.surface === 'terminal' ? statusIcons(status[0]) : withBreakPoints(status[0])}</Text>)}
-      {signal.files > 0 && <Text dimColor>{ui.surface === 'terminal' ? `${EMOJI.file} ${signal.files}` : `${signal.files} file${signal.files === 1 ? '' : 's'}`}</Text>}
+      {signal.files > 0 && <Text dimColor>{ui.surface === 'terminal' ? `${NERD_ICONS.file} ${signal.files}` : `${signal.files} file${signal.files === 1 ? '' : 's'}`}</Text>}
       {signal.files > 0 && <Text color={roleColor(ui, 'done')}>{`+${signal.additions}`}</Text>}
       {signal.files > 0 && <Text color={roleColor(ui, 'failed')}>{`−${signal.deletions}`}</Text>}
     </Box>
@@ -90,7 +90,7 @@ const isNarrowTerminal = (ui: Ui): boolean => ui.surface === 'terminal' && (ui.c
 const hasCommentBox = (node: Node, ui: Ui): boolean => ui.surface === 'terminal' && COMMENT_KEY.test(node.key) && !!node.ref?.href
 
 const SEVERITY: Record<NonNullable<Node['severity']>, { label: string; role: Role }> = {
-  high: { label: EMOJI['severity-high'], role: 'failed' }, medium: { label: EMOJI['severity-medium'], role: 'you' }, low: { label: EMOJI['severity-low'], role: 'muted' },
+  high: { label: NERD_ICONS['severity-high'], role: 'failed' }, medium: { label: NERD_ICONS['severity-medium'], role: 'you' }, low: { label: NERD_ICONS['severity-low'], role: 'muted' },
 }
 
 export type CommentActions = {
@@ -117,8 +117,8 @@ const commentBox = (node: Node, ui: Ui, comments: CommentActions | undefined): R
       </Text>,
       isOpen && comments && (
         <Box key={`comment-actions:${node.key}`} flexDirection="row" columnGap={1} paddingTop={1}>
-          {kit.IconButton({ id: `fix:${node.key}`, icon: 'hammer', emoji: EMOJI.fix, alt: 'Fix', onPress: () => comments.fix(href.split('#')[0]!, href) })}
-          {!isCopilot(login) && kit.IconButton({ id: `reply:${node.key}`, icon: 'draft', emoji: EMOJI.reply, alt: 'Reply', onPress: () => comments.reply(href) })}
+          {kit.IconButton({ id: `fix:${node.key}`, icon: 'hammer', glyph: NERD_ICONS.fix, alt: 'Fix', onPress: () => comments.fix(href.split('#')[0]!, href) })}
+          {!isCopilot(login) && kit.IconButton({ id: `reply:${node.key}`, icon: 'draft', glyph: NERD_ICONS.reply, alt: 'Reply', onPress: () => comments.reply(href) })}
         </Box>
       ),
     ],
@@ -195,7 +195,7 @@ const line = (row: Flat, ui: Ui, open: (command: string[]) => unknown, toggle: (
     ...(comments && node.pullRequest ? {
       reveal: {
         pinned: true,
-        children: kit.IconButton({ id: `auto-fix:${node.key}`, icon: 'hammer', emoji: autoFixIcon(isAutoFixed), alt: autoFixName, pressed: isAutoFixed, onPress: pressAutoFix }),
+        children: kit.IconButton({ id: `auto-fix:${node.key}`, icon: 'hammer', glyph: autoFixIcon(isAutoFixed), alt: autoFixName, pressed: isAutoFixed, onPress: pressAutoFix }),
       },
     } : {}),
     ...(action ? {

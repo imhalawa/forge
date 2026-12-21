@@ -185,10 +185,10 @@ export const RUN_STATES = {
   confirmed: { icon: 'done', glyph: '✓', alt: 'Confirmed', role: 'success' },
 } as const satisfies Record<string, { icon: IconName; glyph: string; alt: string; role: ColorRole }>
 
-/** Two-cell terminal icons, for where a one-cell glyph draws too small to read. */
-export const EMOJI = {
-  fix: '🔧', reply: '📝', comment: '💬', file: '📄', pr: '🔀', reviewer: '👤',
-  waits: '⏳', deploy: '🚀', held: '✋', draft: '🚧', closed: '🚫', skipped: '⏩', outdated: '⌛', done: '✅',
-  agent: '🤖', watching: '👀', asleep: '💤',
-  'severity-high': '🔺', 'severity-medium': '🔶', 'severity-low': '🔹',
+/** Terminal icons from a Nerd Font, in the text's own color. Keep a space after each: terminals such as Ghostty may draw it wider there. */
+export const NERD_ICONS = {
+  fix: '\uf0ad', reply: '\uf112', comment: '\uf075', file: '\uf15b', pr: '\uf407', reviewer: '\uf007',
+  waits: '\uf252', deploy: '\uf135', held: '\uf256', draft: '\uf040', closed: '\uf05e', skipped: '\uf04e', outdated: '\uf1da', done: '\uf00c',
+  on: '\uf205', off: '\uf204',
+  'severity-high': '\uf071', 'severity-medium': '\uf06a', 'severity-low': '\uf05a',
 } as const

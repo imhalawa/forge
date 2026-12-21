@@ -296,7 +296,7 @@ test('the tracker shows each work item with its PRs directly under it, all hangi
   expect(lines(pane(EMPTY, uiTerminal, VIEW)).map(line => (line.startsWith('┬─') ? '┬─' : line))).toEqual([
     '▮ PROJ-1 Retire the old card readers 0/2',
     '┬─',
-    '├─[◐] PROJ-2 Remove config 🔀 1/2',
+    '├─[◐] PROJ-2 Remove config \uf407 1/2',
     '│ ├──[●] #41 Remove the config',
     '│ └──[○] Remove the config docs',
     '└─[◐] PROJ-3 Remove scope',
@@ -441,7 +441,7 @@ test('a PR lists its children in order: rules, checks, approvals, comments, then
   } as never
   const signals = { [url]: { ci: 'running', checks: { passed: 3, total: 5 }, review: null, reviewers: [{ login: 'sam', review: 'approved' }, { login: 'kim', review: 'pending' }], conflicts: false, draft: false, state: 'open', additions: 1, deletions: 1, files: 1, openThreads: 2 } }
   const titles = lines(pane(EMPTY, uiTerminal, { ...VIEW, registry }, { signals: signals as never })).map(row => row.replace(/^[│├└─\s]*(\[.\] )?/u, ''))
-  const order = ['Config is gone', 'Checks 3/5', 'Approvals 1/2', '💬 2', 'Nothing reads it']
+  const order = ['Config is gone', 'Checks 3/5', 'Approvals 1/2', '\uf075 2', 'Nothing reads it']
   const positions = order.map(title => titles.findIndex(row => row.startsWith(title)))
   expect(positions.every(position => position >= 0)).toBe(true)
   expect([...positions].sort((first, second) => first - second)).toEqual(positions)
@@ -460,7 +460,7 @@ test('a PR row carries on-my-watch signals: whose move, checks, reviewers, size'
   const registry = { ...REGISTRY, lanes: REGISTRY.lanes.map(lane => (lane.id === 'wt-1' ? { ...lane, state: 'passed', prUrl: url } : lane)) }
   const signals = { [url]: { ci: 'passed', review: 'approved', reviewers: [{ login: 'sam', review: 'approved' }], conflicts: false, draft: false, state: 'open', additions: 90, deletions: 109, files: 17 } as const }
   const laneItem = lines(pane(EMPTY, uiTerminal, { ...VIEW, registry }, { signals: signals as never }))
-  expect(laneItem.join('\n')).toContain('Ready to merge 📄 17 +90 −109')
+  expect(laneItem.join('\n')).toContain('Ready to merge \uf15b 17 +90 −109')
   expect(laneItem.join('\n')).toContain('├──[✓] Checks')
   expect(laneItem.join('\n')).toContain('└─[✓] Approvals 1/1')
 })
@@ -647,7 +647,7 @@ test('a sub-task with no pull request shows, and holds Implement open and Verify
   const registry = { ...REGISTRY, plan, lanes: REGISTRY.lanes.slice(0, 1), deploy: { [REGISTRY.plan!.prs[0]!.subTask]: { testing: 'done', acceptance: 'done', production: 'done' } } } as never
   const lane = lines(pane(EMPTY, uiTerminal, { ...VIEW, registry })).join('\n')
   expect(lane).toContain('PROJ-9 Archive the pipeline')
-  expect(lane).toContain('🔀 0')
+  expect(lane).toContain('\uf407 0')
   expect(lane).not.toContain('Verify 0 of')
   const doneReg = { ...(registry as object), plan: { ...plan, tasks: [{ key: 'PROJ-9', title: 'Archive the pipeline', status: 'Done' }] } } as never
   expect(lines(pane(EMPTY, uiTerminal, { ...VIEW, registry: doneReg, states: STATES })).join('\n')).toContain('No done criteria yet')
@@ -656,7 +656,7 @@ test('a sub-task with no pull request shows, and holds Implement open and Verify
 test('a held pull request waits and says why, not amber', () => {
   const plan = { ...REGISTRY.plan!, prs: REGISTRY.plan!.prs.map((planRow, index) => (index === 1 ? { ...planRow, hold: 'Wait for the platform team' } : planRow)) }
   const lane = lines(pane(EMPTY, uiTerminal, { ...VIEW, registry: { ...REGISTRY, plan } })).join('\n')
-  expect(lane).toContain('✋ Wait for the platform team')
+  expect(lane).toContain('\uf256 Wait for the platform team')
 })
 
 test('an old call card stops asking once the registry moves past it', () => {
@@ -690,7 +690,7 @@ test('nothing sits in a column at the right: every label is inline or under the 
   const tree = pane(EMPTY, ui, { ...VIEW, registry: { ...REGISTRY, plan } })
   expect(JSON.stringify(tree)).not.toContain('"key":"right:')
   const lane = lines(pane(EMPTY, uiTerminal, { ...VIEW, registry: { ...REGISTRY, plan } })).join('\n')
-  expect(lane).toContain('PROJ-9 Archive the pipeline 🔀 0')
+  expect(lane).toContain('PROJ-9 Archive the pipeline \uf407 0')
   expect(lane).toContain('infra')
 })
 
@@ -704,7 +704,7 @@ test('a title\'s [prefix] moves under it, and long words get break points on the
 
 test('a step opens and folds on the person\'s toggle', () => {
   const closed = lines(pane(EMPTY, uiTerminal, VIEW, { folds: { 'PROJ-2': false } } as never))
-  expect(closed).not.toContain('│ ├─[◐] Build · 🔀 1/2')
+  expect(closed).not.toContain('│ ├─[◐] Build · \uf407 1/2')
   expect(lines(pane(EMPTY, uiTerminal, VIEW)).join('\n')).toContain('│ ├──[●] #41 Remove the config')
 })
 
@@ -718,7 +718,7 @@ test('a merged pull request shows no checks, reviewers or size', () => {
   const url = 'https://github.com/o/r/pull/41'
   const registry = { ...REGISTRY, lanes: REGISTRY.lanes.map(lane => (lane.id === 'wt-1' ? { ...lane, prUrl: url } : lane)) }
   const signals = { [url]: { ci: 'passed', review: 'approved', reviewers: [], conflicts: false, draft: false, state: 'merged', additions: 1, deletions: 2, files: 3 } }
-  expect(lines(pane(EMPTY, uiTerminal, { ...VIEW, registry }, { signals: signals as never })).join('\n')).not.toContain('📄 3')
+  expect(lines(pane(EMPTY, uiTerminal, { ...VIEW, registry }, { signals: signals as never })).join('\n')).not.toContain('\uf15b 3')
 })
 
 test('on the terminal a ticket key is a button that opens its URL, and no Link draws the URL after it', () => {
@@ -779,7 +779,7 @@ test('a closed pull request does not turn its step red', () => {
   const registry = { ...REGISTRY, lanes: REGISTRY.lanes.map(lane => (lane.id === 'wt-1' ? { ...lane, state: 'passed', prUrl: url } : lane)) }
   const signals = { [url]: { ci: null, review: null, reviewers: [], conflicts: false, draft: false, state: 'closed', additions: 0, deletions: 0, files: 0 } as const }
   const laneItem = lines(pane(EMPTY, uiTerminal, { ...VIEW, registry }, { signals: signals as never }))
-  expect(laneItem).toContain('├─[◐] PROJ-2 Remove config 🔀 0/2')
+  expect(laneItem).toContain('├─[◐] PROJ-2 Remove config \uf407 0/2')
   expect(laneItem.join('\n')).toContain('[✗] #41 Remove the config')
 })
 
@@ -1356,7 +1356,7 @@ test('a token problem several merged PRs share shows once under the story, with 
   const view = { ...VIEW, registry, facts: { [URL41]: noToken, [URL42]: noToken } } as never
   const tree = pane(EMPTY, uiTerminal, view)
   const drawn = lines(tree).join('\n')
-  expect(drawn).toContain('├──[!] Claude has no TeamCity token 🔀 2')
+  expect(drawn).toContain('├──[!] Claude has no TeamCity token \uf407 2')
   expect(drawn.split('Claude has no TeamCity token')).toHaveLength(2)
   expect(drawn).toContain('Add TEAMCITY_TOKEN (or TEAMCITY_TOKEN_SECOND) under env in ~/.claude/settings.json')
   expect(find(tree, node => node.type === 'Button' && node.props.label === 'Create a token')).toHaveLength(1)
@@ -1373,8 +1373,8 @@ test('beside an open comment, the resolved and outdated ones fold into one row t
   const view = { ...VIEW, registry: openChange } as never
   const signals = { [URL41]: threadsSignal(['resolved', 'open', 'outdated']) } as never
   const folded = lines(pane(EMPTY, uiTerminal, view, { signals })).join('\n')
-  expect(folded).toContain('[!] 💬 1')
-  expect(folded).toContain('[✓] 💬 2')
+  expect(folded).toContain('[!] \uf075 1')
+  expect(folded).toContain('[✓] \uf075 2')
   expect(folded).not.toContain('Comment 0')
   const opened = lines(pane(EMPTY, uiTerminal, view, { signals, folds: { 'S1·1:comments:closed': true } })).join('\n')
   expect(opened).toContain('Comment 0')
@@ -1385,7 +1385,7 @@ test('beside an open comment, the resolved and outdated ones fold into one row t
 test('the terminal draws no zero-width break points, which it shows as text', () => {
   const signal = { ...threadsSignal([]), reviewers: [{ login: 'acme/domain-refund-payments', review: 'pending' }] }
   const drawn = lines(pane(EMPTY, uiTerminal, { ...VIEW, registry: openChange } as never, { signals: { [URL41]: signal } as never })).join('\n')
-  expect(drawn).toContain('👤 acme/domain-refund-payments')
+  expect(drawn).toContain('\uf007 acme/domain-refund-payments')
 })
 
 test('in the terminal a comment is its file link with a box under it: the author and severity, then the text with its code coloured and no backticks', () => {
@@ -1395,7 +1395,7 @@ test('in the terminal a comment is its file link with a box under it: the author
   const box = find(tree, node => String(node.props.key).startsWith('comment-box:'))
   expect(box).toHaveLength(1)
   expect(box[0]!.props.borderStyle).toBe('round')
-  expect(lines(box[0]).filter(row => !row.startsWith('─'))).toEqual([' S  sam 🔺', 'Rename Retry before Refund runs.'])
+  expect(lines(box[0]).filter(row => !row.startsWith('─'))).toEqual([' S  sam \uf071', 'Rename Retry before Refund runs.'])
 })
 
 test('an open comment has Fix and Reply, Copilot gets no Reply, and the comments row turns auto-fix on', () => {
@@ -1441,8 +1441,8 @@ test('in a narrow terminal the header drops its count so its title stays', () =>
 })
 
 test('terminal icons replace only status words, never a title or a tracker status that reads like one', () => {
-  expect(['3 of 5 rules', 'no pull request', 'outdated', 'Closed'].map(countIcons)).toEqual(['3/5', '🔀 0', '⌛', 'Closed'])
-  expect(['Merges after Add config is in production', 'Held: Freeze', 'running the tests'].map(noteIcons)).toEqual(['⏳ Add config 🚀 production', '✋ Freeze', 'running the tests'])
+  expect(['3 of 5 rules', 'no pull request', 'outdated', 'Closed'].map(countIcons)).toEqual(['3/5', '\uf407 0', '\uf1da', 'Closed'])
+  expect(['Merges after Add config is in production', 'Held: Freeze', 'running the tests'].map(noteIcons)).toEqual(['\uf252 Add config \uf135 production', '\uf256 Freeze', 'running the tests'])
   const plan = { ...REGISTRY, plan: { ...REGISTRY.plan, prs: REGISTRY.plan!.prs.map((item, index) => (index ? item : { ...item, name: 'No open comments' })) } }
   expect(lines(pane(EMPTY, uiTerminal, { ...VIEW, registry: plan } as never)).join('\n')).toContain('No open comments')
 })
