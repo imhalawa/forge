@@ -1,3 +1,4 @@
 schemas/*.json text eol=lf
 web/dist/** -diff linguist-generated
 web/dist/** text eol=lf
+*.woff2 binary
