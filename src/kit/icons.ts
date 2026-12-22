@@ -195,4 +195,5 @@ export const NERD_ICONS = {
   approved: '\uf00c', changes: '\uf128', fixed: '\uf00c', ci: '\uf021', rebased: '\uf126', delivered: '\uf024', hammer: '\uf0e3',
   story: '\uf02e', bug: '\uf188', task: '\uf14a', ticket: '\uf145', folder: '\uf07b', worktree: '\uf0e8', commit: '\uf192', session: '\uf120',
   investigate: '\uf002', breakdown: '\uf0ca', plan: '\uf03a', ship: '\uf062', verify: '\uf132', cleanup: '\uf12d', target: '\uf140',
+  previous: '\uf060', next: '\uf061', files: '\uf0ca', columns: '\uf0db', stage: '\uf067', unstage: '\uf068', partial: '\uf042', send: '\uf1d8', discard: '\uf1f8',
 } as const

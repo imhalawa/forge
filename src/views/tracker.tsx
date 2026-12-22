@@ -80,7 +80,7 @@ const NARROW_COLUMNS = 60
 const COMMENTS_KEY = /:comments(:closed)?$/
 const COMMENT_KEY = /:comment:\d+$/
 
-const openerOf = (node: Node) => {
+const openerOf = (node: Node): Node['review'] => {
   const target = node.action?.target
   return node.review ?? (target && { label: node.action!.label, target })
 }
@@ -144,7 +144,7 @@ const detailOf = (node: Node, depth: number, ui: Ui, open: (command: string[]) =
   return parts.length > 0 ? <Box key={`detail:${node.key}`} flexDirection="column" {...(underName ? { paddingLeft: underName } : {})}>{parts}</Box> : undefined
 }
 
-const leadOf = (node: Node, depth: number, ui: Ui, open: (command: string[]) => unknown): RenderElement => {
+const leadOf = (node: Node, depth: number, ui: Ui, open: (command: string[]) => unknown, review: TrackerOptions['review']): RenderElement => {
   const { Box, Text } = ui.t
   const kit = kitOf(ui)
   const icon = node.avatar && kit.can.draw ? kit.Avatar({ id: `who:${node.key}`, login: node.avatar.login, ...(node.avatar.review ? { review: node.avatar.review as AvatarReview } : {}), ...(node.avatar.picture ? { picture: node.avatar.picture } : {}) }) : glyph(kit.can.draw && node.kind ? node.kind : node.icon, ui.surface, ui.t, node.role)
@@ -161,12 +161,12 @@ const leadOf = (node: Node, depth: number, ui: Ui, open: (command: string[]) => 
     <Box key={`lead:${node.key}`} flexDirection="row" flexShrink={0}>
       <Text>{depth > 0 ? ' ' : ''}{icon} </Text>
       {opener && <Text> </Text>}
-      {opener && <kit.Button key={`open:${node.key}`} plain label={opener.label} onPress={() => open(opener.target)}><Text color={roleColor(ui, 'progress')} underline>{NERD_ICONS.code}</Text></kit.Button>}
+      {opener && <kit.Button key={`open:${node.key}`} plain label={opener.label} onPress={() => (review && opener.worktree ? review(opener.worktree) : open(opener.target))}><Text color={roleColor(ui, 'progress')} underline>{NERD_ICONS.code}</Text></kit.Button>}
     </Box>
   )
 }
 
-const line = (row: Flat, ui: Ui, open: (command: string[]) => unknown, toggle: (key: string, open: boolean) => unknown, comments: CommentActions | undefined): RenderElement => {
+const line = (row: Flat, ui: Ui, open: (command: string[]) => unknown, toggle: (key: string, open: boolean) => unknown, comments: CommentActions | undefined, review: TrackerOptions['review']): RenderElement => {
   const { node } = row
   const kit = kitOf(ui)
   const depth = row.last.length
@@ -189,7 +189,7 @@ const line = (row: Flat, ui: Ui, open: (command: string[]) => unknown, toggle: (
         icon: count.icon, role: count.role ? KIT_ROLE[count.role] : ICON_META[count.icon]?.role ?? 'muted', text: count.text, alt: count.label, glyph: ICON_META[count.icon]?.glyph ?? '',
       })),
     } : {}),
-    leading: leadOf(node, depth, ui, open),
+    leading: leadOf(node, depth, ui, open, review),
     detail: detailOf(node, depth, ui, open, comments),
     ...(node.fold && node.children.length > 0 ? { chevron: { open: row.open, onToggle: () => toggle(node.key, row.open) } } : {}),
     ...(comments && node.pullRequest ? {
@@ -213,6 +213,7 @@ const line = (row: Flat, ui: Ui, open: (command: string[]) => unknown, toggle: (
 
 export type TrackerOptions = {
   editor?: string; signals?: Record<string, Signal>; open?: (command: string[]) => unknown; comments?: CommentActions
+  review?: (worktree: string) => unknown
   folds?: Record<string, boolean>; toggle?: (key: string, open: boolean) => unknown
 }
 
@@ -226,7 +227,7 @@ export const treeOf = (roots: Node[], ui: Ui, options: TrackerOptions = {}): Ren
   return (
     <Box flexDirection="column" rowGap={0}>
       {firstBreak ? <Text key="schema-break" color={roleColor(ui, 'failed')}>{`Forge drew a node outside schemas/tree.schema.json: ${firstBreak}`}</Text> : null}
-      {rows.map(row => line(row, ui, options.open ?? (() => undefined), toggle, options.comments))}
+      {rows.map(row => line(row, ui, options.open ?? (() => undefined), toggle, options.comments, options.review))}
     </Box>
   )
 }

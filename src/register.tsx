@@ -1,7 +1,7 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 
-import type { ForgeReport, LensState, Registries } from '../types'
+import type { Draft, ForgeReport, LensState, Registries, Review } from '../types'
 import { card } from './views/card'
 import { pane, PANE } from './views/pane'
 import {
@@ -21,6 +21,10 @@ import { trackedRoots } from './views/pane'
 import { type Found, githubValues, type States } from './state/vendor-states'
 import { readerOf, writeStates } from './state/states-file'
 import { FIELDS, forgeReportSchema } from './forge-report-schema'
+import { readDiff, readFiles, type RunGit, toggleStaged } from './adapters/git/worktree-diff'
+import { changeAt, draftsOf, messageOf, reviewPrompt, withDraftedFiles } from './state/review'
+import { REVIEW_PANE, reviewPane } from './views/review'
+import { editorCommand } from './views/text'
 
 const FORGE_COMMAND = /^\s*\/forge(:forge)?(\s|$)/u
 const JIRA_TOOL = /^mcp__.+__.*jira/iu
@@ -30,6 +34,7 @@ const TOOL = 'mcp__forge__forge_report'
 const TRACK_TOOL = 'mcp__forge__forge_track'
 const PANE_TOOL = 'mcp__forge__forge_pane'
 const AUTO_FIX_TOOL = 'mcp__forge__forge_auto_fix'
+const REVIEW_TOOL = 'mcp__forge__forge_review'
 const trackNote = (keys: string[]) =>
   `forge saw ${keys.join(', ')} in this prompt. If this session works on any of them, call forge_track with those keys so forge-lens shows them. Leave out keys only named in passing or about another session's work.`
 
@@ -63,6 +68,114 @@ const saveStates = async ($: EngineInterface, found: readonly Found[] = []) => {
   const after = await writeStates($, found)
   await update($, states, () => after)
 }
+
+export const review = atom({ plugin: 'forge', key: 'review' } as const, null as Review | null)
+export const reviewWheel = atom({ plugin: 'forge', key: 'reviewWheel' } as const, 0)
+
+const REVIEW_MS = 3_000
+const draftsKey = (worktree: string) => `review:${worktree}`
+
+const gitOf = ($: EngineInterface): RunGit => (argv, init) => $.process.run(argv, init)
+
+const readReview = async ($: EngineInterface, before: Review, path = before.path): Promise<Review> => {
+  const run = gitOf($)
+  const copy = `${await $.env.get('HOME')}/.forge/review-${crypto.randomUUID()}.index`
+  try {
+    const found = await readFiles(run, before.worktree, copy)
+    const files = withDraftedFiles(found, [path, ...before.drafts.map(draft => draft.path)])
+    const shown = path || files[0]?.path || ''
+    const fileDiff = shown ? await readDiff(run, before.worktree, copy, found.find(file => file.path === shown)) : { diff: '', note: '' }
+    return { ...before, files, path: shown, ...fileDiff }
+  } finally {
+    await $.process.run(['rm', '-f', copy]).catch(() => undefined)
+  }
+}
+
+const showReview = async ($: EngineInterface, before: Review, after: Review) => {
+  await update($, review, now => (now?.worktree === before.worktree && now.path === before.path ? { ...after, drafts: now.drafts } : now))
+  $.ui.invalidate('ui.render')
+}
+
+const refreshReview = async ($: EngineInterface) => {
+  const before = await read($, review)
+  if (!before) return
+  const after = await readReview($, before)
+  if (JSON.stringify(after) !== JSON.stringify(before)) await showReview($, before, after)
+}
+
+let reviewTimer: { cancel: () => void } | undefined
+
+const watchReview = ($: EngineInterface) => {
+  reviewTimer?.cancel()
+  const timer = $.clock.every(REVIEW_MS, () => {
+    void (async () => {
+      if ((await $.ui.panes()).some(({ id }) => id === REVIEW_PANE)) return refreshReview($)
+      timer.cancel()
+    })().catch(() => undefined)
+  })
+  reviewTimer = timer
+}
+
+const openReview = async ($: EngineInterface, worktree: string) => {
+  const change = changeAt(await read($, registries), worktree)
+  if (!change) throw new Error(`forge has no change in ${worktree}`)
+  const drafts = draftsOf(await $.store.get(draftsKey(worktree)))
+  const opened = await readReview($, { ...change, files: [], path: '', diff: '', note: '', drafts })
+  await update($, review, () => opened)
+  await $.ui.open({ id: REVIEW_PANE, title: 'Review' })
+  watchReview($)
+}
+
+const keepDrafts = async ($: EngineInterface, worktree: string, change: (drafts: Draft[]) => Draft[]) => {
+  const after = await update($, review, now => (now?.worktree === worktree ? { ...now, drafts: change(now.drafts) } : now))
+  if (after?.worktree === worktree) await $.store.set(draftsKey(worktree), after.drafts)
+  $.ui.invalidate('ui.render')
+}
+
+const stageShown = async ($: EngineInterface, shown: Review, path: string) => {
+  const now = await readReview($, shown, path)
+  const file = now.files.find(candidate => candidate.path === path)
+  if (now.diff !== shown.diff || now.note !== shown.note || !file) {
+    await showReview($, shown, now)
+    $.ui.toast('The file changed since you looked. Read it again, then stage it.')
+    return
+  }
+  await toggleStaged(gitOf($), shown.worktree, file)
+  await refreshReview($)
+}
+
+let isSending = false
+
+const sendReview = async ($: EngineInterface, shown: Review) => {
+  if (isSending || shown.drafts.length === 0) return
+  isSending = true
+  try {
+    const answer = await $.prompt.submit({ text: reviewPrompt(shown) })
+    if ('drop' in answer) throw new Error(String(answer.drop))
+    const sent = new Set(shown.drafts.map(draft => draft.id))
+    await keepDrafts($, shown.worktree, drafts => drafts.filter(draft => !sent.has(draft.id)))
+  } finally {
+    isSending = false
+  }
+}
+
+const actOnReview = async ($: EngineInterface, data: unknown) => {
+  const shown = await read($, review)
+  const message = shown && messageOf(data, shown)
+  if (!shown || !message) return
+  if (message.kind === 'open') return showReview($, shown, await readReview($, shown, message.path))
+  if (message.kind === 'stage') return stageShown($, shown, message.path)
+  if (message.kind === 'comment') {
+    const { path, side, start, end, code, text } = message
+    return keepDrafts($, shown.worktree, drafts => [...drafts, { id: crypto.randomUUID(), path, side, start, end, code, text }])
+  }
+  if (message.kind === 'discard') return keepDrafts($, shown.worktree, drafts => drafts.filter(draft => draft.id !== message.id))
+  if (message.kind === 'send') return sendReview($, shown)
+  const command = editorCommand(shown.worktree)
+  if (command) await $.process.run(command, { env: { PATH: TOOL_PATH } })
+}
+
+const problemOf = (error: unknown) => (error instanceof Error ? error.message : String(error))
 
 const CYCLE_MS = 15_000
 
@@ -255,6 +368,11 @@ export const register: Register = on => {
       description: 'Turn auto-fix on or off for one pull request in this session. While on, each open review comment is given to this session to fix, once. Only when the user asks for it.',
       inputSchema: { type: 'object', properties: { pullRequest: { type: 'string', description: 'The pull request URL' }, on: { type: 'boolean' } }, required: ['pullRequest', 'on'] },
     })
+    await $.tool.register({
+      name: 'forge_review',
+      description: 'Open the diff of one built change beside the chat, in the terminal, so the user reads it, comments and stages files there. Their comments arrive as a prompt.',
+      inputSchema: { type: 'object', properties: { worktree: { type: 'string', description: "The worktree of the change, as the state file's lane gives it" } }, required: ['worktree'] },
+    })
     await watch($)
     trackTimer?.cancel()
     trackTimer = await Promise.resolve().then(() => $.clock.every(TRACK_MS, () => {
@@ -304,6 +422,14 @@ export const register: Register = on => {
     if (isOn && !(await read($, signals))[pullRequest]) return { result: `forge follows no pull request at ${pullRequest}.`, isError: true }
     await setAutoFix($, pullRequest, isOn)
     return { result: `Auto-fix is ${isOn ? 'on' : 'off'} for ${pullRequest}.` }
+  })
+
+  on('tool.call', { tool: REVIEW_TOOL }, async ($, event) => {
+    const { worktree } = event as unknown as { worktree?: unknown }
+    if (typeof worktree !== 'string') return { result: 'forge_review needs worktree, a path.', isError: true }
+    return openReview($, worktree).then(
+      () => ({ result: 'The review pane is open. The user stages and comments there; their comments arrive as a prompt.' }),
+      error => ({ result: `Forge could not open the review: ${problemOf(error)}`, isError: true }))
   })
 
   on('tool.call', { tool: 'Skill' }, async ($, event, next) => {
@@ -380,6 +506,7 @@ export const register: Register = on => {
       storeError: registriesItem.storeError,
       signals: await read($, signals),
       open: (command: string[]) => $.process.run(command, { env: { PATH: TOOL_PATH } }).catch(() => undefined),
+      review: (worktree: string) => { void openReview($, worktree).catch(error => $.ui.toast(`Forge could not open the review: ${problemOf(error)}`)) },
       folds: await read($, folds),
       comments: {
         fix: (pullRequest: string, comment: string) => { void $.prompt.submit({ text: fixPrompt(pullRequest, [comment]) }).catch(() => undefined) },
@@ -397,6 +524,24 @@ export const register: Register = on => {
         $.ui.invalidate('ui.render')
       },
     })
+  })
+
+  on('ui.render', { component: 'Pane', requestId: REVIEW_PANE }, async ($, event) => {
+    const shown = await read($, review)
+    return reviewPane(shown, { surface: event.surface, t: $.ui.resolve(event), columns: event.props.bodyColumns }, event.props.scroll.bodyRows, await read($, reviewWheel))
+  })
+
+  on('ui.scroll', async ($, event, next) => {
+    if (event.requestId !== REVIEW_PANE) return next(event)
+    await update($, reviewWheel, wheel => wheel + event.by)
+    $.ui.invalidate('ui.render')
+    return {}
+  })
+
+  on('ui.message', async ($, event, next) => {
+    if (event.requestId !== REVIEW_PANE) return next(event)
+    await actOnReview($, event.data).catch(error => $.ui.toast(`Forge could not do that: ${problemOf(error)}`))
+    return {}
   })
 
   on('ui.render', { component: 'ToolUse' }, async ($, event, next) => {

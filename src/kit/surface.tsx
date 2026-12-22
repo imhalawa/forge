@@ -41,7 +41,7 @@ export type Surface = ReturnType<typeof surfaceOf>
 export type SurfaceName = 'desktop' | 'terminal' | 'mobile' | 'vscode'
 
 export function surfaceOf(ui: any, surface: SurfaceName, options: Options = {}) {
-  const { Box, Text, Link, Markdown, Code } = ui
+  const { Box, Text, Link, Markdown, Code, Client } = ui
   const Button = options.richButton ? ui.Button : hostButton(ui.Button, [ui.Box, ui.Svg])
   const draw = 'Svg' in ui && surface !== 'terminal'
   const can = { draw, hover: draw && surface !== 'mobile' }
@@ -55,7 +55,7 @@ export function surfaceOf(ui: any, surface: SurfaceName, options: Options = {}) 
   const c = options.columns
   const breakpoint: Breakpoint = c === undefined || c >= wide ? 'wide' : c >= medium ? 'medium' : 'narrow'
   return {
-    Box, Text, Button, Link, Input, Select, Svg, Markdown, Code,
+    Box, Text, Button, Link, Input, Select, Svg, Markdown, Code, Client,
     can, tokens, breakpoint, columns: c ?? wide, icons: { ...ICONS, ...options.icons } as Record<string, string>, shapes: SHAPES, hotkey,
   }
 }

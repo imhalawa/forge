@@ -206,7 +206,7 @@ test('forge_report is in the prompt\'s tool list, and no command is needed for t
   watch(on)
   const registered = engineStart(on)
   await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
-  expect(registered.tools).toEqual([expect.objectContaining({ name: 'forge_report', isDeferred: false }), expect.objectContaining({ name: 'forge_track', isDeferred: false }), expect.objectContaining({ name: 'forge_pane' }), expect.objectContaining({ name: 'forge_auto_fix' })])
+  expect(registered.tools).toEqual([expect.objectContaining({ name: 'forge_report', isDeferred: false }), expect.objectContaining({ name: 'forge_track', isDeferred: false }), expect.objectContaining({ name: 'forge_pane' }), expect.objectContaining({ name: 'forge_auto_fix' }), expect.objectContaining({ name: 'forge_review' })])
   expect(registered.commands).toEqual([])
 })
 

@@ -134,8 +134,13 @@ export type LinkedPullRequest = { number: number; title: string; state: string; 
 export type JiraSource = { server: string; cloudId?: string }
 export type Tracking = { source?: JiraSource; site?: string; items: Record<string, TrackedItem>; pullRequests: Record<string, LinkedPullRequest[]>; readAt?: number }
 
+export type Draft = { id: string; path: string; side: 'old' | 'new'; start: number; end: number; code: string; text: string }
+export type ChangedFile = { path: string; status: 'added' | 'modified' | 'deleted' | 'renamed'; additions: number; deletions: number; staged: 'none' | 'part' | 'all' }
+export type Change = { ticket: string; lane: string; name: string; worktree: string }
+export type Review = Change & { path: string; files: ChangedFile[]; diff: string; note: string; drafts: Draft[] }
+
 declare module 'claude-code' {
   interface PluginState {
-    forge: { lens: LensState; registries: Registries; signals: Record<string, Signal>; folds: Record<string, boolean>; autoFix: Record<string, string[]>; mentions: Mentions; tracking: Tracking; states: States }
+    forge: { lens: LensState; registries: Registries; signals: Record<string, Signal>; folds: Record<string, boolean>; autoFix: Record<string, string[]>; mentions: Mentions; tracking: Tracking; states: States; review: Review | null; reviewWheel: number }
   }
 }

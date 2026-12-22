@@ -35,10 +35,10 @@ export type Node = {
   note?: string
   steps?: GherkinStep[]
   fold?: { open: boolean }
-  action?: { label: string; target?: string[]; always: boolean }
+  action?: { label: string; target?: string[]; always: boolean; worktree?: string }
   signal?: Signal
   deploy?: Deploy
-  review?: { label: string; target: string[] }
+  review?: { label: string; target: string[]; worktree?: string }
   avatar?: { login: string; review?: string; picture?: string }
   severity?: ReviewThread['severity']
   pullRequest?: string
@@ -55,7 +55,8 @@ export const groupReviews = (node: Node): Node => {
   const reviews = node.children.filter(child => child.icon === 'review' && child.action?.target)
   const others = [...node.children.filter(child => !reviews.includes(child)), ...reviews.flatMap(review => review.children)].map(groupReviews)
   if (!reviews.length) return { ...node, children: others }
-  return { ...node, children: others, review: { label: reviews.map(review => review.title).join(', '), target: reviews[0]!.action!.target! } }
+  const { target, worktree } = reviews[0]!.action!
+  return { ...node, children: others, review: { label: reviews.map(review => review.title).join(', '), target: target!, ...(worktree ? { worktree } : {}) } }
 }
 
 const checkIcon = (state: StepState | undefined): IconName =>
@@ -206,7 +207,7 @@ const pullRequestHead = (pullRequest: PullRequest, view: View, only: boolean, ed
     const target = lane?.worktree ? editorCommand(lane.worktree, editor) : null
     return {
       key: pullRequest.pr, icon: 'review', title: only ? 'Review and stage the change' : `Review and stage: ${name}`,
-      tone: 'you', action: target ? { label: 'Review in the editor', target, always: true } : undefined, children: [],
+      tone: 'you', action: target ? { label: 'Review in the editor', target, always: true, worktree: lane!.worktree! } : undefined, children: [],
     }
   }
 

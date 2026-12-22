@@ -6,7 +6,7 @@ export const PALETTE = {
 
 export type ColorRole =
   | 'text' | 'muted' | 'accent' | 'info' | 'success' | 'danger' | 'warning' | 'brand' | 'border' | 'borderStrong'
-  | 'brandFill' | 'surface' | 'panel' | 'bar' | 'chip' | 'hover' | 'dangerFill' | 'successFill'
+  | 'brandFill' | 'surface' | 'panel' | 'bar' | 'chip' | 'hover' | 'dangerFill' | 'successFill' | 'dangerMark' | 'successMark'
 
 export type Tone = 'danger' | 'warning' | 'success' | 'info' | 'muted'
 
@@ -37,7 +37,7 @@ const INK: Record<ColorRole, string> = {
   text: '#1F1E1D', muted: PALETTE.gray, accent: PALETTE.accent, info: PALETTE.blue, success: PALETTE.green, danger: PALETTE.red,
   warning: PALETTE.amber, brand: PALETTE.clay, brandFill: PALETTE.clayTint, border: PALETTE.line, borderStrong: PALETTE.steel,
   surface: PALETTE.white, panel: PALETTE.paper, bar: PALETTE.stone, chip: PALETTE.mist,
-  hover: '#F8F7F4', dangerFill: PALETTE.redTint, successFill: '#E6F4EA',
+  hover: '#F8F7F4', dangerFill: PALETTE.redTint, successFill: '#E6F4EA', dangerMark: '#F5C6CC', successMark: '#B5DFC2',
 }
 
 const SPACE: Record<Density, Tokens['space']> = {
@@ -49,7 +49,7 @@ export const TOKENS: Tokens = {
   color: {
     ...INK,
     text: 'text', muted: 'inactive', accent: 'suggestion', success: 'success', danger: 'error', warning: 'warning', brand: 'claude',
-    dangerFill: 'diffRemovedDimmed', successFill: 'diffAddedDimmed',
+    dangerFill: 'diffRemovedDimmed', successFill: 'diffAddedDimmed', dangerMark: 'diffRemovedWord', successMark: 'diffAddedWord',
   },
   ink: INK,
   tone: {

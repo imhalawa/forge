@@ -3,6 +3,7 @@ import { Avatar } from './components/avatar'
 import { Bars } from './components/bars'
 import { Card } from './components/card'
 import { Chips } from './components/chips'
+import { Diff } from './components/diff'
 import { Divider } from './components/divider'
 import { Dropdown } from './components/dropdown'
 import { Field } from './components/field'
@@ -44,6 +45,7 @@ import { combine, type Defaults, type Layout, type Styled } from './style'
 import { surfaceOf, type Options, type Surface, type SurfaceName } from './surface'
 
 
+export { diffText } from './shared/diff-lines'
 export { scopeOf } from './hover-scope'
 export { ICONS, ICON_META, NERD_ICONS, RUN_STATES, type IconName } from './icons'
 export { PALETTE, TOKENS, type ColorRole, type Tokens, type TokenOverrides, type Tone } from './tokens'
@@ -55,6 +57,7 @@ export type { AvatarProps, AvatarReview } from './components/avatar'
 export type { BarsProps } from './components/bars'
 export type { CardAction, CardProps } from './components/card'
 export type { Chip, ChipsProps } from './components/chips'
+export type { DiffComment, DiffFile, DiffMessage, DiffProps, DiffSide, DiffView } from './components/diff'
 export type { DividerProps } from './components/divider'
 export type { DropdownOption, DropdownProps } from './components/dropdown'
 export type { FieldProps } from './components/field'
@@ -99,7 +102,7 @@ const PARTS = {
   Icon, Shape, Pressable, Hoverable, Cell,
   Tag, Notice, Divider, Card, Meter, StatusBar, ScrollArea,
   Action, Avatar, IconButton, Chips, Switcher, Dropdown, SearchField, TreeRow, Vendor,
-  Section, Field, TextField, Sparkline, Level, Mark, Connector, Flow, Chart, Histogram, Gauge, StatusTimeline, Budget, TopList, Percentiles, Waterfall, Bars, Trace, Lanes, TextLink, MetricRows,
+  Section, Field, TextField, Sparkline, Level, Mark, Connector, Flow, Chart, Histogram, Gauge, StatusTimeline, Budget, TopList, Percentiles, Waterfall, Bars, Trace, Lanes, TextLink, MetricRows, Diff,
 }
 
 type Bound = { [N in keyof typeof PARTS]: (p: Styled<Parameters<(typeof PARTS)[N]>[1]>) => ReturnType<(typeof PARTS)[N]> }

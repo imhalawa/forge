@@ -1,11 +1,11 @@
 ---
 name: ship
-description: Use when forge has a built change waiting for the user's review, a pull request to follow through checks and reviews, a pull request that meets every merge rule, or one merged or closed outside forge.
-argument-hint: review <lane id> | follow <lane id> | merge <lane id> | merged <lane id>
+description: Use when forge has a built change waiting for the user's review, review comments on a built change to hand to the session that built it, a pull request to follow through checks and reviews, a pull request that meets every merge rule, or one merged or closed outside forge.
+argument-hint: review <lane id> | comments <lane id> | follow <lane id> | merge <lane id> | merged <lane id>
 user-invocable: false
 ---
 
-Ship takes a built change to a merged pull request. Follow `forge:forge`'s rules for everything the user sees. The scripts run as `bun "${CLAUDE_PLUGIN_ROOT}/src/scripts/<name>.ts"` (in a brief, as absolute paths). Change a PR in work only with `registry.ts <state file> patch <lane id>`, the changed fields as JSON on stdin through a quoted heredoc.
+Ship takes a built change to a merged pull request. Follow `forge:forge`'s rules for everything the user sees. The scripts run as `bun "${CLAUDE_PLUGIN_ROOT}/src/scripts/<name>.ts"` (in a brief, as absolute paths). The state file is the path `registry.ts where <parent-key>` prints; never search the disk for it. `registry.ts <state file> show` prints the PR's worktree, `runner` and state. Change a PR in work only with `registry.ts <state file> patch <lane id>`, the changed fields as JSON on stdin through a quoted heredoc.
 
 Never push to `upstream`. Never reply to, comment on or resolve a review thread. Never bypass a merge rule (`--admin`, a skipped check). No AI attribution in a commit, title or body.
 
@@ -15,7 +15,7 @@ Never push to `upstream`. Never reply to, comment on or resolve a review thread.
 
 The user reviews and stages; forge commits. Read the change: `git -C <worktree> diff --stat` (unstaged) and `git -C <worktree> diff --cached --stat` (staged). Send the card that fits and ask its question:
 
-- **Nothing staged:** the `review` card (`fill`: `name`, `repo`, `files` changed, `rules` the plan row's rules), then "Open it in your editor?" with "Open editor" and "Later". On "Open editor", open the whole worktree as a project, never a single file: `open -a "Visual Studio Code" <worktree>` by default (the `editor` setting: `cursor`, `zed` and `idea` open their app the same way; a command with `{path}` runs with the worktree in its place), run once, and stop: the next `/forge` finds what they staged.
+- **Nothing staged:** the `review` card (`fill`: `name`, `repo`, `files` changed, `rules` the plan row's rules), then "Review it in the forge pane, or open it in your editor?" with "Review here", "Open editor" and "Later" (without "Review here" in the desktop app, which has no diff viewer). On "Review here", call `forge_review` with the worktree and stop: the user reads the diff there, stages files and sends comments, which arrive as a prompt (see **Comments**). On "Open editor", open the whole worktree as a project, never a single file: `open -a "Visual Studio Code" <worktree>` by default (the `editor` setting: `cursor`, `zed` and `idea` open their app the same way; a command with `{path}` runs with the worktree in its place), run once, and stop: the next `/forge` finds what they staged.
 - **Something staged:** the `commit` card (`fill`: `name`, `repo`, `prTitle`, `commit`, and each staged file from `git diff --cached --numstat`), then "Commit the staged files and open the pull request?" with "Open PR" and "Later". The card shows the PR title, the commit message and each staged file; unstaged files are not shown and stay in the worktree, out of the PR.
 
 The same holds when the user answers "Open PR", says they staged, or a commit finds nothing staged: read the worktree again and send the card that fits, never a prose reply. Nothing staged is the review card again with `nothingStaged: true` ("Nothing is staged yet for the <name> in <repo>."), with "Open editor" under it. On "Later", patch `deferredAt` to now and stop. On "Open PR":
@@ -28,6 +28,18 @@ The same holds when the user answers "Open PR", says they staged, or a commit fi
    - fork, not built on another: `gh pr create --repo <upstream> --base <default> --head <fork-owner>:<branch>`;
    - fork, built on another: a draft into `<default>` with the line `Depends on #<base PR>; review only the commits after <base sha>`, and `prDraftOf` the base lane.
 6. Patch `state: open`, `prNumber`, `prUrl`, `deferredAt: null`, and move the sub-task to the tracker's review status. Start following it (`follow`, below, in the PR's session: message it if it runs, else start a fresh one with the follow brief, `cwd: <worktree>` and `use_worktree: false`, after the same check as `implement`'s). Say in one line where the PR is.
+
+## Comments (`comments <lane id>`)
+
+The user sent review comments on a built change that has no pull request yet. They go to the session that built it, which knows why the code is as it is. Never fix them in this chat, and never have two sessions in one worktree.
+
+1. Patch `{"state": "building"}`.
+2. Write the message to a file outside the worktree: the comments word for word, each with its file, lines, quoted code and text, the state file path and the lane id, the name and id of this chat's session, and: "The user reviewed your change. Work in <worktree> itself, never in another worktree. Take the comments one by one. A comment that asks for a change: write or change the test first, then the code. A question: answer it and change nothing. A comment you disagree with: change nothing and say why. Then run the full suite. Never commit, stage, stash or push; the user stages. When done, patch `{"state": "review"}` and message this chat with one line per comment: what you changed or your answer."
+3. Deliver it to the session in `runner`, the first way that works:
+   - it is an agent this chat started, or it is in the session list, running or idle: message it (`SendMessage`), and it goes on with its history; for a session in the list, set `notify_when_idle: true`;
+   - it is gone, and its history is on this machine: reopen it from the worktree, `cd <worktree> && claude --bg --resume <session id> "$(cat <file>)"`, with no other flag, since a flag starts a copy. An id that starts with `local_` belongs to the desktop app: its session id is `cliSessionId` in `~/Library/Application Support/Claude/claude-code-sessions/*/*/<that id>.json`. If the command says it started a copy, the first one still runs: stop the copy and message the first. If the reopening is refused, never try another way: ask "Reopen the session that built <name>, to give it your comments?" with "Reopen", "New session" and "Later";
+   - neither, the user chose "New session", or it was an agent of a chat that is closed: `implement restart <lane id>` with the comments as the answer. Say in one line that a new session took it over, because the one that built it is gone.
+4. Say in one line that the comments went to the session building <name>. When it answers, show its lines per comment, as it wrote them, then run **Review** again.
 
 ## Follow (`follow <lane id>`, in the PR's session)
 

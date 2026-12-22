@@ -11,7 +11,7 @@ Each time you run it, forge works out where the ticket stands, does the next thi
 | Step | What forge does | What you do |
 |---|---|---|
 | 1. Plan | Investigates the current state, what "done" means and how each part of it is verified. Breaks the work into sub-tasks and pull requests, and creates the sub-tasks in your tracker. | Confirm the problem, the approach and the sub-tasks. |
-| 2. Implement | Builds each pull request in its own worktree, test first, one rule at a time, and leaves the change unstaged. Commits only what you staged, opens the pull request, follows its checks and reviews, and fixes what is its own fault. | Review and stage each change in your editor. Approve opening and merging. |
+| 2. Implement | Builds each pull request in its own worktree, test first, one rule at a time, and leaves the change unstaged. Commits only what you staged, opens the pull request, follows its checks and reviews, and fixes what is its own fault. | Review and stage each change in the terminal or in your editor. Approve opening and merging. |
 | 3. Deploy | Shows each merged pull request's testing, acceptance and production state under it, read live from TeamCity. Never approves or re-runs a deploy; starts a waiting one only on your yes. | Nothing, unless a deploy fails. |
 | 4. Verify | Checks each done criterion in production when a source can prove it, such as a Datadog query. | Check the criteria nothing can prove, with the steps Plan wrote down. |
 | 5. Clean up | Removes the worktrees, branches and sessions it made, and leaves the sub-tasks and the ticket in the tracker's done status (Resolved or Done, never Closed). Keeps anything not committed and pushed. | Say yes. |
@@ -21,6 +21,7 @@ A missing piece found later goes back to Plan: forge works out the gap, fits it 
 ## What you see
 
 - **The pane:** opens by itself once you name a ticket forge runs, or Claude works on one. It is a tree of the five steps. Each sub-task has its pull requests under it, with CI, reviewers and size. While a change builds, a section below the tree ticks off its rules. Amber marks what needs you, and nothing else is amber.
+- **Review in the terminal:** the review button opens the change's diff beside the chat. Click a line, then use the keys: arrows move, shift selects a range, `c` comments, `x` deletes a comment, `s` stages or unstages the file, `n` and `p` change file, `f` lists the files, `v` shows the two sides next to each other, `e` opens the editor. Return sends the comments to this chat, which hands them to the session that built the change. The desktop app opens the editor instead.
 - **Cards in the chat:** every report is drawn from a fixed template (review, commit, checks failing, ready to merge, merged, missing piece, deploy failed, verify, clean up, done). Forge fills in the blanks and the mod writes the words, so every card of one kind reads the same.
 - **Questions:** always the question dialog, never prose. "Other" always lets you type your own answer.
 
@@ -31,7 +32,7 @@ A missing piece found later goes back to Plan: forge works out the gap, fits it 
 - [Bun](https://bun.sh), for the hooks and the store server. `bun` must be on the PATH of the app that starts Claude Code: a Dock-launched desktop app may not see `~/.bun/bin`.
 - A tracker connected to Claude Code, for tickets and sub-tasks. Jira is the one forge is used with.
 - For Deploy, the TeamCity tools in Claude Code. For Verify by forge, the Datadog tools. Without them, forge asks you instead.
-- VS Code, where you review and stage each change.
+- VS Code, to review and stage changes outside the terminal.
 
 ## Quick start
 

@@ -23,7 +23,7 @@ Say in one line which PRs started and which wait, by `name`.
 
 ## Restart (`restart <lane id> [<answer>]`)
 
-Never continue the old session. Add the worktree if it is missing (`git worktree add <worktree> <branch>`), and start a fresh session with the brief, adding what is done so far (`git -C <worktree> status --porcelain` and `git log <baseSha>..HEAD`) and "You replace a session that stopped; continue from the worktree." With an answer, add the finding and "The user answered: <answer, in their words>. Apply it first." and set `state` to its `stoppedFrom`, clearing `finding`. A PR stopped on a red baseline restarts at Start step 4.
+Never continue the old session, except to hand it the user's review comments (`ship comments <lane id>`). Add the worktree if it is missing (`git worktree add <worktree> <branch>`), and start a fresh session with the brief, adding what is done so far (`git -C <worktree> status --porcelain` and `git log <baseSha>..HEAD`) and "You replace a session that stopped; continue from the worktree." With an answer, add the finding and "The user answered: <answer, in their words>. Apply it first." and set `state` to its `stoppedFrom`, clearing `finding`. A PR stopped on a red baseline restarts at Start step 4.
 
 ## The session
 
