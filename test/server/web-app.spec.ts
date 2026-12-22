@@ -39,6 +39,14 @@ beforeEach(() => {
 })
 afterEach(() => { web.stop(); database.close(); rmSync(folder, { recursive: true, force: true }) })
 
+test('the list of runs shows the progress of the run itself', async () => {
+  database.run('insert into runs values(?,?,?)', ['PROJ-5', JSON.stringify({ parent: 'PROJ-5', maxLanes: 3, lanes: [{ ...LANE, subTask: 'PROJ-6' }, { ...LANE, id: 'wt-2', subTask: 'PROJ-7' }] }), 2])
+  const { body: overview } = await post<AppOverview>('overview')
+  const { body: run } = await post<AppRun>('run', { run: 'PROJ-5' })
+  expect(run.tree.count).toBe('0 of 2 done')
+  expect(overview.runs.find(({ key }) => key === 'PROJ-5')!.count).toBe(run.tree.count)
+})
+
 test('shows the runs of the store and the tree the pane shows', async () => {
   const { body: overview } = await post<AppOverview>('overview')
   expect(overview.runs.map(run => [run.key, run.needsYou, run.reviews])).toEqual([['PROJ-1', 1, ['/tmp/acme-api']]])

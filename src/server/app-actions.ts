@@ -55,7 +55,7 @@ const readRun = (database: Database, config: string, key: string): AppRun => {
   return { key, stamp, tree, registry: stored, sessions: sessionsWithChats(database).filter(session => session.ticket === key), refreshAt }
 }
 
-const readOverview = (database: Database): AppOverview => {
+const readOverview = (database: Database, config: string): AppOverview => {
   const jira = store.jiraGet(database).items
   const sessions = sessionsWithChats(database)
   const rows = database.query<{ key: string; registry: string; at: number }, []>('select key, registry, at from runs order by at desc').all()
@@ -68,6 +68,7 @@ const readOverview = (database: Database): AppOverview => {
       return [{
         key, title: summary, at, isActive: isActive(registry), isLive: sessions.some(session => session.ticket === key),
         needsYou: registry.lanes.filter(lane => NEEDS_YOU.has(lane.state)).length,
+        count: readRun(database, config, key).tree.count,
         reviews: registry.lanes.flatMap(lane => (lane.state === 'review' && lane.worktree ? [lane.worktree] : [])),
       }]
     }),
@@ -143,7 +144,7 @@ const readConfig = async (database: Database, { config, hasToken }: AppOptions):
 export const appActions = (database: Database, options: AppOptions) => {
   const { config, readNow } = options
   const actions: Record<string, (body: JsonObject) => unknown> = {
-    overview: () => readOverview(database),
+    overview: () => readOverview(database, config),
     run: body => readRun(database, config, required(body, 'run')),
     'save-run': body => { saveRun(database, required(body, 'run'), body.stamp, body.registry); return readRun(database, config, required(body, 'run')) },
     'read-now': async body => { store.refresh(database, required(body, 'run')); await readNow?.(); return readRun(database, config, required(body, 'run')) },

@@ -1,5 +1,5 @@
-import { Badge, Link } from '@fluentui/react-components'
-import { ArrowClockwiseRegular, ArrowLeftRegular, BracesRegular, ChatRegular, EyeOffRegular, PersonAlertRegular } from '@fluentui/react-icons'
+import { Link } from '@fluentui/react-components'
+import { ArrowClockwiseRegular, ArrowLeftRegular, BracesRegular, ChatRegular, EyeOffRegular } from '@fluentui/react-icons'
 import { useEffect, useState } from 'react'
 
 import type { AppOverview, AppRun } from '../../../types'
@@ -10,14 +10,12 @@ import { call, problemOf } from '../library/api'
 import { inOrder } from '../library/chats'
 import { isTyping, useKept } from '../library/use-kept'
 import { useLive } from '../library/use-live'
-import { ListRow } from '../molecules/list-row'
 import { Notice } from '../molecules/notice'
+import { RunCard } from '../molecules/run-card'
 import { ChatPanel, NoChat } from '../organisms/chat-panel'
 import { isFinished, RunTree, Signals } from '../organisms/run-tree'
 import { StateEditor } from '../organisms/state-editor'
 import { Columns } from './columns'
-
-type RunSummary = AppOverview['runs'][number]
 
 const Run = ({ name, isHiding }: { name: string; isHiding: boolean }) => {
   const { value: run, problem, isBusy, act } = useLive<AppRun>('run', { run: name })
@@ -64,13 +62,6 @@ const Run = ({ name, isHiding }: { name: string; isHiding: boolean }) => {
   )
 }
 
-const RunRow = ({ run, isShown }: { run: RunSummary; isShown: boolean }) => (
-  <ListRow href={`#/runs/${encodeURIComponent(run.key)}`} isShown={isShown} title={run.title || 'No title yet'} detail={run.key}>
-    {run.isLive && <ChatRegular fontSize={16} className="node-icon good" aria-label="Chat open" title="Chat open" />}
-    {run.needsYou > 0 && <Badge size="medium" appearance="tint" color="warning" icon={<PersonAlertRegular />} aria-label={`${run.needsYou} waiting on you`} title={`${run.needsYou} waiting on you`}>{run.needsYou}</Badge>}
-  </ListRow>
-)
-
 const RunChat = ({ name, overview }: { name: string; overview: AppOverview }) => {
   const [picked, setPicked] = useState<string>()
   const sessions = inOrder(overview.sessions.filter(session => session.ticket === name))
@@ -102,7 +93,7 @@ export const RunsPage = ({ name, overview }: { name?: string; overview: AppOverv
         <p className="muted">{runs.length === 1 ? '1 run' : `${runs.length} runs`}{hidden > 0 && `, ${hidden} hidden`}</p>
         <Tool icon={<EyeOffRegular />} label="Hide finished work" keys="h" isPressed={isHiding} onPress={changeFinished} />
       </div>{groups.map(group => group.runs.length > 0 && (
-        <section key={group.label}><h2 className="list-head muted">{group.label}</h2>{group.runs.map(run => <RunRow key={run.key} run={run} isShown={run.key === shown} />)}</section>
+        <section key={group.label} className="run-cards"><h2 className="list-head muted">{group.label}</h2>{group.runs.map(run => <RunCard key={run.key} run={run} isShown={run.key === shown} />)}</section>
       ))}</>}
       aside={<RunChat key={shown} name={shown} overview={overview} />}
     >
