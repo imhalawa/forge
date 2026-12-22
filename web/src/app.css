@@ -52,6 +52,7 @@ pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .run-card strong { font-weight: 600; overflow-wrap: anywhere; }
 .run-card-line { display: flex; align-items: center; gap: 8px; min-height: 24px; }
 .run-card-line > :not(.push) { flex: none; }
+.run-card-line > .push { text-align: left; }
 .list-text { display: grid; flex: 1; min-width: 0; }
 .pane-head { position: sticky; z-index: 1; top: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 8px 8px; background: var(--colorNeutralBackground2); }
 section > .list-head:first-child { padding-top: 8px; }
