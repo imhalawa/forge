@@ -63,7 +63,7 @@ test('a dropped lane, a lane with no PR, and a finished run are left alone', asy
   expect(seen).toEqual([])
 })
 
-test('a cleaned-up run is read again only where its last read failed', async () => {
+test('a cleaned-up run is read again only where a read of that pull request failed', async () => {
   const [failed, read] = ['https://github.com/o/r/pull/1', 'https://github.com/o/r/pull/2']
   const { a, seen } = adapter('github', { ok: true, facet: {} })
   const registry = { parent: 'PROJ-9', lanes: [lane('wt-1', failed), lane('wt-2', read)], cleanup: { pruned: true } }

@@ -161,3 +161,11 @@ test('a run whose pull requests are all merged is finished only when its work is
   expect(run.tree.icon).not.toBe('done')
   expect(overview.runs[0]!.isDone).toBe(false)
 })
+
+test('a replaced attempt at a change does not wait on the user', async () => {
+  const plan = { parent: { title: 'Widget limit' }, subTasks: [], prs: [{ pr: LANE.pr, subTask: LANE.subTask, name: 'Read the limit' }] }
+  const lanes = [{ ...LANE, state: 'merged' }, { ...LANE, id: 'wt-9', state: 'stopped' }]
+  database.run('update runs set registry=? where key=?', [JSON.stringify({ parent: 'PROJ-1', maxLanes: 3, plan, lanes }), 'PROJ-1'])
+  const { body: overview } = await post<AppOverview>('overview')
+  expect(overview.runs[0]).toMatchObject({ needsYou: 0, states: ['merged'] })
+})

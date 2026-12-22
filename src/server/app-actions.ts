@@ -5,7 +5,7 @@ import { TOKENS } from '../adapters/teamcity/teamcity'
 import { isObject, isText, type JsonObject, type JsonValue, RegistryError } from '../scripts/json'
 import type { Registry as StoredRegistry } from '../scripts/registry'
 import { fixPrompt, pipelinePrompt, replyPrompt } from '../state/comments'
-import { NEEDS_YOU, parseRegistry, signalsOf } from '../state/registry'
+import { NEEDS_YOU, parseRegistry, prsOf, signalsOf } from '../state/registry'
 import { EMPTY } from '../state/report'
 import { groupReviews, ticketTree } from '../views/nodes'
 import { messagesOf, sessionsWithChats } from './chats'
@@ -68,9 +68,10 @@ const readOverview = (database: Database, config: string): AppOverview => {
       const item = jira[key]
       const summary = isObject(item) && isText(item.summary) ? item.summary : registry.plan?.parent?.title ?? ''
       const { tree } = readRun(database, config, key)
+      const states = prsOf(registry).flatMap(({ lane }) => (lane ? [lane.state] : []))
       return [{
-        key, title: summary, at, isDone: ENDED.has(tree.icon), failed: tree.children.filter(row => row.icon === 'fail').length, states: registry.lanes.map(lane => lane.state),
-        needsYou: registry.lanes.filter(lane => NEEDS_YOU.has(lane.state)).length,
+        key, title: summary, at, isDone: ENDED.has(tree.icon), failed: tree.children.filter(row => row.icon === 'fail').length, states,
+        needsYou: states.filter(state => NEEDS_YOU.has(state)).length,
         count: tree.count,
         reviews: registry.lanes.flatMap(lane => (lane.state === 'review' && lane.worktree ? [lane.worktree] : [])),
       }]

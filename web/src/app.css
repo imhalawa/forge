@@ -6,7 +6,7 @@
   --edge: max(16px, calc((100vw - var(--width)) / 2));
   --add: light-dark(#e9f7ec, #12291a); --add-word: light-dark(#b9e6c3, #1f5130); --add-text: light-dark(#0b6a0b, #7fd48f);
   --del: light-dark(#fdeeef, #331a1c); --del-word: light-dark(#f8c9cd, #6b2a30); --del-text: light-dark(#b10e1c, #f7a3a9);
-  --keyword: light-dark(#8a1f7a, #e3a5e0); --string: light-dark(#0b5a2a, #9bd9a8); --number: light-dark(#0b4fa0, #9cc7f5);
+  --keyword: light-dark(#8a1f7a, #e3a5e0); --string: light-dark(#0b5a2a, #9bd9a8); --number: light-dark(#5f3bc9, #b8a7f6);
   --you: light-dark(#8a4b00, #f5b96b);
   color-scheme: light dark;
 }

@@ -28,10 +28,10 @@ export const createPoller = (pollerParts: PollerParts) => {
     let reads = 0
     for (const row of rows) {
       for (const pullRequest of refsOf(row)) {
+        if (isCleanedUp(row) && Object.values(pullRequest.facts).every(fact => fact?.ok)) continue
         for (const adapter of pollerParts.adapters) {
           if (!adapter.applies(pullRequest)) continue
           const last = pullRequest.facts[adapter.id]
-          if (isCleanedUp(row) && last?.ok !== false) continue
           const asked = row.refreshAt !== null && last !== undefined && row.refreshAt > last.readAt
           const due = force || asked || !last || context.now - last.readAt * 1000 >= adapter.next(last, pullRequest, context.now)
           if (!due) continue
