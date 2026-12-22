@@ -12,7 +12,7 @@ export type PollerParts = {
   now: () => number
 }
 
-const pollable = (row: RunRow) => (row.registry.cleanup as { pruned?: boolean } | undefined)?.pruned !== true
+const isCleanedUp = (row: RunRow) => (row.registry.cleanup as { pruned?: boolean } | undefined)?.pruned === true
 
 const refsOf = (row: RunRow): PrRef[] =>
   row.registry.lanes
@@ -23,7 +23,7 @@ export const createPoller = (pollerParts: PollerParts) => {
   const lasting = new Map<string, { at: number; value: Promise<unknown> }>()
   let running: Promise<{ reads: number }> | undefined
   const read = async (force: boolean): Promise<{ reads: number }> => {
-    const rows = (await pollerParts.store.runs().catch(() => [] as RunRow[])).filter(pollable)
+    const rows = await pollerParts.store.runs().catch(() => [] as RunRow[])
     const context: Ctx = { host: pollerParts.host, now: pollerParts.now(), pipelines: await pollerParts.pipelines().catch(() => ({})), read: stateReader(await pollerParts.states().catch(() => ({})), pollerParts.unmapped), fetched: new Set(), cache: new Map(), lasting }
     let reads = 0
     for (const row of rows) {
@@ -31,6 +31,7 @@ export const createPoller = (pollerParts: PollerParts) => {
         for (const adapter of pollerParts.adapters) {
           if (!adapter.applies(pullRequest)) continue
           const last = pullRequest.facts[adapter.id]
+          if (isCleanedUp(row) && last?.ok !== false) continue
           const asked = row.refreshAt !== null && last !== undefined && row.refreshAt > last.readAt
           const due = force || asked || !last || context.now - last.readAt * 1000 >= adapter.next(last, pullRequest, context.now)
           if (!due) continue

@@ -63,6 +63,15 @@ test('a dropped lane, a lane with no PR, and a finished run are left alone', asy
   expect(seen).toEqual([])
 })
 
+test('a cleaned-up run is read again only where its last read failed', async () => {
+  const [failed, read] = ['https://github.com/o/r/pull/1', 'https://github.com/o/r/pull/2']
+  const { a, seen } = adapter('github', { ok: true, facet: {} })
+  const registry = { parent: 'PROJ-9', lanes: [lane('wt-1', failed), lane('wt-2', read)], cleanup: { pruned: true } }
+  const facts = { [failed]: { github: { ...fact(99999), ok: false, why: 'unmapped' } }, [read]: { github: fact(99999) } }
+  await make([run({ key: 'PROJ-9', registry, facts } as never)], [a]).poller.cycle()
+  expect(seen).toHaveLength(1)
+})
+
 test('a fact that is fresh enough is not read again; a stale one is', async () => {
   const url = 'https://github.com/o/r/pull/1'
   const { a, seen } = adapter('github', { ok: true, facet: {} }, () => 60_000)

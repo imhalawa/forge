@@ -3,14 +3,15 @@ import { AlignCenterVerticalRegular, ChatMultipleRegular, SettingsRegular, TaskL
 
 import type { AppOverview } from '../../../types'
 import { Tool } from '../atoms/tool'
+import { isWaiting } from '../library/runs'
 import { NotificationCenter } from './notification-center'
 
 const TABS = [
-  { page: 'runs', label: 'Runs', icon: TaskListSquareLtrRegular }, { page: 'chats', label: 'Chats', icon: ChatMultipleRegular }, { page: 'settings', label: 'Settings', icon: SettingsRegular },
+  { page: 'runs', label: 'Work', icon: TaskListSquareLtrRegular }, { page: 'chats', label: 'Chats', icon: ChatMultipleRegular }, { page: 'settings', label: 'Settings', icon: SettingsRegular },
 ] as const
 
 export const waitingOnYou = (overview?: AppOverview) => ({
-  runs: overview?.runs.reduce((sum, run) => sum + run.needsYou, 0) ?? 0,
+  runs: overview?.runs.filter(run => isWaiting(run, overview)).length ?? 0,
   chats: overview?.sessions.filter(session => session.chat?.state === 'waiting').length ?? 0,
   settings: 0,
 })
@@ -19,7 +20,6 @@ export const TopBar = ({ page, overview, isZen, onZen }: { page: string; overvie
   const waiting = waitingOnYou(overview)
   return (
     <header className="top">
-      <strong className="brand">Forge</strong>
       <nav aria-label="Pages">{TABS.map(({ page: name, label, icon: Icon }) => (
         <a key={name} href={`#/${name}`} aria-current={page === name ? 'page' : undefined}>
           <Icon fontSize={20} />{label}

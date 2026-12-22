@@ -19,7 +19,7 @@ export type FileActions = {
 }
 type Props = { file: WebFile; sent: WebComment[]; isChanged: boolean; view: DiffView; writing?: Writing; at: number; amount: number; isBusy: boolean; actions: FileActions }
 
-const STATUS = { added: 'New', modified: '', deleted: 'Deleted', renamed: 'Renamed' } as const
+const STATUS = { added: '', modified: '', deleted: '', renamed: 'Renamed' } as const
 const NO_LINE = -1
 const SIGN = { add: '+', del: '-', ctx: ' ' } as const
 

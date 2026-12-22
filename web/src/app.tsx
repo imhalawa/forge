@@ -18,7 +18,9 @@ import './app.css'
 
 const DARK_QUERY = '(prefers-color-scheme: dark)'
 const READABLE = { fontFamilyBase: "Geist, system-ui, sans-serif", fontFamilyMonospace: "'Geist Mono', ui-monospace, monospace", fontSizeBase100: '13px', fontSizeBase200: '13px', lineHeightBase100: '16px', lineHeightBase200: '18px' }
-const THEMES = { light: { ...webLightTheme, ...READABLE }, dark: { ...webDarkTheme, ...READABLE } }
+const LIGHT = { colorNeutralBackground2: '#f6f8fc', colorNeutralBackground1Hover: '#f0f5fc', colorNeutralBackground3: '#edf2f9', colorNeutralStroke2: '#dbe2ec' }
+const DARK = { colorNeutralBackground1: '#171c25', colorNeutralBackground2: '#10141b', colorNeutralBackground1Hover: '#1f2632', colorNeutralBackground3: '#222a37', colorNeutralStroke2: '#2d3646', colorNeutralStroke1: '#556175' }
+const THEMES = { light: { ...webLightTheme, ...READABLE, ...LIGHT }, dark: { ...webDarkTheme, ...READABLE, ...DARK } }
 
 const useRoute = () => {
   const [hash, setHash] = useState(location.hash)

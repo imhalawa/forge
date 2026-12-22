@@ -9,10 +9,11 @@ import { Words } from '../atoms/words'
 import { Tool } from '../atoms/tool'
 
 export type TreeActions = {
-  ask: (kind: 'fix' | 'reply' | 'autoFix', link: string) => void
+  ask: (kind: 'fix' | 'reply' | 'autoFix' | 'pipeline', link: string) => void
   judge: (criterion: string, state: 'passed' | 'failed') => void
   editor: (worktree: string) => void
   isBusy: boolean
+  canAsk: boolean
 }
 
 const COMMENT_KEY = /:comment:\d+$/
@@ -61,9 +62,10 @@ const Row = ({ node, actions }: { node: TreeNode; actions: TreeActions }) => {
         <div className="node-tools">
           {node.review?.worktree && <Tool icon={<EyeRegular />} label={node.review.label} text="Review" isMain onPress={() => { location.hash = `#/review/${encodeURIComponent(node.review!.worktree!)}` }} />}
           {worktree && <Tool icon={<OpenRegular />} label="Open in the editor" isDisabled={actions.isBusy} onPress={() => actions.editor(worktree)} />}
-          {node.pullRequest && node.icon === 'you' && <Tool icon={<WrenchSettingsRegular />} label="Let the chat fix every new comment by itself" isDisabled={actions.isBusy} onPress={() => actions.ask('autoFix', node.pullRequest!)} />}
-          {isComment && node.icon === 'you' && link && <Tool icon={<WrenchRegular />} label="Fix this comment in the chat" isDisabled={actions.isBusy} onPress={() => actions.ask('fix', link)} />}
-          {isComment && node.icon === 'you' && link && !COPILOT.test(node.avatar?.login ?? '') && <Tool icon={<ArrowReplyRegular />} label="Draft a reply in the chat" isDisabled={actions.isBusy} onPress={() => actions.ask('reply', link)} />}
+          {actions.canAsk && node.pullRequest && node.icon === 'you' && <Tool icon={<WrenchSettingsRegular />} label="Let the chat fix every new comment by itself" isDisabled={actions.isBusy} onPress={() => actions.ask('autoFix', node.pullRequest!)} />}
+          {actions.canAsk && isComment && node.icon === 'you' && link && <Tool icon={<WrenchRegular />} label="Fix this comment in the chat" isDisabled={actions.isBusy} onPress={() => actions.ask('fix', link)} />}
+          {actions.canAsk && isComment && node.icon === 'you' && link && !COPILOT.test(node.avatar?.login ?? '') && <Tool icon={<ArrowReplyRegular />} label="Draft a reply in the chat" isDisabled={actions.isBusy} onPress={() => actions.ask('reply', link)} />}
+          {actions.canAsk && node.unmapped && <Tool icon={<WrenchRegular />} label="Let the chat find this pipeline and add it" text="Fix" isDisabled={actions.isBusy} onPress={() => actions.ask('pipeline', node.unmapped!)} />}
           {criterion && node.icon === 'you' && <Tool icon={<CheckmarkRegular />} label="This works" isDisabled={actions.isBusy} onPress={() => actions.judge(criterion, 'passed')} />}
           {criterion && node.icon === 'you' && <Tool icon={<DismissRegular />} label="This does not work" isDisabled={actions.isBusy} onPress={() => actions.judge(criterion, 'failed')} />}
         </div>

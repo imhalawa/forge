@@ -42,6 +42,7 @@ export type Node = {
   avatar?: { login: string; review?: string; picture?: string }
   severity?: ReviewThread['severity']
   pullRequest?: string
+  unmapped?: string
   children: Node[]
 }
 
@@ -165,7 +166,7 @@ const stageRows = (pullRequest: PullRequest, view: View): Node[] => {
   const note: Node[] = deploy.note ? [{
     key: `${pullRequest.pr}:deploy-note`, icon: deploy.failed ? 'you' : deploy.chips.some(chip => chip.state === 'waiting') ? 'you' : 'pending',
     title: deploy.note, ...(deploy.help ? { note: deploy.help } : {}), ...(deploy.failed ? { tone: 'you' as const, strong: true } : {}),
-    ...(deploy.action ? { deploy: { chips: [], action: deploy.action } } : {}), children: [],
+    ...(deploy.action ? { deploy: { chips: [], action: deploy.action } } : {}), ...(deploy.isUnmapped && pullRequest.url ? { unmapped: pullRequest.url } : {}), children: [],
   }] : []
   return [...stages, ...note]
 }

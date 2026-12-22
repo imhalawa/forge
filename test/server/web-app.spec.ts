@@ -18,7 +18,6 @@ let folder: string
 let config: string
 let database: Database
 let web: ReturnType<typeof startWeb>
-let reads: number
 
 const post = async <Answer>(action: string, body: object = {}) => {
   const address = new URL(web.link({ session: 'chat' }).command.at(-1)!)
@@ -34,8 +33,7 @@ beforeEach(() => {
   mkdirSync(config)
   database = connect(folder)
   database.run('insert into runs values(?,?,?)', ['PROJ-1', JSON.stringify({ parent: 'PROJ-1', maxLanes: 3, lanes: [LANE] }), 1])
-  reads = 0
-  web = startWeb(database, folder, { config, readNow: async () => { reads += 1 }, hasToken: async () => true })
+  web = startWeb(database, folder, { config, hasToken: async () => true })
 })
 afterEach(() => { web.stop(); database.close(); rmSync(folder, { recursive: true, force: true }) })
 
@@ -45,6 +43,7 @@ test('the list of runs shows the progress of the run itself', async () => {
   const { body: run } = await post<AppRun>('run', { run: 'PROJ-5' })
   expect(run.tree.count).toBe('0 of 2 done')
   expect(overview.runs.find(({ key }) => key === 'PROJ-5')!.count).toBe(run.tree.count)
+  expect(overview.runs.find(({ key }) => key === 'PROJ-5')).toMatchObject({ isDone: false, failed: 0, states: [LANE.state, LANE.state] })
 })
 
 test('shows the runs of the store and the tree the pane shows', async () => {
@@ -82,13 +81,10 @@ test('hands a prompt to the open chat of the run, and says so when none is open'
   expect(prompt!.text).toContain(COMMENT)
   settlePrompt(database, prompt!.id, true)
   expect(promptsFor(database, 'builder')).toEqual([])
+  expect((await post('ask', { run: 'PROJ-1', kind: 'pipeline', link: COMMENT })).status).toBe(200)
+  expect(promptsFor(database, 'builder')[0]!.text).toContain('pipelines.json')
   expect((await post('ask', { run: 'PROJ-1', kind: 'constructor', link: COMMENT })).status).toBe(400)
   expect((await post('ask', { run: 'PROJ-1', kind: 'fix', link: 'not a link' })).status).toBe(400)
-})
-
-test('reads the pull requests again on request', async () => {
-  expect((await post('read-now', { run: 'PROJ-1' })).status).toBe(200)
-  expect(reads).toBe(1)
 })
 
 test('shows every table of the store, searches it, and refuses any other name', async () => {
@@ -155,4 +151,13 @@ test('a chat keeps the time it changed state while it only says it is alive', as
   await Bun.sleep(5)
   putChat(database, { session: 'builder', state: 'waiting' })
   expect(await read()).toEqual(before)
+})
+
+test('a run whose pull requests are all merged is finished only when its work is done', async () => {
+  const merged = JSON.stringify({ parent: 'PROJ-1', maxLanes: 3, lanes: [{ ...LANE, state: 'merged' }] })
+  database.run('update runs set registry=? where key=?', [merged, 'PROJ-1'])
+  const { body: overview } = await post<AppOverview>('overview')
+  const { body: run } = await post<AppRun>('run', { run: 'PROJ-1' })
+  expect(run.tree.icon).not.toBe('done')
+  expect(overview.runs[0]!.isDone).toBe(false)
 })

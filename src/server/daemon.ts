@@ -110,7 +110,7 @@ export const startDaemon = (directory = home()) => {
     return poller.cycle(force).finally(saveUnmapped)
   }
   const version = pluginVersion()
-  const web = startWeb(database, directory, { config, readNow: () => read(true), hasToken: async server => Boolean(await daemonHost.token(server)) })
+  const web = startWeb(database, directory, { config, hasToken: async server => Boolean(await daemonHost.token(server)) })
   const reviewCalls: Record<string, (input: JsonObject) => unknown> = {
     web_link: ({ session, worktree, run }) => web.link({ session: String(session), ...(isText(worktree) ? { worktree } : {}), ...(isText(run) ? { run } : {}) }),
     chat_put: input => putChat(database, chatReportOf(input)),

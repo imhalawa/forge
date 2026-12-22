@@ -15,6 +15,11 @@ export const fixPrompt = (pullRequest: string, comments: string[]): string => [
 export const replyPrompt = (comment: string): string =>
   `Draft a reply to this review comment: ${comment}\nRead the thread and the code first. Show me the exact text, and post it only after I approve it.`
 
+export const pipelinePrompt = (pullRequest: string): string => [
+  `Forge does not know where the repo of ${pullRequest} deploys. Find its pipeline and add it to ~/.forge/config/pipelines.json, as the unmapped step of forge:deploy says.`,
+  'Then read it again with poll_now and tell me in one line what you added.',
+].join('\n')
+
 export const toFix = (autoFix: AutoFix, signals: Record<string, Signal>): { pullRequest: string; comments: string[] }[] =>
   Object.entries(autoFix).flatMap(([pullRequest, handled]) => {
     const signal = signals[pullRequest]

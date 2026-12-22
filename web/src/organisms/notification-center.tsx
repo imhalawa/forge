@@ -9,7 +9,7 @@ import { isOnScreen, markRead, type News, newsOf, readUntil } from '../library/n
 
 const MOST_TOASTS = 3
 const LOOKS = {
-  done: { icon: CheckmarkCircleRegular, tone: 'good', label: 'Done' }, waiting: { icon: PersonAlertRegular, tone: 'you', label: 'Waits on you' }, run: { icon: InfoRegular, tone: 'now', label: 'Run' },
+  done: { icon: CheckmarkCircleRegular, tone: 'good', label: 'Done' }, waiting: { icon: PersonAlertRegular, tone: 'you', label: 'Waits on you' }, run: { icon: InfoRegular, tone: 'now', label: 'Work' },
 } as const
 
 const NewsLink = ({ news, onOpen }: { news: News; onOpen: () => void }) => {

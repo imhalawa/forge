@@ -156,6 +156,7 @@ export type TreeNode = {
   avatar?: { login: string; review?: string; picture?: string }
   severity?: ReviewThread['severity']
   pullRequest?: string
+  unmapped?: string
   children: TreeNode[]
 }
 export type ChatMessage = { role: 'you' | 'claude'; text: string; at: number; isRefused?: boolean }
@@ -164,7 +165,7 @@ export type ChatReport = { session: string; state: ChatSummary['state']; note?: 
 export type LiveSession = { id: string; cwd: string; branch: string | null; ticket: string | null; seenAt: number; chat?: ChatSummary }
 export type AppChat = { session: LiveSession; messages: ChatMessage[]; sending: { id: string; text: string }[] }
 export type AppOverview = {
-  runs: { key: string; title: string; at: number; isActive: boolean; isLive: boolean; needsYou: number; count?: string; reviews: string[] }[]
+  runs: { key: string; title: string; at: number; isDone: boolean; needsYou: number; failed: number; states: string[]; count?: string; reviews: string[] }[]
   sessions: LiveSession[]
   events: { id: number; run: string; ts: number; kind: string; text: string }[]
 }

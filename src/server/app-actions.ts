@@ -4,8 +4,8 @@ import type { AppChat, AppConfig, AppOverview, AppRun, AppTable, Fact, TestRuns 
 import { TOKENS } from '../adapters/teamcity/teamcity'
 import { isObject, isText, type JsonObject, type JsonValue, RegistryError } from '../scripts/json'
 import type { Registry as StoredRegistry } from '../scripts/registry'
-import { fixPrompt, replyPrompt } from '../state/comments'
-import { isActive, NEEDS_YOU, parseRegistry, signalsOf } from '../state/registry'
+import { fixPrompt, pipelinePrompt, replyPrompt } from '../state/comments'
+import { NEEDS_YOU, parseRegistry, signalsOf } from '../state/registry'
 import { EMPTY } from '../state/report'
 import { groupReviews, ticketTree } from '../views/nodes'
 import { messagesOf, sessionsWithChats } from './chats'
@@ -15,9 +15,10 @@ import { Refusal } from './refusal'
 import { promptsFor, queueText } from './review-drafts'
 import * as store from './store'
 
-export type AppOptions = { config: string; readNow?: () => Promise<unknown>; hasToken?: (server: string) => Promise<boolean> }
+export type AppOptions = { config: string; hasToken?: (server: string) => Promise<boolean> }
 
 const DEFAULT_EDITOR = 'vscode'
+const ENDED: ReadonlySet<string> = new Set(['done', 'cancelled'])
 const EVENTS_SHOWN = 200
 const ROWS_SHOWN = 100
 const MOST_CHARACTERS = 20_000
@@ -29,6 +30,7 @@ const PROMPTS: Record<string, (run: string, link: string) => string> = {
   continue: run => `Continue ${run} with the forge:forge skill.`,
   fix: (_run, link) => fixPrompt(link.split('#')[0]!, [link]),
   reply: (_run, link) => replyPrompt(link),
+  pipeline: (_run, link) => pipelinePrompt(link),
   autoFix: (_run, link) => `Turn auto-fix on for ${link} with forge_auto_fix.`,
 }
 
@@ -65,10 +67,11 @@ const readOverview = (database: Database, config: string): AppOverview => {
       if (!registry) return []
       const item = jira[key]
       const summary = isObject(item) && isText(item.summary) ? item.summary : registry.plan?.parent?.title ?? ''
+      const { tree } = readRun(database, config, key)
       return [{
-        key, title: summary, at, isActive: isActive(registry), isLive: sessions.some(session => session.ticket === key),
+        key, title: summary, at, isDone: ENDED.has(tree.icon), failed: tree.children.filter(row => row.icon === 'fail').length, states: registry.lanes.map(lane => lane.state),
         needsYou: registry.lanes.filter(lane => NEEDS_YOU.has(lane.state)).length,
-        count: readRun(database, config, key).tree.count,
+        count: tree.count,
         reviews: registry.lanes.flatMap(lane => (lane.state === 'review' && lane.worktree ? [lane.worktree] : [])),
       }]
     }),
@@ -142,12 +145,11 @@ const readConfig = async (database: Database, { config, hasToken }: AppOptions):
 }
 
 export const appActions = (database: Database, options: AppOptions) => {
-  const { config, readNow } = options
+  const { config } = options
   const actions: Record<string, (body: JsonObject) => unknown> = {
     overview: () => readOverview(database, config),
     run: body => readRun(database, config, required(body, 'run')),
     'save-run': body => { saveRun(database, required(body, 'run'), body.stamp, body.registry); return readRun(database, config, required(body, 'run')) },
-    'read-now': async body => { store.refresh(database, required(body, 'run')); await readNow?.(); return readRun(database, config, required(body, 'run')) },
     ask: body => { askChat(database, body); return {} },
     chat: body => readChat(database, body),
     'chat-send': body => sendMessage(database, body),

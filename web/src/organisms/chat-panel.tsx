@@ -1,12 +1,10 @@
 import { Dropdown, Option } from '@fluentui/react-components'
-import { CopyRegular } from '@fluentui/react-icons'
 import { useEffect, useRef } from 'react'
 
 import type { AppChat, LiveSession } from '../../../types'
-import { ChatIcon, chatLabel } from '../atoms/chat-icon'
+import { ChatIcon } from '../atoms/chat-icon'
 import { Empty } from '../atoms/empty'
 import { Time } from '../atoms/time'
-import { Tool } from '../atoms/tool'
 import { nameOf } from '../library/chats'
 import { useLive } from '../library/use-live'
 import { Composer } from '../molecules/composer'
@@ -41,26 +39,15 @@ const Conversation = ({ session }: { session: LiveSession }) => {
 }
 
 export const ChatPanel = ({ sessions, shown, onPick }: { sessions: LiveSession[]; shown: LiveSession; onPick?: (id: string) => void }) => (
-  <section className="chat card" data-chat={shown.id} aria-label={`Chat ${nameOf(shown)}`}>
+  <section className={`chat card ${shown.chat ? '' : 'closed'}`} data-chat={shown.id} aria-label={`Chat ${nameOf(shown)}`}>
     <header className="bar">
       <ChatIcon chat={shown.chat} />
       {sessions.length > 1 && onPick
         ? <Dropdown size="small" aria-label="Chat" value={nameOf(shown)} selectedOptions={[shown.id]} onOptionSelect={(_event, data) => { if (data.optionValue) onPick(data.optionValue) }}>{sessions.map(session => <Option key={session.id} value={session.id}>{nameOf(session)}</Option>)}</Dropdown>
         : <h2 className="one-line" title={shown.cwd}>{nameOf(shown)}</h2>}
       <span className="push" />
-      <span className="muted">{chatLabel(shown.chat)}</span>
       {shown.chat && shown.chat.state !== 'idle' && <Time at={shown.chat.since} />}
     </header>
     <Conversation key={shown.id} session={shown} />
   </section>
 )
-
-export const NoChat = ({ run }: { run: string }) => {
-  const command = `claude "/forge ${run}"`
-  return (
-    <section className="chat card closed" aria-label="Chat">
-      <h2>No chat works on {run}</h2>
-      <div className="bar"><code>{command}</code><Tool icon={<CopyRegular />} label="Copy the command that starts one" onPress={() => { void navigator.clipboard.writeText(command) }} /></div>
-    </section>
-  )
-}

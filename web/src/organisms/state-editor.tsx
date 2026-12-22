@@ -32,7 +32,7 @@ export const StateEditor = ({ run }: { run: AppRun }) => {
         <span className="muted">Claude reads this run from here. Forge checks it before it is stored.</span>
         <span className="push" role="status">{isSaved && !isChanged && 'Saved.'}</span>
         <Tool icon={<ArrowUndoRegular />} label="Undo my changes and read it again" isDisabled={!isChanged} onPress={() => load(run)} />
-        <Tool icon={<SaveRegular />} label="Save the run" isMain isDisabled={!isChanged} onPress={() => { void save() }} />
+        <Tool icon={<SaveRegular />} label="Save" isMain isDisabled={!isChanged} onPress={() => { void save() }} />
       </div>
       <Notice text={problem} />
       {isChanged && run.stamp > opened.stamp && <Notice intent="warning" text="Claude changed this run while you were editing. Undo to read it again." />}
