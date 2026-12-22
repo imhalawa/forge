@@ -8,7 +8,8 @@ import type { Host, Pipelines } from '../adapters/adapter'
 import { github, TOOL_PATH } from '../adapters/github/github'
 import { createPoller } from '../adapters/poller'
 import { storeOver } from '../adapters/store'
-import { teamcity, TOKENS } from '../adapters/teamcity/teamcity'
+import type { Settings } from '../../types'
+import { teamcity } from '../adapters/teamcity/teamcity'
 import { type Found, type States, withUnmapped } from '../state/vendor-states'
 import { chatReportOf, putChat } from './chats'
 import { handle, start, textResult } from './mcp'
@@ -72,7 +73,7 @@ export const daemonHost: Host = {
     return { status: response.status, ok: response.ok, text: await response.text() }
   },
   token: async server => {
-    const name = TOKENS[server]
+    const name = readJson<Settings>(join(homedir(), '.forge', 'config', 'settings.json'), {}).teamcityTokens?.[server]
     return name ? process.env[name] ?? settingsEnv()[name] : undefined
   },
 }

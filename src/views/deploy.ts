@@ -14,7 +14,7 @@ const WHY: Record<string, string> = {
 }
 
 const HELP: Record<string, string> = {
-  notoken: 'Add TEAMCITY_TOKEN (or TEAMCITY_TOKEN_SECOND) under env in ~/.claude/settings.json',
+  notoken: 'Name its token variable under teamcityTokens in ~/.forge/config/settings.json, and set it under env in ~/.claude/settings.json',
 }
 
 const across = (cells: Cell[]): Chip['state'] => {

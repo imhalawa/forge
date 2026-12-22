@@ -1375,7 +1375,7 @@ test('a token problem several merged PRs share shows once under the story, with 
   const drawn = lines(tree).join('\n')
   expect(drawn).toContain('├── \uf0f3  Claude has no TeamCity token \uf126  2')
   expect(drawn.split('Claude has no TeamCity token')).toHaveLength(2)
-  expect(drawn).toContain('Add TEAMCITY_TOKEN (or TEAMCITY_TOKEN_SECOND) under env in ~/.claude/settings.json')
+  expect(drawn).toContain('Name its token variable under teamcityTokens in ~/.forge/config/settings.json, and set it under env in ~/.claude/settings.json')
   expect(find(tree, node => node.type === 'Button' && node.props.label === 'Create a token')).toHaveLength(1)
   expect(schemaBreaks([ticketTree(EMPTY, view)])).toEqual([])
 })

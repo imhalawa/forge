@@ -79,7 +79,7 @@ test('the token is the read-only one for that server, sent as a bearer', async (
 })
 
 test('no token is notoken and names the variable; a refused one is unauthorised', async () => {
-  expect(await teamcity.read(pullRequest(), setup(happy, { token: undefined }).ctx())).toMatchObject({ ok: false, why: 'notoken', detail: expect.stringContaining('TEAMCITY_TOKEN'), link: `https://${SERVER}/profile.html?item=accessTokens` })
+  expect(await teamcity.read(pullRequest(), setup(happy, { token: undefined }).ctx())).toMatchObject({ ok: false, why: 'notoken', detail: expect.stringContaining('teamcityTokens'), link: `https://${SERVER}/profile.html?item=accessTokens` })
   expect(await teamcity.read(pullRequest(), setup(() => ({ status: 401 })).ctx())).toMatchObject({ ok: false, why: 'unauthorised', link: `https://${SERVER}/profile.html?item=accessTokens` })
 })
 

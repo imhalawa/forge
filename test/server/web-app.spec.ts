@@ -114,13 +114,14 @@ test('changes no settings file it cannot read', async () => {
 })
 
 test('gives a word a meaning, stores the editor, and never answers with a token', async () => {
+  writeFileSync(join(config, 'settings.json'), JSON.stringify({ teamcityTokens: { 'teamcity.example.com': 'TEAMCITY_TOKEN' } }))
   writeFileSync(join(config, 'states.json'), JSON.stringify({ jira: { status: { Doing: 'unmapped' } } }))
   expect((await post('save-state', { vendor: 'jira', field: 'status', raw: 'Doing', meaning: 'progress' })).status).toBe(200)
   expect((await post('save-state', { vendor: 'jira', field: 'status', raw: 'Never', meaning: 'done' })).status).toBe(404)
   expect(readConfig('states.json')).toEqual({ jira: { status: { Doing: 'progress' } } })
   const { body } = await post<AppConfig>('save-settings', { editor: 'zed' })
   expect(body.settings.editor).toBe('zed')
-  expect(body.servers.every(server => Object.keys(server).sort().join() === 'isSet,server,token')).toBe(true)
+  expect(body.servers).toEqual([{ server: 'teamcity.example.com', token: 'TEAMCITY_TOKEN', isSet: true }])
 })
 
 test('sends a message to a chat, shows its answer, and keeps a message the chat did not take', async () => {

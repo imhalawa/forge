@@ -1,7 +1,6 @@
 import type { Database } from 'bun:sqlite'
 
 import type { AppChat, AppConfig, AppOverview, AppRun, AppTable, Fact, TestRuns } from '../../types'
-import { TOKENS } from '../adapters/teamcity/teamcity'
 import { isObject, isText, type JsonObject, type JsonValue, RegistryError } from '../scripts/json'
 import type { Registry as StoredRegistry } from '../scripts/registry'
 import { fixPrompt, pipelinePrompt, replyPrompt, tidyPrompt } from '../state/comments'
@@ -147,7 +146,7 @@ const readConfig = async (database: Database, { config, hasToken }: AppOptions):
   const { site } = store.jiraGet(database)
   return {
     folder: config, settings: { editor: DEFAULT_EDITOR, ...readSettings(config) }, states: readStates(config), pipelines: readPipelines(config), ...(site ? { jiraSite: site } : {}),
-    servers: await Promise.all(Object.entries(TOKENS).map(async ([server, token]) => ({ server, token, isSet: await hasToken?.(server) ?? false }))),
+    servers: await Promise.all(Object.entries(readSettings(config).teamcityTokens ?? {}).map(async ([server, token]) => ({ server, token, isSet: await hasToken?.(server) ?? false }))),
   }
 }
 

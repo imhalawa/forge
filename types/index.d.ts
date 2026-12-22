@@ -142,7 +142,7 @@ export type WebComment = Draft & { isOutdated: boolean; isSending: boolean }
 export type WebFile = ChangedFile & { diff: string; note: string; version: string; comments: WebComment[] }
 export type WebReview = Change & { state: string; isChatOpen: boolean; files: WebFile[] }
 
-export type Settings = { editor?: string }
+export type Settings = { editor?: string; teamcityTokens?: Record<string, string> }
 export type TreeIcon = string
 export type TreeNode = {
   key: string; icon: TreeIcon; role?: string; kind?: TreeIcon; type?: TreeIcon; title: string; tone?: 'you' | 'dim'; strong?: boolean; count?: string; note?: string
