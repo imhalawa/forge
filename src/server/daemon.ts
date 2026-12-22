@@ -14,6 +14,7 @@ import { chatReportOf, putChat } from './chats'
 import { handle, start, textResult } from './mcp'
 import { promptsFor, settlePrompt } from './review-drafts'
 import { connect, home, lease } from './store'
+import { fillTrackerUrls } from './repairs'
 import { startWeb } from './web'
 
 const CYCLE_MS = 15_000
@@ -107,6 +108,7 @@ export const startDaemon = (directory = home()) => {
   const owner = `${Date.now()}-daemon`
   const read = (force: boolean) => {
     lease(database, OLD_READERS_LEASE, owner, OLD_READERS_LEASE_SECONDS, undefined, true)
+    fillTrackerUrls(database)
     return poller.cycle(force).finally(saveUnmapped)
   }
   const version = pluginVersion()

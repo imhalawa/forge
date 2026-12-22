@@ -8,7 +8,7 @@ const ASKS = [{ state: 'review', words: 'to review' }, { state: 'call', words: '
 
 const chatsOf = (run: string, overview: AppOverview) => overview.sessions.filter(session => session.ticket === run)
 
-export const isWaiting = (run: RunSummary, overview: AppOverview): boolean => run.needsYou > 0 || chatsOf(run.key, overview).some(({ chat }) => chat?.state === 'waiting')
+export const isWaiting = (run: RunSummary, overview: AppOverview): boolean => (run.needsYou > 0 && !run.isDone) || chatsOf(run.key, overview).some(({ chat }) => chat?.state === 'waiting')
 
 export const canAsk = (run: string, overview: AppOverview): boolean => overview.sessions.some(session => session.ticket === run || session.id === access?.session)
 

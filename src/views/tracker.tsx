@@ -13,8 +13,7 @@ import { type Signal, waitingOn } from '../adapters/github/parse'
 import { isCopilot } from '../state/comments'
 import { autoFixIcon, commentsTitle, countIcons, noteIcons, statusIcons, stepIcons } from './terminal-icons'
 import { type View } from '../state/tree'
-import { problemsOf } from '../state/json-schema'
-import { TREE_SCHEMA } from './tree-schema'
+import { schemaBreaks } from './presentation'
 
 const TYPE_ROLE: Partial<Record<IconName, 'danger' | 'success' | 'info'>> = { bug: 'danger', story: 'success', task: 'info' }
 
@@ -223,8 +222,6 @@ export type TrackerOptions = {
   openApp?: (run: string) => unknown
   folds?: Record<string, boolean>; toggle?: (key: string, open: boolean) => unknown
 }
-
-export const schemaBreaks = (roots: Node[]): string[] => roots.flatMap(root => problemsOf(JSON.parse(JSON.stringify(root)), TREE_SCHEMA))
 
 export const treeOf = (roots: Node[], ui: Ui, options: TrackerOptions = {}): RenderElement => {
   const { Box, Text } = ui.t

@@ -169,7 +169,7 @@ export type AppOverview = {
   sessions: LiveSession[]
   events: { id: number; run: string; ts: number; kind: string; text: string }[]
 }
-export type AppRun = { key: string; stamp: number; tree: TreeNode; registry: object; sessions: LiveSession[]; refreshAt: number | null }
+export type AppRun = { key: string; stamp: number; tree: TreeNode; breaks: string[]; registry: object; sessions: LiveSession[]; refreshAt: number | null }
 export type AppTable = { tables: { name: string; count: number }[]; name: string; columns: string[]; rows: Record<string, string | number | null>[]; count: number; offset: number; pageSize: number }
 export type PipelineTrack = { server: string; project: string; track?: string; note?: string; environments?: Record<string, string> }
 export type AppConfig = {

@@ -4,7 +4,9 @@ import type { AppChat, AppConfig, AppOverview, AppRun, AppTable, Fact, TestRuns 
 import { TOKENS } from '../adapters/teamcity/teamcity'
 import { isObject, isText, type JsonObject, type JsonValue, RegistryError } from '../scripts/json'
 import type { Registry as StoredRegistry } from '../scripts/registry'
-import { fixPrompt, pipelinePrompt, replyPrompt } from '../state/comments'
+import { fixPrompt, pipelinePrompt, replyPrompt, tidyPrompt } from '../state/comments'
+import { registryProblems } from '../scripts/schema'
+import { presentationBreaks } from '../views/presentation'
 import { NEEDS_YOU, parseRegistry, prsOf, signalsOf } from '../state/registry'
 import { EMPTY } from '../state/report'
 import { groupReviews, ticketTree } from '../views/nodes'
@@ -19,6 +21,7 @@ export type AppOptions = { config: string; hasToken?: (server: string) => Promis
 
 const DEFAULT_EDITOR = 'vscode'
 const ENDED: ReadonlySet<string> = new Set(['done', 'cancelled'])
+const MOST_PROBLEMS = 10
 const EVENTS_SHOWN = 200
 const ROWS_SHOWN = 100
 const MOST_CHARACTERS = 20_000
@@ -30,6 +33,7 @@ const PROMPTS: Record<string, (run: string, link: string) => string> = {
   continue: run => `Continue ${run} with the forge:forge skill.`,
   fix: (_run, link) => fixPrompt(link.split('#')[0]!, [link]),
   reply: (_run, link) => replyPrompt(link),
+  tidy: tidyPrompt,
   pipeline: (_run, link) => pipelinePrompt(link),
   autoFix: (_run, link) => `Turn auto-fix on for ${link} with forge_auto_fix.`,
 }
@@ -53,8 +57,9 @@ const readRun = (database: Database, config: string, key: string): AppRun => {
   if (!registry) throw new Refusal(`The run ${key} could not be read.`, 500)
   const known = { registry, facts: facts as unknown as Record<string, Record<string, Fact>>, tests: tests as unknown as TestRuns }
   const jira = store.jiraGet(database).items as unknown as NonNullable<Parameters<typeof ticketTree>[1]['jira']>
-  const tree = groupReviews(ticketTree(EMPTY, { key, ...known, states: readStates(config), jira }, readSettings(config).editor ?? DEFAULT_EDITOR, signalsOf({ files: { [key]: { path: key, mtimeMs: stamp, ...known } } })))
-  return { key, stamp, tree, registry: stored, sessions: sessionsWithChats(database).filter(session => session.ticket === key), refreshAt }
+  const view = { key, ...known, states: readStates(config), jira }
+  const tree = ticketTree(EMPTY, view, readSettings(config).editor ?? DEFAULT_EDITOR, signalsOf({ files: { [key]: { path: key, mtimeMs: stamp, ...known } } }))
+  return { key, stamp, tree: groupReviews(tree), breaks: [...presentationBreaks(view, tree), ...registryProblems(stored).slice(0, MOST_PROBLEMS).map(problem => `The stored run breaks its schema: ${problem}`)], registry: stored, sessions: sessionsWithChats(database).filter(session => session.ticket === key), refreshAt }
 }
 
 const readOverview = (database: Database, config: string): AppOverview => {
@@ -107,7 +112,7 @@ const readTable = (database: Database, body: JsonObject): AppTable => {
   return { tables, name, columns, rows, count, offset, pageSize: ROWS_SHOWN }
 }
 
-const askChat = (database: Database, body: JsonObject) => {
+const askChat = (database: Database, config: string, body: JsonObject) => {
   const run = required(body, 'run')
   const kind = required(body, 'kind')
   const prompt = Object.hasOwn(PROMPTS, kind) ? PROMPTS[kind] : undefined
@@ -115,6 +120,7 @@ const askChat = (database: Database, body: JsonObject) => {
   const live = store.liveSessions(database)
   const chat = live.find(session => session.ticket === run) ?? live.find(session => session.id === body.session)
   if (!chat) throw new Refusal(`No open Claude chat works on ${run}. Open one with /forge ${run}, then try again.`, 409)
+  if (kind === 'tidy') return queueText(database, chat.id, prompt(run, readRun(database, config, run).breaks.join('\n')))
   const link = kind === 'continue' ? '' : required(body, 'link')
   if (link && !URL.canParse(link)) throw new Refusal('The link of the comment is not valid.', 400)
   queueText(database, chat.id, prompt(run, link))
@@ -151,7 +157,7 @@ export const appActions = (database: Database, options: AppOptions) => {
     overview: () => readOverview(database, config),
     run: body => readRun(database, config, required(body, 'run')),
     'save-run': body => { saveRun(database, required(body, 'run'), body.stamp, body.registry); return readRun(database, config, required(body, 'run')) },
-    ask: body => { askChat(database, body); return {} },
+    ask: body => { askChat(database, config, body); return {} },
     chat: body => readChat(database, body),
     'chat-send': body => sendMessage(database, body),
     table: body => readTable(database, body),

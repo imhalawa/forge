@@ -20,6 +20,13 @@ export const pipelinePrompt = (pullRequest: string): string => [
   'Then read it again with poll_now and tell me in one line what you added.',
 ].join('\n')
 
+export const tidyPrompt = (run: string, breaks: string): string => [
+  `Forge does not show ${run} the way it should:`,
+  ...breaks.split('\n').map(problem => `- ${problem}`),
+  'Fix each one in the stored run with the forge store tools: read a ticket from Jira to get its title, and give a pull request a name of at most 5 words that says what it does.',
+  'Change nothing in Jira or GitHub. Tell me in one line what you fixed.',
+].join('\n')
+
 export const toFix = (autoFix: AutoFix, signals: Record<string, Signal>): { pullRequest: string; comments: string[] }[] =>
   Object.entries(autoFix).flatMap(([pullRequest, handled]) => {
     const signal = signals[pullRequest]

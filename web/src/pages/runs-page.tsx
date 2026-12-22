@@ -1,5 +1,5 @@
 import { Link } from '@fluentui/react-components'
-import { ArrowLeftRegular, BracesRegular, ChatRegular, ChevronDownRegular, ChevronRightRegular, CopyRegular, EyeOffRegular } from '@fluentui/react-icons'
+import { ArrowLeftRegular, BracesRegular, ChatRegular, ChevronDownRegular, ChevronRightRegular, CopyRegular, EyeOffRegular, WarningRegular, WrenchRegular } from '@fluentui/react-icons'
 import { useEffect, useState } from 'react'
 
 import type { AppOverview, AppRun } from '../../../types'
@@ -50,6 +50,15 @@ const Run = ({ name, isHiding, canReach, onHide }: { name: string; isHiding: boo
       {tree.note && <p className="muted">{tree.note}</p>}
       <Notice text={problem} />
       <Notice text={failure} />
+      {run.breaks.length > 0 && (
+        <section className="breaks card" aria-label="Not shown right">
+          <div className="bar">
+            <WarningRegular fontSize={20} />
+            <ul>{run.breaks.map(problem => <li key={problem}>{problem}</li>)}</ul>
+            {canReach && <Tool icon={<WrenchRegular />} label="Let the chat fix this" text="Fix" isDisabled={isBusy} onPress={() => ask('tidy')} />}
+          </div>
+        </section>
+      )}
       {isEditing ? <StateEditor run={run} /> : tree.children.length === 0 ? <Empty title="No plan yet">Continue in the chat to plan it.</Empty> : rows.length === 0 ? <Empty title="Everything here is done">Finished work is hidden.</Empty> : (
         <RunTree
           rows={rows}

@@ -30,7 +30,7 @@ export const Signals = ({ signal }: { signal: Signal }) => (
   </span>
 )
 
-const Row = ({ node, actions }: { node: TreeNode; actions: TreeActions }) => {
+const Row = ({ node, above, actions }: { node: TreeNode; above?: string; actions: TreeActions }) => {
   const [isOpened, setIsOpened] = useState<boolean>()
   const isFoldable = node.children.length > 0
   const isOpen = !isFoldable || (isOpened ?? node.fold?.open ?? true)
@@ -50,7 +50,7 @@ const Row = ({ node, actions }: { node: TreeNode; actions: TreeActions }) => {
           <span className="node-title">
             {node.avatar && isComment && <strong>{node.avatar.login}</strong>}
             {node.ref && (link ? <Link href={link} target="_blank" rel="noreferrer">{node.ref.text}</Link> : <span className="muted">{node.ref.text}</span>)}
-            <span><Words text={node.title} /></span>
+            {!(node.ref && node.title === above) && <span><Words text={node.title} /></span>}
             {node.count && <span className="muted">{node.count}</span>}
             {node.severity && <Badge size="medium" appearance="tint" color={SEVERITY[node.severity]}>{node.severity}</Badge>}
             {node.signal && <Signals signal={node.signal} />}
@@ -70,7 +70,7 @@ const Row = ({ node, actions }: { node: TreeNode; actions: TreeActions }) => {
           {criterion && node.icon === 'you' && <Tool icon={<DismissRegular />} label="This does not work" isDisabled={actions.isBusy} onPress={() => actions.judge(criterion, 'failed')} />}
         </div>
       </div>
-      {isOpen && node.children.length > 0 && <ul>{node.children.map(child => <Row key={child.key} node={child} actions={actions} />)}</ul>}
+      {isOpen && node.children.length > 0 && <ul>{node.children.map(child => <Row key={child.key} node={child} above={node.title} actions={actions} />)}</ul>}
     </li>
   )
 }

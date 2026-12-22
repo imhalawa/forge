@@ -2,6 +2,7 @@ import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 
 import type { ChatReport, Draft, ForgeReport, LensState, Registries, Review } from '../types'
+import { unreadTickets } from './views/presentation'
 import { card } from './views/card'
 import { pane, PANE } from './views/pane'
 import {
@@ -278,14 +279,19 @@ const recordTests = async ($: EngineInterface, lane: { key: string; pr: string }
   await saveStates($)
 }
 
+const askedTickets = new Set<string>()
+
 const track = async ($: EngineInterface) => {
   const { scores } = await read($, mentions)
   const before = await read($, tracking)
   const { ticket } = await read($, lens)
   const keys = [...new Set([...Object.keys(scores), ...(ticket ? [ticket] : [])])]
-  if (!before.source || keys.length === 0) return
+  const { files } = await read($, registries)
+  const unread = Object.entries(files).flatMap(([run, file]) => unreadTickets(run, file.registry, before.items)).filter(key => !keys.includes(key) && !askedTickets.has(key))
+  if (!before.source || keys.length + unread.length === 0) return
   const reader = await readerOf($)
-  const found = await fetchItems((server, tool, input) => $.mcp.call(server, tool, input), before.source, keys, reader)
+  const found = await fetchItems((server, tool, input) => $.mcp.call(server, tool, input), before.source, [...keys, ...unread], reader)
+  for (const key of unread) askedTickets.add(key)
   const items = { ...before.items, ...Object.fromEntries(found.map(item => [item.key, item])) }
   const linkedKeys = [...new Set([...keys, ...keys.flatMap(key => childrenOf(items, key).map(child => child.key))])]
   const pullRequests = await fetchPullRequests(argv => $.process.run(argv, { env: { PATH: TOOL_PATH } }), linkedKeys, reader)

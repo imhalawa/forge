@@ -8,7 +8,8 @@ import type { AppChat, AppConfig, AppOverview, AppRun, AppTable } from '../../ty
 import { RUN_CHANGED } from '../../src/server/app-actions'
 import { putChat } from '../../src/server/chats'
 import { promptsFor, settlePrompt } from '../../src/server/review-drafts'
-import { connect, sessionSeen, show } from '../../src/server/store'
+import { connect, jiraPut, sessionSeen, show } from '../../src/server/store'
+import { fillTrackerUrls } from '../../src/server/repairs'
 import { startWeb } from '../../src/server/web'
 
 const COMMENT = 'https://github.com/acme/acme-api/pull/7#discussion_r1'
@@ -168,4 +169,17 @@ test('a replaced attempt at a change does not wait on the user', async () => {
   database.run('update runs set registry=? where key=?', [JSON.stringify({ parent: 'PROJ-1', maxLanes: 3, plan, lanes }), 'PROJ-1'])
   const { body: overview } = await post<AppOverview>('overview')
   expect(overview.runs[0]).toMatchObject({ needsYou: 0, states: ['merged'] })
+})
+
+test('names what a run does not show right, asks the chat to fix it, and fills the Jira address itself', async () => {
+  const plan = { parent: { key: 'PROJ-1', title: 'Widget limit' }, prs: [{ pr: LANE.pr, subTask: LANE.subTask, base: 'main', dependsOn: [], name: 'Read the limit of every single widget' }] }
+  database.run('update runs set registry=? where key=?', [JSON.stringify({ parent: 'PROJ-1', maxLanes: 3, plan, lanes: [LANE] }), 'PROJ-1'])
+  const breaks = async () => (await post<AppRun>('run', { run: 'PROJ-1' })).body.breaks
+  expect(await breaks()).toEqual(expect.arrayContaining(['The tickets have no link: the plan has no trackerUrl', `The name of ${LANE.pr} is longer than 5 words: Read the limit of every single widget`]))
+  jiraPut(database, { source: { server: 'jira', cloudId: 'acme.atlassian.net' }, items: ['PROJ-1', LANE.subTask].map(key => ({ key, summary: 'Widget limit' })) })
+  fillTrackerUrls(database)
+  expect(await breaks()).toEqual([`The name of ${LANE.pr} is longer than 5 words: Read the limit of every single widget`])
+  sessionSeen(database, { id: 'builder', cwd: folder, ticket: 'PROJ-1' })
+  expect((await post('ask', { run: 'PROJ-1', kind: 'tidy' })).status).toBe(200)
+  expect(promptsFor(database, 'builder').at(-1)!.text).toContain('longer than 5 words')
 })
