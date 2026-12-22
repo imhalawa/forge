@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process'
-import { existsSync, mkdirSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 
@@ -16,9 +16,16 @@ const scriptTypesCommand = (): string[] => {
   return [join(BUN_TYPES, 'node_modules', '.bin', 'tsc'), '-p', 'tsconfig.scripts.json', '--typeRoots', types]
 }
 
+const webTypesCommand = (): string[] => {
+  if (!existsSync(join(FORGE, 'web', 'node_modules'))) spawnSync('bun', ['install', '--frozen-lockfile'], { cwd: join(FORGE, 'web') })
+  return [join(FORGE, 'web', 'node_modules', '.bin', 'tsc'), '-p', 'web']
+}
+
 const STEPS: { name: string; command: () => string[] }[] = [
   { name: 'Hooks types', command: () => ['bunx', 'tsc', '--noEmit', '-p', '.'] },
   { name: 'Scripts types', command: scriptTypesCommand },
+  { name: 'Web types', command: webTypesCommand },
+  { name: 'Web build', command: () => ['bun', 'tools/build-web.ts', mkdtempSync(join(tmpdir(), 'forge-web-build-'))] },
   { name: 'Plugin tests', command: () => ['claude', 'plugin', 'test', '.'] },
   { name: 'Scripts tests', command: () => ['bun', 'test', 'test/scripts', 'test/server'] },
   { name: 'Plugin manifest', command: () => ['claude', 'plugin', 'validate', '.'] },

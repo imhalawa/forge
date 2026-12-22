@@ -403,6 +403,10 @@ test('on the desktop a change waiting on your review is one eye button before th
   expect(eye).toHaveLength(1)
   ;(eye[0]!.props.onPress as () => void)()
   expect(opened).toEqual([['open', '-a', 'Visual Studio Code', '/r/.worktrees/PROJ-1-wt-2']])
+  const reviewed: string[] = []
+  const reviewing = pane(EMPTY, ui, withLane('wt-2', 'review', { worktree: '/r/.worktrees/PROJ-1-wt-2' }), { review: worktree => { reviewed.push(worktree) } })
+  ;(find(reviewing, node => node.type === 'Button' && node.props.key === 'open:PROJ-3')[0]!.props.onPress as () => void)()
+  expect(reviewed).toEqual(['/r/.worktrees/PROJ-1-wt-2'])
 })
 
 test('the ticket, the sub-tasks and the PR numbers are links', () =>

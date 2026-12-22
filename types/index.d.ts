@@ -134,10 +134,13 @@ export type LinkedPullRequest = { number: number; title: string; state: string; 
 export type JiraSource = { server: string; cloudId?: string }
 export type Tracking = { source?: JiraSource; site?: string; items: Record<string, TrackedItem>; pullRequests: Record<string, LinkedPullRequest[]>; readAt?: number }
 
-export type Draft = { id: string; path: string; side: 'old' | 'new'; start: number; end: number; code: string; text: string }
+export type Draft = { id: string; path: string; side: 'old' | 'new'; start: number; end: number; code: string; selected?: string; text: string }
 export type ChangedFile = { path: string; status: 'added' | 'modified' | 'deleted' | 'renamed'; additions: number; deletions: number; staged: 'none' | 'part' | 'all' }
 export type Change = { ticket: string; lane: string; name: string; worktree: string }
 export type Review = Change & { path: string; files: ChangedFile[]; diff: string; note: string; drafts: Draft[] }
+export type WebComment = Draft & { isOutdated: boolean; isSending: boolean }
+export type WebFile = ChangedFile & { diff: string; note: string; version: string; comments: WebComment[] }
+export type WebReview = Change & { state: string; isChatOpen: boolean; files: WebFile[] }
 
 declare module 'claude-code' {
   interface PluginState {

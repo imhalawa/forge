@@ -11,6 +11,8 @@ import { storeOver } from '../adapters/store'
 import { teamcity, TOKENS } from '../adapters/teamcity/teamcity'
 import { type Found, type States, withUnmapped } from '../state/vendor-states'
 import { handle, start, textResult } from './mcp'
+import { promptsFor, settlePrompt } from './review-drafts'
+import { startReviewWeb } from './review-web'
 import { connect, home, lease } from './store'
 
 const CYCLE_MS = 15_000
@@ -107,6 +109,15 @@ export const startDaemon = (directory = home()) => {
     return poller.cycle(force).finally(saveUnmapped)
   }
   const version = pluginVersion()
+  const web = startReviewWeb(database, directory)
+  const reviewCalls: Record<string, (input: JsonObject) => unknown> = {
+    review_link: ({ worktree, session }) => web.link(String(worktree), String(session)),
+    review_prompts: ({ session }) => promptsFor(database, String(session)),
+    review_prompt_done: ({ id, accepted }) => settlePrompt(database, String(id), accepted === true),
+  }
+  const reviewCall = (name: string, input: JsonObject): JsonObject => {
+    try { return textResult(JSON.stringify(reviewCalls[name]!(input) ?? null)) } catch (error) { return textResult(error instanceof Error ? error.message : String(error), true) }
+  }
   rmSync(socketPath(directory), { force: true })
   const server = Bun.serve({
     unix: socketPath(directory),
@@ -122,6 +133,9 @@ export const startDaemon = (directory = home()) => {
         const { reads } = await read(true)
         return answer({ jsonrpc: '2.0', id: message.id ?? null, result: textResult(JSON.stringify({ reads })) })
       }
+      if (message.method === 'tools/call' && isText(params.name) && Object.hasOwn(reviewCalls, params.name)) {
+        return answer({ jsonrpc: '2.0', id: message.id ?? null, result: reviewCall(params.name, isObject(params.arguments) ? params.arguments : {}) })
+      }
       const reply = handle(database, message)
       if (message.method === 'tools/list' && reply && isObject(reply.result) && Array.isArray(reply.result.tools)) {
         reply.result.tools.push({ name: 'poll_now', description: 'Read every PR of every run from GitHub and TeamCity now, and answer once the reads are stored.', inputSchema: { type: 'object' } })
@@ -134,6 +148,7 @@ export const startDaemon = (directory = home()) => {
   const stop = () => {
     clearInterval(timer)
     server.stop(true)
+    web.stop()
     if (holdsLock(lockPath(directory))) rmSync(lockPath(directory), { force: true })
     rmSync(socketPath(directory), { force: true })
     database.close()

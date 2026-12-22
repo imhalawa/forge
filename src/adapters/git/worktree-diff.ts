@@ -5,6 +5,7 @@ export type FileDiff = { diff: string; note: string }
 
 const DIFF_LIMIT = 70_000
 const HUNK_START = '\n@@ '
+const FILE_START = /(?<=\n)(?=diff --git )/u
 const BINARY_LINE = '\nBinary files '
 const PLAIN_DIFF = ['diff', 'HEAD', '--no-renames', '--no-ext-diff', '--no-textconv', '--no-color']
 
@@ -47,13 +48,26 @@ export const readFiles = async (run: RunGit, worktree: string, copy: string): Pr
   }).sort((first, second) => (first.path < second.path ? -1 : 1))
 }
 
-export const readDiff = async (run: RunGit, worktree: string, copy: string, file: DiffFile | undefined): Promise<FileDiff> => {
+const shownDiff = (text: string, file: DiffFile, limit: number): FileDiff => {
+  if (JSON.stringify(text).length > limit) return { diff: '', note: TOO_LARGE }
+  if (text.includes(HUNK_START)) return { diff: text, note: '' }
+  if (text.includes(BINARY_LINE)) return { diff: '', note: BINARY }
+  return { diff: '', note: text ? NO_LINES : file.staged === 'none' ? NO_CHANGES : ONLY_STAGED }
+}
+
+export const readDiff = async (run: RunGit, worktree: string, copy: string, file: DiffFile | undefined, limit = DIFF_LIMIT): Promise<FileDiff> => {
   if (!file) return { diff: '', note: NO_CHANGES }
   const { stdout, isStdoutTruncated } = await git(run, worktree, [...PLAIN_DIFF, '--', file.path], copy)
-  if (isStdoutTruncated || JSON.stringify(stdout).length > DIFF_LIMIT) return { diff: '', note: TOO_LARGE }
-  if (stdout.includes(HUNK_START)) return { diff: stdout, note: '' }
-  if (stdout.includes(BINARY_LINE)) return { diff: '', note: BINARY }
-  return { diff: '', note: stdout ? NO_LINES : file.staged === 'none' ? NO_CHANGES : ONLY_STAGED }
+  return isStdoutTruncated ? { diff: '', note: TOO_LARGE } : shownDiff(stdout, file, limit)
+}
+
+export const readAllDiffs = async (run: RunGit, worktree: string, copy: string, files: DiffFile[], limit = DIFF_LIMIT): Promise<FileDiff[]> => {
+  const [names, all] = await Promise.all([git(run, worktree, [...PLAIN_DIFF, '--name-only', '-z'], copy), git(run, worktree, PLAIN_DIFF, copy)])
+  const paths = names.stdout.split('\0').filter(Boolean)
+  const sections = all.stdout ? all.stdout.split(FILE_START) : []
+  if (sections.length !== paths.length) return Promise.all(files.map(file => readDiff(run, worktree, copy, file, limit)))
+  const byPath = new Map(paths.map((path, index) => [path, sections[index]!]))
+  return files.map(file => shownDiff(byPath.get(file.path) ?? '', file, limit))
 }
 
 export const toggleStaged = async (run: RunGit, worktree: string, file: DiffFile): Promise<void> => {

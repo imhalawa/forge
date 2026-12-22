@@ -153,7 +153,7 @@ const leadOf = (node: Node, depth: number, ui: Ui, open: (command: string[]) => 
     return (
       <Box key={`lead:${node.key}`} flexDirection="row" columnGap={1} flexShrink={0} alignItems="center">
         {icon}
-        {node.review && kit.IconButton({ id: `open:${node.key}`, icon: 'review', alt: node.review.label, role: 'warning', onPress: () => open(node.review!.target) })}
+        {node.review && kit.IconButton({ id: `open:${node.key}`, icon: 'review', alt: node.review.label, role: 'warning', onPress: () => (review && opener?.worktree ? review(opener.worktree, opener.target) : open(node.review!.target)) })}
       </Box>
     )
   }
@@ -161,7 +161,7 @@ const leadOf = (node: Node, depth: number, ui: Ui, open: (command: string[]) => 
     <Box key={`lead:${node.key}`} flexDirection="row" flexShrink={0}>
       <Text>{depth > 0 ? ' ' : ''}{icon} </Text>
       {opener && <Text> </Text>}
-      {opener && <kit.Button key={`open:${node.key}`} plain label={opener.label} onPress={() => (review && opener.worktree ? review(opener.worktree) : open(opener.target))}><Text color={roleColor(ui, 'progress')} underline>{NERD_ICONS.code}</Text></kit.Button>}
+      {opener && <kit.Button key={`open:${node.key}`} plain label={opener.label} onPress={() => (review && opener.worktree ? review(opener.worktree, opener.target) : open(opener.target))}><Text color={roleColor(ui, 'progress')} underline>{NERD_ICONS.code}</Text></kit.Button>}
     </Box>
   )
 }
@@ -213,7 +213,7 @@ const line = (row: Flat, ui: Ui, open: (command: string[]) => unknown, toggle: (
 
 export type TrackerOptions = {
   editor?: string; signals?: Record<string, Signal>; open?: (command: string[]) => unknown; comments?: CommentActions
-  review?: (worktree: string) => unknown
+  review?: (worktree: string, editor: string[]) => unknown
   folds?: Record<string, boolean>; toggle?: (key: string, open: boolean) => unknown
 }
 

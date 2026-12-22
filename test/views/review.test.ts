@@ -10,18 +10,22 @@ const DIFF = 'diff --git a/cart.ts b/cart.ts\n--- a/cart.ts\n+++ b/cart.ts\n@@ -
 const PROPS = { bodyColumns: 60, scroll: { bodyRows: 20, offset: 0, contentRows: 0 } } as never
 const paneOf = (requestId: string) => ({ plugin: 'forge', component: 'Pane', surface: 'terminal', requestId, props: PROPS }) as const
 
-const world = (on: Parameters<typeof mock.clock>[0], answer: { drop?: string } = {}) => {
-  const seen = { prompts: [] as string[], commands: [] as string[][], panes: [] as string[], toasts: [] as string[], diff: DIFF, staged: false }
+const LINK = ['open', 'http://127.0.0.1:4000/#key=a']
+
+const world = (on: Parameters<typeof mock.clock>[0], answer: { drop?: string } = {}, isServed = false) => {
+  const seen = { prompts: [] as string[], commands: [] as string[][], panes: [] as string[], toasts: [] as string[], diff: DIFF, staged: false, queued: [] as { id: string; text: string }[], settled: [] as unknown[] }
   mock.store(on)
   mock.env(on, { HOME: '/home/sam' })
   mock.session(on)
+  on('session.id', () => ({ value: 'chat' }) as never)
   const clock = mock.clock(on)
   on('tool.register', () => ({ value: undefined }) as never)
   on('session.start', (_$, event) => event as never)
   on('http.fetch', () => ({ deny: 'no server' }))
   on('mcp.call', (_$, event) => {
-    const { tool } = event as unknown as { tool: string }
-    const value = tool === 'run_stamps' ? [{ key: 'PROJ-1', mtimeMs: 1 }] : tool === 'status' ? { registry: REGISTRY, facts: {}, live: [], refreshAt: null } : tool === 'jira_get' ? { items: {} } : []
+    const { tool, args } = event as unknown as { tool: string; args?: unknown }
+    if (tool === 'review_prompt_done') { seen.queued = []; seen.settled.push(args) }
+    const value = tool === 'run_stamps' ? [{ key: 'PROJ-1', mtimeMs: 1 }] : tool === 'status' ? { registry: REGISTRY, facts: {}, live: [], refreshAt: null } : tool === 'jira_get' ? { items: {} } : tool === 'review_link' && isServed ? { command: LINK } : tool === 'review_prompts' ? seen.queued : []
     return { value: { content: [{ type: 'text', text: JSON.stringify(value) }], isError: false } } as never
   })
   on('process.run', (_$, event) => {
@@ -65,6 +69,24 @@ test('the review button opens the change here, and a comment goes to the chat as
   expect(seen.prompts).toHaveLength(1)
   expect(seen.prompts[0]).toContain('1. cart.ts, line 2\n   > two\n   Why?')
   expect(await review.find({ text: 'Why?', in: 'review' })).toBeUndefined()
+})
+
+test('the review opens in the browser, and what is sent there reaches the chat once', async ($, on) => {
+  const { seen, clock } = world(on, {}, true)
+  await $.session.start({ source: 'startup', cwd: '/r' } as never)
+  await $.tool.call({ tool: 'mcp__forge__forge_track', keys: ['PROJ-1'] } as never)
+  await $.prompt.submit({ text: '/forge PROJ-1' } as never)
+  await (await $.ui.mount(paneOf('forge'))).press({ key: 'open:PROJ-2' })
+  await clock.advance(100)
+  expect(seen.toasts).toEqual([])
+  expect(seen.commands).toContainEqual(LINK)
+  expect(seen.panes).not.toContain('forge-review')
+  seen.queued = [{ id: 'one', text: 'The review' }]
+  await clock.advance(6_100)
+  expect(seen.prompts).toEqual(['The review'])
+  expect(seen.settled).toHaveLength(1)
+  await $.tool.call({ tool: 'mcp__forge__forge_review', worktree: WORKTREE, inTerminal: true } as never)
+  expect(seen.panes).toContain('forge-review')
 })
 
 test('Claude opens the review with a tool, and only of a change forge knows', async ($, on) => {

@@ -14,7 +14,7 @@ Sent when a change is built and waits for the user to review and stage it.
 | Title | Review the {name} |
 | Line | {files} files ready to stage in {repo}. (1 file: "1 file ready …") |
 | Section | **Rules**: every rule of the change, one bullet each, in full |
-| Question | Review it in the forge pane, or open it in your editor? |
+| Question | Review it in the browser, or open it in your editor? |
 | Buttons | Review here · Open editor · Later |
 
 | Blank | Comes from | Rule |
@@ -24,7 +24,7 @@ Sent when a change is built and waits for the user to review and stage it.
 | repo | the repo folder's name | filled by the mod |
 | rules | the plan row's `rules` | each "When <condition>, <every outcome>.", no test names |
 
-"Review here" opens the diff in the forge pane (terminal only). "Open editor" opens the worktree in the `editor` setting. "Later" leaves it; the card comes back on the next `/forge`.
+"Review here" opens the diff in the browser. "Open editor" opens the worktree in the `editor` setting. "Later" leaves it; the card comes back on the next `/forge`.
 
 ## commit (agreed 2026-11-10)
 

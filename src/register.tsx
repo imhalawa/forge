@@ -73,6 +73,7 @@ export const review = atom({ plugin: 'forge', key: 'review' } as const, null as 
 export const reviewWheel = atom({ plugin: 'forge', key: 'reviewWheel' } as const, 0)
 
 const REVIEW_MS = 3_000
+const PROMPT_MS = 1_500
 const draftsKey = (worktree: string) => `review:${worktree}`
 
 const gitOf = ($: EngineInterface): RunGit => (argv, init) => $.process.run(argv, init)
@@ -116,7 +117,39 @@ const watchReview = ($: EngineInterface) => {
   reviewTimer = timer
 }
 
-const openReview = async ($: EngineInterface, worktree: string) => {
+const outcomes = new Map<string, 'asked' | 'accepted' | 'refused'>()
+let promptTimer: { cancel: () => void } | undefined
+
+const deliverReviews = async ($: EngineInterface) => {
+  const store = storeOf($)
+  for (const { id, text } of await store.reviewPrompts(await $.session.id())) {
+    if (!outcomes.has(id)) {
+      outcomes.set(id, 'asked')
+      void $.prompt.submit({ text }).then(answer => !('drop' in answer), () => false)
+        .then(async isAccepted => { outcomes.set(id, isAccepted ? 'accepted' : 'refused'); await deliverReviews($) }).catch(() => undefined)
+      continue
+    }
+    const outcome = outcomes.get(id)
+    if (outcome === 'asked') continue
+    await store.reviewPromptDone(id, outcome === 'accepted')
+    outcomes.delete(id)
+  }
+}
+
+const openReviewPage = async ($: EngineInterface, worktree: string) => {
+  const { command } = await storeOf($).reviewLink(worktree, await $.session.id())
+  const { exitCode } = await $.process.run(command)
+  if (exitCode !== 0) throw new Error('the browser did not open')
+  promptTimer ??= $.clock.every(PROMPT_MS, () => { void deliverReviews($).catch(() => undefined) })
+}
+
+const openReview = async ($: EngineInterface, worktree: string, isTerminalAsked = false): Promise<'browser' | 'terminal'> => {
+  if (!isTerminalAsked && await openReviewPage($, worktree).then(() => true, () => false)) return 'browser'
+  await openReviewPane($, worktree)
+  return 'terminal'
+}
+
+const openReviewPane = async ($: EngineInterface, worktree: string) => {
   const change = changeAt(await read($, registries), worktree)
   if (!change) throw new Error(`forge has no change in ${worktree}`)
   const drafts = draftsOf(await $.store.get(draftsKey(worktree)))
@@ -318,6 +351,7 @@ const watch = async ($: EngineInterface) => {
     }
     const ask = async () => {
       await seen().catch(() => undefined)
+      await deliverReviews($).catch(() => undefined)
       for (const storeEvent of await store.eventsTake().catch(() => [])) {
         await $.ui.notify(storeEvent.text, { title: `Forge · ${storeEvent.run}` }).catch(() => undefined)
       }
@@ -370,8 +404,8 @@ export const register: Register = on => {
     })
     await $.tool.register({
       name: 'forge_review',
-      description: 'Open the diff of one built change beside the chat, in the terminal, so the user reads it, comments and stages files there. Their comments arrive as a prompt.',
-      inputSchema: { type: 'object', properties: { worktree: { type: 'string', description: "The worktree of the change, as the state file's lane gives it" } }, required: ['worktree'] },
+      description: 'Open the diff of one built change in the browser, so the user reads it, comments and stages files there. Their comments arrive as a prompt. `inTerminal` opens it beside the chat instead.',
+      inputSchema: { type: 'object', properties: { worktree: { type: 'string', description: "The worktree of the change, as the state file's lane gives it" }, inTerminal: { type: 'boolean' } }, required: ['worktree'] },
     })
     await watch($)
     trackTimer?.cancel()
@@ -425,10 +459,10 @@ export const register: Register = on => {
   })
 
   on('tool.call', { tool: REVIEW_TOOL }, async ($, event) => {
-    const { worktree } = event as unknown as { worktree?: unknown }
+    const { worktree, inTerminal } = event as unknown as { worktree?: unknown; inTerminal?: unknown }
     if (typeof worktree !== 'string') return { result: 'forge_review needs worktree, a path.', isError: true }
-    return openReview($, worktree).then(
-      () => ({ result: 'The review pane is open. The user stages and comments there; their comments arrive as a prompt.' }),
+    return openReview($, worktree, inTerminal === true).then(
+      place => ({ result: `The review is open in the ${place === 'browser' ? 'browser' : 'terminal pane'}. The user stages and comments there; their comments arrive as a prompt.` }),
       error => ({ result: `Forge could not open the review: ${problemOf(error)}`, isError: true }))
   })
 
@@ -506,7 +540,10 @@ export const register: Register = on => {
       storeError: registriesItem.storeError,
       signals: await read($, signals),
       open: (command: string[]) => $.process.run(command, { env: { PATH: TOOL_PATH } }).catch(() => undefined),
-      review: (worktree: string) => { void openReview($, worktree).catch(error => $.ui.toast(`Forge could not open the review: ${problemOf(error)}`)) },
+      review: (worktree: string, editor: string[]) => {
+        const opening = event.surface === 'terminal' ? openReview($, worktree) : openReviewPage($, worktree).catch(() => $.process.run(editor, { env: { PATH: TOOL_PATH } }))
+        void opening.catch(error => $.ui.toast(`Forge could not open the review: ${problemOf(error)}`))
+      },
       folds: await read($, folds),
       comments: {
         fix: (pullRequest: string, comment: string) => { void $.prompt.submit({ text: fixPrompt(pullRequest, [comment]) }).catch(() => undefined) },
