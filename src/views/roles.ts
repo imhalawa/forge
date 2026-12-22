@@ -8,7 +8,7 @@ import type { Role } from './role'
 export type { Role }
 export type { IconName }
 
-export const KIT_ROLE: Record<Role, ColorRole> = { you: 'warning', progress: 'accent', done: 'success', merged: 'brand', failed: 'danger', muted: 'muted' }
+export const KIT_ROLE: Record<Role, ColorRole> = { you: 'warning', progress: 'accent', done: 'success', merged: 'merged', failed: 'danger', muted: 'muted' }
 
 const THEME_LINK = { color: { info: ACCENT } }
 

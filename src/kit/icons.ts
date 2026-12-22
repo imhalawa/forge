@@ -37,7 +37,8 @@ export const ICONS = {
   "blocked": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"8\" cy=\"8\" r=\"5.5\"/><path d=\"M4.2 11.8l7.6-7.6\"/></svg>",
   "done": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"8\" cy=\"8\" r=\"5.5\"/><path d=\"M5.6 8.2l1.7 1.7 3.1-3.4\"/></svg>",
   "merged": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"5\" cy=\"3.5\" r=\"1.5\"/><circle cx=\"5\" cy=\"12.5\" r=\"1.5\"/><circle cx=\"11.5\" cy=\"8\" r=\"1.5\"/><path d=\"M5 5v6M5 5.5c0 2 1.5 2.5 5 2.5\"/></svg>",
-  "closed": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"8\" cy=\"8\" r=\"5.5\"/><path d=\"M6 6l4 4M10 6l-4 4\"/></svg>",
+  "closed": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"4.5\" cy=\"3.5\" r=\"1.5\"/><circle cx=\"4.5\" cy=\"12.5\" r=\"1.5\"/><circle cx=\"11.5\" cy=\"12.5\" r=\"1.5\"/><path d=\"M4.5 5v6M11.5 11V8M9.5 1.5l4 4M13.5 1.5l-4 4\"/></svg>",
+  "pr-draft": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"4.5\" cy=\"3.5\" r=\"1.5\"/><circle cx=\"4.5\" cy=\"12.5\" r=\"1.5\"/><circle cx=\"11.5\" cy=\"12.5\" r=\"1.5\"/><path d=\"M4.5 5v6M11.5 3v1M11.5 7v1\"/></svg>",
   "skipped": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"8\" cy=\"8\" r=\"5.5\"/><path d=\"M5.5 8h5\"/></svg>",
   "cancelled": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"8\" cy=\"8\" r=\"5.5\"/><path d=\"M4.2 11.8l7.6-7.6\"/></svg>",
   "folder": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2.5 4.5h4l1.5 1.5h5.5v6.5h-11z\"/></svg>",
@@ -104,7 +105,8 @@ export const ICONS = {
   "flaky": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"8\" cy=\"8\" r=\"5.5\"/><path d=\"M8 2.5a5.5 5.5 0 0 0 0 11z\" fill=\"currentColor\" stroke=\"none\"/></svg>",
 } as const
 
-export const icon = (source: string, hex: string) => source.replaceAll('currentColor', hex)
+// One thin stroke for every icon, whatever width its drawing came with.
+export const icon = (source: string, hex: string, stroke: number) => source.replaceAll('currentColor', hex).replace(/stroke-width="[0-9.]+"/g, `stroke-width="${stroke}"`)
 
 export type IconName = keyof typeof ICONS
 
@@ -126,7 +128,7 @@ export const ICON_META: Partial<Record<IconName, { glyph: string; alt: string; r
   waiting: { glyph: "◌", alt: "Waiting", role: 'muted' },
   blocked: { glyph: "⊘", alt: "Blocked", role: 'danger' },
   done: { glyph: "✓", alt: "Done", role: 'success' },
-  merged: { glyph: "●", alt: "Merged", role: 'brand' },
+  merged: { glyph: "●", alt: "Merged", role: 'merged' },
   closed: { glyph: "✗", alt: "Closed", role: 'danger' },
   skipped: { glyph: "⊖", alt: "Skipped", role: 'muted' },
   cancelled: { glyph: "⊘", alt: "Cancelled", role: 'muted' },
@@ -134,7 +136,8 @@ export const ICON_META: Partial<Record<IconName, { glyph: string; alt: string; r
   worktree: { glyph: "▥", alt: "Worktree", role: 'muted' },
   ticket: { glyph: "▭", alt: "Ticket", role: 'muted' },
   commit: { glyph: "◦", alt: "Commit", role: 'muted' },
-  pr: { glyph: "⇡", alt: "Pull request", role: 'accent' },
+  pr: { glyph: "⇡", alt: "Pull request", role: 'success' },
+  'pr-draft': { glyph: "⇡", alt: "Draft pull request", role: 'muted' },
   point: { glyph: "•", alt: "", role: 'muted' },
   target: { glyph: "◎", alt: "Done when", role: 'muted' },
   session: { glyph: "▢", alt: "Session", role: 'muted' },
@@ -180,14 +183,14 @@ export const RUN_STATES = {
   stopped: { icon: 'stopped', glyph: '!', alt: 'Stopped: something new', role: 'warning' },
   review: { icon: 'review', glyph: '◉', alt: 'Your review', role: 'warning' },
   call: { icon: 'call', glyph: '▶', alt: 'Your call', role: 'warning' },
-  open: { icon: 'pr', glyph: '⇡', alt: 'PR open', role: 'muted' },
+  open: { icon: 'pr', glyph: '⇡', alt: 'PR open', role: 'success' },
   ci: { icon: 'ci', glyph: '~', alt: 'Checks running', role: 'muted' },
   passed: { icon: 'done', glyph: '✓', alt: 'Checks passed', role: 'success' },
   failed: { icon: 'fail', glyph: '✗', alt: 'Check failed', role: 'danger' },
   changes: { icon: 'changes', glyph: '?', alt: 'Changes requested', role: 'muted' },
   fixed: { icon: 'fixed', glyph: '✓', alt: 'Comment fixed', role: 'muted' },
   approved: { icon: 'approved', glyph: '+', alt: 'Approved', role: 'success' },
-  merged: { icon: 'merged', glyph: '●', alt: 'Merged', role: 'success' },
+  merged: { icon: 'merged', glyph: '●', alt: 'Merged', role: 'merged' },
   rebased: { icon: 'rebased', glyph: '⑂', alt: 'Rebased', role: 'muted' },
   done: { icon: 'delivered', glyph: '⚑', alt: 'Delivered', role: 'success' },
   confirmed: { icon: 'done', glyph: '✓', alt: 'Confirmed', role: 'success' },
@@ -195,11 +198,11 @@ export const RUN_STATES = {
 
 /** Terminal icons from a Nerd Font, in the text's own color. Status shapes stay apart at one cell, without their color. Keep a space after each: terminals such as Ghostty may draw it wider there. */
 export const NERD_ICONS = {
-  fix: '\uf0ad', reply: '\uf112', comment: '\uf075', file: '\uf15b', pr: '\uf126', reviewer: '\uf007', code: '\uf121',
+  fix: '\uf0ad', reply: '\uf112', comment: '\uf075', file: '\uf15b', pr: '\uf407', 'pr-draft': '\uf4dd', reviewer: '\uf007', code: '\uf121',
   waits: '\uf252', deploy: '\uf135', held: '\uf256', draft: '\uf040', outdated: '\uf1da', on: '\uf205', off: '\uf204',
   'severity-high': '\uf071', 'severity-medium': '\uf06a', 'severity-low': '\uf05a',
-  pending: '\uf10c', progress: '\uf042', you: '\uf0f3', waiting: '\uf017', queue: '\uf141', done: '\uf00c', check: '\uf00c', pass: '\uf00c', merged: '\uf126',
-  fail: '\uf00d', closed: '\uf00d', close: '\uf00d', blocked: '\uf05e', cancelled: '\uf05e', skipped: '\uf068', stopped: '\uf04d', call: '\uf04b', review: '\uf06e',
+  pending: '\uf10c', progress: '\uf042', you: '\uf0f3', waiting: '\uf017', queue: '\uf141', done: '\uf00c', check: '\uf00c', pass: '\uf00c', merged: '\uf419',
+  fail: '\uf00d', closed: '\uf4dc', close: '\uf00d', blocked: '\uf05e', cancelled: '\uf05e', skipped: '\uf068', stopped: '\uf04d', call: '\uf04b', review: '\uf06e',
   approved: '\uf00c', changes: '\uf128', fixed: '\uf00c', ci: '\uf021', rebased: '\uf126', delivered: '\uf024', hammer: '\uf0e3',
   story: '\uf02e', bug: '\uf188', task: '\uf14a', ticket: '\uf145', folder: '\uf07b', worktree: '\uf0e8', commit: '\uf192', session: '\uf120',
   investigate: '\uf002', breakdown: '\uf0ca', plan: '\uf03a', ship: '\uf062', verify: '\uf132', cleanup: '\uf12d', target: '\uf140',

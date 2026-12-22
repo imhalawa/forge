@@ -4,8 +4,8 @@ import type { ColorRole } from '../tokens'
 import { spacer } from './spacer'
 
 export const PITCH = 4
-export const LABEL_COLS = 4
-export const PLOT_H = 37
+const LABEL_COLS = 4
+const PLOT_H = 37
 const BLOCKS = '▁▂▃▄▅▆▇█'
 
 export type Bar = { value: number; role: ColorRole }
@@ -38,7 +38,7 @@ export const niceMax = (v: number) => {
   return ([1, 2, 5, 10].find(m => m * unit >= v) ?? 10) * unit
 }
 
-export const headerCols = (p: Plot, glyph: number) => Math.ceil(((p.title.length + (p.readout?.length ?? 0) + 2) * glyph) / 8)
+const headerCols = (p: Plot, glyph: number) => Math.ceil(((p.title.length + (p.readout?.length ?? 0) + 2) * glyph) / 8)
 
 const yOf = (v: number, max: number) => 36.5 - Math.min(1, Math.max(0, v / max)) * 36
 

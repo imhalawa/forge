@@ -199,7 +199,8 @@
             "rebased",
             "delivered",
             "closed",
-            "waiting"
+            "waiting",
+            "pr-draft"
           ]
         },
         "count": {

@@ -229,7 +229,7 @@ const pullRequestHead = (pullRequest: PullRequest, view: View, only: boolean, ed
   const rules = lane?.state === 'building' || allRules.some(rule => rule.icon === 'fail') ? allRules : []
   const rulesDone = rules.filter(rule => rule.icon === 'done').length
   return {
-    key: pullRequest.pr, icon: signal?.state === 'merged' ? 'merged' : closed ? 'closed' : STATE_ICON[pullRequest.state], ref: reference, title: name,
+    key: pullRequest.pr, icon: signal?.state === 'merged' ? 'merged' : closed ? 'closed' : signal?.draft ? 'pr-draft' : STATE_ICON[pullRequest.state], ref: reference, title: name,
     tone: pullRequest.needsYou ? 'you' : WAITING_STATES.has(pullRequest.state) ? 'dim' : undefined,
     count: rules.length > 0 ? `${rulesDone} of ${rules.length} rules` : undefined,
     fold: rules.length > 0 ? { open: true } : undefined,

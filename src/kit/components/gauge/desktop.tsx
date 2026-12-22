@@ -12,7 +12,7 @@ function dial(k: Surface, p: GaugeProps) {
   const g = gaugeOf(p)
   const role = g.role
   const at = (ratio: number, radius: number) => `${(DIAL.cx + radius * Math.cos(Math.PI * (1 - ratio))).toFixed(1)} ${(DIAL.cy - radius * Math.sin(Math.PI * (1 - ratio))).toFixed(1)}`
-  const arc = (ratio: number, stroke: string) => `<path d="M${DIAL.cx - DIAL.r} ${DIAL.cy}A${DIAL.r} ${DIAL.r} 0 0 1 ${at(ratio, DIAL.r)}" stroke="${stroke}" stroke-width="1.5" fill="none" stroke-linecap="round"/>`
+  const arc = (ratio: number, stroke: string) => `<path d="M${DIAL.cx - DIAL.r} ${DIAL.cy}A${DIAL.r} ${DIAL.r} 0 0 1 ${at(ratio, DIAL.r)}" stroke="${stroke}" stroke-width="${k.tokens.size.stroke}" fill="none" stroke-linecap="round"/>`
   const markup = arc(1, ink.borderStrong) + (g.fill > 0 ? arc(g.fill, ink[role]) : '')
     + `<path d="M${at(g.tick, DIAL.r - 4)}L${at(g.tick, DIAL.r + 2)}" stroke="${ink.danger}" stroke-width="1" fill="none"/>`
   return (

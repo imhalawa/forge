@@ -35,15 +35,15 @@ const bare = (p: TreeRowProps) => p.depth === 0 && !p.chevron && p.reserve?.chev
 // An 8px box on whole pixels, so the glyph lands on the same grid at every level and in both states.
 const compactChevron = (k: Surface, open: boolean, alt: string) => (
   <k.Svg
-    source={`<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8" viewBox="0 0 8 8" fill="none" stroke="${k.tokens.ink.muted}" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="${open ? 'M1 2.5L4 5.5L7 2.5' : 'M2.5 1L5.5 4L2.5 7'}"/></svg>`}
+    source={`<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8" viewBox="0 0 8 8" fill="none" stroke="${k.tokens.ink.muted}" stroke-width="${k.tokens.size.stroke}" stroke-linecap="round" stroke-linejoin="round"><path d="${open ? 'M1 2.5L4 5.5L7 2.5' : 'M2.5 1L5.5 4L2.5 7'}"/></svg>`}
     alt={alt} width={8} height={8} />
 )
 
 const chevron = (k: Surface, open: boolean, alt: string, compact?: boolean) => (
   compact ? compactChevron(k, open, alt) : <k.Svg
     source={open
-      ? `<svg xmlns="http://www.w3.org/2000/svg" width="8" height="5" viewBox="0 0 8 5" fill="none" stroke="${k.tokens.ink.muted}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M0.8 0.8L4 4L7.2 0.8"/></svg>`
-      : `<svg xmlns="http://www.w3.org/2000/svg" width="5" height="8" viewBox="0 0 5 8" fill="none" stroke="${k.tokens.ink.muted}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M0.8 0.8L4 4L0.8 7.2"/></svg>`}
+      ? `<svg xmlns="http://www.w3.org/2000/svg" width="8" height="5" viewBox="0 0 8 5" fill="none" stroke="${k.tokens.ink.muted}" stroke-width="${k.tokens.size.stroke}" stroke-linecap="round" stroke-linejoin="round"><path d="M0.8 0.8L4 4L7.2 0.8"/></svg>`
+      : `<svg xmlns="http://www.w3.org/2000/svg" width="5" height="8" viewBox="0 0 5 8" fill="none" stroke="${k.tokens.ink.muted}" stroke-width="${k.tokens.size.stroke}" stroke-linecap="round" stroke-linejoin="round"><path d="M0.8 0.8L4 4L0.8 7.2"/></svg>`}
     alt={alt} width={open ? 8 : 5} height={open ? 5 : 8} />
 )
 

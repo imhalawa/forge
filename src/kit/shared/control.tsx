@@ -2,7 +2,7 @@ import type { Surface } from '../surface'
 import { lined } from './lined'
 import { spacer } from './spacer'
 
-export const FILL = Symbol('fill')
+const FILL = Symbol('fill')
 
 export function controlRow(k: Surface, id: string, items: any[], options: { height?: boolean; pad?: number; content?: number; extra?: Record<string, unknown> } = {}) {
   const { gap } = k.tokens.size

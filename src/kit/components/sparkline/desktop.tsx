@@ -22,15 +22,16 @@ export function desktop(k: Surface, p: SparklineProps) {
     const before = p.values[i - 1]
     if (v === null || before === undefined || before === null) return []
     const stroke = inkAt(Math.max(severity(v), severity(before)))
-    return [`<path d="M${x(i - 1)} ${y(before)}L${x(i)} ${y(v)}" fill="none" stroke="${stroke}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>`]
+    return [`<path d="M${x(i - 1)} ${y(before)}L${x(i)} ${y(v)}" fill="none" stroke="${stroke}" stroke-width="${k.tokens.size.stroke}" stroke-linecap="round" stroke-linejoin="round"/>`]
   }).join('')
   const lastAt = p.values.length - 1 - [...p.values].reverse().findIndex(v => v !== null)
   const lastValue = p.values[lastAt] as number
   const level = severity(lastValue)
   const dot = inkAt(level)
   const at = `cx="${x(lastAt)}" cy="${y(lastValue)}"`
-  const last = level < 0
-    ? `<circle ${at} r="2" fill="none" stroke="${dot}" stroke-width="1.5"/>`
+  const inPlot = lastValue >= lo && lastValue <= hi
+  const last = !inPlot ? '' : level < 0
+    ? `<circle ${at} r="2" fill="none" stroke="${dot}" stroke-width="${k.tokens.size.stroke}"/>`
     : `<circle ${at} r="1.75" fill="${dot}"/>` + (zones.length > 1 && level === zones.length - 1 ? `<circle ${at} r="2.75" fill="none" stroke="${dot}" stroke-width="1"/>` : '')
   const limit = p.threshold === undefined ? '' : `<line x1="${PAD}" x2="${W - PAD}" y1="${y(p.threshold)}" y2="${y(p.threshold)}" stroke="${ink.muted}" stroke-width="1" stroke-dasharray="3 3"/>`
   return Shape(k, { id: `spark:${p.id}`, width: W, height: H, alt: p.alt, markup: limit + segments + last })

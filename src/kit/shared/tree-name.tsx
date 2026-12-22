@@ -25,7 +25,7 @@ export function nameTail(k: Surface, p: TreeRowProps, px?: { gap: number; chip: 
 export const keyText = (k: Surface, p: TreeRowProps, key = `ref-text:${p.id}`) => {
   const role = p.ref!.role
   const strong = p.refEmphasis === 'strong'
-  return <k.Text key={key} underline={!!p.ref!.onOpen} color={k.tokens.color[strong ? 'text' : role ?? 'muted']} {...(strong ? (k.can.draw ? { weight: 'semibold' } : { bold: true }) : role && { bold: true })}>{p.ref!.text}</k.Text>
+  return <k.Text key={key} underline={!!p.ref!.onOpen} color={k.tokens.color[strong ? 'text' : role ?? 'muted']} {...(strong ? (k.can.draw ? { weight: 'medium' } : { bold: true }) : role && (k.can.draw ? { weight: 'medium' } : { bold: true }))}>{p.ref!.text}</k.Text>
 }
 
 export function refInline(k: Surface, p: TreeRowProps) {
