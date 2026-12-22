@@ -38,17 +38,23 @@ afterEach(() => rmSync(folder, { recursive: true, force: true }))
 test('lists changed, deleted, untracked and oddly named files with their counts', async () => {
   write('cart.ts', 'one\n2\n3\n')
   rmSync(join(worktree, 'basket.ts'))
-  write('new folder/né "w".ts', 'a\nb\n')
-  write(':(top)s.ts', 'a\n')
+  write('new folder/né [w].ts', 'a\nb\n')
   expect(await readFiles(run, worktree, copy)).toEqual([
-    { path: ':(top)s.ts', status: 'added', staged: 'none', additions: 1, deletions: 0 },
     { path: 'basket.ts', status: 'deleted', staged: 'none', additions: 0, deletions: 1 },
     { path: 'cart.ts', status: 'modified', staged: 'none', additions: 2, deletions: 1 },
-    { path: 'new folder/né "w".ts', status: 'added', staged: 'none', additions: 2, deletions: 0 },
+    { path: 'new folder/né [w].ts', status: 'added', staged: 'none', additions: 2, deletions: 0 },
   ])
-  expect((await diffOf('new folder/né "w".ts')).diff).toContain('+a\n+b')
-  expect((await diffOf(':(top)s.ts')).diff).toContain('+a')
+  expect((await diffOf('new folder/né [w].ts')).diff).toContain('+a\n+b')
   expect((await diffOf('cart.ts')).diff).toContain('-two\n+2\n+3')
+})
+
+test.skipIf(process.platform === 'win32')('a name that git would read as a pattern or quote is one plain file', async () => {
+  for (const path of [':(top)s.ts', 'say "hi".ts', '*.ts']) {
+    write(path, 'a\n')
+    expect((await diffOf(path)).diff).toContain('+a')
+    await toggleStaged(run, worktree, (await fileAt(path))!)
+    expect((await readFiles(run, worktree, copy)).filter(file => file.staged === 'all').map(file => file.path)).toContain(path)
+  }
 })
 
 test('reading leaves the staged state of the worktree alone', async () => {
