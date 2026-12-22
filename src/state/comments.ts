@@ -23,7 +23,7 @@ export const pipelinePrompt = (pullRequest: string): string => [
 export const tidyPrompt = (run: string, breaks: string): string => [
   `Forge does not show ${run} the way it should:`,
   ...breaks.split('\n').map(problem => `- ${problem}`),
-  'Fix each one in the stored run with the forge store tools: read a ticket from Jira to get its title, and give a pull request a name of at most 5 words that says what it does.',
+  'Fix each one in the stored run with the forge store tools: read a ticket from Jira to get its title, find the full link of a pull request with gh, and give a pull request a name of at most 5 words that says what it does.',
   'Change nothing in Jira or GitHub. Tell me in one line what you fixed.',
 ].join('\n')
 

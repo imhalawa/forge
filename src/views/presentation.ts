@@ -21,9 +21,14 @@ export const presentationBreaks = (view: View, tree: Node): string[] => {
   return [
     ...unreadTickets(view.key, view.registry, view.jira).map(key => `${key} has no title from Jira`),
     ...(ticketUrl(plan.trackerUrl, view.key) ? [] : ['The tickets have no link: the plan has no trackerUrl']),
-    ...plan.prs.flatMap(({ pr, name }) => {
-      if (!name) return [`${pr} has no name`]
-      return name.trim().split(' ').length > MOST_NAME_WORDS ? [`The name of ${pr} is longer than ${MOST_NAME_WORDS} words: ${name}`] : []
+    ...plan.prs.flatMap(({ pr, subTask, name }) => {
+      const lane = view.registry.lanes.find(candidate => candidate.pr === pr && candidate.state !== 'dropped')
+      const label = lane?.prNumber ? `Pull request #${lane.prNumber}` : `The change for ${subTask} (${pr})`
+      return [
+        ...(lane?.prNumber && !lane.prUrl ? [`${label} has no link`] : []),
+        ...(name ? [] : [`${label} has no name`]),
+        ...(name && name.trim().split(' ').length > MOST_NAME_WORDS ? [`${label} has a name longer than ${MOST_NAME_WORDS} words: ${name}`] : []),
+      ]
     }),
     ...schemaBreaks([tree]).map(problem => `A row does not match the tree schema: ${problem}`),
   ]
