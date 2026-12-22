@@ -46,6 +46,12 @@ export const commentsOf = ({ drafts, path, diff }: Review): DiffComment[] =>
 
 const indented = (text: string, mark: string) => text.split('\n').map(line => `   ${mark}${line}`).join('\n')
 
+export const approvalPrompt = ({ ticket, lane, name, worktree }: Change, paths: string[]): string => [
+  `I reviewed "${name}" (${ticket}) and approve it. Open its pull request with these staged files:`,
+  paths.map(path => `- ${path}`).join('\n'),
+  `Run forge:ship \`approved ${lane}\` for ${ticket}. The change is in ${worktree}.`,
+].join('\n\n')
+
 export const reviewPrompt = ({ ticket, lane, name, worktree, drafts }: Change & { drafts: Draft[] }): string => [
   `My review comments on "${name}" (${ticket}), for the session that built it:`,
   ...drafts.map(({ path, side, start, end, code, selected, text }, index) => [

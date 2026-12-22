@@ -6,7 +6,7 @@ import type { Database } from 'bun:sqlite'
 
 import type { WebReview } from '../../types'
 import { NO_COMMENTS, promptsFor, settlePrompt } from '../../src/server/review-drafts'
-import { CHAT_CLOSED, FILE_CHANGED } from '../../src/server/review-actions'
+import { CHANGED_SINCE, CHAT_CLOSED, COMMENTS_LEFT, FILE_CHANGED, NO_CHAT, NOT_READY, NOTHING_TO_OPEN } from '../../src/server/review-actions'
 import { startWeb } from '../../src/server/web'
 import { connect, sessionSeen } from '../../src/server/store'
 
@@ -135,4 +135,38 @@ test('serves the built page', async () => {
   for (const path of ['/', '/app.js', '/app.css']) expect((await fetch(new URL(path, address))).status).toBe(200)
   expect(existsSync(join(import.meta.dir, '..', '..', 'web', 'dist', 'app.js'))).toBe(true)
   expect(readFileSync(join(import.meta.dir, '..', '..', 'web', 'dist', 'index.html'), 'utf8')).toContain('/app.js')
+})
+
+test('an approval stages what was shown and asks the chat to open the pull request', async () => {
+  const { files } = await review()
+  expect((await review('approve', { files, isEverything: true })).error).toBe(NO_CHAT)
+  sessionSeen(database, { id: 'chat', cwd: folder })
+  expect((await review('approve', { files })).error).toBe(NOTHING_TO_OPEN)
+  writeFileSync(join(worktree, 'cart.ts'), 'one\nfour\n')
+  expect((await review('approve', { files, isEverything: true })).error).toBe(CHANGED_SINCE)
+  expect(git('diff', '--cached', '--name-only')).toBe('')
+  const shown = await review()
+  expect((await review('approve', { files: shown.files, isEverything: true })).error).toBeUndefined()
+  expect(git('diff', '--cached', '--name-only')).toBe('cart.ts\nnew.ts\n')
+  const [prompt] = promptsFor(database, 'chat')
+  expect(prompt!.text).toContain('forge:ship `approved wt-1` for PROJ-1')
+  expect(prompt!.text).toContain('- cart.ts\n- new.ts')
+})
+
+test('an approval of the staged files leaves the others out', async () => {
+  sessionSeen(database, { id: 'chat', cwd: folder })
+  const [cart] = (await review()).files
+  const { files } = await review('stage', { path: 'cart.ts', version: cart!.version })
+  expect((await review('approve', { files })).error).toBeUndefined()
+  expect(git('diff', '--cached', '--name-only')).toBe('cart.ts\n')
+  expect(promptsFor(database, 'chat')[0]!.text).not.toContain('new.ts')
+})
+
+test('no approval while comments are open or the change is being built', async () => {
+  sessionSeen(database, { id: 'chat', cwd: folder })
+  const { files } = await review('comment', COMMENT)
+  expect((await review('approve', { files, isEverything: true })).error).toBe(COMMENTS_LEFT)
+  database.run("update runs set registry=replace(registry, '\"review\"', '\"building\"')")
+  expect((await review('approve', { files, isEverything: true })).error).toBe(NOT_READY)
+  expect(promptsFor(database, 'chat')).toEqual([])
 })

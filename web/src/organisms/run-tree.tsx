@@ -73,4 +73,7 @@ const Row = ({ node, actions }: { node: TreeNode; actions: TreeActions }) => {
   )
 }
 
-export const RunTree = ({ tree, actions }: { tree: TreeNode; actions: TreeActions }) => <ul className="run-tree card">{tree.children.map(child => <Row key={child.key} node={child} actions={actions} />)}</ul>
+const isOver = (node: TreeNode): boolean => node.icon !== 'you' && node.icon !== 'fail' && node.children.every(isOver)
+export const isFinished = (node: TreeNode): boolean => node.icon === 'done' && isOver(node)
+
+export const RunTree = ({ rows, actions }: { rows: TreeNode[]; actions: TreeActions }) => <ul className="run-tree card">{rows.map(child => <Row key={child.key} node={child} actions={actions} />)}</ul>

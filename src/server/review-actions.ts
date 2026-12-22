@@ -5,16 +5,21 @@ import { join } from 'node:path'
 import type { Change, Draft, Registries, WebReview } from '../../types'
 import { readAllDiffs, readDiff, readFiles, type RunGit, toggleStaged } from '../adapters/git/worktree-diff'
 import { TOOL_PATH } from '../adapters/github/github'
-import { isText, type JsonObject } from '../scripts/json'
-import { changeAt, hasPlace, isOutdated, withDraftedFiles } from '../state/review'
+import { isObject, isText, type JsonObject } from '../scripts/json'
+import { approvalPrompt, changeAt, hasPlace, isOutdated, withDraftedFiles } from '../state/review'
 import { editorCommand } from '../views/text'
 import { Refusal } from './refusal'
-import { chatFor, draftsIn, dropDraft, queuePrompt, releaseLostPrompts, saveDraft } from './review-drafts'
+import { chatFor, draftsIn, dropDraft, queuePrompt, queueText, releaseLostPrompts, saveDraft } from './review-drafts'
 
 const DIFF_LIMIT = 400_000
 
 export const FILE_CHANGED = 'This file changed since you looked. Read it again, then stage it.'
 export const CHAT_CLOSED = 'The forge chat is closed. Open it, then send again. Your comments are kept.'
+export const NOT_READY = 'This change is not waiting for your review now.'
+export const COMMENTS_LEFT = 'Send or delete your comments first.'
+export const CHANGED_SINCE = 'The change is not the one you looked at. Read it again, then approve it.'
+export const NOTHING_TO_OPEN = 'There is no file to open a pull request with.'
+export const NO_CHAT = 'The forge chat is closed. Open it, then approve again.'
 
 const run: RunGit = async (argv, init) => {
   const child = Bun.spawn([...argv], { env: { ...process.env, PATH: `${TOOL_PATH}:${process.env.PATH ?? ''}`, ...init?.env }, stdin: 'ignore', stdout: 'pipe', stderr: 'pipe' })
@@ -63,6 +68,25 @@ const stage = async (database: Database, directory: string, worktree: string, pa
   })
 }
 
+const approve = async (database: Database, directory: string, worktree: string, body: JsonObject, session: string) => {
+  const change = changeOf(database, worktree)
+  if (change.state !== 'review') throw new Refusal(NOT_READY, 409)
+  if (draftsIn(database, worktree).length > 0) throw new Refusal(COMMENTS_LEFT, 409)
+  const chat = chatFor(database, change, session)
+  if (!chat) throw new Refusal(NO_CHAT, 409)
+  const { found, diffs } = await withIndexCopy(directory, async copy => {
+    const found = await readFiles(run, worktree, copy)
+    return { found, diffs: await readAllDiffs(run, worktree, copy, found, DIFF_LIMIT) }
+  })
+  const now = found.map((file, index) => `${file.path}\n${file.staged}\n${versionOf(diffs[index]!.diff, diffs[index]!.note)}`)
+  const shown = (Array.isArray(body.files) ? body.files : []).map(file => (isObject(file) ? `${String(file.path)}\n${String(file.staged)}\n${String(file.version)}` : ''))
+  if (now.toSorted().join('\n') !== shown.toSorted().join('\n')) throw new Refusal(CHANGED_SINCE, 409)
+  const chosen = body.isEverything === true ? found : found.filter(file => file.staged !== 'none')
+  if (chosen.length === 0) throw new Refusal(NOTHING_TO_OPEN, 409)
+  if (body.isEverything === true) for (const file of found) if (file.staged !== 'all') await toggleStaged(run, worktree, file)
+  queueText(database, chat, approvalPrompt(change, chosen.map(file => file.path)))
+}
+
 const keepComment = (database: Database, worktree: string, body: JsonObject) => {
   changeOf(database, worktree)
   const { path, side, start, end, code, selected, text } = body
@@ -90,6 +114,7 @@ export const reviewActions = (database: Database, directory: string, editor: () 
     discard: (body, worktree) => dropDraft(database, worktree, String(body.id)),
     stage: (body, worktree) => stage(database, directory, worktree, body.path, body.version),
     send: (_body, worktree, session) => send(database, worktree, session),
+    approve: (body, worktree, session) => approve(database, directory, worktree, body, session),
     editor: (_body, worktree) => openEditor(database, worktree, editor()),
   }
   return {

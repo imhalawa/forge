@@ -28,7 +28,14 @@ export const placeOf = ({ path, from, to, side }: Rows, diff: string, view: Diff
 
 const cellOf = (node: Node | null) => (node instanceof Element ? node : node?.parentElement)?.closest<HTMLElement>('[data-row]') ?? undefined
 
-export const pickedText = (): Picked | undefined => {
+const caretOf = (selection: Selection) => {
+  const caret = document.createRange()
+  caret.setStart(selection.focusNode!, selection.focusOffset)
+  const box = caret.getClientRects()[0]
+  return box && { x: box.right, y: box.bottom }
+}
+
+export const pickedText = (pointer?: { x: number; y: number }): Picked | undefined => {
   const selection = getSelection()
   if (!selection || selection.isCollapsed || selection.rangeCount === 0) return undefined
   const selected = selection.toString().trim()
@@ -44,9 +51,10 @@ export const pickedText = (): Picked | undefined => {
   })
   const first = cells[0], last = cells.at(-1)
   if (!first || !last) return undefined
-  const box = [...range.getClientRects()].at(-1) ?? range.getBoundingClientRect()
+  const box = range.getBoundingClientRect()
+  const { x, y } = pointer ?? caretOf(selection) ?? { x: box.left, y: box.bottom }
   return {
     path: file.dataset.file!, side: (column ?? last.dataset.side) as DiffSide, from: Number(first.dataset.row), to: Number(last.dataset.row),
-    selected, x: box.right + scrollX, y: box.bottom + scrollY,
+    selected, x: x + scrollX, y: y + scrollY,
   }
 }

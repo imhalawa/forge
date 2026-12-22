@@ -1,7 +1,7 @@
 ---
 name: ship
-description: Use when forge has a built change waiting for the user's review, review comments on a built change to hand to the session that built it, a pull request to follow through checks and reviews, a pull request that meets every merge rule, or one merged or closed outside forge.
-argument-hint: review <lane id> | comments <lane id> | follow <lane id> | merge <lane id> | merged <lane id>
+description: Use when forge has a built change waiting for the user's review, the user's approval of one from the browser, review comments on a built change to hand to the session that built it, a pull request to follow through checks and reviews, a pull request that meets every merge rule, or one merged or closed outside forge.
+argument-hint: review <lane id> | approved <lane id> | comments <lane id> | follow <lane id> | merge <lane id> | merged <lane id>
 user-invocable: false
 ---
 
@@ -15,7 +15,7 @@ Never push to `upstream`. Never reply to, comment on or resolve a review thread.
 
 The user reviews and stages; forge commits. Read the change: `git -C <worktree> diff --stat` (unstaged) and `git -C <worktree> diff --cached --stat` (staged). Send the card that fits and ask its question:
 
-- **Nothing staged:** the `review` card (`fill`: `name`, `repo`, `files` changed, `rules` the plan row's rules), then "Review it in the browser, or open it in your editor?" with "Review here", "Open editor" and "Later". On "Review here", call `forge_review` with the worktree and stop (with `inTerminal: true` only when the user asks for the terminal): the user reads the diff there, stages files and sends comments, which arrive as a prompt (see **Comments**). On "Open editor", open the whole worktree as a project, never a single file: `open -a "Visual Studio Code" <worktree>` by default (the `editor` setting in `~/.forge/config/settings.json`: `cursor`, `zed` and `idea` open their app the same way; a command with `{path}` runs with the worktree in its place), run once, and stop: the next `/forge` finds what they staged.
+- **Nothing staged:** the `review` card (`fill`: `name`, `repo`, `files` changed, `rules` the plan row's rules), then "Review it in the browser, or open it in your editor?" with "Review here", "Open editor" and "Later". On "Review here", call `forge_review` with the worktree and stop (with `inTerminal: true` only when the user asks for the terminal): the user reads the diff there, stages files, and sends comments or approves it, which arrives as a prompt (see **Comments** and **Approved**). On "Open editor", open the whole worktree as a project, never a single file: `open -a "Visual Studio Code" <worktree>` by default (the `editor` setting in `~/.forge/config/settings.json`: `cursor`, `zed` and `idea` open their app the same way; a command with `{path}` runs with the worktree in its place), run once, and stop: the next `/forge` finds what they staged.
 - **Something staged:** the `commit` card (`fill`: `name`, `repo`, `prTitle`, `commit`, and each staged file from `git diff --cached --numstat`), then "Commit the staged files and open the pull request?" with "Open PR" and "Later". The card shows the PR title, the commit message and each staged file; unstaged files are not shown and stay in the worktree, out of the PR.
 
 The same holds when the user answers "Open PR", says they staged, or a commit finds nothing staged: read the worktree again and send the card that fits, never a prose reply. Nothing staged is the review card again with `nothingStaged: true` ("Nothing is staged yet for the <name> in <repo>."), with "Open editor" under it. On "Later", patch `deferredAt` to now and stop. On "Open PR":
@@ -28,6 +28,13 @@ The same holds when the user answers "Open PR", says they staged, or a commit fi
    - fork, not built on another: `gh pr create --repo <upstream> --base <default> --head <fork-owner>:<branch>`;
    - fork, built on another: a draft into `<default>` with the line `Depends on #<base PR>; review only the commits after <base sha>`, and `prDraftOf` the base lane.
 6. Patch `state: open`, `prNumber`, `prUrl`, `deferredAt: null`, and move the sub-task to the tracker's review status. Start following it (`follow`, below, in the PR's session: message it if it runs, else start a fresh one with the follow brief, `cwd: <worktree>` and `use_worktree: false`, after the same check as `implement`'s). Say in one line where the PR is.
+
+## Approved (`approved <lane id>`)
+
+The user pressed Approve on the review page and confirmed opening the pull request. That is the "Open PR" answer of **Review**: never ask it again.
+
+1. Read the lane's state and `git -C <worktree> diff --cached --name-only`. The state is no longer `review`: say in one line where the change is, and stop. The staged files are not exactly the ones the approval names: say which differ, send the `commit` card and ask its question.
+2. Do **Review**'s "Open PR" steps 1 to 6.
 
 ## Comments (`comments <lane id>`)
 

@@ -5,6 +5,7 @@ import { createRoot } from 'react-dom/client'
 import type { AppOverview } from '../../types'
 import { Empty } from './atoms/empty'
 import { access } from './library/api'
+import { isTyping, useKept } from './library/use-kept'
 import { useLive } from './library/use-live'
 import { useMedia } from './library/use-media'
 import { Notice } from './molecules/notice'
@@ -37,9 +38,16 @@ const Shell = ({ page, name }: { page: string; name?: string }) => {
   const waiting = waitingOnYou(overview)
   const amount = waiting.runs + waiting.chats
   useEffect(() => { document.title = amount > 0 ? `(${amount}) Forge` : 'Forge' }, [amount])
+  const [width, changeWidth] = useKept('forge-width', 'full', 'zen')
+  useEffect(() => { document.documentElement.classList.toggle('zen', width === 'zen') }, [width])
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => { if (event.key === 'z' && !isTyping(event)) changeWidth() }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [changeWidth])
   return (
     <>
-      <TopBar page={page === 'review' ? 'runs' : page} overview={overview} />
+      <TopBar page={page === 'review' ? 'runs' : page} overview={overview} isZen={width === 'zen'} onZen={changeWidth} />
       {problem && <div className="notices wide" role="status"><Notice text={problem} /></div>}
       {page === 'review' && name ? <ReviewPage key={name} worktree={name} />
         : page === 'settings' ? <SettingsPage name={name} />

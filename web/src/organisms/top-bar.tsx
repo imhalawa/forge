@@ -1,7 +1,8 @@
 import { Badge } from '@fluentui/react-components'
-import { ChatMultipleRegular, SettingsRegular, TaskListSquareLtrRegular } from '@fluentui/react-icons'
+import { AlignCenterVerticalRegular, ChatMultipleRegular, SettingsRegular, TaskListSquareLtrRegular } from '@fluentui/react-icons'
 
 import type { AppOverview } from '../../../types'
+import { Tool } from '../atoms/tool'
 import { NotificationCenter } from './notification-center'
 
 const TABS = [
@@ -14,7 +15,7 @@ export const waitingOnYou = (overview?: AppOverview) => ({
   settings: 0,
 })
 
-export const TopBar = ({ page, overview }: { page: string; overview?: AppOverview }) => {
+export const TopBar = ({ page, overview, isZen, onZen }: { page: string; overview?: AppOverview; isZen: boolean; onZen: () => void }) => {
   const waiting = waitingOnYou(overview)
   return (
     <header className="top">
@@ -26,6 +27,7 @@ export const TopBar = ({ page, overview }: { page: string; overview?: AppOvervie
         </a>
       ))}</nav>
       <span className="push" />
+      <Tool icon={<AlignCenterVerticalRegular />} label="Zen mode, content in the centre" keys="z" isPressed={isZen} onPress={onZen} />
       <NotificationCenter overview={overview} />
     </header>
   )
