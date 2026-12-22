@@ -1,24 +1,34 @@
 import type { WebReview } from '../../types'
 
-export type Link = { worktree: string; session: string; key: string }
+export type Access = { session: string; key: string }
+export type Link = Access & { worktree: string }
 
-const LINK = 'forge-review'
+const ACCESS = 'forge-access'
 
-export const readLink = (): Link | undefined => {
+const readAccess = (): Access | undefined => {
   const given = new URLSearchParams(location.hash.slice(1))
-  if (given.get('key')) {
-    sessionStorage.setItem(LINK, JSON.stringify({ worktree: given.get('worktree') ?? '', session: given.get('session') ?? '', key: given.get('key') }))
-    history.replaceState(null, '', '/')
+  const key = given.get('key')
+  if (key) {
+    localStorage.setItem(ACCESS, JSON.stringify({ session: given.get('session') ?? '', key }))
+    const worktree = given.get('worktree')
+    const run = given.get('run')
+    history.replaceState(null, '', worktree ? `/#/review/${encodeURIComponent(worktree)}` : run ? `/#/runs/${encodeURIComponent(run)}` : '/#/runs')
   }
-  const kept = sessionStorage.getItem(LINK)
-  return kept ? JSON.parse(kept) as Link : undefined
+  const kept = localStorage.getItem(ACCESS)
+  return kept ? JSON.parse(kept) as Access : undefined
 }
 
-export const ask = async ({ key, ...link }: Link, action: string, body: object = {}): Promise<WebReview> => {
+export const access = readAccess()
+
+export const call = async <Answer>(action: string, body: object = {}): Promise<Answer> => {
   const response = await fetch(`/api/${action}`, {
-    method: 'POST', headers: { 'content-type': 'application/json', 'x-forge-key': key }, body: JSON.stringify({ ...link, ...body }),
+    method: 'POST', headers: { 'content-type': 'application/json', 'x-forge-key': access?.key ?? '' }, body: JSON.stringify({ session: access?.session ?? '', ...body }),
   }).catch(() => { throw new Error('Forge is not running. Open a Claude Code session with forge, then this page goes on by itself.') })
-  const answer = await response.json() as WebReview & { error?: string }
+  const answer = await response.json() as Answer & { error?: string }
   if (!response.ok) throw new Error(answer.error ?? 'Forge could not do that.')
   return answer
 }
+
+export const ask = ({ worktree }: Link, action: string, body: object = {}): Promise<WebReview> => call<WebReview>(action, { worktree, ...body })
+
+export const problemOf = (error: unknown): string => (error instanceof Error ? error.message : String(error))

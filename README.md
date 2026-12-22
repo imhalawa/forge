@@ -21,6 +21,11 @@ A missing piece found later goes back to Plan: forge works out the gap, fits it 
 ## What you see
 
 - **The pane:** opens by itself once you name a ticket forge runs, or Claude works on one. It is a tree of the five steps. Each sub-task has its pull requests under it, with CI, reviewers and size. While a change builds, a section below the tree ticks off its rules. Amber marks what needs you, and nothing else is amber.
+- **The forge app:** press the browser icon on a ticket in the pane, or ask Claude to open the forge app. It shows the same store as the pane, and changes go both ways:
+  - *Runs:* the tree of every run. Fix or answer a comment, turn on auto-fix, tick off a criterion, read GitHub and TeamCity again, or continue the run. Work for Claude goes to the open chat of that run. *State* edits the stored run, checked against its schema, and never over a newer change.
+  - *Activity:* open chats and what happened.
+  - *Data:* every table of the store, to read and search.
+  - *Settings:* the editor, the pipelines of each repository, and what each state of GitHub, TeamCity and Jira means. Tokens stay in Claude Code's settings and are never shown.
 - **Review in the browser:** the review button opens the change's diff in your browser, from the terminal and the desktop app alike. Select any text, or drag over the line numbers, and press Comment (`c`). Stage whole files there, move between files with `n` and `p`, and switch between two columns and one with `v`. Send hands the comments to your forge chat, which passes them to the session that built the change, so keep that chat open. The page is served only to your own computer.
 - **Review in the terminal:** ask for the review in the terminal to get the same diff beside the chat. Click a line, then use the keys: arrows move, shift selects a range, `c` comments, `x` deletes a comment, `s` stages or unstages the file, `n` and `p` change file, `f` lists the files, `v` shows the two sides next to each other, `e` opens the editor, and Return sends.
 - **Cards in the chat:** every report is drawn from a fixed template (review, commit, checks failing, ready to merge, merged, missing piece, deploy failed, verify, clean up, done). Forge fills in the blanks and the mod writes the words, so every card of one kind reads the same.

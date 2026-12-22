@@ -25,7 +25,7 @@ const world = (on: Parameters<typeof mock.clock>[0], answer: { drop?: string } =
   on('mcp.call', (_$, event) => {
     const { tool, args } = event as unknown as { tool: string; args?: unknown }
     if (tool === 'review_prompt_done') { seen.queued = []; seen.settled.push(args) }
-    const value = tool === 'run_stamps' ? [{ key: 'PROJ-1', mtimeMs: 1 }] : tool === 'status' ? { registry: REGISTRY, facts: {}, live: [], refreshAt: null } : tool === 'jira_get' ? { items: {} } : tool === 'review_link' && isServed ? { command: LINK } : tool === 'review_prompts' ? seen.queued : []
+    const value = tool === 'run_stamps' ? [{ key: 'PROJ-1', mtimeMs: 1 }] : tool === 'status' ? { registry: REGISTRY, facts: {}, live: [], refreshAt: null } : tool === 'jira_get' ? { items: {} } : tool === 'web_link' && isServed ? { command: LINK } : tool === 'review_prompts' ? seen.queued : []
     return { value: { content: [{ type: 'text', text: JSON.stringify(value) }], isError: false } } as never
   })
   on('process.run', (_$, event) => {
@@ -87,6 +87,19 @@ test('the review opens in the browser, and what is sent there reaches the chat o
   expect(seen.settled).toHaveLength(1)
   await $.tool.call({ tool: 'mcp__forge__forge_review', worktree: WORKTREE, inTerminal: true } as never)
   expect(seen.panes).toContain('forge-review')
+})
+
+test('the forge app opens from its row and from the tool', async ($, on) => {
+  const { seen, clock } = world(on, {}, true)
+  await $.session.start({ source: 'startup', cwd: '/r' } as never)
+  await $.tool.call({ tool: 'mcp__forge__forge_track', keys: ['PROJ-1'] } as never)
+  await $.prompt.submit({ text: '/forge PROJ-1' } as never)
+  await (await $.ui.mount(paneOf('forge'))).press({ key: 'app:PROJ-1' })
+  await clock.advance(100)
+  expect(seen.commands.filter(command => command[0] === 'open')).toEqual([LINK])
+  const answer = await $.tool.call({ tool: 'mcp__forge__forge_open', run: 'PROJ-1' } as never) as { isError?: boolean }
+  expect(answer.isError).toBeFalsy()
+  expect(seen.commands.filter(command => command[0] === 'open')).toEqual([LINK, LINK])
 })
 
 test('Claude opens the review with a tool, and only of a change forge knows', async ($, on) => {

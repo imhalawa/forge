@@ -12,8 +12,8 @@ import { teamcity, TOKENS } from '../adapters/teamcity/teamcity'
 import { type Found, type States, withUnmapped } from '../state/vendor-states'
 import { handle, start, textResult } from './mcp'
 import { promptsFor, settlePrompt } from './review-drafts'
-import { startReviewWeb } from './review-web'
 import { connect, home, lease } from './store'
+import { startWeb } from './web'
 
 const CYCLE_MS = 15_000
 const OWNERSHIP_CHECK_MS = 100
@@ -109,9 +109,9 @@ export const startDaemon = (directory = home()) => {
     return poller.cycle(force).finally(saveUnmapped)
   }
   const version = pluginVersion()
-  const web = startReviewWeb(database, directory)
+  const web = startWeb(database, directory, { config, readNow: () => read(true), hasToken: async server => Boolean(await daemonHost.token(server)) })
   const reviewCalls: Record<string, (input: JsonObject) => unknown> = {
-    review_link: ({ worktree, session }) => web.link(String(worktree), String(session)),
+    web_link: ({ session, worktree, run }) => web.link({ session: String(session), ...(isText(worktree) ? { worktree } : {}), ...(isText(run) ? { run } : {}) }),
     review_prompts: ({ session }) => promptsFor(database, String(session)),
     review_prompt_done: ({ id, accepted }) => settlePrompt(database, String(id), accepted === true),
   }

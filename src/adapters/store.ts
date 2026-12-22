@@ -87,7 +87,7 @@ export const storeOver = (call: Call) => ({
   sessionSeen: (session: { id: string; cwd: string; branch?: string; ticket?: string }) =>
     call('session_seen', Object.fromEntries(Object.entries(session).filter(([, value]) => value !== undefined))),
   jiraPut: (share: { source?: unknown; site?: string; items: unknown[] }) => call('jira_put', share),
-  reviewLink: (worktree: string, session: string) => call('review_link', { worktree, session }) as Promise<{ command: string[] }>,
+  webLink: (target: { session: string; worktree?: string; run?: string }) => call('web_link', target) as Promise<{ command: string[] }>,
   reviewPrompts: (session: string) => call('review_prompts', { session }) as Promise<{ id: string; text: string }[]>,
   reviewPromptDone: (id: string, isAccepted: boolean) => call('review_prompt_done', { id, accepted: isAccepted }),
   jiraGet: () => call('jira_get') as Promise<{ source?: JiraSource; site?: string; items: Record<string, TrackedItem> }>,

@@ -19,7 +19,7 @@ import { byUser, confirm, mention, type Mentions, NO_MENTIONS, onBranch, promote
 import { childrenOf, fetchItems, fetchPullRequests, jiraSourceOf, NO_TRACKING, siteOf, type Tracking, workItemsOf } from './adapters/tracking'
 import { trackedRoots } from './views/pane'
 import { type Found, githubValues, type States } from './state/vendor-states'
-import { readerOf, writeStates } from './state/states-file'
+import { loadEditor, readerOf, writeStates } from './state/states-file'
 import { FIELDS, forgeReportSchema } from './forge-report-schema'
 import { readDiff, readFiles, type RunGit, toggleStaged } from './adapters/git/worktree-diff'
 import { changeAt, draftsOf, messageOf, reviewPrompt, withDraftedFiles } from './state/review'
@@ -35,6 +35,7 @@ const TRACK_TOOL = 'mcp__forge__forge_track'
 const PANE_TOOL = 'mcp__forge__forge_pane'
 const AUTO_FIX_TOOL = 'mcp__forge__forge_auto_fix'
 const REVIEW_TOOL = 'mcp__forge__forge_review'
+const OPEN_TOOL = 'mcp__forge__forge_open'
 const trackNote = (keys: string[]) =>
   `forge saw ${keys.join(', ')} in this prompt. If this session works on any of them, call forge_track with those keys so forge-lens shows them. Leave out keys only named in passing or about another session's work.`
 
@@ -118,6 +119,7 @@ const watchReview = ($: EngineInterface) => {
 }
 
 const outcomes = new Map<string, 'asked' | 'accepted' | 'refused'>()
+let editor: string | undefined
 let promptTimer: { cancel: () => void } | undefined
 
 const deliverReviews = async ($: EngineInterface) => {
@@ -136,15 +138,15 @@ const deliverReviews = async ($: EngineInterface) => {
   }
 }
 
-const openReviewPage = async ($: EngineInterface, worktree: string) => {
-  const { command } = await storeOf($).reviewLink(worktree, await $.session.id())
+const openWeb = async ($: EngineInterface, target: { worktree?: string; run?: string }) => {
+  const { command } = await storeOf($).webLink({ session: await $.session.id(), ...target })
   const { exitCode } = await $.process.run(command)
   if (exitCode !== 0) throw new Error('the browser did not open')
   promptTimer ??= $.clock.every(PROMPT_MS, () => { void deliverReviews($).catch(() => undefined) })
 }
 
 const openReview = async ($: EngineInterface, worktree: string, isTerminalAsked = false): Promise<'browser' | 'terminal'> => {
-  if (!isTerminalAsked && await openReviewPage($, worktree).then(() => true, () => false)) return 'browser'
+  if (!isTerminalAsked && await openWeb($, { worktree }).then(() => true, () => false)) return 'browser'
   await openReviewPane($, worktree)
   return 'terminal'
 }
@@ -352,6 +354,7 @@ const watch = async ($: EngineInterface) => {
     const ask = async () => {
       await seen().catch(() => undefined)
       await deliverReviews($).catch(() => undefined)
+      editor = await loadEditor($)
       for (const storeEvent of await store.eventsTake().catch(() => [])) {
         await $.ui.notify(storeEvent.text, { title: `Forge · ${storeEvent.run}` }).catch(() => undefined)
       }
@@ -407,6 +410,11 @@ export const register: Register = on => {
       description: 'Open the diff of one built change in the browser, so the user reads it, comments and stages files there. Their comments arrive as a prompt. `inTerminal` opens it beside the chat instead.',
       inputSchema: { type: 'object', properties: { worktree: { type: 'string', description: "The worktree of the change, as the state file's lane gives it" }, inTerminal: { type: 'boolean' } }, required: ['worktree'] },
     })
+    await $.tool.register({
+      name: 'forge_open',
+      description: 'Open the forge app in the browser: every run, what happened, the stored data and the settings. Call it when the user asks for the forge app, page, dashboard or settings.',
+      inputSchema: { type: 'object', properties: { run: { type: 'string', description: 'The parent ticket to open at, when one is meant' } } },
+    })
     await watch($)
     trackTimer?.cancel()
     trackTimer = await Promise.resolve().then(() => $.clock.every(TRACK_MS, () => {
@@ -456,6 +464,13 @@ export const register: Register = on => {
     if (isOn && !(await read($, signals))[pullRequest]) return { result: `forge follows no pull request at ${pullRequest}.`, isError: true }
     await setAutoFix($, pullRequest, isOn)
     return { result: `Auto-fix is ${isOn ? 'on' : 'off'} for ${pullRequest}.` }
+  })
+
+  on('tool.call', { tool: OPEN_TOOL }, async ($, event) => {
+    const { run } = event as unknown as { run?: unknown }
+    return openWeb($, typeof run === 'string' ? { run } : {}).then(
+      () => ({ result: 'The forge app is open in the browser.' }),
+      error => ({ result: `Forge could not open the browser: ${problemOf(error)}`, isError: true }))
   })
 
   on('tool.call', { tool: REVIEW_TOOL }, async ($, event) => {
@@ -541,9 +556,11 @@ export const register: Register = on => {
       signals: await read($, signals),
       open: (command: string[]) => $.process.run(command, { env: { PATH: TOOL_PATH } }).catch(() => undefined),
       review: (worktree: string, editor: string[]) => {
-        const opening = event.surface === 'terminal' ? openReview($, worktree) : openReviewPage($, worktree).catch(() => $.process.run(editor, { env: { PATH: TOOL_PATH } }))
+        const opening = event.surface === 'terminal' ? openReview($, worktree) : openWeb($, { worktree }).catch(() => $.process.run(editor, { env: { PATH: TOOL_PATH } }))
         void opening.catch(error => $.ui.toast(`Forge could not open the review: ${problemOf(error)}`))
       },
+      ...(editor ? { editor } : {}),
+      openApp: (run: string) => { void openWeb($, { run }).catch(error => $.ui.toast(`Forge could not open the browser: ${problemOf(error)}`)) },
       folds: await read($, folds),
       comments: {
         fix: (pullRequest: string, comment: string) => { void $.prompt.submit({ text: fixPrompt(pullRequest, [comment]) }).catch(() => undefined) },

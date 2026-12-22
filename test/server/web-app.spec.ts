@@ -1,0 +1,118 @@
+import type { Database } from 'bun:sqlite'
+import { afterEach, beforeEach, expect, test } from 'bun:test'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+
+import type { AppConfig, AppOverview, AppRun, AppTable } from '../../types'
+import { RUN_CHANGED } from '../../src/server/app-actions'
+import { promptsFor, settlePrompt } from '../../src/server/review-drafts'
+import { connect, sessionSeen, show } from '../../src/server/store'
+import { startWeb } from '../../src/server/web'
+
+const COMMENT = 'https://github.com/acme/acme-api/pull/7#discussion_r1'
+const LANE = { id: 'wt-1', subTask: 'PROJ-2', pr: 'S1·1', branch: 'PROJ-1-cart', base: 'main', state: 'review', worktree: '/tmp/acme-api' }
+
+let folder: string
+let config: string
+let database: Database
+let web: ReturnType<typeof startWeb>
+let reads: number
+
+const post = async <Answer>(action: string, body: object = {}) => {
+  const address = new URL(web.link({ session: 'chat' }).command.at(-1)!)
+  const key = new URLSearchParams(address.hash.slice(1)).get('key')!
+  const response = await fetch(new URL(`/api/${action}`, address), { method: 'POST', headers: { 'x-forge-key': key }, body: JSON.stringify({ session: 'chat', ...body }) })
+  return { status: response.status, body: await response.json() as Answer & { error?: string } }
+}
+const readConfig = (name: string) => JSON.parse(readFileSync(join(config, name), 'utf8')) as unknown
+
+beforeEach(() => {
+  folder = mkdtempSync(join(tmpdir(), 'forge-app-'))
+  config = join(folder, 'config')
+  mkdirSync(config)
+  database = connect(folder)
+  database.run('insert into runs values(?,?,?)', ['PROJ-1', JSON.stringify({ parent: 'PROJ-1', maxLanes: 3, lanes: [LANE] }), 1])
+  reads = 0
+  web = startWeb(database, folder, { config, readNow: async () => { reads += 1 }, hasToken: async () => true })
+})
+afterEach(() => { web.stop(); database.close(); rmSync(folder, { recursive: true, force: true }) })
+
+test('shows the runs of the store and the tree the pane shows', async () => {
+  const { body: overview } = await post<AppOverview>('overview')
+  expect(overview.runs.map(run => [run.key, run.needsYou, run.reviews])).toEqual([['PROJ-1', 1, ['/tmp/acme-api']]])
+  const { body: run } = await post<AppRun>('run', { run: 'PROJ-1' })
+  expect(run.tree.key).toBe('PROJ-1')
+  expect(JSON.stringify(run.tree)).toContain('PROJ-2')
+  expect((await post('run', { run: 'PROJ-9' })).status).toBe(404)
+})
+
+test('saves a run in the store, but never over a change made since it was opened', async () => {
+  const { body: opened } = await post<AppRun>('run', { run: 'PROJ-1' })
+  const registry = { ...opened.registry, maxLanes: 2 }
+  const saved = await post<AppRun>('save-run', { run: 'PROJ-1', stamp: opened.stamp, registry })
+  expect(saved.status).toBe(200)
+  expect(show(database, 'PROJ-1').maxLanes).toBe(2)
+  const stale = await post('save-run', { run: 'PROJ-1', stamp: opened.stamp, registry: { ...registry, maxLanes: 1 } })
+  expect([stale.status, stale.body.error]).toEqual([409, RUN_CHANGED])
+  expect(show(database, 'PROJ-1').maxLanes).toBe(2)
+})
+
+test('refuses a run the registry schema does not allow', async () => {
+  const { body: opened } = await post<AppRun>('run', { run: 'PROJ-1' })
+  const broken = await post('save-run', { run: 'PROJ-1', stamp: opened.stamp, registry: { ...opened.registry, lanes: [{ ...LANE, state: 'flying' }] } })
+  expect(broken.status).toBe(400)
+  expect(show(database, 'PROJ-1').lanes[0]!.state).toBe('review')
+})
+
+test('hands a prompt to the open chat of the run, and says so when none is open', async () => {
+  expect((await post('ask', { run: 'PROJ-1', kind: 'fix', link: COMMENT })).status).toBe(409)
+  sessionSeen(database, { id: 'builder', cwd: folder, ticket: 'PROJ-1' })
+  expect((await post('ask', { run: 'PROJ-1', kind: 'fix', link: COMMENT })).status).toBe(200)
+  const [prompt] = promptsFor(database, 'builder')
+  expect(prompt!.text).toContain(COMMENT)
+  settlePrompt(database, prompt!.id, true)
+  expect(promptsFor(database, 'builder')).toEqual([])
+  expect((await post('ask', { run: 'PROJ-1', kind: 'constructor', link: COMMENT })).status).toBe(400)
+  expect((await post('ask', { run: 'PROJ-1', kind: 'fix', link: 'not a link' })).status).toBe(400)
+})
+
+test('reads the pull requests again on request', async () => {
+  expect((await post('read-now', { run: 'PROJ-1' })).status).toBe(200)
+  expect(reads).toBe(1)
+})
+
+test('shows every table of the store, searches it, and refuses any other name', async () => {
+  const { body: table } = await post<AppTable>('table', { table: 'runs', search: 'proj-1' })
+  expect(table.rows.map(row => row.key)).toEqual(['PROJ-1'])
+  expect(table.tables.map(({ name }) => name)).toContain('jira_items')
+  expect((await post<AppTable>('table', { table: 'runs', search: '%' })).body.count).toBe(0)
+  expect((await post('table', { table: 'runs"; drop table runs; --' })).status).toBe(404)
+})
+
+test('keeps the pipelines it was not asked to change, and refuses a broken one', async () => {
+  const kept = { server: 'ci.example.com', project: 'Acme_Web', note: 'kept' }
+  writeFileSync(join(config, 'pipelines.json'), JSON.stringify({ 'acme-web': kept }))
+  const added = [{ server: 'ci.example.com', project: 'Acme_Api', environments: { testing: 'Acme_Api_Test' } }]
+  expect((await post('save-pipeline', { repository: 'acme-api', pipeline: added })).status).toBe(200)
+  expect((await post('save-pipeline', { repository: 'acme-api', pipeline: [{ server: '', project: '' }] })).status).toBe(400)
+  expect(readConfig('pipelines.json')).toEqual({ 'acme-web': kept, 'acme-api': added })
+  await post('save-pipeline', { repository: 'acme-api', pipeline: null })
+  expect(readConfig('pipelines.json')).toEqual({ 'acme-web': kept })
+})
+
+test('changes no settings file it cannot read', async () => {
+  writeFileSync(join(config, 'pipelines.json'), '{ broken')
+  expect((await post('save-pipeline', { repository: 'acme-api', pipeline: { none: true } })).status).toBe(500)
+  expect(readFileSync(join(config, 'pipelines.json'), 'utf8')).toBe('{ broken')
+})
+
+test('gives a word a meaning, stores the editor, and never answers with a token', async () => {
+  writeFileSync(join(config, 'states.json'), JSON.stringify({ jira: { status: { Doing: 'unmapped' } } }))
+  expect((await post('save-state', { vendor: 'jira', field: 'status', raw: 'Doing', meaning: 'progress' })).status).toBe(200)
+  expect((await post('save-state', { vendor: 'jira', field: 'status', raw: 'Never', meaning: 'done' })).status).toBe(404)
+  expect(readConfig('states.json')).toEqual({ jira: { status: { Doing: 'progress' } } })
+  const { body } = await post<AppConfig>('save-settings', { editor: 'zed' })
+  expect(body.settings.editor).toBe('zed')
+  expect(body.servers.every(server => Object.keys(server).sort().join() === 'isSet,server,token')).toBe(true)
+})

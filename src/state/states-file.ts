@@ -1,8 +1,10 @@
 import type { EngineInterface } from 'claude-code'
 
+import type { Settings } from '../../types'
 import { type Found, type States, stateReader, type Unmapped, withUnmapped } from './vendor-states'
 
 const STATES_FILE = '.forge/config/states.json'
+const SETTINGS_FILE = '.forge/config/settings.json'
 
 async function statesPath($: EngineInterface): Promise<string> {
   return `${await $.env.get('HOME').catch(() => '')}/${STATES_FILE}`
@@ -10,6 +12,10 @@ async function statesPath($: EngineInterface): Promise<string> {
 
 export async function loadStates($: EngineInterface): Promise<States> {
   try { return JSON.parse(await $.fs.read(await statesPath($))) as States } catch { return {} }
+}
+
+export async function loadEditor($: EngineInterface): Promise<string | undefined> {
+  try { return (JSON.parse(await $.fs.read(`${await $.env.get('HOME').catch(() => '')}/${SETTINGS_FILE}`)) as Settings).editor } catch { return undefined }
 }
 
 const unseen: Found[] = []

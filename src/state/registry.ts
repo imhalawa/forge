@@ -119,7 +119,7 @@ export const humanize = (branch: string | undefined, parent: string): string | u
 export const nameOf = (registry: Registry, key: string, lane: Lane): string =>
   registry.plan?.prs.find(planRow => planRow.pr === lane.pr)?.name ?? humanize(lane.branch, key) ?? lane.pr
 
-const ALERTS: Record<string, (name: string, count?: number | null) => string> = {
+const ALERTS: Partial<Record<string, (name: string, count?: number | null) => string>> = {
   review: name => `${name} is ready for your review.`,
   stopped: name => `${name} stopped: forge needs your answer.`,
   call: (name, count) => `${name}${count ? ` (#${count})` : ''} is ready to merge.`,

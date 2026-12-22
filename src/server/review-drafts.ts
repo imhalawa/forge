@@ -28,11 +28,16 @@ export const dropDraft = (database: Database, worktree: string, id: string): voi
   database.run('delete from review_drafts where id=? and worktree=? and prompt is null', [id, worktree])
 }
 
+export const queueText = (database: Database, session: string, text: string): string => {
+  const id = crypto.randomUUID()
+  database.run('insert into review_prompts values(?,?,?,?)', [id, session, text, now()])
+  return id
+}
+
 export const queuePrompt = (database: Database, change: Change, session: string): void => inTransaction(database, () => {
   const drafts = draftsIn(database, change.worktree).filter(draft => !draft.isSending)
   if (drafts.length === 0) throw new Error(NO_COMMENTS)
-  const id = crypto.randomUUID()
-  database.run('insert into review_prompts values(?,?,?,?)', [id, session, reviewPrompt({ ...change, drafts }), now()])
+  const id = queueText(database, session, reviewPrompt({ ...change, drafts }))
   database.run('update review_drafts set prompt=? where worktree=? and prompt is null', [id, change.worktree])
 })
 

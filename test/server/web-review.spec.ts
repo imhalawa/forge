@@ -6,13 +6,14 @@ import type { Database } from 'bun:sqlite'
 
 import type { WebReview } from '../../types'
 import { NO_COMMENTS, promptsFor, settlePrompt } from '../../src/server/review-drafts'
-import { CHAT_CLOSED, FILE_CHANGED, startReviewWeb } from '../../src/server/review-web'
+import { CHAT_CLOSED, FILE_CHANGED } from '../../src/server/review-actions'
+import { startWeb } from '../../src/server/web'
 import { connect, sessionSeen } from '../../src/server/store'
 
 let folder: string
 let worktree: string
 let database: Database
-let web: ReturnType<typeof startReviewWeb>
+let web: ReturnType<typeof startWeb>
 let address: URL
 let key: string
 
@@ -23,8 +24,8 @@ const review = async (action = 'review', body: object = {}) => await (await post
 const COMMENT = { path: 'cart.ts', side: 'new', start: 2, end: 2, code: 'three', selected: 'hre', text: 'Why three?' }
 
 const open = () => {
-  web = startReviewWeb(database, folder)
-  address = new URL(web.link(worktree, 'chat').command.at(-1)!)
+  web = startWeb(database, folder, { config: join(folder, 'config') })
+  address = new URL(web.link({ worktree, session: 'chat' }).command.at(-1)!)
   key = new URLSearchParams(address.hash.slice(1)).get('key')!
 }
 
@@ -63,7 +64,7 @@ test('answers only its own page with the key, and only for a change forge knows'
   expect((await fetch(new URL('/api/review', address))).status).toBe(404)
   expect((await fetch(new URL('/../package.json', address))).status).toBe(404)
   expect((await post('review', { worktree: folder })).status).toBe(404)
-  expect(() => web.link('/etc', 'chat')).toThrow()
+  expect(() => web.link({ worktree: '/etc', session: 'chat' })).toThrow()
   if (process.platform !== 'win32') expect(statSync(join(folder, 'web.json')).mode & 0o777).toBe(0o600)
 })
 

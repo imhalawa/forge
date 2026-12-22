@@ -166,7 +166,7 @@ const leadOf = (node: Node, depth: number, ui: Ui, open: (command: string[]) => 
   )
 }
 
-const line = (row: Flat, ui: Ui, open: (command: string[]) => unknown, toggle: (key: string, open: boolean) => unknown, comments: CommentActions | undefined, review: TrackerOptions['review']): RenderElement => {
+const line = (row: Flat, ui: Ui, open: (command: string[]) => unknown, toggle: (key: string, open: boolean) => unknown, comments: CommentActions | undefined, review: TrackerOptions['review'], openApp: TrackerOptions['openApp']): RenderElement => {
   const { node } = row
   const kit = kitOf(ui)
   const depth = row.last.length
@@ -198,6 +198,12 @@ const line = (row: Flat, ui: Ui, open: (command: string[]) => unknown, toggle: (
         children: kit.IconButton({ id: `auto-fix:${node.key}`, icon: 'hammer', glyph: autoFixIcon(isAutoFixed), alt: autoFixName, pressed: isAutoFixed, onPress: pressAutoFix }),
       },
     } : {}),
+    ...(openApp && depth === 0 && node.strong ? {
+      reveal: {
+        pinned: true,
+        children: kit.IconButton({ id: `app:${node.key}`, icon: 'open-in-editor', glyph: NERD_ICONS.columns, alt: 'Open forge in the browser', onPress: () => openApp(node.key.replace('tracked:', '')) }),
+      },
+    } : {}),
     ...(action ? {
       reveal: {
         pinned: action.always,
@@ -214,6 +220,7 @@ const line = (row: Flat, ui: Ui, open: (command: string[]) => unknown, toggle: (
 export type TrackerOptions = {
   editor?: string; signals?: Record<string, Signal>; open?: (command: string[]) => unknown; comments?: CommentActions
   review?: (worktree: string, editor: string[]) => unknown
+  openApp?: (run: string) => unknown
   folds?: Record<string, boolean>; toggle?: (key: string, open: boolean) => unknown
 }
 
@@ -227,7 +234,7 @@ export const treeOf = (roots: Node[], ui: Ui, options: TrackerOptions = {}): Ren
   return (
     <Box flexDirection="column" rowGap={0}>
       {firstBreak ? <Text key="schema-break" color={roleColor(ui, 'failed')}>{`Forge drew a node outside schemas/tree.schema.json: ${firstBreak}`}</Text> : null}
-      {rows.map(row => line(row, ui, options.open ?? (() => undefined), toggle, options.comments, options.review))}
+      {rows.map(row => line(row, ui, options.open ?? (() => undefined), toggle, options.comments, options.review, options.openApp))}
     </Box>
   )
 }

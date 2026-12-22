@@ -142,6 +142,36 @@ export type WebComment = Draft & { isOutdated: boolean; isSending: boolean }
 export type WebFile = ChangedFile & { diff: string; note: string; version: string; comments: WebComment[] }
 export type WebReview = Change & { state: string; isChatOpen: boolean; files: WebFile[] }
 
+export type Settings = { editor?: string }
+export type TreeIcon = string
+export type TreeNode = {
+  key: string; icon: TreeIcon; role?: string; kind?: TreeIcon; type?: TreeIcon; title: string; tone?: 'you' | 'dim'; strong?: boolean; count?: string; note?: string
+  ref?: { text: string; href?: string | null }
+  steps?: { keyword?: string; text: string }[]
+  fold?: { open: boolean }
+  signal?: Signal
+  deploy?: { chips: unknown[]; note?: string; action?: { label: string; url: string } }
+  action?: { label: string; worktree?: string }
+  review?: { label: string; worktree?: string }
+  avatar?: { login: string; review?: string; picture?: string }
+  severity?: ReviewThread['severity']
+  pullRequest?: string
+  children: TreeNode[]
+}
+export type LiveSession = { id: string; cwd: string; branch: string | null; ticket: string | null; seenAt: number }
+export type AppOverview = {
+  runs: { key: string; title: string; at: number; isActive: boolean; isLive: boolean; needsYou: number; reviews: string[] }[]
+  sessions: LiveSession[]
+  events: { id: number; run: string; ts: number; kind: string; text: string }[]
+}
+export type AppRun = { key: string; stamp: number; tree: TreeNode; registry: object; sessions: LiveSession[]; refreshAt: number | null }
+export type AppTable = { tables: { name: string; count: number }[]; name: string; columns: string[]; rows: Record<string, string | number | null>[]; count: number; offset: number; pageSize: number }
+export type PipelineTrack = { server: string; project: string; track?: string; note?: string; environments?: Record<string, string> }
+export type AppConfig = {
+  folder: string; settings: Settings; states: States; pipelines: Record<string, PipelineTrack[] | PipelineTrack | { none: true; note?: string }>; jiraSite?: string
+  servers: { server: string; token: string; isSet: boolean }[]
+}
+
 declare module 'claude-code' {
   interface PluginState {
     forge: { lens: LensState; registries: Registries; signals: Record<string, Signal>; folds: Record<string, boolean>; autoFix: Record<string, string[]>; mentions: Mentions; tracking: Tracking; states: States; review: Review | null; reviewWheel: number }
