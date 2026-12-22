@@ -1,5 +1,5 @@
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { basename, join, resolve } from 'node:path'
+import { join, relative, resolve } from 'node:path'
 
 const WEB = resolve(import.meta.dir, '..', 'web')
 const SOURCE = join(WEB, 'src')
@@ -8,8 +8,8 @@ const FINGERPRINT = 'sources.sha256'
 
 const fingerprint = (): string => {
   const hasher = new Bun.CryptoHasher('sha256')
-  const sources = [import.meta.path, join(WEB, 'package.json'), join(WEB, 'bun.lock'), ...readdirSync(SOURCE).sort().map(name => join(SOURCE, name))]
-  for (const source of sources) hasher.update(`${basename(source)}\n`).update(readFileSync(source))
+  const sources = [import.meta.path, join(WEB, 'package.json'), join(WEB, 'bun.lock'), ...readdirSync(SOURCE, { recursive: true, withFileTypes: true }).filter(entry => entry.isFile()).map(entry => join(entry.parentPath, entry.name)).sort()]
+  for (const source of sources) hasher.update(`${relative(WEB, source).replaceAll('\\', '/')}\n`).update(readFileSync(source))
   return `${hasher.digest('hex')}\n`
 }
 

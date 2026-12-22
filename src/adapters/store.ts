@@ -1,4 +1,4 @@
-import type { JiraSource, Registry, TestRuns, TrackedItem } from '../../types'
+import type { ChatReport, JiraSource, Registry, TestRuns, TrackedItem } from '../../types'
 import type { TestResult } from './tests/runner'
 import type { Fact } from './adapter'
 
@@ -88,6 +88,7 @@ export const storeOver = (call: Call) => ({
     call('session_seen', Object.fromEntries(Object.entries(session).filter(([, value]) => value !== undefined))),
   jiraPut: (share: { source?: unknown; site?: string; items: unknown[] }) => call('jira_put', share),
   webLink: (target: { session: string; worktree?: string; run?: string }) => call('web_link', target) as Promise<{ command: string[] }>,
+  chatPut: (report: ChatReport) => call('chat_put', report),
   reviewPrompts: (session: string) => call('review_prompts', { session }) as Promise<{ id: string; text: string }[]>,
   reviewPromptDone: (id: string, isAccepted: boolean) => call('review_prompt_done', { id, accepted: isAccepted }),
   jiraGet: () => call('jira_get') as Promise<{ source?: JiraSource; site?: string; items: Record<string, TrackedItem> }>,

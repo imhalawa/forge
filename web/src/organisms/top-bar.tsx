@@ -1,0 +1,32 @@
+import { Badge } from '@fluentui/react-components'
+import { ChatMultipleRegular, SettingsRegular, TaskListSquareLtrRegular } from '@fluentui/react-icons'
+
+import type { AppOverview } from '../../../types'
+import { NotificationCenter } from './notification-center'
+
+const TABS = [
+  { page: 'runs', label: 'Runs', icon: TaskListSquareLtrRegular }, { page: 'chats', label: 'Chats', icon: ChatMultipleRegular }, { page: 'settings', label: 'Settings', icon: SettingsRegular },
+] as const
+
+export const waitingOnYou = (overview?: AppOverview) => ({
+  runs: overview?.runs.reduce((sum, run) => sum + run.needsYou, 0) ?? 0,
+  chats: overview?.sessions.filter(session => session.chat?.state === 'waiting').length ?? 0,
+  settings: 0,
+})
+
+export const TopBar = ({ page, overview }: { page: string; overview?: AppOverview }) => {
+  const waiting = waitingOnYou(overview)
+  return (
+    <header className="top">
+      <strong className="brand">Forge</strong>
+      <nav aria-label="Pages">{TABS.map(({ page: name, label, icon: Icon }) => (
+        <a key={name} href={`#/${name}`} aria-current={page === name ? 'page' : undefined}>
+          <Icon fontSize={20} />{label}
+          {waiting[name] > 0 && <Badge size="medium" appearance="tint" color="warning" aria-label={`${waiting[name]} waiting on you`} title={`${waiting[name]} waiting on you`}>{waiting[name]}</Badge>}
+        </a>
+      ))}</nav>
+      <span className="push" />
+      <NotificationCenter overview={overview} />
+    </header>
+  )
+}

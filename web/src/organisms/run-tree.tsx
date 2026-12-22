@@ -2,9 +2,11 @@ import { Avatar, Badge, Link } from '@fluentui/react-components'
 import { ArrowReplyRegular, CheckmarkRegular, ChevronDownRegular, ChevronRightRegular, DismissRegular, EyeRegular, OpenRegular, WrenchRegular, WrenchSettingsRegular } from '@fluentui/react-icons'
 import { useState } from 'react'
 
-import type { Signal, TreeNode } from '../../types'
-import { NodeIcon } from './node-icon'
-import { Tool } from './tool'
+import type { Signal, TreeNode } from '../../../types'
+import { NodeIcon } from '../atoms/node-icon'
+import { Counts } from '../atoms/counts'
+import { Words } from '../atoms/words'
+import { Tool } from '../atoms/tool'
 
 export type TreeActions = {
   ask: (kind: 'fix' | 'reply' | 'autoFix', link: string) => void
@@ -17,22 +19,19 @@ const COMMENT_KEY = /:comment:\d+$/
 const CRITERION_KEY = /^verify:(\d+)$/
 const COPILOT = /^copilot/i
 const SEVERITY = { high: 'danger', medium: 'warning', low: 'informative' } as const
-const CODE = /`([^`]+)`/
 
-const Words = ({ text }: { text: string }) => <>{text.split(CODE).map((part, index) => (index % 2 ? <code key={index}>{part}</code> : part))}</>
-
-const Signals = ({ signal }: { signal: Signal }) => (
+export const Signals = ({ signal }: { signal: Signal }) => (
   <span className="signals">
     {signal.draft && <Badge size="medium" appearance="tint" color="informative">Draft</Badge>}
     {signal.conflicts && <Badge size="medium" appearance="tint" color="danger">Conflicts</Badge>}
     {signal.files > 0 && <span className="muted">{signal.files === 1 ? '1 file' : `${signal.files} files`}</span>}
-    {signal.files > 0 && <span className="counts"><span className="added">+{signal.additions}</span><span className="removed">-{signal.deletions}</span></span>}
+    {signal.files > 0 && <Counts {...signal} />}
   </span>
 )
 
-const Row = ({ node, depth, actions }: { node: TreeNode; depth: number; actions: TreeActions }) => {
+const Row = ({ node, actions }: { node: TreeNode; actions: TreeActions }) => {
   const [isOpened, setIsOpened] = useState<boolean>()
-  const isFoldable = depth > 0 && node.children.length > 0
+  const isFoldable = node.children.length > 0
   const isOpen = !isFoldable || (isOpened ?? node.fold?.open ?? true)
   const isComment = COMMENT_KEY.test(node.key)
   const criterion = CRITERION_KEY.exec(node.key)?.[1]
@@ -69,9 +68,9 @@ const Row = ({ node, depth, actions }: { node: TreeNode; depth: number; actions:
           {criterion && node.icon === 'you' && <Tool icon={<DismissRegular />} label="This does not work" isDisabled={actions.isBusy} onPress={() => actions.judge(criterion, 'failed')} />}
         </div>
       </div>
-      {isOpen && node.children.length > 0 && <ul>{node.children.map(child => <Row key={child.key} node={child} depth={depth + 1} actions={actions} />)}</ul>}
+      {isOpen && node.children.length > 0 && <ul>{node.children.map(child => <Row key={child.key} node={child} actions={actions} />)}</ul>}
     </li>
   )
 }
 
-export const RunTree = ({ tree, actions }: { tree: TreeNode; actions: TreeActions }) => <ul className="run-tree"><Row node={tree} depth={0} actions={actions} /></ul>
+export const RunTree = ({ tree, actions }: { tree: TreeNode; actions: TreeActions }) => <ul className="run-tree card">{tree.children.map(child => <Row key={child.key} node={child} actions={actions} />)}</ul>

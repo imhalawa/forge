@@ -2,6 +2,7 @@ import type { Database } from 'bun:sqlite'
 
 import type { Change, Draft } from '../../types'
 import { draftsOf, reviewPrompt } from '../state/review'
+import { addMessage } from './chats'
 import { inTransaction, liveSessions } from './store'
 
 export type KeptDraft = Draft & { isSending: boolean }
@@ -45,6 +46,8 @@ export const promptsFor = (database: Database, session: string): ReviewPrompt[] 
   database.query<ReviewPrompt, [string]>('select id, text from review_prompts where session=? order by at').all(session)
 
 export const settlePrompt = (database: Database, id: string, isAccepted: boolean): void => inTransaction(database, () => {
+  const prompt = database.query<{ session: string; text: string }, [string]>('select session, text from review_prompts where id=?').get(id)
+  if (prompt) addMessage(database, prompt.session, { role: 'you', text: prompt.text, ...(isAccepted ? {} : { isRefused: true }) })
   database.run(isAccepted ? 'delete from review_drafts where prompt=?' : 'update review_drafts set prompt=null where prompt=?', [id])
   database.run('delete from review_prompts where id=?', [id])
 })

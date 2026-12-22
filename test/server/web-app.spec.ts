@@ -4,8 +4,9 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import type { AppConfig, AppOverview, AppRun, AppTable } from '../../types'
+import type { AppChat, AppConfig, AppOverview, AppRun, AppTable } from '../../types'
 import { RUN_CHANGED } from '../../src/server/app-actions'
+import { putChat } from '../../src/server/chats'
 import { promptsFor, settlePrompt } from '../../src/server/review-drafts'
 import { connect, sessionSeen, show } from '../../src/server/store'
 import { startWeb } from '../../src/server/web'
@@ -115,4 +116,35 @@ test('gives a word a meaning, stores the editor, and never answers with a token'
   const { body } = await post<AppConfig>('save-settings', { editor: 'zed' })
   expect(body.settings.editor).toBe('zed')
   expect(body.servers.every(server => Object.keys(server).sort().join() === 'isSet,server,token')).toBe(true)
+})
+
+test('sends a message to a chat, shows its answer, and keeps a message the chat did not take', async () => {
+  expect((await post('chat-send', { chat: 'builder', text: 'Go on' })).status).toBe(404)
+  sessionSeen(database, { id: 'builder', cwd: folder })
+  expect((await post('chat-send', { chat: 'builder', text: 'Go on' })).status).toBe(409)
+  putChat(database, { session: 'builder', state: 'idle' })
+  expect((await post('chat-send', { chat: 'builder', text: '  ' })).status).toBe(400)
+  const { body: sent } = await post<AppChat>('chat-send', { chat: 'builder', text: 'Go on' })
+  expect(sent.sending.map(({ text }) => text)).toEqual(['Go on'])
+  settlePrompt(database, sent.sending[0]!.id, true)
+  putChat(database, { session: 'builder', state: 'working' })
+  putChat(database, { session: 'builder', state: 'idle', isDone: true, message: { role: 'claude', text: 'Done.' } })
+  const refused = await post<AppChat>('chat-send', { chat: 'builder', text: 'And this' })
+  settlePrompt(database, refused.body.sending[0]!.id, false)
+  const { body: chat } = await post<AppChat>('chat', { chat: 'builder' })
+  expect(chat.sending).toEqual([])
+  expect(chat.messages.map(({ role, text, isRefused }) => [role, text, isRefused ?? false])).toEqual([['you', 'Go on', false], ['claude', 'Done.', false], ['you', 'And this', true]])
+  const { body: overview } = await post<AppOverview>('overview')
+  expect(overview.sessions[0]!.chat).toMatchObject({ state: 'idle', last: 'And this' })
+  expect(overview.sessions[0]!.chat!.done).toBeGreaterThan(0)
+})
+
+test('a chat keeps the time it changed state while it only says it is alive', async () => {
+  sessionSeen(database, { id: 'builder', cwd: folder })
+  putChat(database, { session: 'builder', state: 'waiting', note: 'Claude asks you a question.' })
+  const read = async () => (await post<AppOverview>('overview')).body.sessions[0]!.chat
+  const before = await read()
+  await Bun.sleep(5)
+  putChat(database, { session: 'builder', state: 'waiting' })
+  expect(await read()).toEqual(before)
 })

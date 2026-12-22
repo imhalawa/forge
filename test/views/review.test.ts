@@ -13,7 +13,7 @@ const paneOf = (requestId: string) => ({ plugin: 'forge', component: 'Pane', sur
 const LINK = ['open', 'http://127.0.0.1:4000/#key=a']
 
 const world = (on: Parameters<typeof mock.clock>[0], answer: { drop?: string } = {}, isServed = false) => {
-  const seen = { prompts: [] as string[], commands: [] as string[][], panes: [] as string[], toasts: [] as string[], diff: DIFF, staged: false, queued: [] as { id: string; text: string }[], settled: [] as unknown[] }
+  const seen = { prompts: [] as string[], commands: [] as string[][], panes: [] as string[], toasts: [] as string[], diff: DIFF, staged: false, chats: [] as unknown[], queued: [] as { id: string; text: string }[], settled: [] as unknown[] }
   mock.store(on)
   mock.env(on, { HOME: '/home/sam' })
   mock.session(on)
@@ -25,6 +25,7 @@ const world = (on: Parameters<typeof mock.clock>[0], answer: { drop?: string } =
   on('mcp.call', (_$, event) => {
     const { tool, args } = event as unknown as { tool: string; args?: unknown }
     if (tool === 'review_prompt_done') { seen.queued = []; seen.settled.push(args) }
+    if (tool === 'chat_put') seen.chats.push(args)
     const value = tool === 'run_stamps' ? [{ key: 'PROJ-1', mtimeMs: 1 }] : tool === 'status' ? { registry: REGISTRY, facts: {}, live: [], refreshAt: null } : tool === 'jira_get' ? { items: {} } : tool === 'web_link' && isServed ? { command: LINK } : tool === 'review_prompts' ? seen.queued : []
     return { value: { content: [{ type: 'text', text: JSON.stringify(value) }], isError: false } } as never
   })
@@ -138,4 +139,22 @@ test('the open review follows the worktree', async ($, on) => {
   seen.diff = DIFF.replace('+two', '+three')
   await clock.advance(3_100)
   expect(await review.find({ text: 'three', in: 'review' })).toBeDefined()
+})
+
+test('tells the store when the chat works, waits and is done', async ($, on) => {
+  const { seen, clock } = world(on)
+  on('turn.start', (_$, event) => ({ turnId: event.turnId }))
+  on('turn.complete', (_$, event) => ({ text: event.answer }))
+  on('classic.Notification', () => ({}))
+  await $.session.start({ source: 'startup', cwd: '/r' } as never)
+  const told = async (work: Promise<unknown>) => { seen.chats.length = 0; await work; await clock.advance(1); return seen.chats }
+  await clock.advance(1)
+  const session = 'chat'
+  expect(await told($.prompt.submit({ text: 'Sort the widgets' } as never))).toEqual([{ session, state: 'working', message: { role: 'you', text: 'Sort the widgets' } }])
+  expect(await told($.prompt.submit({ text: 'done', origin: { kind: 'task-notification' } } as never))).toEqual([])
+  expect(await told($.turn.start({ text: '', turnId: 'one' } as never))).toEqual([{ session, state: 'working' }])
+  expect(await told($.turn.complete({ answer: 'x', turnId: 'two', agentId: 'helper', reason: 'answer', durationMs: 1, isAborted: false } as never))).toEqual([])
+  expect(await told($.classic.Notification({ message: 'Claude needs your permission', notification_type: 'permission_prompt' } as never))).toEqual([{ session, state: 'waiting', note: 'Claude needs your permission' }])
+  expect(await told($.turn.complete({ answer: 'Sorted.', turnId: 'one', reason: 'answer', durationMs: 1, isAborted: false } as never))).toEqual([{ session, state: 'idle', isDone: true, message: { role: 'claude', text: 'Sorted.' } }])
+  expect(await told($.classic.Notification({ message: 'Claude is waiting', notification_type: 'idle_prompt' } as never))).toEqual([])
 })

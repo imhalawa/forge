@@ -1,5 +1,5 @@
-import type { DiffSide, DiffView } from '../../src/kit/components/diff/types'
-import { diffLines, type DiffRow, diffRows, diffText, targetOf } from '../../src/kit/shared/diff-lines'
+import type { DiffSide, DiffView } from '../../../src/kit/components/diff/types'
+import { diffLines, type DiffRow, diffRows, diffText, targetOf } from '../../../src/kit/shared/diff-lines'
 
 export type Place = { path: string; side: DiffSide; start: number; end: number; code: string; selected?: string }
 export type Rows = { path: string; from: number; to: number; side: DiffSide }

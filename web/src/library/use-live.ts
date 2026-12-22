@@ -4,7 +4,7 @@ import { call, problemOf } from './api'
 
 const READ_MS = 2_500
 
-export const useLive = <Answer>(action: string, body: object = {}, isPolled = true) => {
+export const useLive = <Answer>(action: string, body: object = {}, polled: 'visible' | 'always' | 'once' = 'visible') => {
   const [answer, setAnswer] = useState<{ asked: string; value: Answer }>()
   const [problem, setProblem] = useState('')
   const [isBusy, setIsBusy] = useState(false)
@@ -33,14 +33,14 @@ export const useLive = <Answer>(action: string, body: object = {}, isPolled = tr
     const [name, input] = JSON.parse(asked) as [string, object]
     const read = async (isFirst = false) => {
       clearTimeout(timer)
-      if (isFirst || (!document.hidden && !isActing.current)) await take(() => call<Answer>(name, input))
-      if (isPolled && !isStopped) timer = window.setTimeout(read, READ_MS)
+      if (isFirst || ((!document.hidden || polled === 'always') && !isActing.current)) await take(() => call<Answer>(name, input))
+      if (polled !== 'once' && !isStopped) timer = window.setTimeout(read, READ_MS)
     }
     const onShow = () => { if (!document.hidden) void read() }
     void read(true)
-    if (isPolled) document.addEventListener('visibilitychange', onShow)
+    if (polled !== 'once') document.addEventListener('visibilitychange', onShow)
     return () => { isStopped = true; clearTimeout(timer); document.removeEventListener('visibilitychange', onShow) }
-  }, [asked, isPolled, take])
+  }, [asked, polled, take])
 
   const act = useCallback(async (name: string, input: object = {}) => {
     isActing.current = true

@@ -10,6 +10,7 @@ import { createPoller } from '../adapters/poller'
 import { storeOver } from '../adapters/store'
 import { teamcity, TOKENS } from '../adapters/teamcity/teamcity'
 import { type Found, type States, withUnmapped } from '../state/vendor-states'
+import { chatReportOf, putChat } from './chats'
 import { handle, start, textResult } from './mcp'
 import { promptsFor, settlePrompt } from './review-drafts'
 import { connect, home, lease } from './store'
@@ -112,6 +113,7 @@ export const startDaemon = (directory = home()) => {
   const web = startWeb(database, directory, { config, readNow: () => read(true), hasToken: async server => Boolean(await daemonHost.token(server)) })
   const reviewCalls: Record<string, (input: JsonObject) => unknown> = {
     web_link: ({ session, worktree, run }) => web.link({ session: String(session), ...(isText(worktree) ? { worktree } : {}), ...(isText(run) ? { run } : {}) }),
+    chat_put: input => putChat(database, chatReportOf(input)),
     review_prompts: ({ session }) => promptsFor(database, String(session)),
     review_prompt_done: ({ id, accepted }) => settlePrompt(database, String(id), accepted === true),
   }

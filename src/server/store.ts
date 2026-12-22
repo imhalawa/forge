@@ -41,6 +41,7 @@ create table if not exists refreshes (key text primary key, at real not null);
 create table if not exists tests (run text not null, pr text not null, name text not null, outcome text not null,
   at real not null, agent text, primary key (run, pr, name));
 create table if not exists sessions (id text primary key, cwd text not null, branch text, ticket text, seen_at real not null);
+create table if not exists chats (session text primary key, state text not null, note text not null, since real not null, done real, messages text not null, at real not null);
 create table if not exists review_drafts (id text primary key, worktree text not null, draft text not null, prompt text, at real not null);
 create table if not exists review_prompts (id text primary key, session text not null, text text not null, at real not null);
 create table if not exists jira_items (key text primary key, item text not null, read_at real not null);

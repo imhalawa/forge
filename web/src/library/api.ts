@@ -1,4 +1,4 @@
-import type { WebReview } from '../../types'
+import type { WebReview } from '../../../types'
 
 export type Access = { session: string; key: string }
 export type Link = Access & { worktree: string }

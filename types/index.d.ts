@@ -158,7 +158,11 @@ export type TreeNode = {
   pullRequest?: string
   children: TreeNode[]
 }
-export type LiveSession = { id: string; cwd: string; branch: string | null; ticket: string | null; seenAt: number }
+export type ChatMessage = { role: 'you' | 'claude'; text: string; at: number; isRefused?: boolean }
+export type ChatSummary = { state: 'working' | 'waiting' | 'idle'; note: string; since: number; done: number | null; last: string }
+export type ChatReport = { session: string; state: ChatSummary['state']; note?: string; isDone?: boolean; message?: Omit<ChatMessage, 'at'> }
+export type LiveSession = { id: string; cwd: string; branch: string | null; ticket: string | null; seenAt: number; chat?: ChatSummary }
+export type AppChat = { session: LiveSession; messages: ChatMessage[]; sending: { id: string; text: string }[] }
 export type AppOverview = {
   runs: { key: string; title: string; at: number; isActive: boolean; isLive: boolean; needsYou: number; reviews: string[] }[]
   sessions: LiveSession[]

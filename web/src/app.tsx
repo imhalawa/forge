@@ -1,17 +1,18 @@
-import { Badge, FluentProvider, MessageBar, MessageBarBody, Tab, TabList, webDarkTheme, webLightTheme } from '@fluentui/react-components'
-import { DatabaseRegular, HistoryRegular, SettingsRegular, TaskListSquareLtrRegular } from '@fluentui/react-icons'
+import { FluentProvider, webDarkTheme, webLightTheme } from '@fluentui/react-components'
 import { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 
 import type { AppOverview } from '../../types'
-import { ActivityPage } from './activity-page'
-import { access } from './api'
-import { DataPage } from './data-page'
-import { ReviewPage } from './review-page'
-import { RunsPage } from './runs-page'
-import { SettingsPage } from './settings-page'
-import { useLive } from './use-live'
-import { useMedia } from './use-media'
+import { Empty } from './atoms/empty'
+import { access } from './library/api'
+import { useLive } from './library/use-live'
+import { useMedia } from './library/use-media'
+import { Notice } from './molecules/notice'
+import { TopBar, waitingOnYou } from './organisms/top-bar'
+import { ChatsPage } from './pages/chats-page'
+import { ReviewPage } from './pages/review-page'
+import { RunsPage } from './pages/runs-page'
+import { SettingsPage } from './pages/settings-page'
 import './app.css'
 
 const DARK_QUERY = '(prefers-color-scheme: dark)'
@@ -29,28 +30,21 @@ const useRoute = () => {
   return { page: page || 'runs', name: name ? decodeURIComponent(name) : undefined }
 }
 
+const MOVED: Record<string, { page: string; name?: string }> = { activity: { page: 'chats' }, data: { page: 'settings', name: 'data' } }
+
 const Shell = ({ page, name }: { page: string; name?: string }) => {
-  const { value: overview, problem } = useLive<AppOverview>('overview')
-  const needsYou = overview?.runs.reduce((sum, run) => sum + run.needsYou, 0) ?? 0
-  useEffect(() => { document.title = needsYou > 0 ? `(${needsYou}) Forge` : 'Forge' }, [needsYou])
+  const { value: overview, problem } = useLive<AppOverview>('overview', {}, 'always')
+  const waiting = waitingOnYou(overview)
+  const amount = waiting.runs + waiting.chats
+  useEffect(() => { document.title = amount > 0 ? `(${amount}) Forge` : 'Forge' }, [amount])
   return (
     <>
-      <header className="top shell">
-        <h1>Forge</h1>
-        <TabList size="small" selectedValue={page} onTabSelect={(_event, data) => { location.hash = `#/${String(data.value)}` }}>
-          <Tab value="runs" icon={<TaskListSquareLtrRegular />}>Runs</Tab>
-          <Tab value="activity" icon={<HistoryRegular />}>Activity</Tab>
-          <Tab value="data" icon={<DatabaseRegular />}>Data</Tab>
-          <Tab value="settings" icon={<SettingsRegular />}>Settings</Tab>
-        </TabList>
-        <span className="push" />
-        {needsYou > 0 && <Badge size="large" appearance="tint" color="warning">{needsYou} waiting on you</Badge>}
-      </header>
-      {problem && <div className="news" role="status"><MessageBar intent="error"><MessageBarBody>{problem}</MessageBarBody></MessageBar></div>}
-      {page === 'settings' ? <SettingsPage name={name} />
-        : page === 'data' ? <DataPage name={name} />
-          : !overview ? <div className="empty"><h1>Reading forge</h1></div>
-            : page === 'activity' ? <ActivityPage overview={overview} /> : <RunsPage name={name} overview={overview} />}
+      <TopBar page={page === 'review' ? 'runs' : page} overview={overview} />
+      {problem && <div className="notices wide" role="status"><Notice text={problem} /></div>}
+      {page === 'review' && name ? <ReviewPage key={name} worktree={name} />
+        : page === 'settings' ? <SettingsPage name={name} />
+          : !overview ? <Empty title="Reading forge" />
+            : page === 'chats' ? <ChatsPage name={name} overview={overview} /> : <RunsPage name={name} overview={overview} />}
     </>
   )
 }
@@ -61,8 +55,7 @@ const App = () => {
   return (
     <FluentProvider theme={isDark ? THEMES.dark : THEMES.light}>
       <div className="app">
-        {!access ? <main className="empty"><h1>Open this page from forge</h1><p>Press the browser icon in the forge pane, or ask Claude to open the forge app.</p></main>
-          : page === 'review' && name ? <ReviewPage key={name} worktree={name} /> : <Shell page={page} name={name} />}
+        {access ? <Shell {...(MOVED[page] ?? { page, name })} /> : <Empty title="Open this page from forge">Press the browser icon in the forge pane, or ask Claude to open the forge app.</Empty>}
       </div>
     </FluentProvider>
   )

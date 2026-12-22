@@ -1,34 +1,32 @@
 import { Badge } from '@fluentui/react-components'
-import { AddSquareRegular, CheckmarkSquareFilled, ChevronDownRegular, ChevronRightRegular, CommentRegular } from '@fluentui/react-icons'
+import { AddSquareRegular, ArrowDownRegular, ArrowUpRegular, CheckmarkSquareFilled } from '@fluentui/react-icons'
 import { Fragment, memo, type ReactNode, useMemo, useRef, useState } from 'react'
 
-import type { WebComment, WebFile } from '../../types'
-import type { DiffSide, DiffView } from '../../src/kit/components/diff/types'
-import { type DiffLine, lineAt } from '../../src/kit/shared/diff-lines'
-import { Comment, CommentBox, type Writing } from './comments'
-import { highlight, piecesOf } from './highlight'
-import { type Rows, rowsOf } from './selection'
-import { Tool } from './tool'
+import type { WebComment, WebFile } from '../../../types'
+import type { DiffSide, DiffView } from '../../../src/kit/components/diff/types'
+import { type DiffLine, lineAt } from '../../../src/kit/shared/diff-lines'
+import { Counts } from '../atoms/counts'
+import { PathName } from '../atoms/path-name'
+import { Comment, CommentBox, type Writing } from '../molecules/comments'
+import { highlight, piecesOf } from '../library/highlight'
+import { type Rows, rowsOf } from '../library/selection'
+import { Tool } from '../atoms/tool'
 
 export type FileActions = {
   onPick: (rows: Rows) => void; onType: (text: string) => void; onSave: (writing: Writing, text: string) => void; onCancel: () => void
-  onEdit: (comment: WebComment) => void; onDiscard: (comment: WebComment) => void; onStage: (file: WebFile) => void; onFold: (path: string) => void
+  onEdit: (comment: WebComment) => void; onDiscard: (comment: WebComment) => void; onStage: (file: WebFile) => void; onStep: (by: number) => void
 }
-type Props = { file: WebFile; view: DiffView; writing?: Writing; isFolded: boolean; isBusy: boolean; actions: FileActions }
+type Props = { file: WebFile; view: DiffView; writing?: Writing; at: number; amount: number; isBusy: boolean; actions: FileActions }
 
 const STATUS = { added: 'New', modified: '', deleted: 'Deleted', renamed: 'Renamed' } as const
 const SIGN = { add: '+', del: '-', ctx: ' ' } as const
-
-export const Counts = ({ file }: { file: Pick<WebFile, 'additions' | 'deletions'> }) => (
-  <span className="counts">{file.additions > 0 && <span className="added">+{file.additions}</span>}{file.deletions > 0 && <span className="removed">-{file.deletions}</span>}</span>
-)
 
 export const splitPath = (path: string) => {
   const end = path.lastIndexOf('/') + 1
   return { folder: path.slice(0, end), name: path.slice(end) }
 }
 
-export const FileDiff = memo(({ file, view, writing, isFolded, isBusy, actions }: Props) => {
+export const FileDiff = memo(({ file, view, writing, at, amount, isBusy, actions }: Props) => {
   const rows = rowsOf(file.diff, view)
   const tokens = useMemo(() => highlight(file.path, rows.flatMap((row): (DiffLine | { hunk: string })[] => (row.hunk !== undefined ? [{ hunk: row.hunk }] : [...new Set([row.left, row.right])].filter(line => line !== undefined)))), [file.path, rows])
   const [picking, setPicking] = useState<Rows>()
@@ -88,29 +86,28 @@ export const FileDiff = memo(({ file, view, writing, isFolded, isBusy, actions }
   return (
     <section ref={section} className="file" id={`file:${file.path}`} data-file={file.path}>
       <header>
-        <Tool icon={isFolded ? <ChevronRightRegular /> : <ChevronDownRegular />} label={isFolded ? `Show ${name}` : `Hide ${name}`} onPress={() => actions.onFold(file.path)} />
-        <h2><span className="muted">{folder}</span>{name}</h2>
-        <Counts file={file} />
+        <h2><span className="muted"><PathName text={folder} /></span><PathName text={name} /></h2>
+        <Counts {...file} />
         {STATUS[file.status] && <Badge size="medium" appearance="tint" color="informative">{STATUS[file.status]}</Badge>}
         {file.staged === 'part' && <Badge size="medium" appearance="tint" color="warning">Partly staged</Badge>}
         <span className="push" />
-        <Tool icon={isStaged ? <CheckmarkSquareFilled className="staged" /> : <AddSquareRegular />} label={isStaged ? `Unstage ${name}` : `Stage ${name}`} isPressed={isStaged} isDisabled={isBusy} onPress={() => actions.onStage(file)} />
+        <Tool icon={<ArrowUpRegular />} label="Previous file" keys="p" isDisabled={at === 0} onPress={() => actions.onStep(-1)} />
+        <span className="muted">{at + 1} of {amount}</span>
+        <Tool icon={<ArrowDownRegular />} label="Next file" keys="n" isDisabled={at === amount - 1} onPress={() => actions.onStep(1)} />
+        <Tool icon={isStaged ? <CheckmarkSquareFilled className="staged" /> : <AddSquareRegular />} text={isStaged ? 'Staged' : 'Stage'} keys="s" label={isStaged ? `Unstage ${name}` : `Stage ${name} and go to the next file`} isPressed={isStaged} isDisabled={isBusy} onPress={() => actions.onStage(file)} />
       </header>
-      {!isFolded && (
-        <div className={`lines ${view}`}>
-          {below.get(-1)}
-          {file.note && <p className="note">{file.note}</p>}
-          {rows.map((row, index) => (
-            <Fragment key={index}>
-              {row.hunk !== undefined ? <div className="hunk" data-hunk={row.hunk} />
-                : view === 'split' ? <div className="pair">{cell(row.left, index, 'old')}{cell(row.right, index, 'new')}</div>
-                  : cell(row.right ?? row.left, index, row.right ? 'new' : 'old')}
-              {below.get(index)}
-            </Fragment>
-          ))}
-        </div>
-      )}
-      {isFolded && file.comments.length > 0 && <p className="note"><CommentRegular fontSize={16} />{file.comments.length === 1 ? '1 comment' : `${file.comments.length} comments`}</p>}
+      <div className={`lines ${view}`}>
+        {below.get(-1)}
+        {file.note && <p className="note">{file.note}</p>}
+        {rows.map((row, index) => (
+          <Fragment key={index}>
+            {row.hunk !== undefined ? <div className="hunk" data-hunk={row.hunk} />
+              : view === 'split' ? <div className="pair">{cell(row.left, index, 'old')}{cell(row.right, index, 'new')}</div>
+                : cell(row.right ?? row.left, index, row.right ? 'new' : 'old')}
+            {below.get(index)}
+          </Fragment>
+        ))}
+      </div>
     </section>
   )
 })

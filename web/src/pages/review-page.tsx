@@ -1,16 +1,19 @@
-import { Badge, MessageBar, MessageBarBody } from '@fluentui/react-components'
-import { ArrowLeftRegular, ChatOffRegular, ChatRegular, CommentRegular, LayoutColumnTwoRegular, LayoutRowTwoRegular, OpenRegular, SendRegular, WrenchRegular } from '@fluentui/react-icons'
+import { Badge } from '@fluentui/react-components'
+import { ArrowLeftRegular, ChatOffRegular, CommentRegular, LayoutColumnTwoRegular, LayoutRowTwoRegular, NavigationRegular, OpenRegular, SendRegular, WrenchRegular } from '@fluentui/react-icons'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
-import type { WebComment, WebFile, WebReview } from '../../types'
-import type { DiffView } from '../../src/kit/components/diff/types'
-import { access, ask, type Link, problemOf } from './api'
-import type { Writing } from './comments'
-import { type FileActions, FileDiff } from './file-diff'
-import { FileTree } from './file-tree'
-import { type Picked, pickedText, placeOf } from './selection'
-import { Tool } from './tool'
-import { useMedia } from './use-media'
+import type { WebComment, WebFile, WebReview } from '../../../types'
+import type { DiffView } from '../../../src/kit/components/diff/types'
+import { Empty } from '../atoms/empty'
+import { Tool } from '../atoms/tool'
+import { access, ask, type Link, problemOf } from '../library/api'
+import { type Picked, pickedText, placeOf } from '../library/selection'
+import { useMedia } from '../library/use-media'
+import type { Writing } from '../molecules/comments'
+import { Notice } from '../molecules/notice'
+import { type FileActions, FileDiff } from '../organisms/file-diff'
+import { FileList, inFolders } from '../organisms/file-list'
+import { Columns } from './columns'
 
 const READ_MS = 2_500
 const SPLIT_QUERY = '(min-width: 1100px)'
@@ -38,7 +41,7 @@ export const ReviewPage = ({ worktree }: { worktree: string }) => {
   const [wanted, setWanted] = useState<DiffView>(() => (localStorage.getItem(VIEW) === 'unified' ? 'unified' : 'split'))
   const [writing, setWriting] = useState<Writing>()
   const [picked, setPicked] = useState<Picked>()
-  const [folded, setFolded] = useState<ReadonlySet<string>>(new Set())
+  const [path, setPath] = useState<string>()
   const typed = useRef('')
   const latest = useRef(0)
   const shown = useRef<WebReview>(undefined)
@@ -90,7 +93,6 @@ export const ReviewPage = ({ worktree }: { worktree: string }) => {
     return () => { clearTimeout(timer); document.removeEventListener('visibilitychange', onShow) }
   }, [call])
 
-  useEffect(() => { if (review) document.title = `${review.ticket} ${review.name}` }, [review?.ticket, review?.name])
 
   const canLeaveBox = () => !typed.current.trim() || confirmLeave()
   const confirmLeave = () => { setMessage('Save or cancel the comment you are writing first.'); return false }
@@ -110,11 +112,20 @@ export const ReviewPage = ({ worktree }: { worktree: string }) => {
     if (place) begin({ ...place, text: '' })
   }, [begin, view])
 
-  const toggleFold = useCallback((path: string) => setFolded(before => {
-    const after = new Set(before)
-    if (!after.delete(path)) after.add(path)
-    return after
-  }), [])
+  const show = useCallback((next: string | undefined) => {
+    setWriting(before => before && { ...before, text: typed.current })
+    setPicked(undefined)
+    setPath(next)
+    scrollTo(0, 0)
+  }, [])
+  const files = useMemo(() => inFolders(review?.files ?? []), [review])
+  const at = Math.max(0, files.findIndex(file => file.path === path))
+  const file = files[at]
+  const step = useCallback((by: number) => { const next = files[at + by]; if (next) show(next.path) }, [files, at, show])
+  const stage = useCallback(async (staged: WebFile) => {
+    const next = staged.staged === 'all' ? undefined : [...files.slice(at + 1), ...files.slice(0, at)].find(candidate => candidate.staged !== 'all')
+    if (await act('stage', { path: staged.path, version: staged.version }) && next) show(next.path)
+  }, [files, at, act, show])
 
   const actions = useMemo<FileActions>(() => ({
     onPick: rows => beginAt(rows),
@@ -125,16 +136,16 @@ export const ReviewPage = ({ worktree }: { worktree: string }) => {
     onCancel: stopWriting,
     onEdit: ({ isOutdated: _outdated, isSending: _sending, ...comment }: WebComment) => begin(comment),
     onDiscard: comment => { void act('discard', { id: comment.id }) },
-    onStage: (file: WebFile) => { void act('stage', { path: file.path, version: file.version }) },
-    onFold: toggleFold,
-  }), [act, begin, beginAt, stopWriting, toggleFold])
+    onStage: staged => { void stage(staged) },
+    onStep: step,
+  }), [act, begin, beginAt, stopWriting, stage, step])
 
   useEffect(() => {
     const onDown = (event: PointerEvent) => {
       const target = event.target as Element
       if (target.closest('.picked')) return
       setPicked(undefined)
-      for (const file of document.querySelectorAll<HTMLElement>('[data-selecting]')) if (!file.contains(target)) delete file.dataset.selecting
+      for (const selecting of document.querySelectorAll<HTMLElement>('[data-selecting]')) if (!selecting.contains(target)) delete selecting.dataset.selecting
     }
     const onUp = () => setTimeout(() => setPicked(pickedText()))
     const onKeyUp = (event: KeyboardEvent) => { if (event.shiftKey || event.key === 'Shift') setPicked(pickedText()) }
@@ -151,16 +162,6 @@ export const ReviewPage = ({ worktree }: { worktree: string }) => {
     }
   }, [])
 
-  const goTo = (path: string) => {
-    if (folded.has(path)) toggleFold(path)
-    document.getElementById(`file:${path}`)?.scrollIntoView({ block: 'start' })
-  }
-  const step = (by: number) => {
-    const files = [...document.querySelectorAll<HTMLElement>('[data-file]')]
-    const top = document.querySelector('.top')!.getBoundingClientRect().bottom
-    const now = files.findLastIndex(file => file.getBoundingClientRect().top <= top + 16)
-    files[Math.max(0, Math.min(files.length - 1, now + by))]?.scrollIntoView({ block: 'start' })
-  }
   const changeView = () => setWanted(before => {
     const after = before === 'split' ? 'unified' : 'split'
     localStorage.setItem(VIEW, after)
@@ -173,50 +174,47 @@ export const ReviewPage = ({ worktree }: { worktree: string }) => {
       if (event.key === 'c' && picked) { event.preventDefault(); beginAt(picked, picked.selected) }
       else if (event.key === 'n') step(1)
       else if (event.key === 'p') step(-1)
+      else if (event.key === 's' && file && !isBusy) void stage(file)
       else if (event.key === 'v' && isWide) changeView()
     }
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
-  }, [picked, beginAt, isWide])
+  }, [picked, beginAt, isWide, step, stage, file, isBusy])
 
-  if (!review) return <main className="empty"><h1>{problem ? 'The review could not be read' : 'Reading the change'}</h1><p>{problem}</p></main>
+  if (!review) return <Empty title={problem ? 'The review could not be read' : 'Reading the change'}>{problem}</Empty>
 
   const comments = commentsIn(review)
   const waiting = comments.filter(comment => !comment.isSending).length
   const isSending = comments.length > waiting
-  const staged = review.files.filter(file => file.staged === 'all').length
+  const staged = files.filter(candidate => candidate.staged === 'all').length
   const isBuilding = review.state === 'building'
   const send = () => { if (canLeaveBox()) void act('send') }
-  const orphan = writing && !review.files.some(file => file.path === writing.path)
+  const orphan = writing && !files.some(candidate => candidate.path === writing.path)
   return (
     <>
-      <header className="top">
+      <header className="page-head review-head">
         <Tool icon={<ArrowLeftRegular />} label={`Back to ${review.ticket}`} onPress={() => { location.hash = `#/runs/${encodeURIComponent(review.ticket)}` }} />
         <h1><span className="muted">{review.ticket}</span> {review.name}</h1>
-        <Badge size="large" appearance="tint" color={review.isChatOpen ? 'success' : 'warning'} icon={review.isChatOpen ? <ChatRegular /> : <ChatOffRegular />}>{review.isChatOpen ? 'Chat open' : 'Chat closed'}</Badge>
+        {!review.isChatOpen && <Badge size="large" appearance="tint" color="warning" icon={<ChatOffRegular />}>Chat closed</Badge>}
         {isBuilding && <Badge size="large" appearance="tint" color="brand" icon={<WrenchRegular />}>Builder working</Badge>}
         <span className="push" />
         {isWide && <Tool icon={view === 'split' ? <LayoutColumnTwoRegular /> : <LayoutRowTwoRegular />} label={view === 'split' ? 'Show in one column' : 'Show side by side'} keys="v" onPress={changeView} />}
         <Tool icon={<OpenRegular />} label="Open in the editor" onPress={() => { void act('editor') }} />
         <Tool icon={<SendRegular />} label="Send the comments to the session that built this" text={isSending ? 'Sending' : waiting > 0 ? `Send ${waiting}` : 'Send'} isMain isDisabled={isBusy || waiting === 0} onPress={send} />
       </header>
-      <div className="news" role="status">
-        {problem && <MessageBar intent="error"><MessageBarBody>{problem}</MessageBarBody></MessageBar>}
-        {message && <MessageBar intent="info"><MessageBarBody>{message}</MessageBarBody></MessageBar>}
-        {orphan && <MessageBar intent="warning"><MessageBarBody>The file you are commenting on has no changes any more.</MessageBarBody></MessageBar>}
-      </div>
-      <div className="body">
-        <nav aria-label="Changed files">
-          <p className="muted">{plural(review.files.length, 'file')}, {staged} staged</p>
-          <FileTree files={review.files} onPick={goTo} />
-        </nav>
-        <main>
-          {review.files.length === 0 && <div className="empty"><h1>No changes to review</h1><p>This page updates when the builder changes something.</p></div>}
-          {review.files.map(file => (
-            <FileDiff key={file.path} file={file} view={view} writing={writing?.path === file.path ? writing : undefined} isFolded={folded.has(file.path)} isBusy={isBusy} actions={actions} />
-          ))}
-        </main>
-      </div>
+      <Columns
+        label="Changed files" isChosen={path !== undefined} isFull
+        list={<><p className="list-head muted">{staged} of {plural(files.length, 'file')} staged</p><FileList files={files} shown={file?.path} onPick={show} /></>}
+      >
+        <div className="notices" role="status">
+          <Notice text={problem} />
+          <Notice intent="info" text={message} />
+          {orphan && <Notice intent="warning" text="The file you are commenting on has no changes any more." />}
+        </div>
+        {path !== undefined && <div className="back"><Tool icon={<NavigationRegular />} label="All files" text="Files" onPress={() => show(undefined)} /></div>}
+        {file ? <FileDiff key={file.path} file={file} view={view} writing={writing?.path === file.path ? writing : undefined} at={at} amount={files.length} isBusy={isBusy} actions={actions} />
+          : <Empty title="No changes to review">This page updates when the builder changes something.</Empty>}
+      </Columns>
       {picked && (
         <div className="picked" style={{ left: Math.min(picked.x, document.documentElement.clientWidth - 130), top: picked.y + 8 }}>
           <Tool icon={<CommentRegular />} label="Comment on the selected text" keys="c" text="Comment" isMain onPress={() => beginAt(picked, picked.selected)} />

@@ -1,7 +1,7 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 
-import type { Draft, ForgeReport, LensState, Registries, Review } from '../types'
+import type { ChatReport, Draft, ForgeReport, LensState, Registries, Review } from '../types'
 import { card } from './views/card'
 import { pane, PANE } from './views/pane'
 import {
@@ -122,6 +122,16 @@ const outcomes = new Map<string, 'asked' | 'accepted' | 'refused'>()
 let editor: string | undefined
 let promptTimer: { cancel: () => void } | undefined
 
+const WAITS_ON_YOU: readonly string[] = ['permission_prompt', 'elicitation_dialog']
+const QUESTION_TOOL = 'AskUserQuestion'
+let chat: Pick<ChatReport, 'state' | 'note'> = { state: 'idle' }
+let reporting: Promise<unknown> = Promise.resolve()
+
+const reportChat = ($: EngineInterface, report: Omit<ChatReport, 'session'>) => {
+  chat = { state: report.state, note: report.note ?? '' }
+  reporting = reporting.then(async () => storeOf($).chatPut({ session: await $.session.id(), ...report })).catch(() => undefined)
+}
+
 const deliverReviews = async ($: EngineInterface) => {
   const store = storeOf($)
   for (const { id, text } of await store.reviewPrompts(await $.session.id())) {
@@ -138,11 +148,15 @@ const deliverReviews = async ($: EngineInterface) => {
   }
 }
 
+const deliverPrompts = ($: EngineInterface) => {
+  promptTimer ??= $.clock.every(PROMPT_MS, () => { void deliverReviews($).catch(() => undefined) })
+}
+
 const openWeb = async ($: EngineInterface, target: { worktree?: string; run?: string }) => {
   const { command } = await storeOf($).webLink({ session: await $.session.id(), ...target })
   const { exitCode } = await $.process.run(command)
   if (exitCode !== 0) throw new Error('the browser did not open')
-  promptTimer ??= $.clock.every(PROMPT_MS, () => { void deliverReviews($).catch(() => undefined) })
+  deliverPrompts($)
 }
 
 const openReview = async ($: EngineInterface, worktree: string, isTerminalAsked = false): Promise<'browser' | 'terminal'> => {
@@ -353,6 +367,7 @@ const watch = async ($: EngineInterface) => {
     }
     const ask = async () => {
       await seen().catch(() => undefined)
+      reportChat($, chat)
       await deliverReviews($).catch(() => undefined)
       editor = await loadEditor($)
       for (const storeEvent of await store.eventsTake().catch(() => [])) {
@@ -368,6 +383,7 @@ const watch = async ($: EngineInterface) => {
       }
     }
     void ask().catch(() => undefined)
+    deliverPrompts($)
     const asking = $.clock.every(CYCLE_MS, () => { void ask().catch(() => undefined) })
     stopWatch = () => { timer.cancel(); asking.cancel() }
   }
@@ -412,7 +428,7 @@ export const register: Register = on => {
     })
     await $.tool.register({
       name: 'forge_open',
-      description: 'Open the forge app in the browser: every run, what happened, the stored data and the settings. Call it when the user asks for the forge app, page, dashboard or settings.',
+      description: 'Open the forge app in the browser: every run, the open chats, notifications and the settings. Call it when the user asks for the forge app, page, dashboard or settings.',
       inputSchema: { type: 'object', properties: { run: { type: 'string', description: 'The parent ticket to open at, when one is meant' } } },
     })
     await watch($)
@@ -445,7 +461,9 @@ export const register: Register = on => {
       }
     }
     const context = (event as { context?: readonly string[] }).context ?? []
-    return next(unsure.length ? { ...event, context: [...context, trackNote(unsure)] } as never : event)
+    const answer = await next(unsure.length ? { ...event, context: [...context, trackNote(unsure)] } as never : event)
+    if (!('drop' in answer) || !answer.drop) reportChat($, { state: 'working', message: { role: 'you', text } })
+    return answer
   })
 
   on('tool.call', { tool: TRACK_TOOL }, async ($, event) => {
@@ -479,6 +497,33 @@ export const register: Register = on => {
     return openReview($, worktree, inTerminal === true).then(
       place => ({ result: `The review is open in the ${place === 'browser' ? 'browser' : 'terminal pane'}. The user stages and comments there; their comments arrive as a prompt.` }),
       error => ({ result: `Forge could not open the review: ${problemOf(error)}`, isError: true }))
+  })
+
+  on('turn.start', ($, event, next) => {
+    if (event.agentId === undefined) reportChat($, { state: 'working' })
+    return next(event)
+  })
+
+  on('turn.complete', ($, event, next) => {
+    if (event.agentId === undefined) {
+      reportChat($, {
+        state: 'idle', isDone: event.reason !== 'aborted', message: { role: 'claude', text: event.answer },
+        ...(event.reason === 'answer' || event.reason === 'aborted' ? {} : { note: 'Claude stopped without an answer.' }),
+      })
+    }
+    return next(event)
+  })
+
+  on('classic.Notification', ($, event, next) => {
+    if (WAITS_ON_YOU.includes(event.notification_type) && chat.state === 'working') reportChat($, { state: 'waiting', note: event.message })
+    return next(event)
+  })
+
+  on('tool.call', async ($, event, next) => {
+    if (String(event.tool) === QUESTION_TOOL && chat.state === 'working') reportChat($, { state: 'waiting', note: 'Claude asks you a question.' })
+    const result = await next(event)
+    if (chat.state === 'waiting') reportChat($, { state: 'working' })
+    return result
   })
 
   on('tool.call', { tool: 'Skill' }, async ($, event, next) => {

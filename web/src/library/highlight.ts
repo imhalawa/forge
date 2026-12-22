@@ -1,6 +1,6 @@
 import { common, createLowlight } from 'lowlight'
 
-import type { DiffLine, Segment } from '../../src/kit/shared/diff-lines'
+import type { DiffLine, Segment } from '../../../src/kit/shared/diff-lines'
 
 export type Piece = { text: string; isChanged: boolean; className?: string }
 type Token = { text: string; className?: string }

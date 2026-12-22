@@ -1,6 +1,6 @@
 import type { Database } from 'bun:sqlite'
 
-import type { AppConfig, AppOverview, AppRun, AppTable, Fact, TestRuns } from '../../types'
+import type { AppChat, AppConfig, AppOverview, AppRun, AppTable, Fact, TestRuns } from '../../types'
 import { TOKENS } from '../adapters/teamcity/teamcity'
 import { isObject, isText, type JsonObject, type JsonValue, RegistryError } from '../scripts/json'
 import type { Registry as StoredRegistry } from '../scripts/registry'
@@ -8,10 +8,11 @@ import { fixPrompt, replyPrompt } from '../state/comments'
 import { isActive, NEEDS_YOU, parseRegistry, signalsOf } from '../state/registry'
 import { EMPTY } from '../state/report'
 import { groupReviews, ticketTree } from '../views/nodes'
+import { messagesOf, sessionsWithChats } from './chats'
 import { readPipelines, readSettings, readStates, savePipeline, saveSettings, saveState } from './config-files'
 import { TOOLS } from './mcp'
 import { Refusal } from './refusal'
-import { queueText } from './review-drafts'
+import { promptsFor, queueText } from './review-drafts'
 import * as store from './store'
 
 export type AppOptions = { config: string; readNow?: () => Promise<unknown>; hasToken?: (server: string) => Promise<boolean> }
@@ -19,6 +20,7 @@ export type AppOptions = { config: string; readNow?: () => Promise<unknown>; has
 const DEFAULT_EDITOR = 'vscode'
 const EVENTS_SHOWN = 200
 const ROWS_SHOWN = 100
+const MOST_CHARACTERS = 20_000
 const WEB_TOOLS: readonly string[] = ['registry_apply', 'registry_schema']
 
 export const RUN_CHANGED = 'This run changed since you opened it. Read it again, then save.'
@@ -50,12 +52,12 @@ const readRun = (database: Database, config: string, key: string): AppRun => {
   const known = { registry, facts: facts as unknown as Record<string, Record<string, Fact>>, tests: tests as unknown as TestRuns }
   const jira = store.jiraGet(database).items as unknown as NonNullable<Parameters<typeof ticketTree>[1]['jira']>
   const tree = groupReviews(ticketTree(EMPTY, { key, ...known, states: readStates(config), jira }, readSettings(config).editor ?? DEFAULT_EDITOR, signalsOf({ files: { [key]: { path: key, mtimeMs: stamp, ...known } } })))
-  return { key, stamp, tree, registry: stored, sessions: store.liveSessions(database).filter(session => session.ticket === key), refreshAt }
+  return { key, stamp, tree, registry: stored, sessions: sessionsWithChats(database).filter(session => session.ticket === key), refreshAt }
 }
 
 const readOverview = (database: Database): AppOverview => {
   const jira = store.jiraGet(database).items
-  const sessions = store.liveSessions(database)
+  const sessions = sessionsWithChats(database)
   const rows = database.query<{ key: string; registry: string; at: number }, []>('select key, registry, at from runs order by at desc').all()
   return {
     runs: rows.flatMap(({ key, registry: text, at }) => {
@@ -113,6 +115,23 @@ const askChat = (database: Database, body: JsonObject) => {
   queueText(database, chat.id, prompt(run, link))
 }
 
+const readChat = (database: Database, body: JsonObject): AppChat => {
+  const chat = required(body, 'chat')
+  const session = sessionsWithChats(database).find(({ id }) => id === chat)
+  if (!session) throw new Refusal('This chat is closed.', 404)
+  return { session, messages: messagesOf(database, chat), sending: promptsFor(database, chat) }
+}
+
+const sendMessage = (database: Database, body: JsonObject): AppChat => {
+  const text = required(body, 'text').trim()
+  if (!text) throw new Refusal('Write a message first.', 400)
+  if (text.length > MOST_CHARACTERS) throw new Refusal(`A message has at most ${MOST_CHARACTERS} characters.`, 400)
+  const { session } = readChat(database, body)
+  if (!session.chat) throw new Refusal('This chat started with an older forge. Start it again to send messages from here.', 409)
+  queueText(database, session.id, text)
+  return readChat(database, body)
+}
+
 const readConfig = async (database: Database, { config, hasToken }: AppOptions): Promise<AppConfig> => {
   const { site } = store.jiraGet(database)
   return {
@@ -129,6 +148,8 @@ export const appActions = (database: Database, options: AppOptions) => {
     'save-run': body => { saveRun(database, required(body, 'run'), body.stamp, body.registry); return readRun(database, config, required(body, 'run')) },
     'read-now': async body => { store.refresh(database, required(body, 'run')); await readNow?.(); return readRun(database, config, required(body, 'run')) },
     ask: body => { askChat(database, body); return {} },
+    chat: body => readChat(database, body),
+    'chat-send': body => sendMessage(database, body),
     table: body => readTable(database, body),
     config: () => readConfig(database, options),
     'save-pipeline': body => { savePipeline(config, body.repository, body.pipeline); return readConfig(database, options) },

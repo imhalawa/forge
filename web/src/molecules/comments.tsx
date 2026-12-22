@@ -2,9 +2,9 @@ import { Textarea } from '@fluentui/react-components'
 import { CheckmarkRegular, CommentRegular, DeleteRegular, DismissRegular, EditRegular, HistoryRegular, SendRegular } from '@fluentui/react-icons'
 import { useEffect, useRef, useState } from 'react'
 
-import type { WebComment } from '../../types'
-import type { Place } from './selection'
-import { Tool } from './tool'
+import type { WebComment } from '../../../types'
+import type { Place } from '../library/selection'
+import { Tool } from '../atoms/tool'
 
 export type Writing = Place & { id?: string; text: string }
 
