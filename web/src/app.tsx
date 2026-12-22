@@ -17,7 +17,7 @@ import { SettingsPage } from './pages/settings-page'
 import './app.css'
 
 const DARK_QUERY = '(prefers-color-scheme: dark)'
-const READABLE = { fontSizeBase100: '13px', fontSizeBase200: '13px', lineHeightBase100: '16px', lineHeightBase200: '18px' }
+const READABLE = { fontFamilyBase: "Geist, system-ui, sans-serif", fontFamilyMonospace: "'Geist Mono', ui-monospace, monospace", fontSizeBase100: '13px', fontSizeBase200: '13px', lineHeightBase100: '16px', lineHeightBase200: '18px' }
 const THEMES = { light: { ...webLightTheme, ...READABLE }, dark: { ...webDarkTheme, ...READABLE } }
 
 const useRoute = () => {

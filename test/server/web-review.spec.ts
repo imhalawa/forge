@@ -132,6 +132,7 @@ test('stages a file only as it was shown', async () => {
 })
 
 test('serves the built page', async () => {
+  for (const font of ['/geist.woff2', '/geist-mono.woff2']) expect((await fetch(new URL(font, address))).headers.get('content-type')).toBe('font/woff2')
   for (const path of ['/', '/app.js', '/app.css']) expect((await fetch(new URL(path, address))).status).toBe(200)
   expect(existsSync(join(import.meta.dir, '..', '..', 'web', 'dist', 'app.js'))).toBe(true)
   expect(readFileSync(join(import.meta.dir, '..', '..', 'web', 'dist', 'index.html'), 'utf8')).toContain('/app.js')

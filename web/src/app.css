@@ -1,5 +1,7 @@
+@font-face { font-family: Geist; src: url('/geist.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: 'Geist Mono'; src: url('/geist-mono.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
 :root {
-  --code: 'AtkynsonMono Nerd Font', 'Atkinson Hyperlegible Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --code: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --top: 48px; --head: 48px; --width: 100vw; --list: clamp(300px, 25vw, 480px); --aside: clamp(440px, 28vw, 720px);
   --edge: max(16px, calc((100vw - var(--width)) / 2));
   --add: light-dark(#e9f7ec, #12291a); --add-word: light-dark(#b9e6c3, #1f5130); --add-text: light-dark(#0b6a0b, #7fd48f);
@@ -11,7 +13,8 @@
 :root.zen { --width: 1280px; --list: 280px; --aside: 400px; }
 * { box-sizing: border-box; }
 *, *::before, *::after { animation-duration: 0s !important; transition-duration: 0s !important; }
-html { scrollbar-gutter: stable; }
+* { scrollbar-width: thin; }
+html { scrollbar-width: auto; scrollbar-gutter: stable; }
 body { margin: 0; }
 h1, h2, h3, p, dl, dd, article { margin: 0; font: inherit; }
 a { color: var(--colorBrandForegroundLink); }
@@ -45,14 +48,14 @@ pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .list-row[aria-current='page'], .list-row[aria-current='true'] { background: var(--colorNeutralBackground1Selected); box-shadow: inset 3px 0 var(--colorBrandForeground1); font-weight: 600; }
 .list-row:focus-visible, .row-button:focus-visible, .top a:focus-visible, summary:focus-visible { outline: 2px solid var(--colorStrokeFocus2); outline-offset: -2px; }
 .run-cards { display: grid; gap: 8px; padding: 1px 3px 8px 1px; }
-.run-card { display: grid; gap: 4px; padding: 12px; color: inherit; text-decoration: none; }
+.run-card { display: grid; gap: 4px; padding: 8px 12px; color: inherit; text-decoration: none; }
 .run-card:hover { background: var(--colorNeutralBackground1Hover); }
-.run-card[aria-current] { background: var(--colorNeutralBackground1Selected); box-shadow: 0 0 0 1px var(--colorBrandStroke1), inset 3px 0 var(--colorBrandForeground1); }
+.run-card[aria-current] { background: var(--colorNeutralBackground1Selected); box-shadow: 0 0 0 1px var(--colorNeutralStroke2), inset 3px 0 var(--colorBrandForeground1); }
 .run-card:focus-visible { outline: 2px solid var(--colorStrokeFocus2); outline-offset: -2px; }
 .run-card strong { font-weight: 600; overflow-wrap: anywhere; }
-.run-card-line { display: flex; align-items: center; gap: 8px; min-height: 24px; }
+.run-card-line { display: flex; align-items: flex-start; gap: 12px; }
 .run-card-line > :not(.push) { flex: none; }
-.run-card-line > .push { text-align: left; }
+.run-card-line > .push { min-width: 0; text-align: left; }
 .list-text { display: grid; flex: 1; min-width: 0; }
 .pane-head { position: sticky; z-index: 1; top: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 8px 8px; background: var(--colorNeutralBackground2); }
 section > .list-head:first-child { padding-top: 8px; }
