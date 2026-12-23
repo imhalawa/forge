@@ -16,5 +16,10 @@
     "Tree": {
       "The pane is one tree: stories as roots, TeamCity steps under their PR, criteria under one Acceptance criteria row. Steps show only from a live read. Never a chooser outside the tree.": "judge"
     }
+  },
+  "plugins.md": {
+    "Schemas": {
+      "Each plugin describes its own queries, commands and events in its own files. Never a schema shared by several plugins or owned by the core.": "judge"
+    }
   }
 }
