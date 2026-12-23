@@ -1,8 +1,8 @@
-import { addressOf } from './address'
-import { entriesOf, pipelinesOf } from './configured'
-import { type Context, refresh, storedDeploy } from './deploys'
-import { repositoryNameOf } from './reading'
-import type { ChangeFacts } from './types'
+import { pipelinesOf } from '../adapters/old-settings'
+import { addressOf, repositoryNameOf } from '../domain/deploy-address'
+import type { MergedChange } from '../domain/merged-change'
+import { entriesOf } from '../domain/pipeline'
+import { type Context, refreshDeploy, storedDeploy } from './deploys'
 
 const UNMAPPED_COLLECTION = 'unmapped'
 
@@ -19,7 +19,7 @@ const noticeOnce = async ({ core }: Context, repository: string): Promise<void> 
 export const linkDeploys = async (
   context: Context,
   change: string,
-  { state, repository, mergeCommit, mergedAt }: ChangeFacts,
+  { state, repository, mergeCommit, mergedAt }: MergedChange,
 ): Promise<void> => {
   if (state !== 'merged' || !mergeCommit) return
 
@@ -30,11 +30,6 @@ export const linkDeploys = async (
   for (const { server, track = '' } of entriesOf(mapped)) {
     const address = addressOf({ server, track, repository, commit: mergeCommit })
     await context.core.link({ from: change, name: 'deploy.runs', to: address })
-    if (!(await storedDeploy(context, address))) await refresh(context, address, { change, mergedAt })
+    if (!(await storedDeploy(context, address))) await refreshDeploy(context, address, { change, mergedAt })
   }
-}
-
-export const linkChange = async (context: Context, change: string): Promise<void> => {
-  const facts = await context.core.request<ChangeFacts>('read-change', { address: change })
-  await linkDeploys(context, change, facts)
 }

@@ -1,22 +1,8 @@
-import { type Connection, get } from './rest'
-import type { States } from './types'
+import type { Build } from '../domain/build'
+import type { States } from '../settings'
+import { type Connection, get } from './teamcity-rest'
 
-const FIELDS = 'build(id,number,state,status,webUrl,queuedDate,startDate,finishDate,revisions(revision(version)))'
-const RECENT_COUNT = 30
-const TEAMCITY_DATE = /^(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)(\d\d)([+-]\d\d)(\d\d)$/u
-
-export type Build = {
-  number: string
-  state: string
-  status?: string
-  revisions: string[]
-  url?: string
-  queuedAt?: number
-  startedAt?: number
-  finishedAt?: number
-}
-
-export type RawBuild = {
+type RawBuild = {
   id?: unknown
   number?: unknown
   state?: string
@@ -28,6 +14,10 @@ export type RawBuild = {
   revisions?: { revision?: { version?: string }[] }
 }
 
+const FIELDS = 'build(id,number,state,status,webUrl,queuedDate,startDate,finishDate,revisions(revision(version)))'
+const RECENT_COUNT = 30
+const TEAMCITY_DATE = /^(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)(\d\d)([+-]\d\d)(\d\d)$/u
+
 const millisecondsOf = (date: string | undefined): number | undefined => {
   const match = TEAMCITY_DATE.exec(date ?? '')
   if (!match) return undefined
@@ -35,7 +25,7 @@ const millisecondsOf = (date: string | undefined): number | undefined => {
   return Date.parse(`${year}-${month}-${day}T${hour}:${minute}:${second}${zoneHour}:${zoneMinute}`)
 }
 
-export const buildOf = (raw: RawBuild, states: States): Build | undefined => {
+const buildOf = (raw: RawBuild, states: States): Build | undefined => {
   const state = states.state?.[raw.state ?? '']
   const status = raw.status ? (states.status?.[raw.status] ?? 'unmapped') : undefined
   if (!state || (state === 'finished' && status === 'unknown')) return undefined

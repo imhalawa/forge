@@ -1,7 +1,9 @@
 import { logProblem } from '@imhalawa/forge-sdk'
-import { COLLECTION, type Context, isDue, refresh } from './deploys'
-import { linkDeploys } from './link'
-import type { ChangeFacts, Deploy } from './types'
+
+import { type Deploy, isDue } from '../domain/deploy'
+import type { MergedChange } from '../domain/merged-change'
+import { linkDeploys } from '../store/deploy-links'
+import { type Context, DEPLOYS, refreshDeploy } from '../store/deploys'
 
 const CATCH_UP_TRIES = 10
 const ADDRESSES_PER_REQUEST = 200
@@ -18,7 +20,7 @@ const catchUp = async (context: Context): Promise<void> => {
   let isAllAnswered = true
   for (let start = 0; start < changes.length; start += ADDRESSES_PER_REQUEST) {
     const group = changes.slice(start, start + ADDRESSES_PER_REQUEST)
-    const answers = await core.requestMany<ChangeFacts>('read-change', group)
+    const answers = await core.requestMany<MergedChange>('read-change', group)
 
     for (const { address, value } of answers) {
       if (value) await linkDeploys(context, address!, value).catch(logProblem)
@@ -31,7 +33,7 @@ const catchUp = async (context: Context): Promise<void> => {
 export const followDeploys = async (context: Context): Promise<void> => {
   if (triesLeft > 0) await catchUp(context).catch(logProblem)
 
-  const documents = await context.core.list<Deploy>(COLLECTION)
+  const documents = await context.core.list<Deploy>(DEPLOYS)
   const due = documents.filter(document => isDue(document.value, Date.now()))
-  for (const { key } of due) await refresh(context, key).catch(logProblem)
+  for (const { key } of due) await refreshDeploy(context, key).catch(logProblem)
 }

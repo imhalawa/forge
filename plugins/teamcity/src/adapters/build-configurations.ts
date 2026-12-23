@@ -1,25 +1,27 @@
 import { Problem } from '@imhalawa/forge-sdk'
-import { type Connection, get } from './rest'
-import type { PipelineEntry, States } from './types'
 
-const KEPT_MILLISECONDS = 6 * 3_600_000
-const FIELDS = 'buildType(id,name,type,snapshot-dependencies(snapshot-dependency(source-buildType(id))))'
+import type { PipelineEntry } from '../domain/pipeline'
+import type { States } from '../settings'
+import { type Connection, get } from './teamcity-rest'
 
-export type BuildType = {
+type BuildType = {
   'id': string
   'name': string
   'type'?: string
   'snapshot-dependencies'?: { 'snapshot-dependency'?: { 'source-buildType'?: { id?: string } }[] }
 }
 
-export type Configurations = {
+type Configurations = {
   ids: Record<string, string>
   kinds: Record<string, string>
 }
 
+const KEPT_MILLISECONDS = 6 * 3_600_000
+const FIELDS = 'buildType(id,name,type,snapshot-dependencies(snapshot-dependency(source-buildType(id))))'
+
 const kept = new Map<string, { at: number; value: BuildType[] }>()
 
-export const stepsOf = (types: BuildType[]): Record<string, string> => {
+const stepsOf = (types: BuildType[]): Record<string, string> => {
   const ids = new Set(types.map(type => type.id))
   const sourcesOf = (type: BuildType): string[] => {
     const dependencies = type['snapshot-dependencies']?.['snapshot-dependency'] ?? []

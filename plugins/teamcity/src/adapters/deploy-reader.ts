@@ -1,15 +1,16 @@
 import { Problem } from '@imhalawa/forge-sdk'
-import { type DeployPlace } from './address'
-import { buildsOf } from './builds'
-import { configurationsOf } from './configurations'
-import { entriesOf, pipelinesOf } from './configured'
-import { connectionTo, type Fetch } from './rest'
-import { carryingBuilds, commitsToCompare, type FindCarrying, stepFor } from './rule'
-import type { DeployFacts, PipelineEntry, Settings, Step } from './types'
 
-export const repositoryNameOf = (repository: string): string => repository.split('/').at(-1)!
+import { carryingBuilds, commitsToCompare, type FindCarrying, stepFor } from '../domain/carrying-builds'
+import type { DeployFacts, Step } from '../domain/deploy'
+import { type DeployPlace, repositoryNameOf } from '../domain/deploy-address'
+import { entriesOf, type PipelineEntry } from '../domain/pipeline'
+import type { Settings } from '../settings'
+import { configurationsOf } from './build-configurations'
+import { buildsOf } from './build-reader'
+import { pipelinesOf } from './old-settings'
+import { connectionTo, type Fetch } from './teamcity-rest'
 
-export const entryFor = (settings: Settings, { repository, server, track }: DeployPlace): PipelineEntry => {
+const entryFor = (settings: Settings, { repository, server, track }: DeployPlace): PipelineEntry => {
   const name = repositoryNameOf(repository)
   const entries = entriesOf(pipelinesOf(settings)[name])
   const entry = entries.find(candidate => candidate.server === server && (candidate.track ?? '') === track)

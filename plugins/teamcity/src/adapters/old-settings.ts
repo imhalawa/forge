@@ -1,5 +1,7 @@
 import { readOldConfig } from '@imhalawa/forge-sdk'
-import type { PipelineEntry, Pipelines, ServerSetting, Settings } from './types'
+
+import type { Pipelines } from '../domain/pipeline'
+import type { Settings } from '../settings'
 
 type OldSettings = { teamcityTokens?: Record<string, string> }
 
@@ -8,17 +10,7 @@ export const pipelinesOf = (settings: Settings): Pipelines => {
   return (readOldConfig('pipelines.json') ?? {}) as Pipelines
 }
 
-export const entriesOf = (mapped: Pipelines[string] | undefined): PipelineEntry[] => {
-  if (!mapped || 'none' in mapped) return []
-  return Array.isArray(mapped) ? mapped : [mapped]
-}
-
 export const oldTokenName = (server: string): string | undefined => {
   const old = readOldConfig('settings.json') as OldSettings | undefined
   return old?.teamcityTokens?.[server]
-}
-
-export const serverOf = (settings: Settings, name: string): Required<Pick<ServerSetting, 'url'>> & ServerSetting => {
-  const saved = settings.servers[name]
-  return { url: saved?.url ?? `https://${name}`, token: saved?.token }
 }

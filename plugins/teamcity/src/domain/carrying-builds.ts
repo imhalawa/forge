@@ -1,14 +1,10 @@
-import type { Build } from './builds'
-import type { Step, StepState } from './types'
-
-const FORGOTTEN_MILLISECONDS = 30 * 60_000
-
-export type Merged = {
-  commit: string
-  at: number
-}
+import type { Build } from './build'
+import type { Step, StepState } from './deploy'
+import type { Merged } from './merged-change'
 
 export type FindCarrying = (commits: string[]) => Promise<string[]>
+
+const FORGOTTEN_MILLISECONDS = 30 * 60_000
 
 const stepOf = (environment: string, state: StepState, build: Build): Step => {
   const at = build.finishedAt ?? build.startedAt ?? build.queuedAt

@@ -1,14 +1,16 @@
 import { Problem } from '@imhalawa/forge-sdk'
 
-const PREFIX = 'teamcity:'
-const PART_COUNT = 5
-
 export type DeployPlace = {
   server: string
   track: string
   repository: string
   commit: string
 }
+
+const PREFIX = 'teamcity:'
+const PART_COUNT = 5
+
+export const repositoryNameOf = (repository: string): string => repository.split('/').at(-1)!
 
 export const addressOf = ({ server, track, repository, commit }: DeployPlace): string => {
   const [owner = '', name = ''] = repository.split('/')

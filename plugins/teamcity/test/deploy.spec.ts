@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test'
 
 import settingsSchema from '../settings.schema.json'
-import { addressOf, placeOf } from '../src/address'
-import { startDeploy } from '../src/start'
-import type { Settings } from '../src/types'
+import { startWaitingDeploy } from '../src/contracts/start-deploy'
+import { addressOf, placeOf } from '../src/domain/deploy-address'
+import type { Settings } from '../src/settings'
 
 const server = 'teamcity.example.com'
 const environments = { testing: 'Acme_Testing', production: 'Acme_Production' }
@@ -40,7 +40,7 @@ const passed = (version: string) => ({
 })
 
 const start = (environment: string, fetch: ReturnType<typeof fakeFetch>['fetch'], carrying: string[] = []) =>
-  startDeploy(settings, address, environment, mergedAt, async () => carrying, fetch)
+  startWaitingDeploy(settings, address, environment, mergedAt, async () => carrying, fetch)
 
 describe('deploy.start', () => {
   test('queues only the waiting environment', async () => {

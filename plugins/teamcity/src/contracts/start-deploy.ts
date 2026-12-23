@@ -1,13 +1,16 @@
-import { Problem } from '@imhalawa/forge-sdk'
-import { placeOf } from './address'
-import { type Fetch, post } from './rest'
-import { readDeploy } from './reading'
-import type { FindCarrying } from './rule'
-import type { Settings } from './types'
+import { type Asked, Problem } from '@imhalawa/forge-sdk'
 
-const starting = new Set<string>()
+import { findCarryingThrough } from '../adapters/carrying-commits'
+import { readDeploy } from '../adapters/deploy-reader'
+import { type Fetch, post } from '../adapters/teamcity-rest'
+import type { FindCarrying } from '../domain/carrying-builds'
+import { placeOf } from '../domain/deploy-address'
+import type { Settings } from '../settings'
+import { refreshDeploy, storedDeploy } from '../store/deploys'
 
 type Queued = { number?: string; webUrl?: string }
+
+const starting = new Set<string>()
 
 const queue = async (
   settings: Settings,
@@ -39,7 +42,7 @@ const queue = async (
   }
 }
 
-export const startDeploy = async (
+export const startWaitingDeploy = async (
   settings: Settings,
   address: string,
   environment: string,
@@ -56,4 +59,20 @@ export const startDeploy = async (
   } finally {
     starting.delete(key)
   }
+}
+
+export const startDeploy = async (asked: Asked<Settings, { environment: string }>) => {
+  const { core, address, input, settings } = asked
+  const stored = await storedDeploy(asked, address)
+  const findCarrying = findCarryingThrough(core, stored?.change)
+  const started = await startWaitingDeploy(
+    settings,
+    address,
+    input.environment,
+    stored?.mergedAt,
+    findCarrying,
+    fetch,
+  )
+  await refreshDeploy(asked, address)
+  return started
 }

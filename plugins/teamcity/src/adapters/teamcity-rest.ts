@@ -1,6 +1,7 @@
 import { Problem } from '@imhalawa/forge-sdk'
-import { oldTokenName, serverOf } from './configured'
-import type { Settings } from './types'
+
+import type { ServerSetting, Settings } from '../settings'
+import { oldTokenName } from './old-settings'
 
 export type Fetch = (url: string, init?: RequestInit) => Promise<Response>
 
@@ -13,6 +14,11 @@ export type Connection = {
 
 const NOT_FOUND = 404
 const REFUSED_STATUSES = [401, 403]
+
+const serverOf = (settings: Settings, name: string): Required<Pick<ServerSetting, 'url'>> & ServerSetting => {
+  const saved = settings.servers[name]
+  return { url: saved?.url ?? `https://${name}`, token: saved?.token }
+}
 
 const tokenPage = (url: string): string => `${url}/profile.html?item=accessTokens`
 

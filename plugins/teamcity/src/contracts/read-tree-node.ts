@@ -1,6 +1,9 @@
-import { placeOf } from './address'
-import { repositoryNameOf } from './reading'
-import type { Deploy, Step, StepState } from './types'
+import type { Asked } from '@imhalawa/forge-sdk'
+
+import type { Deploy, Step, StepState } from '../domain/deploy'
+import { placeOf, repositoryNameOf } from '../domain/deploy-address'
+import type { Settings } from '../settings'
+import { currentDeploy } from '../store/deploys'
 
 type Look = {
   icon: string
@@ -25,7 +28,7 @@ const overallOf = (steps: Step[]): StepState => {
   return worst ?? 'pending'
 }
 
-export const labelOf = (environment: string): string => {
+const labelOf = (environment: string): string => {
   if (environment === 'testing') return 'Test'
   return environment.charAt(0).toUpperCase() + environment.slice(1)
 }
@@ -68,4 +71,9 @@ export const nodeOf = (address: string, { facts, problem }: Deploy) => {
     ...(note ? { note } : {}),
     rows: steps.map(step => rowOf(address, step)),
   }
+}
+
+export const readTreeNode = async (asked: Asked<Settings>) => {
+  const deploy = await currentDeploy(asked, asked.address)
+  return nodeOf(asked.address, deploy)
 }
