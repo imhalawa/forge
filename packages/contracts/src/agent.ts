@@ -35,5 +35,8 @@ export const agentContracts = [
   }),
   event('agent.changed@1', 'A session changed state.', fields({ state }, { title: text })),
   event('agent.message-waiting@1', 'A message waits for a session.', session),
-  event('agent.tool-used@1', 'A session used a tool.', fields({ tool: text }, { input: anything, folder: text })),
+  event('agent.tool-used@1', 'A session used a tool.', fields(
+    { tool: text },
+    { input: anything, folder: text, output: text, startedAt: number },
+  )),
 ]

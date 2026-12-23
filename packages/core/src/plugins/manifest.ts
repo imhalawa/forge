@@ -53,7 +53,7 @@ const CONTRACTS_SCHEMA: Schema = {
     type: 'object',
     required: ['id', 'kind', 'about'],
     properties: {
-      id: { type: 'string', pattern: '^[a-z][a-z0-9-]*\\.[a-z][a-z0-9-]*@[1-9][0-9]*$' },
+      id: { type: 'string', pattern: '^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)?@[1-9][0-9]*$' },
       kind: { enum: ['read', 'action', 'event'] },
       about: TEXT,
       input: { type: 'object' },

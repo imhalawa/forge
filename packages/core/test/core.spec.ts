@@ -1,9 +1,11 @@
 import { afterAll, beforeAll, expect, test } from 'bun:test'
-import { readFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
+import { contracts } from '../../contracts/src'
 import type { StoredDocument } from '../../sdk/src/core-types'
 import { Core } from '../src/core'
+import { readPlugin } from '../src/plugins/manifest'
 import { CLIENT, makeFolder, makePlugin, waitForPlugins, waitUntil } from './fixtures'
 
 const NOTES = `
@@ -142,6 +144,12 @@ test('a plugin is installed from a zip, switched off and removed', async () => {
   expect(await codeOf(ask({ contract: 'note.read@1', address: 'zipped:1' }))).toBe('no-answer')
   await core.call(CLIENT, 'plugins.remove', { plugin: 'zipped', isDataDeleted: true })
   expect(core.plugins.all().map(({ id }) => id)).toEqual(['notes', 'other'])
+})
+
+test('every contract forge ships can be read back by the core', () => {
+  const path = makePlugin(makeFolder(), 'everything', '', { offers: [], sends: [] })
+  writeFileSync(join(path, 'contracts.json'), JSON.stringify(contracts))
+  expect(readPlugin(path).contracts).toHaveLength(contracts.length)
 })
 
 test('the core names no vendor', () => {

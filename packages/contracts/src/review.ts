@@ -2,7 +2,15 @@ import { action, anything, event, fields, flag, list, number, oneOf, read, text 
 
 const comment = fields(
   { id: text, path: text, text },
-  { line: number, side: oneOf('old', 'new'), version: text, isSent: flag, isOutdated: flag },
+  {
+    line: number,
+    endLine: number,
+    code: text,
+    side: oneOf('old', 'new'),
+    version: text,
+    isSent: flag,
+    isOutdated: flag,
+  },
 )
 const file = fields(
   { path: text, state: text },
@@ -17,7 +25,16 @@ export const reviewContracts = [
   action('review.comment@1', 'Adds, changes or deletes a comment that is not sent yet.', {
     input: fields(
       { change: oneOf('add', 'edit', 'delete') },
-      { id: text, path: text, line: number, side: oneOf('old', 'new'), version: text, text },
+      {
+        id: text,
+        path: text,
+        line: number,
+        endLine: number,
+        code: text,
+        side: oneOf('old', 'new'),
+        version: text,
+        text,
+      },
     ),
     output: fields({ comments: list(comment) }),
   }),
