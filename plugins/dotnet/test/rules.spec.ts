@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { rulesFor } from '../src/rules'
+import { rulesFor } from '../src/adapters/rule-files'
 
 const titlesFor = (path: string, ownFolder = '') => rulesFor(path, ownFolder)?.map(rule => rule.title)
 

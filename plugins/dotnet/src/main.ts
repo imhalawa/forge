@@ -1,15 +1,10 @@
 import { Plugin } from '@imhalawa/forge-sdk'
-import { rulesFor } from './rules'
 
-type Settings = {
-  ownRules: string
-}
+import { readCodingRules } from './contracts/read-coding-rules'
+import type { Settings } from './settings'
 
 const plugin = new Plugin<Settings>()
 
 plugin
-  .offer('read-coding-rules', ({ input, settings }) => {
-    const rules = rulesFor(input.path, settings.ownRules)
-    return rules && { rules }
-  })
+  .offer('read-coding-rules', readCodingRules)
   .start()

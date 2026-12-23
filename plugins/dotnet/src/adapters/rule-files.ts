@@ -2,20 +2,20 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { basename, join } from 'node:path'
 
-import { referencesFor } from './route'
+import { referencesFor } from '../domain/rule-routing'
+
+type Rule = {
+  title: string
+  text: string
+}
 
 const HOME_MARK = '~/'
 const RULE_ENDING = '.md'
 const REFERENCES = join('skills', 'cq-dotnet', 'references')
 
-export type Rule = {
-  title: string
-  text: string
-}
-
 const builtInFolder = (): string => {
   const nextToBuild = join(import.meta.dir, REFERENCES)
-  return existsSync(nextToBuild) ? nextToBuild : join(import.meta.dir, '..', REFERENCES)
+  return existsSync(nextToBuild) ? nextToBuild : join(import.meta.dir, '..', '..', REFERENCES)
 }
 
 const ruleFrom = (path: string): Rule => ({

@@ -9,9 +9,11 @@ const CSHARP_REFERENCES = [
   'logging-and-comments',
   'apis',
 ]
+
 const BUILD_FILE_ENDINGS = [
   '.csproj', '.props', '.targets', '.sln', '.slnx', '/.editorconfig', '/global.json',
 ]
+
 const TEST_FOLDERS = ['/test/', '/tests/']
 const TEST_PROJECT_MARK = 'Tests'
 
