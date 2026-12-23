@@ -1,13 +1,4 @@
-export type States = Record<string, Record<string, string>>
-
-export type Settings = {
-  host: string
-  program: string
-  states: States
-}
-
 export type ChangeState = 'open' | 'merged' | 'closed'
-
 export type CheckState = 'waiting' | 'passed' | 'failed' | 'skipped'
 
 export type Check = {
@@ -23,7 +14,7 @@ export type Review = {
   commit?: string
 }
 
-export type ChangeFacts = {
+export type PullRequest = {
   title: string
   number: number
   state: ChangeState
@@ -43,9 +34,4 @@ export type ChangeFacts = {
   openThreads?: number
   mergeable: boolean
   missing: string[]
-}
-
-export type StoredChange = {
-  facts: ChangeFacts
-  readAt: number
 }

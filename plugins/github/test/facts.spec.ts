@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test'
 
 import settingsSchema from '../settings.schema.json'
-import { addressOfUrl, placeOf, repositoryName } from '../src/address'
-import { freshSeconds } from '../src/changes'
-import { mergePullRequest } from '../src/merge'
-import { readFacts } from '../src/read'
+import { readPullRequest } from '../src/adapters/pull-request-reader'
+import { mergePullRequest } from '../src/contracts/merge-change'
+import { addressOfUrl, placeOf, repositoryName } from '../src/domain/pull-request-address'
+import { freshSeconds } from '../src/store/pull-requests'
 
 const states = settingsSchema.properties.states.default
 const place = placeOf('github:acme/acme-api/7', 'github.com')
@@ -44,7 +44,7 @@ const fakeGh = (changes: object = {}, isResolved = true) => {
 }
 
 const factsWith = (changes: object = {}, isResolved = true) =>
-  readFacts(fakeGh(changes, isResolved).gh, place, states)
+  readPullRequest(fakeGh(changes, isResolved).gh, place, states)
 
 describe('pull request facts', () => {
   test('a clean approved pull request misses nothing', async () => {

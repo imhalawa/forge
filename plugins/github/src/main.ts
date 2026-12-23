@@ -1,49 +1,30 @@
 import { Plugin } from '@imhalawa/forge-sdk'
-import { placeOf } from './address'
-import { carriedBy } from './carried'
-import { currentFacts, storedChange } from './changes'
-import { readComments } from './comments'
-import { failuresOf } from './failures'
-import { find } from './find'
-import { ghOf } from './gh'
-import { merge } from './merge'
-import { nodeOf } from './node'
-import type { Settings } from './types'
-import { watchLinked } from './watch'
-import { open, update } from './write'
+
+import { findChanges } from './contracts/find-changes'
+import { findCommitsWithChange } from './contracts/find-commits-with-change'
+import { mergeChange } from './contracts/merge-change'
+import { openChange } from './contracts/open-change'
+import { readChange } from './contracts/read-change'
+import { readChangeComments } from './contracts/read-change-comments'
+import { readChangeFailures } from './contracts/read-change-failures'
+import { readTreeNode } from './contracts/read-tree-node'
+import { updateChange } from './contracts/update-change'
+import { watchPullRequests } from './jobs/watch-pull-requests'
+import type { Settings } from './settings'
 
 const WATCH_SECONDS = 30
 
 const plugin = new Plugin<Settings>()
 
 plugin
-  .offer('read-tree-node', async asked => {
-    const stored = await storedChange(asked.core, asked.address)
-    const facts = await currentFacts(asked, asked.address).catch(error => {
-      if (stored) return stored.facts
-      throw error
-    })
-    return nodeOf(facts, asked.settings.host)
-  })
-  .offer('read-change', asked => currentFacts(asked, asked.address))
-  .offer('find-changes', ({ input, settings }) => find(ghOf(settings), input))
-  .offer('find-commits-with-change', async asked => {
-    const { repository, mergeCommit } = await currentFacts(asked, asked.address)
-    if (!mergeCommit) return { carriedBy: [] }
-
-    const commits = await carriedBy(asked.core, ghOf(asked.settings), { repository, mergeCommit }, asked.input.commits)
-    return { carriedBy: commits }
-  })
-  .offer('read-change-comments', ({ address, input, settings }) => {
-    const place = placeOf(address, settings.host)
-    return readComments(ghOf(settings), place, input.after)
-  })
-  .offer('read-change-failures', async asked => {
-    const facts = await currentFacts(asked, asked.address)
-    return failuresOf(ghOf(asked.settings), facts)
-  })
-  .offer('open-change', open)
-  .offer('update-change', update)
-  .offer('merge-change', merge)
-  .every(WATCH_SECONDS, watchLinked)
+  .offer('read-tree-node', readTreeNode)
+  .offer('read-change', readChange)
+  .offer('find-changes', findChanges)
+  .offer('find-commits-with-change', findCommitsWithChange)
+  .offer('read-change-comments', readChangeComments)
+  .offer('read-change-failures', readChangeFailures)
+  .offer('open-change', openChange)
+  .offer('update-change', updateChange)
+  .offer('merge-change', mergeChange)
+  .every(WATCH_SECONDS, watchPullRequests)
   .start()

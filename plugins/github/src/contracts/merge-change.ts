@@ -1,25 +1,21 @@
 import { type Asked, Problem } from '@imhalawa/forge-sdk'
-import { placeOf } from './address'
-import { refresh } from './changes'
-import { type Gh, ghJson, ghOf } from './gh'
-import { readRepository } from './read'
-import type { ChangeFacts, Settings } from './types'
+
+import { type Gh, ghJson, ghOf } from '../adapters/gh-program'
+import { readRepository } from '../adapters/pull-request-reader'
+import { refusalOf } from '../domain/merge-rules'
+import type { PullRequest } from '../domain/pull-request'
+import { placeOf } from '../domain/pull-request-address'
+import type { Settings } from '../settings'
+import { refreshPullRequest } from '../store/pull-requests'
 
 type MergeInput = {
   headCommit: string
   method?: 'merge' | 'squash' | 'rebase'
 }
 
-export const refusalOf = (facts: ChangeFacts, headCommit: string): string | undefined => {
-  if (facts.state !== 'open') return `It is already ${facts.state}.`
-  if (facts.headCommit !== headCommit) return 'It has another head commit than the one you looked at.'
-  if (facts.missing.length > 0 || !facts.mergeable) return `Not ready to merge. ${facts.missing.join('. ')}.`
-  return undefined
-}
-
 export const mergePullRequest = async (
   gh: Gh,
-  facts: ChangeFacts,
+  facts: PullRequest,
   { headCommit, method }: MergeInput,
 ): Promise<{ mergeCommit: string }> => {
   const refusal = refusalOf(facts, headCommit)
@@ -38,12 +34,12 @@ export const mergePullRequest = async (
   throw new Problem('unknown-outcome', 'GitHub accepted the merge, but it is not merged yet.', { url: facts.url })
 }
 
-export const merge = async (asked: Asked<Settings, MergeInput>) => {
+export const mergeChange = async (asked: Asked<Settings, MergeInput>) => {
   const { address, input, settings } = asked
   placeOf(address, settings.host)
 
-  const facts = await refresh(asked, address)
+  const facts = await refreshPullRequest(asked, address)
   const merged = await mergePullRequest(ghOf(settings), facts, input)
-  await refresh(asked, address)
+  await refreshPullRequest(asked, address)
   return merged
 }

@@ -1,15 +1,15 @@
 import { Problem } from '@imhalawa/forge-sdk'
 
-const PREFIX = 'github:'
-const PART_COUNT = 3
-const PULL_REQUEST_PATH = /^\/([^/]+)\/([^/]+)\/pull\/(\d+)/u
-const REMOTE_PATH = /^(?:git@[^:]+:|ssh:\/\/git@[^/]+\/|https:\/\/[^/]+\/)?([^/:]+\/[^/]+?)(?:\.git)?\/?$/u
-
 export type PullRequestPlace = {
   repository: string
   number: number
   url: string
 }
+
+const PREFIX = 'github:'
+const PART_COUNT = 3
+const PULL_REQUEST_PATH = /^\/([^/]+)\/([^/]+)\/pull\/(\d+)/u
+const REMOTE_PATH = /^(?:git@[^:]+:|ssh:\/\/git@[^/]+\/|https:\/\/[^/]+\/)?([^/:]+\/[^/]+?)(?:\.git)?\/?$/u
 
 export const isPullRequestAddress = (address: string): boolean => address.startsWith(PREFIX)
 

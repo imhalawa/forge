@@ -1,9 +1,8 @@
-import { addressOfUrl, repositoryName } from './address'
-import { type Gh, ghJson } from './gh'
+import type { Asked } from '@imhalawa/forge-sdk'
 
-const KEYS_PER_SEARCH = 6
-const SEARCH_LIMIT = '100'
-const TICKET_KEY = /\b[A-Z][A-Z0-9]+-\d+\b/gu
+import { type Gh, ghJson, ghOf } from '../adapters/gh-program'
+import { addressOfUrl, repositoryName } from '../domain/pull-request-address'
+import type { Settings } from '../settings'
 
 type FindInput = {
   keys?: string[]
@@ -12,8 +11,11 @@ type FindInput = {
 }
 
 type Row = { title: string; url: string }
-
 type Found = { address: string; key?: string }
+
+const KEYS_PER_SEARCH = 6
+const SEARCH_LIMIT = '100'
+const TICKET_KEY = /\b[A-Z][A-Z0-9]+-\d+\b/gu
 
 const search = (gh: Gh, terms: string[], repository: string | undefined): Promise<Row[]> => {
   const where = repository ? ['--repo', repository] : []
@@ -38,7 +40,7 @@ const findByKeys = async (gh: Gh, keys: string[], repository: string | undefined
   return found
 }
 
-export const find = async (gh: Gh, { keys = [], repository, branch }: FindInput) => {
+export const findByKeyOrBranch = async (gh: Gh, { keys = [], repository, branch }: FindInput) => {
   const name = repository ? repositoryName(repository) : undefined
   const byKey = await findByKeys(gh, keys, name)
   if (!branch) return { found: byKey }
@@ -47,3 +49,5 @@ export const find = async (gh: Gh, { keys = [], repository, branch }: FindInput)
   const byBranch = rows.map(row => ({ address: addressOfUrl(row.url) }))
   return { found: [...byKey, ...byBranch] }
 }
+
+export const findChanges = ({ input, settings }: Asked<Settings, FindInput>) => findByKeyOrBranch(ghOf(settings), input)

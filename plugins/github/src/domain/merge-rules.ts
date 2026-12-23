@@ -1,5 +1,11 @@
-import type { ChangeFacts, CheckState } from './types'
-import type { Meanings } from './view'
+import type { CheckState, PullRequest } from './pull-request'
+
+export type Meanings = {
+  review: string
+  mergeable: string
+  mergeState: string
+  unknownWords: string[]
+}
 
 export type Threads = {
   open: number
@@ -7,19 +13,26 @@ export type Threads = {
   isCut: boolean
 }
 
-export type Rules = {
+type Rules = {
   meanings: Meanings
   threads?: Threads
   defaultBranch: string
 }
 
-const checksIn = (facts: ChangeFacts, state: CheckState): string =>
+export const refusalOf = (facts: PullRequest, headCommit: string): string | undefined => {
+  if (facts.state !== 'open') return `It is already ${facts.state}.`
+  if (facts.headCommit !== headCommit) return 'It has another head commit than the one you looked at.'
+  if (facts.missing.length > 0 || !facts.mergeable) return `Not ready to merge. ${facts.missing.join('. ')}.`
+  return undefined
+}
+
+const checksIn = (facts: PullRequest, state: CheckState): string =>
   facts.checks
     .filter(check => check.state === state)
     .map(check => check.name)
     .join(', ')
 
-const reviewProblem = (facts: ChangeFacts, review: string): string | undefined => {
+const reviewProblem = (facts: PullRequest, review: string): string | undefined => {
   const named = (state: string) =>
     facts.reviews
       .filter(entry => entry.state === state)
@@ -40,7 +53,7 @@ const threadProblem = (threads: Threads | undefined): string | undefined => {
   return `${threads.unresolved} review threads are not resolved`
 }
 
-export const missingOf = (facts: ChangeFacts, { meanings, threads, defaultBranch }: Rules): string[] => {
+export const missingOf = (facts: PullRequest, { meanings, threads, defaultBranch }: Rules): string[] => {
   const failed = checksIn(facts, 'failed')
   const waiting = checksIn(facts, 'waiting')
   const { mergeState, mergeable, review, unknownWords } = meanings

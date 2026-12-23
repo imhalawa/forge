@@ -1,10 +1,6 @@
-import type { ChangeFacts, ChangeState, Check, CheckState, Review, States } from './types'
-
-export const VIEW_FIELDS = [
-  'number', 'title', 'url', 'headRefName', 'baseRefName', 'headRefOid', 'mergeCommit', 'mergedAt', 'closed',
-  'isDraft', 'author', 'additions', 'deletions', 'statusCheckRollup', 'latestReviews', 'reviews',
-  'reviewRequests', 'reviewDecision', 'mergeable', 'mergeStateStatus',
-].join(',')
+import { meaningOf } from './github-words'
+import type { ChangeState, Check, CheckState, PullRequest, Review } from '../domain/pull-request'
+import type { States } from '../settings'
 
 type Author = { login?: string }
 
@@ -47,15 +43,11 @@ export type View = {
   mergeStateStatus?: string
 }
 
-export type Meanings = {
-  review: string
-  mergeable: string
-  mergeState: string
-  unknownWords: string[]
-}
-
-export const meaningOf = (states: States, field: string, word: string | undefined): string | undefined =>
-  word ? states[field]?.[word] : ''
+export const VIEW_FIELDS = [
+  'number', 'title', 'url', 'headRefName', 'baseRefName', 'headRefOid', 'mergeCommit', 'mergedAt', 'closed',
+  'isDraft', 'author', 'additions', 'deletions', 'statusCheckRollup', 'latestReviews', 'reviews',
+  'reviewRequests', 'reviewDecision', 'mergeable', 'mergeStateStatus',
+].join(',')
 
 const CHECK_STATES: Record<string, CheckState> = {
   passed: 'passed',
@@ -64,7 +56,7 @@ const CHECK_STATES: Record<string, CheckState> = {
   running: 'waiting',
 }
 
-const rawCheckWord = (check: ViewCheck): string | undefined => check.conclusion || check.state || check.status
+export const rawCheckWord = (check: ViewCheck): string | undefined => check.conclusion || check.state || check.status
 
 const checkOf = (check: ViewCheck, states: States): Check => {
   const meaning = meaningOf(states, 'check', rawCheckWord(check))
@@ -97,24 +89,6 @@ const reviewsOf = (view: View, states: States): Review[] => {
   return [...given, ...requested]
 }
 
-const unknownWordsOf = (view: View, states: States): string[] => {
-  const words: [string, string | undefined][] = [
-    ...(view.statusCheckRollup ?? []).map((check): [string, string | undefined] => ['check', rawCheckWord(check)]),
-    ['review', view.reviewDecision],
-    ['mergeable', view.mergeable],
-    ['mergeState', view.mergeStateStatus],
-  ]
-  const unknown = words.filter(([field, word]) => meaningOf(states, field, word) === undefined)
-  return [...new Set(unknown.map(([, word]) => word!))]
-}
-
-export const meaningsOf = (view: View, states: States): Meanings => ({
-  review: meaningOf(states, 'review', view.reviewDecision) ?? '',
-  mergeable: meaningOf(states, 'mergeable', view.mergeable) ?? '',
-  mergeState: meaningOf(states, 'mergeState', view.mergeStateStatus) ?? '',
-  unknownWords: unknownWordsOf(view, states),
-})
-
 const stateOf = (view: View): ChangeState => {
   if (view.mergedAt) return 'merged'
   return view.closed ? 'closed' : 'open'
@@ -124,7 +98,7 @@ export const factsOfView = (
   view: View,
   repository: string,
   states: States,
-): ChangeFacts => ({
+): PullRequest => ({
   title: view.title,
   number: view.number,
   state: stateOf(view),

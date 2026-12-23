@@ -1,9 +1,10 @@
 import { Problem } from '@imhalawa/forge-sdk'
-import type { Settings } from './types'
 
-const TOOL_PATH = '/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin'
+import type { Settings } from '../settings'
 
 export type Gh = (args: string[]) => Promise<string>
+
+const TOOL_PATH = '/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin'
 
 export const ghOf = ({ program, host }: Settings): Gh => async args => {
   const path = `${TOOL_PATH}:${process.env.PATH ?? ''}`

@@ -1,26 +1,10 @@
 import type { Core } from '@imhalawa/forge-sdk'
-import type { Gh } from './gh'
+
+import { isCarriedBy, type Merge } from '../adapters/commit-comparison'
+import type { Gh } from '../adapters/gh-program'
 
 const COLLECTION = 'carried'
 const COMPARED_AT_ONCE = 2
-const CONTAINING = ['ahead', 'identical']
-const UNKNOWN_COMMIT = 'HTTP 404'
-
-type Merge = {
-  repository: string
-  mergeCommit: string
-}
-
-const isCarriedBy = async (gh: Gh, { repository, mergeCommit }: Merge, commit: string): Promise<boolean> => {
-  const path = `repos/${repository}/compare/${mergeCommit}...${commit}?per_page=1`
-  try {
-    const status = await gh(['api', path, '--jq', '.status'])
-    return CONTAINING.includes(status.trim())
-  } catch (error) {
-    if (String(error).includes(UNKNOWN_COMMIT)) return false
-    throw error
-  }
-}
 
 export const carriedBy = async (core: Core, gh: Gh, merge: Merge, commits: string[]): Promise<string[]> => {
   const document = await core.get<Record<string, boolean>>(COLLECTION, merge.mergeCommit)

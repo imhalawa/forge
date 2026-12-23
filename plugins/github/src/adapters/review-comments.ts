@@ -1,16 +1,6 @@
-import type { PullRequestPlace } from './address'
-import { type Gh, ghJson } from './gh'
-import { graphqlArguments } from './read'
-
-const COMMENTS_QUERY = `query($owner:String!,$name:String!,$number:Int!){
-  repository(owner:$owner,name:$name){pullRequest(number:$number){
-    reviewThreads(last:100){nodes{isResolved path line comments(last:50){
-      nodes{id author{login} body url createdAt}
-    }}}
-    comments(last:100){nodes{id author{login} body url createdAt}}
-    reviews(last:100){nodes{id author{login} body url submittedAt}}
-  }}
-}`
+import type { PullRequestPlace } from '../domain/pull-request-address'
+import { type Gh, ghJson } from './gh-program'
+import { graphqlArguments } from './pull-request-reader'
 
 type Node = {
   id: string
@@ -40,6 +30,16 @@ type Answer = {
   }
 }
 
+const COMMENTS_QUERY = `query($owner:String!,$name:String!,$number:Int!){
+  repository(owner:$owner,name:$name){pullRequest(number:$number){
+    reviewThreads(last:100){nodes{isResolved path line comments(last:50){
+      nodes{id author{login} body url createdAt}
+    }}}
+    comments(last:100){nodes{id author{login} body url createdAt}}
+    reviews(last:100){nodes{id author{login} body url submittedAt}}
+  }}
+}`
+
 const commentOf = (node: Node) => ({
   id: node.id,
   by: node.author?.login ?? 'deleted user',
@@ -56,7 +56,7 @@ const inThread = (thread: Thread) =>
     isResolved: thread.isResolved,
   }))
 
-export const commentsOf = (answer: Answer, after = '') => {
+const commentsOf = (answer: Answer, after = '') => {
   const { reviewThreads, comments, reviews } = answer.data.repository.pullRequest
   const written = reviews.nodes.filter(review => review.body)
   const all = [

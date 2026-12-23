@@ -1,14 +1,10 @@
-import type { PullRequestPlace } from './address'
-import { type Gh, ghJson } from './gh'
-import { missingOf, type Threads } from './missing'
-import type { ChangeFacts, States } from './types'
-import { factsOfView, meaningsOf, type View, VIEW_FIELDS } from './view'
-
-const THREADS_QUERY = `query($owner:String!,$name:String!,$number:Int!){
-  repository(owner:$owner,name:$name){pullRequest(number:$number){
-    reviewThreads(first:100){pageInfo{hasNextPage} nodes{isResolved isOutdated}}
-  }}
-}`
+import { meaningsOf } from './github-words'
+import { missingOf, type Threads } from '../domain/merge-rules'
+import type { PullRequest } from '../domain/pull-request'
+import type { PullRequestPlace } from '../domain/pull-request-address'
+import type { States } from '../settings'
+import { type Gh, ghJson } from './gh-program'
+import { factsOfView, type View, VIEW_FIELDS } from './pull-request-view'
 
 type ThreadsAnswer = {
   data?: {
@@ -22,6 +18,17 @@ type ThreadsAnswer = {
     }
   }
 }
+
+type RepositoryRules = {
+  defaultBranchRef: { name: string }
+  viewerDefaultMergeMethod: string
+}
+
+const THREADS_QUERY = `query($owner:String!,$name:String!,$number:Int!){
+  repository(owner:$owner,name:$name){pullRequest(number:$number){
+    reviewThreads(first:100){pageInfo{hasNextPage} nodes{isResolved isOutdated}}
+  }}
+}`
 
 export const graphqlArguments = (query: string, { repository, number }: PullRequestPlace): string[] => {
   const [owner, name] = repository.split('/')
@@ -40,19 +47,14 @@ const readThreads = async (gh: Gh, place: PullRequestPlace): Promise<Threads | u
   return { open: open.length, unresolved: unresolved.length, isCut: threads.pageInfo.hasNextPage }
 }
 
-export type RepositoryRules = {
-  defaultBranchRef: { name: string }
-  viewerDefaultMergeMethod: string
-}
-
 export const readRepository = (gh: Gh, repository: string): Promise<RepositoryRules> =>
   ghJson<RepositoryRules>(gh, ['repo', 'view', repository, '--json', 'defaultBranchRef,viewerDefaultMergeMethod'])
 
-export const readFacts = async (
+export const readPullRequest = async (
   gh: Gh,
   place: PullRequestPlace,
   states: States,
-): Promise<ChangeFacts> => {
+): Promise<PullRequest> => {
   const view = await ghJson<View>(gh, ['pr', 'view', place.url, '--json', VIEW_FIELDS])
   const facts = factsOfView(view, place.repository, states)
   if (facts.state !== 'open') return facts
