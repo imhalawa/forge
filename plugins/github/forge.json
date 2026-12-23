@@ -3,7 +3,10 @@
   "name": "GitHub",
   "version": "1.0.0",
   "protocol": 1,
-  "run": ["bun", "main.js"],
+  "run": [
+    "bun",
+    "main.js"
+  ],
   "offers": [
     "tree.node@1",
     "change.facts@1",
@@ -12,14 +15,25 @@
     "change.failures@1",
     "change.open@1",
     "change.update@1",
-    "change.merge@1"
+    "change.merge@1",
+    "change.carried@1"
   ],
-  "sends": ["change.changed@1"],
+  "sends": [
+    "change.changed@1"
+  ],
   "settings": {
     "type": "object",
     "properties": {
-      "host": { "type": "string", "default": "github.com", "description": "The GitHub host." },
-      "program": { "type": "string", "default": "gh", "description": "Path to the gh program." },
+      "host": {
+        "type": "string",
+        "default": "github.com",
+        "description": "The GitHub host."
+      },
+      "program": {
+        "type": "string",
+        "default": "gh",
+        "description": "Path to the gh program."
+      },
       "states": {
         "type": "object",
         "description": "What GitHub's words mean.",
@@ -51,7 +65,11 @@
             "COMMENTED": "none",
             "DISMISSED": "none"
           },
-          "mergeable": { "CONFLICTING": "conflicts", "MERGEABLE": "clean", "UNKNOWN": "unknown" },
+          "mergeable": {
+            "CONFLICTING": "conflicts",
+            "MERGEABLE": "clean",
+            "UNKNOWN": "unknown"
+          },
           "mergeState": {
             "CLEAN": "clean",
             "HAS_HOOKS": "clean",

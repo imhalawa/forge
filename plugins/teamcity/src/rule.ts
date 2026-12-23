@@ -3,7 +3,12 @@ import type { Step, StepState } from './types'
 
 const FORGOTTEN_MILLISECONDS = 30 * 60_000
 
-export type Merged = { commit: string; at: number }
+export type Merged = {
+  commit: string
+  at: number
+}
+
+export type FindCarrying = (commits: string[]) => Promise<string[]>
 
 const stepOf = (environment: string, state: StepState, build: Build): Step => {
   const at = build.finishedAt ?? build.startedAt ?? build.queuedAt
@@ -16,11 +21,18 @@ const stepOf = (environment: string, state: StepState, build: Build): Step => {
   }
 }
 
-export const carryingBuilds = (builds: Build[], merged: Merged, newer: Set<string>): Build[] =>
+export const carryingBuilds = (builds: Build[], merged: Merged, carrying: string[]): Build[] =>
   builds.filter(build => {
     if (build.revisions.length === 0) return build.state === 'queued' && (build.queuedAt ?? 0) >= merged.at
-    return build.revisions.some(revision => revision === merged.commit || newer.has(revision))
+    return build.revisions.some(revision => revision === merged.commit || carrying.includes(revision))
   })
+
+export const commitsToCompare = (builds: Build[], merged: Merged): string[] => {
+  const possible = builds.filter(build => (build.finishedAt ?? merged.at) >= merged.at)
+  const commits = new Set(possible.flatMap(build => build.revisions))
+  commits.delete(merged.commit)
+  return [...commits]
+}
 
 export const stepFor = (
   environment: string,

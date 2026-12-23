@@ -17,7 +17,7 @@ const settings: Settings = {
 const address = addressOf({ server, track: '', repository: 'acme/acme-api', commit: 'aaa' })
 const mergedAt = new Date(Date.now() - 3_600_000).toISOString()
 
-const fakeFetch = (buildsByType: Record<string, object[]> = {}, newer: string[] = []) => {
+const fakeFetch = (buildsByType: Record<string, object[]> = {}) => {
   const posted: string[] = []
   const fetch = async (url: string, init?: RequestInit) => {
     if (init?.method === 'POST') {
@@ -25,10 +25,6 @@ const fakeFetch = (buildsByType: Record<string, object[]> = {}, newer: string[] 
       return Response.json({ webUrl: 'https://teamcity.example.com/queued' })
     }
     if (url.includes('/buildTypes')) return Response.json({ buildType: [] })
-    if (url.includes('/changes')) {
-      const versions = url.includes('sinceChange') ? newer : ['aaa']
-      return Response.json({ change: versions.map(version => ({ version, vcsRootInstance: { id: '1' } })) })
-    }
     const isQueue = url.includes('/buildQueue')
     const type = Object.keys(buildsByType).find(id => url.includes(id)) ?? ''
     return Response.json({ build: isQueue ? [] : (buildsByType[type] ?? []) })
@@ -43,8 +39,8 @@ const passed = (version: string) => ({
   revisions: { revision: [{ version }] },
 })
 
-const start = (environment: string, fetch: ReturnType<typeof fakeFetch>['fetch']) =>
-  startDeploy(settings, address, environment, mergedAt, fetch)
+const start = (environment: string, fetch: ReturnType<typeof fakeFetch>['fetch'], carrying: string[] = []) =>
+  startDeploy(settings, address, environment, mergedAt, async () => carrying, fetch)
 
 describe('deploy.start', () => {
   test('queues only the waiting environment', async () => {
@@ -57,8 +53,8 @@ describe('deploy.start', () => {
   })
 
   test('refuses an environment a later commit already carried', async () => {
-    const { fetch, posted } = fakeFetch({ Acme_Testing: [passed('bbb')] }, ['bbb'])
-    await expect(start('testing', fetch)).rejects.toThrow('testing is done')
+    const { fetch, posted } = fakeFetch({ Acme_Testing: [passed('bbb')] })
+    await expect(start('testing', fetch, ['bbb'])).rejects.toThrow('testing is done')
     expect(posted).toEqual([])
   })
 

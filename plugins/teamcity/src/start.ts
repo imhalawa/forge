@@ -2,6 +2,7 @@ import { Problem } from '../../../packages/sdk/src'
 import { placeOf } from './address'
 import { type Fetch, post } from './rest'
 import { readDeploy } from './reading'
+import type { FindCarrying } from './rule'
 import type { Settings } from './types'
 
 const starting = new Set<string>()
@@ -13,9 +14,10 @@ const queue = async (
   address: string,
   environment: string,
   mergedAt: string | undefined,
+  findCarrying: FindCarrying,
   fetch: Fetch,
 ) => {
-  const { facts, ids, connection } = await readDeploy(settings, placeOf(address), mergedAt, fetch)
+  const { facts, ids, connection } = await readDeploy(settings, placeOf(address), mergedAt, findCarrying, fetch)
   const position = facts.steps.findIndex(step => step.environment === environment)
   const step = facts.steps[position]
   if (!step) throw new Problem('refused', `There is no environment called ${environment}.`)
@@ -42,6 +44,7 @@ export const startDeploy = async (
   address: string,
   environment: string,
   mergedAt: string | undefined,
+  findCarrying: FindCarrying,
   fetch: Fetch,
 ) => {
   const key = `${address} ${environment}`
@@ -49,7 +52,7 @@ export const startDeploy = async (
 
   starting.add(key)
   try {
-    return await queue(settings, address, environment, mergedAt, fetch)
+    return await queue(settings, address, environment, mergedAt, findCarrying, fetch)
   } finally {
     starting.delete(key)
   }

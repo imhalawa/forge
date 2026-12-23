@@ -1,5 +1,6 @@
 import { Plugin } from '../../../packages/sdk/src'
 import { placeOf } from './address'
+import { carriedBy } from './carried'
 import { currentFacts, storedChange } from './changes'
 import { readComments } from './comments'
 import { failuresOf } from './failures'
@@ -26,6 +27,13 @@ plugin
   })
   .offer('change.facts@1', asked => currentFacts(asked, asked.address))
   .offer('change.find@1', ({ input, settings }) => find(ghOf(settings), input))
+  .offer('change.carried@1', async asked => {
+    const { repository, mergeCommit } = await currentFacts(asked, asked.address)
+    if (!mergeCommit) return { carriedBy: [] }
+
+    const commits = await carriedBy(asked.core, ghOf(asked.settings), { repository, mergeCommit }, asked.input.commits)
+    return { carriedBy: commits }
+  })
   .offer('change.comments@1', ({ address, input, settings }) => {
     const place = placeOf(address, settings.host)
     return readComments(ghOf(settings), place, input.after)

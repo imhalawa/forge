@@ -1,4 +1,5 @@
 import { Plugin, Problem } from '../../../packages/sdk/src'
+import { carryingOf } from './carrying'
 import { currentDeploy, refresh, storedDeploy } from './deploys'
 import { followDeploys } from './jobs'
 import { linkChange } from './link'
@@ -23,7 +24,15 @@ plugin
   .offer('deploy.start@1', async asked => {
     const { address, input, settings } = asked
     const stored = await storedDeploy(asked, address)
-    const started = await startDeploy(settings, address, input.environment, stored?.mergedAt, fetch)
+    const findCarrying = carryingOf(asked.core, stored?.change)
+    const started = await startDeploy(
+      settings,
+      address,
+      input.environment,
+      stored?.mergedAt,
+      findCarrying,
+      fetch,
+    )
     await refresh(asked, address)
     return started
   })

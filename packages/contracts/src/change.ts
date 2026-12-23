@@ -36,6 +36,11 @@ export const changeContracts = [
     output: fields({ found: list(fields({ address: text }, { key: text })) }),
     timeoutSeconds: 60,
   }),
+  read('change.carried@1', 'Which of these commits contain the merge of this pull request.', {
+    input: fields({ commits: list(text) }),
+    output: fields({ carriedBy: list(text) }),
+    timeoutSeconds: 120,
+  }),
   read('change.comments@1', 'Review comments, newest last.', {
     input: fields({}, { after: text }),
     output: fields({ comments: list(comment) }),

@@ -1,11 +1,10 @@
 import { Problem } from '../../../packages/sdk/src'
 import { type DeployPlace } from './address'
-import { type Build, buildsOf } from './builds'
+import { buildsOf } from './builds'
 import { configurationsOf } from './configurations'
 import { entriesOf, pipelinesOf } from './configured'
-import { newerCommits } from './newer'
-import { type Connection, connectionTo, type Fetch } from './rest'
-import { type Merged, carryingBuilds, stepFor } from './rule'
+import { connectionTo, type Fetch } from './rest'
+import { carryingBuilds, commitsToCompare, type FindCarrying, stepFor } from './rule'
 import type { DeployFacts, PipelineEntry, Settings, Step } from './types'
 
 export const repositoryNameOf = (repository: string): string => repository.split('/').at(-1)!
@@ -18,25 +17,11 @@ export const entryFor = (settings: Settings, { repository, server, track }: Depl
   throw new Problem('unmapped', `No pipeline is mapped for ${name}.`, { fix: 'Add it to the pipelines setting' })
 }
 
-const stepIn = async (
-  connection: Connection,
-  environment: string,
-  buildTypeId: string,
-  settings: Settings,
-  merged: Merged,
-  now: number,
-): Promise<Step> => {
-  const builds: Build[] = await buildsOf(connection, buildTypeId, settings.states)
-  const isOlderKnown = builds.some(build => build.revisions.some(revision => revision !== merged.commit))
-  const newer = isOlderKnown ? await newerCommits(connection, buildTypeId, merged.commit) : new Set<string>()
-  const carrying = carryingBuilds(builds, merged, newer)
-  return stepFor(environment, carrying, merged, now)
-}
-
 export const readDeploy = async (
   settings: Settings,
   place: DeployPlace,
   mergedAt: string | undefined,
+  findCarrying: FindCarrying,
   fetch: Fetch,
 ) => {
   const now = Date.now()
@@ -45,11 +30,17 @@ export const readDeploy = async (
   const { ids, kinds } = await configurationsOf(connection, entry, settings.states, now)
   const merged = { commit: place.commit, at: mergedAt ? Date.parse(mergedAt) : now }
 
-  const steps: Step[] = []
-  for (const [environment, buildTypeId] of Object.entries(ids)) {
-    const step = await stepIn(connection, environment, buildTypeId, settings, merged, now)
-    steps.push(step)
-  }
+  const environments = Object.entries(ids)
+  const buildsPerStep = await Promise.all(
+    environments.map(([, buildTypeId]) => buildsOf(connection, buildTypeId, settings.states)),
+  )
+  const compared = commitsToCompare(buildsPerStep.flat(), merged)
+  const carrying = compared.length > 0 ? await findCarrying(compared) : []
+
+  const steps: Step[] = environments.map(([environment], index) => {
+    const builds = carryingBuilds(buildsPerStep[index] ?? [], merged, carrying)
+    return stepFor(environment, builds, merged, now)
+  })
 
   const facts: DeployFacts = {
     track: place.track,

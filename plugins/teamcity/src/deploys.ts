@@ -1,5 +1,6 @@
 import { type PluginContext, toProblem } from '../../../packages/sdk/src'
 import { placeOf } from './address'
+import { carryingOf } from './carrying'
 import { readDeploy } from './reading'
 import type { ChangeFacts, Deploy, DeployFacts, Settings } from './types'
 
@@ -62,7 +63,9 @@ export const refresh = async (context: Context, address: string, given: Partial<
 
   let deploy: Deploy
   try {
-    const { facts, kinds } = await readDeploy(context.settings, placeOf(address), mergedAt, fetch)
+    const findCarrying = carryingOf(context.core, change)
+    const place = placeOf(address)
+    const { facts, kinds } = await readDeploy(context.settings, place, mergedAt, findCarrying, fetch)
     deploy = { ...base, facts, kinds }
   } catch (error) {
     const { message, detail } = toProblem(error)

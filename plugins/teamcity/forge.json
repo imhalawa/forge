@@ -13,7 +13,8 @@
     "deploy.start@1"
   ],
   "asks": [
-    "change.facts@1"
+    "change.facts@1",
+    "change.carried@1"
   ],
   "sends": [
     "deploy.changed@1",
