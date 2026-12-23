@@ -1,5 +1,4 @@
-import { asList, asObject, isObject, isText, isTruthy } from './json'
-import type { JsonObject, JsonValue } from './json'
+import { asList, asObject, isObject, isText, isTruthy, type JsonObject, type JsonValue } from './json'
 import type { Registry } from './lanes'
 
 const LANE_FACT_FIELDS: readonly string[] = ['prUrl', 'repo', 'prNumber']

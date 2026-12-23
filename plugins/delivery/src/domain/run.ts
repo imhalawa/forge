@@ -1,13 +1,4 @@
-export type Settings = {
-  source: 'old-store' | 'own'
-  ticketAddress: string
-  changeAddress: string
-  folderAddress: string
-  environments: string[]
-  doneStatuses: string[]
-}
-
-export type Note = { kind: string; text: string; at?: string }
+type Note = { kind: string; text: string; at?: string }
 
 export type Lane = {
   id: string
@@ -44,7 +35,7 @@ export type Criterion = {
   source?: string
 }
 
-export type Task = { key: string; title?: string; status?: string }
+type Task = { key: string; title?: string; status?: string }
 
 export type RunRecord = {
   parent?: string | null
@@ -64,18 +55,4 @@ export type RunRecord = {
   gaps?: Record<string, { gap: string; state: string }>
 }
 
-export type Part = {
-  pr: string
-  subTask: string
-  lane?: Lane
-  row?: PlanRow
-}
-
 export type Run = { key: string; record: RunRecord }
-
-export type ChangeFacts = {
-  state: string
-  mergeable?: boolean
-  missing?: string[]
-  checks?: { state: string }[]
-}

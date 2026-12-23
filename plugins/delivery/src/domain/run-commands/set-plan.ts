@@ -1,5 +1,4 @@
-import { asList, asObject, isObject, isPresent, isText, RegistryError } from './json'
-import type { JsonObject } from './json'
+import { asList, asObject, isObject, isPresent, isText, type JsonObject, RegistryError } from './json'
 import type { Registry } from './lanes'
 
 const doneGroup = (item: JsonObject): string => (isText(item.subTask) ? item.subTask : '')

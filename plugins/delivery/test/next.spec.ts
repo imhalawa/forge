@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test'
 
-import { nextSteps } from '../src/next'
-import type { Run } from '../src/types'
+import { nextActions } from '../src/domain/next-actions'
+import type { Run } from '../src/domain/run'
 import { run, SETTINGS } from './fixtures'
 
 const steps = (given: Run, facts = new Map()) =>
-  nextSteps(given, facts, SETTINGS).map(({ who, skill }) => [who, skill])
+  nextActions(given, facts, SETTINGS).map(({ who, skill }) => [who, skill])
 
 test('a ticket without sub-tasks is planned', () => {
   expect(steps({ key: 'ACME-1', record: { lanes: [] } })).toEqual([['agent', 'plan']])

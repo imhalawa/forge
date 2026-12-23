@@ -1,20 +1,20 @@
-import { fill } from './fill'
-import { isObject, RegistryError } from './json'
-import type { JsonObject, JsonValue } from './json'
 import { problemsOf, type Schema } from '@imhalawa/forge-sdk/json-schema'
-import { freeSlots, merge, patch, restackOrder, upsert, type Registry } from './lanes'
-import { patchRow } from './patch-row'
+
+import { fill } from './fill-run'
+import { isObject, type JsonObject, type JsonValue, RegistryError } from './json'
+import { freeSlots, merge, patch, type Registry, restackOrder, upsert } from './lanes'
+import { patchRow } from './patch-part'
 import { setPlan } from './set-plan'
 
-const REGISTRY_SCHEMA = require('../../assets/registry.schema.json') as Schema
-const PROBLEMS_SHOWN = 10
-const READ_COMMANDS: readonly string[] = ['slots', 'restack']
-
-export type Applied = {
+type Applied = {
   record: Registry
   result?: JsonValue
   isChanged: boolean
 }
+
+const REGISTRY_SCHEMA = require('../../../assets/registry.schema.json') as Schema
+const PROBLEMS_SHOWN = 10
+const READ_COMMANDS: readonly string[] = ['slots', 'restack']
 
 const requireObject = (payload: unknown): JsonObject => {
   if (!isObject(payload)) throw new RegistryError('expected a JSON object')

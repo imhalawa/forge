@@ -1,8 +1,21 @@
-import { lookOf } from './looks'
-import { nameOf, partsOf, stateOf } from './parts'
-import type { Run } from './types'
+import type { Asked } from '@imhalawa/forge-sdk'
 
-export const nodeOf = (run: Run, part: string | undefined) => {
+import { parseRunAddress } from '../domain/addresses'
+import { nameOf, partsOf, stateOf } from '../domain/part'
+import { lookOf } from '../domain/part-look'
+import type { Run } from '../domain/run'
+import type { Settings } from '../settings'
+import { findRun } from '../store/runs'
+
+export const readTreeNode = async ({ core, address }: Asked<Settings>) => {
+  const run = await findRun(core, address)
+  if (!run) return undefined
+
+  const { part } = parseRunAddress(address)
+  return nodeOf(run, part)
+}
+
+const nodeOf = (run: Run, part: string | undefined) => {
   const { key, record } = run
   const parts = partsOf(record)
 

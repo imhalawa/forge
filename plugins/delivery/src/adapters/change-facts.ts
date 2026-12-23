@@ -1,7 +1,10 @@
 import type { Core } from '@imhalawa/forge-sdk'
-import { changeAddress } from './addresses'
-import { partsOf } from './parts'
-import type { ChangeFacts, RunRecord, Settings } from './types'
+
+import { changeAddress } from '../domain/addresses'
+import type { ChangeFacts } from '../domain/change'
+import { partsOf } from '../domain/part'
+import type { RunRecord } from '../domain/run'
+import type { Settings } from '../settings'
 
 const BATCH_SIZE = 200
 

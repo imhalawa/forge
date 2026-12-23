@@ -1,16 +1,18 @@
-import { partSteps, type Step } from './part-steps'
-import { isDoneByHand, isEveryLive, isLive, partsOf, subTasksOf } from './parts'
-import type { ChangeFacts, Part, Run, RunRecord, Settings } from './types'
+import type { Settings } from '../settings'
+import type { ChangeFacts } from './change'
+import { isDoneByHand, isEveryLive, isLive, type Part, partsOf, subTasksOf } from './part'
+import { type NextAction, partActions } from './part-actions'
+import type { Run, RunRecord } from './run'
 
 const CLEANED_PARTS = ['worktrees', 'branches', 'closed']
 
-const gapSteps = (record: RunRecord): Step[] =>
+const gapActions = (record: RunRecord): NextAction[] =>
   Object.values(record.gaps ?? {})
     .filter(gap => gap.state === 'planning')
     .map(gap => ({ who: 'agent', skill: 'plan', about: `Plan the missing piece: ${gap.gap}` }))
 
-const deploySteps = (record: RunRecord, parts: Part[], settings: Settings): Step[] =>
-  subTasksOf(record).flatMap((subTask): Step[] => {
+const deployActions = (record: RunRecord, parts: Part[], settings: Settings): NextAction[] =>
+  subTasksOf(record).flatMap((subTask): NextAction[] => {
     const own = parts.filter(part => part.subTask === subTask)
     const isMerged = own.length > 0 && own.every(part => part.lane?.state === 'merged')
     if (!isMerged || isLive(record, subTask, settings)) return []
@@ -23,7 +25,7 @@ const deploySteps = (record: RunRecord, parts: Part[], settings: Settings): Step
     return [{ who: 'forge', about: `Follow the deploy of ${subTask}.` }]
   })
 
-const handTaskSteps = (record: RunRecord, parts: Part[], settings: Settings): Step[] => {
+const handTaskActions = (record: RunRecord, parts: Part[], settings: Settings): NextAction[] => {
   if (parts.some(part => part.lane?.state !== 'merged')) return []
 
   return (record.plan?.tasks ?? [])
@@ -32,13 +34,13 @@ const handTaskSteps = (record: RunRecord, parts: Part[], settings: Settings): St
     .map(task => ({ who: 'you', about: `Is ${task.key} ${task.title ?? ''} done?` }))
 }
 
-const criterionSteps = (record: RunRecord, settings: Settings): Step[] => {
+const criterionActions = (record: RunRecord, settings: Settings): NextAction[] => {
   const criteria = record.plan?.done ?? []
   if (isEveryLive(record, settings) && criteria.length === 0) {
     return [{ who: 'you', about: 'There are no acceptance criteria: plan them, or skip the check.' }]
   }
 
-  return criteria.flatMap((criterion, index): Step[] => {
+  return criteria.flatMap((criterion, index): NextAction[] => {
     const { subTask } = criterion
     const canCheck = subTask ? isLive(record, subTask, settings) : isEveryLive(record, settings)
     const result = record.verify?.[String(index)]
@@ -55,24 +57,24 @@ const isCleaned = (record: RunRecord): boolean =>
     return !!cleanup && CLEANED_PARTS.every(part => cleanup[part])
   })
 
-const closeSteps = (record: RunRecord, settings: Settings): Step[] => {
+const closeActions = (record: RunRecord, settings: Settings): NextAction[] => {
   if (!isEveryLive(record, settings)) return []
   if (!isCleaned(record)) return [{ who: 'agent', skill: 'cleanup', about: 'Clean up what the run left behind.' }]
   return [{ who: 'forge', about: 'The ticket is done.' }]
 }
 
-export const nextSteps = (run: Run, facts: Map<string, ChangeFacts>, settings: Settings): Step[] => {
+export const nextActions = (run: Run, facts: Map<string, ChangeFacts>, settings: Settings): NextAction[] => {
   const { record } = run
   const parts = partsOf(record)
   if (subTasksOf(record).length === 0) return [{ who: 'agent', skill: 'plan', about: 'Plan the ticket.' }]
 
   const work = [
-    ...gapSteps(record),
-    ...partSteps(run, parts, facts),
-    ...deploySteps(record, parts, settings),
-    ...handTaskSteps(record, parts, settings),
+    ...gapActions(record),
+    ...partActions(run, parts, facts),
+    ...deployActions(record, parts, settings),
+    ...handTaskActions(record, parts, settings),
   ]
-  const checks = criterionSteps(record, settings)
+  const checks = criterionActions(record, settings)
   if (work.length + checks.length > 0) return [...work, ...checks]
-  return closeSteps(record, settings)
+  return closeActions(record, settings)
 }

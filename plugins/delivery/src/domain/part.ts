@@ -1,4 +1,12 @@
-import type { Lane, Part, RunRecord, Settings } from './types'
+import type { Settings } from '../settings'
+import type { Lane, PlanRow, RunRecord } from './run'
+
+export type Part = {
+  pr: string
+  subTask: string
+  lane?: Lane
+  row?: PlanRow
+}
 
 const AT_REVIEW: ReadonlySet<string> = new Set([
   'review', 'call', 'open', 'ci', 'passed', 'failed', 'changes', 'fixed', 'approved', 'merged',
@@ -48,7 +56,7 @@ export const subTasksOf = (record: RunRecord): string[] => {
   return [...new Set([...fromParts, ...fromTasks])]
 }
 
-export const environmentsOf = (record: RunRecord, settings: Settings): string[] => {
+const environmentsOf = (record: RunRecord, settings: Settings): string[] => {
   const planned = record.plan?.environments
   return planned?.length ? planned : settings.environments
 }

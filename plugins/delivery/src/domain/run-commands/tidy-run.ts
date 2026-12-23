@@ -1,5 +1,4 @@
-import { isObject, isText } from './json'
-import type { JsonObject, JsonValue } from './json'
+import { isObject, isText, type JsonObject, type JsonValue } from './json'
 
 const KEY_PREFIX = /^(\[[A-Z][A-Z0-9]+-\d+\]\s*)?([A-Z][A-Z0-9]+-\d+[:\s]\s*)?/u
 const ROW_KEY = /^S\d+·\d+$/u

@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test'
 
-import { keyOfTicketAddress } from '../src/addresses'
-import { linksOf } from '../src/links'
+import { keyOfTicketAddress } from '../src/domain/addresses'
+import { linksOf } from '../src/domain/run-links'
 import { SETTINGS, run } from './fixtures'
 
 test('links come from the addresses in the record', () => {

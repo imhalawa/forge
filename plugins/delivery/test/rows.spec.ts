@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test'
 import { tmpdir } from 'node:os'
 
-import { rowsOf } from '../src/rows'
+import { rowsOf } from '../src/contracts/read-tree-rows'
 import { run, SETTINGS } from './fixtures'
 
 const TICKET = 'ACME-2'

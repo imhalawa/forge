@@ -1,7 +1,7 @@
-import { nameOf, partsOf } from './parts'
-import type { Lane, Part, Run } from './types'
+import { nameOf, type Part, partsOf } from './part'
+import type { Lane, Run } from './run'
 
-export type Question = {
+type Question = {
   id: string
   text: string
   choices: { label: string }[]

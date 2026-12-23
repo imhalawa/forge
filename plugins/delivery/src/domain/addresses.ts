@@ -1,4 +1,4 @@
-import type { Settings } from './types'
+import type { Settings } from '../settings'
 
 const RUN_PREFIX = 'delivery:'
 const KEY_SLOT = '{key}'

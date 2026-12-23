@@ -16,7 +16,7 @@
     "change-run",
     "answer-question"
   ],
-  "asks": ["read-change"],
+  "asks": ["read-change", "read-ticket"],
   "sends": ["run-updated", "question-asked"],
   "agentTools": ["read-run", "list-next-actions"]
 }

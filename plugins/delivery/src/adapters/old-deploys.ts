@@ -1,5 +1,5 @@
-import { partsOf } from './parts'
-import type { Part, RunRecord } from './types'
+import { type Part, partsOf } from '../domain/part'
+import type { RunRecord } from '../domain/run'
 
 export type DeployRow = { url: string; environment: string; state: string }
 

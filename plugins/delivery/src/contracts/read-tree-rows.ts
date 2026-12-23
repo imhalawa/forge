@@ -1,9 +1,12 @@
+import type { Asked } from '@imhalawa/forge-sdk'
 import { existsSync } from 'node:fs'
 
-import { changeAddress, folderAddress } from './addresses'
-import { lookOf, type Look } from './looks'
-import { isEveryLive, isLive, nameOf, partsOf, stateOf, subTasksOf } from './parts'
-import type { Criterion, Part, Run, Settings } from './types'
+import { withTrackerTickets } from '../adapters/tracker-tickets'
+import { changeAddress, folderAddress, keyOfTicketAddress } from '../domain/addresses'
+import { isEveryLive, isLive, nameOf, type Part, partsOf, stateOf, subTasksOf } from '../domain/part'
+import { type Look, lookOf } from '../domain/part-look'
+import type { Criterion, Run, RunRecord } from '../domain/run'
+import type { Settings } from '../settings'
 
 type Row = Partial<Look> & {
   label: string
@@ -15,6 +18,19 @@ type Row = Partial<Look> & {
 }
 
 const REVIEW_CONTRACT = 'read-review'
+
+export const readTreeRows = async ({ core, settings, address }: Asked<Settings>) => {
+  const ticket = keyOfTicketAddress(settings, address)
+  if (!ticket) return undefined
+
+  const documents = await core.list<RunRecord>('runs')
+  const runs = documents.map(document => ({ key: document.key, record: document.value }))
+  const run = runOfTicket(runs, ticket)
+  if (!run) return undefined
+
+  const record = await withTrackerTickets(core, run.record, settings)
+  return { rows: rowsOf({ ...run, record }, ticket, settings) }
+}
 
 const isShownAsChange = (part: Part, settings: Settings): boolean => {
   const needsAnswer = part.lane?.state === 'stopped'
@@ -74,7 +90,7 @@ const criteriaRow = (rows: Row[]): Row => {
   return { label: 'Acceptance criteria', ...look, counts: [{ text: `${met} of ${rows.length}` }], rows }
 }
 
-export const runOfTicket = (runs: Run[], ticket: string): Run | undefined =>
+const runOfTicket = (runs: Run[], ticket: string): Run | undefined =>
   runs.find(run => run.key === ticket) ?? runs.find(run => subTasksOf(run.record).includes(ticket))
 
 export const rowsOf = (run: Run, ticket: string, settings: Settings): Row[] => {

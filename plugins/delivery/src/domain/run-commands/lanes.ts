@@ -1,9 +1,17 @@
-import { asList, formatList, isObject, isText, isTruthy, RegistryError } from './json'
-import type { JsonObject, JsonValue } from './json'
+import {
+  asList,
+  formatList,
+  isObject,
+  isText,
+  isTruthy,
+  type JsonObject,
+  type JsonValue,
+  RegistryError,
+} from './json'
 
-export type Lane = JsonObject
+type Lane = JsonObject
 export type Registry = JsonObject & { lanes: Lane[]; maxLanes: number }
-export type RestackStep = { id: JsonValue; branch: JsonValue; newBase: JsonValue }
+type RestackStep = { id: JsonValue; branch: JsonValue; newBase: JsonValue }
 
 const SLOTLESS_STATES: readonly string[] = ['merged', 'pending', 'dropped']
 const MERGEABLE: readonly string[] = ['deploy', 'verify', 'cleanup', 'gaps', 'watchers']

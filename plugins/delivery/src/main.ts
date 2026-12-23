@@ -1,23 +1,24 @@
 import { Plugin } from '@imhalawa/forge-sdk'
-import { answerNext, answerNode, answerRows, answerRun } from './answers'
-import { answerQuestion, changeRun, type Answer, type Change } from './change'
-import { refresh } from './refresh'
-import type { Settings } from './types'
+
+import { answerQuestion } from './contracts/answer-question'
+import { changeRun } from './contracts/change-run'
+import { listNextActions } from './contracts/list-next-actions'
+import { readRun } from './contracts/read-run'
+import { readTreeNode } from './contracts/read-tree-node'
+import { readTreeRows } from './contracts/read-tree-rows'
+import { refreshRuns } from './jobs/refresh-runs'
+import type { Settings } from './settings'
 
 const REFRESH_SECONDS = 15
 
 const plugin = new Plugin<Settings>()
 
 plugin
-  .offer('read-tree-node', ({ address, core }) => answerNode(core, address))
-  .offer('read-tree-rows', ({ address, core, settings }) => answerRows(core, settings, address))
-  .offer('read-run', ({ address, core }) => answerRun(core, address))
-  .offer('list-next-actions', ({ address, core, settings }) => answerNext(core, settings, address))
-  .offer('change-run', ({ address, core, settings, input }) =>
-    changeRun(core, settings, address, input as Change),
-  )
-  .offer('answer-question', ({ address, core, settings, input }) =>
-    answerQuestion(core, settings, address, input as Answer),
-  )
-  .every(REFRESH_SECONDS, ({ core, settings }) => refresh(core, settings))
+  .offer('read-tree-node', readTreeNode)
+  .offer('read-tree-rows', readTreeRows)
+  .offer('read-run', readRun)
+  .offer('list-next-actions', listNextActions)
+  .offer('change-run', changeRun)
+  .offer('answer-question', answerQuestion)
+  .every(REFRESH_SECONDS, ({ core, settings }) => refreshRuns(core, settings))
   .start()

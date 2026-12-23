@@ -1,4 +1,5 @@
-import type { Lane, Run, RunRecord, Settings } from '../src/types'
+import type { Lane, Run, RunRecord } from '../src/domain/run'
+import type { Settings } from '../src/settings'
 
 export const SETTINGS: Settings = {
   source: 'own',

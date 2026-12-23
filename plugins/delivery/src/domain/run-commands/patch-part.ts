@@ -1,5 +1,14 @@
-import { asList, asObject, formatList, isObject, isPresent, isText, RegistryError } from './json'
-import type { JsonObject, JsonValue } from './json'
+import {
+  asList,
+  asObject,
+  formatList,
+  isObject,
+  isPresent,
+  isText,
+  type JsonObject,
+  type JsonValue,
+  RegistryError,
+} from './json'
 import type { Registry } from './lanes'
 
 const ROW_FIELDS: readonly string[] = ['name', 'title', 'hold', 'mergeAfter', 'criteria', 'rules', 'steps', 'tests']

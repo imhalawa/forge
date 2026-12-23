@@ -1,10 +1,11 @@
 import { partAddress } from './addresses'
-import { nameOf, stateOf } from './parts'
-import { freeSlots, type Registry } from './registry/lanes'
-import { answeredParts } from './questions'
-import type { ChangeFacts, Part, Run } from './types'
+import type { ChangeFacts } from './change'
+import { nameOf, type Part, stateOf } from './part'
+import { answeredParts } from './question'
+import type { Run } from './run'
+import { freeSlots, type Registry } from './run-commands/lanes'
 
-export type Step = {
+export type NextAction = {
   who: 'forge' | 'agent' | 'you'
   about: string
   part?: string
@@ -31,13 +32,13 @@ const holdOf = ({ row }: Part, { record }: Run): string | undefined => {
   return isDeployed ? undefined : `it merges after ${base?.name ?? after.pr} is in ${after.deployedTo}`
 }
 
-const startStep = (name: string, state: string, hasSlot: boolean): Step | undefined => {
+const startAction = (name: string, state: string, hasSlot: boolean): NextAction | undefined => {
   if (state !== 'queue') return undefined
   if (!hasSlot) return { who: 'forge', about: `${name} waits until another change leaves room to build.` }
   return { who: 'forge', about: `Start building ${name}.` }
 }
 
-const stepFor = (part: Part, run: Run, state: string, facts: ChangeFacts | undefined): Step | undefined => {
+const actionFor = (part: Part, run: Run, state: string, facts: ChangeFacts | undefined): NextAction | undefined => {
   const name = nameOf(part, run.key)
   if (state === 'merged') return undefined
   if (facts?.state === 'merged' || facts?.state === 'closed') {
@@ -67,17 +68,17 @@ const stepFor = (part: Part, run: Run, state: string, facts: ChangeFacts | undef
   return undefined
 }
 
-export const partSteps = (run: Run, parts: Part[], facts: Map<string, ChangeFacts>): Step[] => {
+export const partActions = (run: Run, parts: Part[], facts: Map<string, ChangeFacts>): NextAction[] => {
   const registry = { ...run.record, maxLanes: run.record.maxLanes ?? 4 } as unknown as Registry
   let slots = freeSlots(registry)
-  const steps: Step[] = []
+  const steps: NextAction[] = []
 
   for (const part of parts) {
     const state = stateOf(part, parts)
     const isStart = state === 'queue'
     const step = isStart
-      ? startStep(nameOf(part, run.key), state, slots > 0)
-      : stepFor(part, run, state, facts.get(part.pr))
+      ? startAction(nameOf(part, run.key), state, slots > 0)
+      : actionFor(part, run, state, facts.get(part.pr))
     if (isStart) slots -= 1
     if (step) steps.push({ ...step, part: partAddress(run.key, part.pr) })
   }
