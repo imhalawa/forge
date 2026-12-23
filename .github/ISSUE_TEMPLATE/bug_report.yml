@@ -23,7 +23,7 @@ body:
     id: part
     attributes:
       label: Part
-      options: [Core, Web page, Claude pane, jira, github, teamcity, git, delivery, tests, datadog, dotnet, claude, tree, My own plugin, Older version, Other]
+      options: [Core, Web page, Claude pane, jira, github, teamcity, git, delivery, tests, datadog, rules, claude, tree, My own plugin, Older version, Other]
   - type: input
     id: versions
     attributes:

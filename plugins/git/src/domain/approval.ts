@@ -3,7 +3,6 @@ import type { ChangedFile } from './changed-file'
 export type Versions = Record<string, string>
 
 export const COMMENTS_LEFT = 'Send or delete your comments first.'
-export const OLD_COMMENTS_LEFT = 'The old Forge has comments here. Send or delete them there first.'
 export const CHANGED_SINCE = 'The change is not the one you looked at. Read it again, then approve it.'
 const NOTHING_TO_APPROVE = 'There is no file to approve.'
 

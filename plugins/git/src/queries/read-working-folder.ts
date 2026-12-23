@@ -1,9 +1,15 @@
 import type { Asked } from '@imhalawa/forge-sdk'
+import { fields, number, text } from '@imhalawa/forge-sdk/shapes'
 
 import { findFolder } from '../adapters/folder-address'
 import { readWorkingFolder as readFolder } from '../adapters/working-folder'
 import type { Settings } from '../settings'
 
+export const about = 'The state of one working folder.'
+export const output = fields(
+  { folder: text, branch: text, commit: text },
+  { base: text, baseCommit: text, repository: text, staged: number, unstaged: number, unpushed: number },
+)
 export const forAgents = true
 
 export default async ({ address, settings }: Asked<Settings>) => {

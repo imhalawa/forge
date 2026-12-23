@@ -1,10 +1,16 @@
 import type { Asked } from '@imhalawa/forge-sdk'
+import { fields, list, text } from '@imhalawa/forge-sdk/shapes'
 
 import { type Gh, ghOf } from '../adapters/gh-program'
 import type { Check, PullRequest } from '../domain/pull-request'
 import type { Settings } from '../settings'
 import { currentPullRequest } from '../store/pull-requests'
 
+const failure = fields({ name: text, lines: list(text) }, { url: text })
+
+export const about = 'Failed checks with the log lines that matter.'
+export const output = fields({ failures: list(failure) })
+export const timeoutSeconds = 60
 export const forAgents = true
 
 const LINE_COUNT = 40

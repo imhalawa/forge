@@ -1,24 +1,39 @@
-import type { InputOf } from '@imhalawa/forge-catalog'
 import { type Asked, Problem } from '@imhalawa/forge-sdk'
+import { fields, list, number, oneOf, text, type ValueOf } from '@imhalawa/forge-sdk/shapes'
 
 import { type ReviewedFolder, reviewedFolder } from '../adapters/reviewed-folder'
 import type { KeptComment, Side } from '../domain/comment'
 import { anchored } from '../domain/comment-anchor'
+import { comment } from '../domain/shapes'
 import type { Settings } from '../settings'
 import {
   dropComment,
-  ownComments,
   readComments,
   saveComment,
   sendingFolders,
   toShown,
 } from '../store/comments'
 
-type CommentChange = InputOf<'change-review-comment'>
+export const about = 'Adds, changes or deletes a comment that is not sent yet.'
+export const input = fields(
+  { change: oneOf('add', 'edit', 'delete') },
+  {
+    id: text,
+    path: text,
+    line: number,
+    endLine: number,
+    code: text,
+    side: oneOf('old', 'new'),
+    version: text,
+    text,
+  },
+)
+export const output = fields({ comments: list(comment) })
+
+type CommentChange = ValueOf<typeof input>
 
 const FILE_CHANGED = 'This file changed since you looked. Read it again, then comment.'
 export const NOT_FREE = 'This comment is on its way or already sent.'
-const OLD_COMMENT = 'The old Forge keeps this comment. Change it there.'
 
 const addComment = async (reviewed: ReviewedFolder, request: CommentChange): Promise<void> => {
   const { core, folder } = reviewed
@@ -40,10 +55,8 @@ const unsentComment = async (reviewed: ReviewedFolder, id?: string): Promise<Kep
   const { core, folder } = reviewed
   if (sendingFolders.has(folder)) throw new Problem('refused', NOT_FREE)
 
-  const { own, old } = await readComments(core, folder)
-  if (old.some(comment => comment.id === id)) throw new Problem('refused', OLD_COMMENT)
-
-  const comment = own.find(candidate => candidate.id === id)
+  const comments = await readComments(core, folder)
+  const comment = comments.find(candidate => candidate.id === id)
   if (!comment) throw new Problem('refused', 'That comment is not there any more.')
   if (comment.isSent) throw new Problem('refused', NOT_FREE)
   return comment
@@ -76,7 +89,7 @@ export const changeComment = async (reviewed: ReviewedFolder, request: CommentCh
       await editComment(reviewed, comment, request)
     }
   }
-  const comments = await ownComments(core, folder)
+  const comments = await readComments(core, folder)
   return { comments: comments.map(toShown) }
 }
 

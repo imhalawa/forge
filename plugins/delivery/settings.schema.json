@@ -1,13 +1,6 @@
 {
   "type": "object",
   "properties": {
-    "source": {
-      "title": "Source",
-      "description": "The old Forge, which is read-only here, or its own records.",
-      "type": "string",
-      "enum": ["old-store", "own"],
-      "default": "old-store"
-    },
     "ticketAddress": {
       "title": "Ticket address",
       "description": "How a ticket key becomes an address.",

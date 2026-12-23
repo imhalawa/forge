@@ -1,5 +1,6 @@
 import type { Asked } from '@imhalawa/forge-sdk'
 import { realpathSync } from 'node:fs'
+import { fields, flag, text } from '@imhalawa/forge-sdk/shapes'
 
 import { folderOf } from '../adapters/folder-address'
 import { tryGit } from '../adapters/git-program'
@@ -7,6 +8,9 @@ import { readStatus } from '../adapters/git-status'
 import { unpushedCount } from '../adapters/working-folder'
 import { mainFolder } from '../adapters/worktrees'
 import type { Settings } from '../settings'
+
+export const about = 'Removes a worktree that holds nothing unsaved.'
+export const output = fields({ isRemoved: flag }, { reason: text })
 
 const reasonToKeep = async (folder: string, main: string): Promise<string | undefined> => {
   if (realpathSync(folder) === realpathSync(main)) return 'This is the main working folder, which is never removed.'

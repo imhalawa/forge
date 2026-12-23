@@ -1,11 +1,18 @@
-import type { InputOf } from '@imhalawa/forge-catalog'
 import type { Asked } from '@imhalawa/forge-sdk'
+import { fields, text, type ValueOf } from '@imhalawa/forge-sdk/shapes'
 
 import { ghOf } from '../adapters/gh-program'
 import { placeOf } from '../domain/pull-request-address'
+import { opened } from '../domain/shapes'
 import type { Settings } from '../settings'
 
-export default async ({ address, input, settings }: Asked<Settings, InputOf<'update-change'>>) => {
+export const about = 'Changes the title, text or base branch.'
+export const input = fields({}, { title: text, text, base: text })
+export const output = opened
+
+type Input = ValueOf<typeof input>
+
+export default async ({ address, input, settings }: Asked<Settings, Input>) => {
   const { url } = placeOf(address, settings.host)
   const { title, text, base } = input
   const changes = [

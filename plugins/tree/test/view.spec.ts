@@ -49,6 +49,16 @@ test('an address nobody answers for is shown as written', async () => {
   expect(commits).toHaveLength(0)
 })
 
+test('a row the tree cannot draw says so, and leaves the others alone', async () => {
+  const answers = { 'a:1': { value: { label: 'Widget' } }, 'a:2': { value: { label: 'Gadget', counts: 'three' } } }
+  const { core } = fakeCore([link('a:1', 'a:2')], answers)
+
+  const { roots } = await viewTree(core, SETTINGS)
+
+  expect(roots[0]?.node.label).toBe('Widget')
+  expect(roots[0]?.children?.[0]?.node).toMatchObject({ label: 'a:2', note: expect.stringContaining('counts') })
+})
+
 test('a slow plugin shows the last good node', async () => {
   const answers = { 'a:1': { problem: { code: 'timeout', message: '' } } }
   const { core } = fakeCore([], answers, { 'a:1': { label: 'Widget' } })

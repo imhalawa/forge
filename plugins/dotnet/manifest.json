@@ -1,9 +1,0 @@
-{
-  "id": "dotnet",
-  "name": ".NET",
-  "version": "1.1.0",
-  "description": "Gives an agent the C# and .NET rules for the file it is changing.",
-  "author": { "name": "Mohamed Halawa", "url": "https://github.com/imhalawa" },
-  "icon": "code",
-  "uses": { "programs": [], "websites": [] }
-}

@@ -1,5 +1,5 @@
-import type { InputOf } from '@imhalawa/forge-catalog'
 import { type Asked, Problem } from '@imhalawa/forge-sdk'
+import { fields, text, type ValueOf } from '@imhalawa/forge-sdk/shapes'
 
 import { isFolder, startSession as startInBackground } from '../adapters/background-sessions'
 import { type Doing, doing } from '../adapters/claude-program'
@@ -7,7 +7,11 @@ import { addressOf } from '../domain/session-address'
 import type { Settings } from '../settings'
 import { saveSession } from '../store/sessions'
 
-export type Start = InputOf<'start-session'>
+export const about = 'Starts an agent session in a folder.'
+export const input = fields({ folder: text, title: text, brief: text })
+export const output = fields({ address: text })
+
+export type Start = ValueOf<typeof input>
 
 export const startNewSession = async ({ core, settings, run }: Doing, asked: Start): Promise<{ address: string }> => {
   if (!isFolder(asked.folder)) throw new Problem('refused', `There is no folder ${asked.folder}.`)

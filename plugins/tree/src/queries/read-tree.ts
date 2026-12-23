@@ -3,8 +3,12 @@ import type { Asked, Core } from '@imhalawa/forge-sdk'
 import { readNodes } from '../adapters/node-reader'
 import { type DrawnNode, drawTree } from '../domain/drawn-tree'
 import { addressesWithin, buildForest } from '../domain/forest'
+import { drawnTree } from '../domain/tree-shapes'
 import type { Settings } from '../settings'
 
+export const about = 'The nested rows under one address, or under every root when no address is given.'
+export const output = drawnTree
+export const timeoutSeconds = 20
 export const answersFor = ['all']
 
 export const forAgents = true

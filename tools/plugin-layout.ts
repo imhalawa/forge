@@ -8,7 +8,7 @@ const MAY_IMPORT: Record<string, readonly string[]> = {
   'domain': [],
   'adapters': ['domain'],
   'store': ['domain', 'adapters'],
-  'events': [],
+  'events': ['domain'],
   'queries': ['domain', 'adapters', 'store'],
   'commands': ['domain', 'adapters', 'store', 'queries'],
   'listeners': ['domain', 'adapters', 'store'],

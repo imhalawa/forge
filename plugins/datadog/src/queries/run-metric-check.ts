@@ -1,5 +1,5 @@
-import type { InputOf } from '@imhalawa/forge-catalog'
 import type { Asked } from '@imhalawa/forge-sdk'
+import { fields, number, oneOf, text, type ValueOf } from '@imhalawa/forge-sdk/shapes'
 
 import { explorerUrl, type Fetcher, queryMetric } from '../adapters/datadog'
 import { DEFAULT_MINUTES, lastMinutes } from '../domain/metric'
@@ -7,9 +7,18 @@ import { checkOf, judge, type MetricCheck, type Outcome } from '../domain/metric
 import type { Settings } from '../settings'
 import { OUTCOMES } from '../store/outcomes'
 
+export const about = 'Runs a stored check over a time window.'
+export const input = fields({}, { minutes: number })
+export const output = fields(
+  { outcome: oneOf('holds', 'fails', 'no-data') },
+  { value: number, limit: number, url: text },
+)
+export const timeoutSeconds = 120
 export const forAgents = true
 
-export default async (asked: Asked<Settings, InputOf<'run-metric-check'>>) => {
+type Input = ValueOf<typeof input>
+
+export default async (asked: Asked<Settings, Input>) => {
   const found = checkOf(asked)
   if (!found) return undefined
 

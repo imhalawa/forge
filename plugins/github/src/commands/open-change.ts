@@ -1,11 +1,18 @@
-import type { InputOf } from '@imhalawa/forge-catalog'
 import type { Asked } from '@imhalawa/forge-sdk'
+import { fields, flag, text, type ValueOf } from '@imhalawa/forge-sdk/shapes'
 
 import { ghOf } from '../adapters/gh-program'
 import { addressOfUrl, repositoryName } from '../domain/pull-request-address'
+import { opened } from '../domain/shapes'
 import type { Settings } from '../settings'
 
-export default async ({ input, settings }: Asked<Settings, InputOf<'open-change'>>) => {
+export const about = 'Opens a pull request for a pushed branch.'
+export const input = fields({ repository: text, title: text, text, head: text, base: text }, { draft: flag })
+export const output = opened
+
+type Input = ValueOf<typeof input>
+
+export default async ({ input, settings }: Asked<Settings, Input>) => {
   const { repository, title, text, head, base, draft } = input
   const output = await ghOf(settings)([
     'pr', 'create',

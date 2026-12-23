@@ -2,6 +2,7 @@ import type { Definition } from '@imhalawa/forge-sdk/definition'
 import type { Answered, Request } from '@imhalawa/forge-sdk/core-types'
 import { fromShape, Problem, toProblem } from '@imhalawa/forge-sdk/problem'
 import { checkAddress, ownerOf } from './address'
+import { addressesOrNone, checkedAnswer, failedFor } from './answers'
 import { checkedAgainst, type Catalog } from './catalog'
 import type { PluginHost } from './plugins/plugin-host'
 import type { CommandStore } from './store/command-store'
@@ -52,9 +53,7 @@ export class Requests {
       throw new Problem('invalid-input', `Ask for at most ${ADDRESS_LIMIT} addresses at once.`)
     }
     askedAddresses.forEach(checkAddress)
-
-    const checkedInput = checkedAgainst(definition.input, input, 'invalid-input', name)
-    return { definition, addresses: askedAddresses, input: checkedInput, commandId }
+    return { definition, addresses: askedAddresses, input, commandId }
   }
 
   private async askEveryone(question: Question): Promise<Answered[]> {
@@ -112,9 +111,22 @@ export class Requests {
     throw new Problem('choose-provider', `Choose who answers ${name}: ${offering.join(', ')}.`)
   }
 
-  private ask(provider: string, question: Question): Promise<Answered[]> {
-    if (question.definition.kind === 'command') return this.send(provider, question)
+  private asDescribedBy(provider: string, question: Question): Question {
+    const { name } = question.definition
+    const definition = this.options.catalog.of(provider, name) ?? question.definition
+    const input = checkedAgainst(definition.input, question.input, 'invalid-input', name)
+    return { ...question, definition, input }
+  }
 
+  private async ask(provider: string, question: Question): Promise<Answered[]> {
+    try {
+      return await this.askOnce(provider, this.asDescribedBy(provider, question))
+    } catch (error) {
+      return failedFor(provider, question.addresses, error)
+    }
+  }
+
+  private askOnce(provider: string, question: Question): Promise<Answered[]> {
     const key = JSON.stringify([provider, question.definition.name, question.addresses, question.input])
     const waiting = this.waitingReads.get(key)
     if (waiting) return waiting
@@ -125,27 +137,15 @@ export class Requests {
   }
 
   private async send(provider: string, { definition, addresses, input, commandId }: Question): Promise<Answered[]> {
-    const askedAddresses = addresses.length > 0 ? addresses : [undefined]
     try {
       const parameters = { name: definition.name, addresses, input, commandId }
       const timeoutSeconds = definition.timeoutSeconds ?? DEFAULT_TIMEOUT_SECONDS
       const answers = await this.options.plugins.process(provider).call('answer', parameters, timeoutSeconds)
       const inOrder = Array.isArray(answers) ? (answers as Answered[]) : []
-      return askedAddresses.map((address, index) => this.checked(definition, provider, address, inOrder[index]))
+      const asked = addressesOrNone(addresses)
+      return asked.map((address, index) => checkedAnswer(definition, provider, address, inOrder[index]))
     } catch (error) {
-      const problem = toProblem(error).toShape()
-      return askedAddresses.map(address => ({ address, by: provider, problem }))
-    }
-  }
-
-  private checked(definition: Definition, by: string, address?: string, answered: Answered = {}): Answered {
-    if (answered.problem) return { address, by, problem: answered.problem }
-    try {
-      const what = `${by} answering ${definition.name}`
-      const value = checkedAgainst(definition.output, answered.value, 'invalid-answer', what)
-      return { address, by, value }
-    } catch (error) {
-      return { address, by, problem: toProblem(error).toShape() }
+      return failedFor(provider, addresses, error)
     }
   }
 
@@ -160,8 +160,9 @@ export class Requests {
 
     const provider = this.providerOf(name, addresses[0])
     this.options.plugins.process(provider)
+    const described = this.asDescribedBy(provider, question)
     this.options.commands.begin(commandId, asked)
-    const [answered = {}] = await this.ask(provider, question)
+    const [answered = {}] = await this.send(provider, described)
     return this.finish(commandId, answered)
   }
 

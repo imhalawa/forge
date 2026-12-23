@@ -13,7 +13,7 @@
     },
     "pipelines": {
       "title": "Pipelines",
-      "description": "Where each repository deploys from, by repository name. Empty reads the old pipelines.json.",
+      "description": "Where each repository deploys from, by repository name.",
       "type": "object",
       "default": {}
     },

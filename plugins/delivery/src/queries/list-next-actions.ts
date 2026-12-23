@@ -1,4 +1,5 @@
 import type { Asked } from '@imhalawa/forge-sdk'
+import { fields, list, oneOf, text } from '@imhalawa/forge-sdk/shapes'
 
 import { readFacts } from '../adapters/change-facts'
 import { withTrackerTickets } from '../adapters/tracker-tickets'
@@ -6,6 +7,10 @@ import { nextActions } from '../domain/next-actions'
 import type { Settings } from '../settings'
 import { findRun } from '../store/runs'
 
+export const about = 'What happens next, and who does it.'
+export const output = fields({
+  steps: list(fields({ who: oneOf('forge', 'agent', 'you'), about: text }, { part: text, skill: text })),
+})
 export const forAgents = true
 
 export default async ({ core, settings, address }: Asked<Settings>) => {

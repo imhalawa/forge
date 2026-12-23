@@ -1,13 +1,19 @@
-import type { InputOf } from '@imhalawa/forge-catalog'
 import { type Asked, Problem } from '@imhalawa/forge-sdk'
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
+import { fields, text, type ValueOf } from '@imhalawa/forge-sdk/shapes'
 
 import { commitOf, fetchIfRemote } from '../adapters/branches'
 import { addressOf, checkedName, folderOf, insideFolder } from '../adapters/folder-address'
 import { git, gitLine } from '../adapters/git-program'
 import { mainFolder } from '../adapters/worktrees'
 import type { Settings } from '../settings'
+
+export const about = 'Makes a worktree on a new branch.'
+export const input = fields({ branch: text, base: text })
+export const output = fields({ address: text, folder: text, baseCommit: text })
+
+type Input = ValueOf<typeof input>
 
 type NewWorktree = {
   folder: string
@@ -42,7 +48,7 @@ export const makeWorktree = async ({ folder, worktreeFolder, branch, base }: New
   return { address: addressOf(target), folder: target, baseCommit }
 }
 
-export default async (asked: Asked<Settings, InputOf<'prepare-worktree'>>) => {
+export default async (asked: Asked<Settings, Input>) => {
   const { address, input, settings } = asked
   const folder = await folderOf(address)
   const { worktreeFolder } = settings

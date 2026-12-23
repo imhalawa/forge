@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test'
 
+import { drawingProblem } from '../page/src/domain/drawable-rows'
 import { filterTree } from '../page/src/domain/filtered-tree'
 import { isReviewable, reviewerIn, unansweredAsks } from '../page/src/domain/plugin-needs'
 import { toDraft, toValues, type Fields } from '../page/src/domain/settings-fields'
@@ -31,6 +32,16 @@ test('keeps the parents of a row that matches the filter', () => {
   ]
 
   expect(filterTree(tree, 'gadget').map(row => row.address)).toEqual(['a:1'])
+})
+
+test('a page of another plugin is only drawn when its rows can be read', () => {
+  const inner = { address: 'a:2', node: { label: 'Gadget', rows: [{ label: 'Part' }] } }
+  const good = { roots: [{ address: 'a:1', node: { label: 'Widget' }, children: [inner] }] }
+  const bad = { roots: [{ address: 'a:1', node: { label: 'Widget', rows: [{ label: 'Part', counts: 3 }] } }] }
+
+  expect(drawingProblem(good)).toBeUndefined()
+  expect(drawingProblem(bad)).toContain('counts')
+  expect(drawingProblem({})).toContain('roots')
 })
 
 const fields: Fields = {

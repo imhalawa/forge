@@ -1,11 +1,16 @@
-import type { InputOf } from '@imhalawa/forge-catalog'
-import { type Asked, Problem, readOldConfig } from '@imhalawa/forge-sdk'
+import { type Asked, Problem } from '@imhalawa/forge-sdk'
+import { anything, fields, number, text, type ValueOf } from '@imhalawa/forge-sdk/shapes'
 
 import { folderOf, insideFolder } from '../adapters/folder-address'
 import { run } from '../adapters/git-program'
 import type { Settings } from '../settings'
 
-const DEFAULT_EDITOR = 'vscode'
+export const about = 'Opens a file or folder in the editor.'
+export const input = fields({}, { path: text, line: number })
+export const output = anything
+
+type Input = ValueOf<typeof input>
+
 const NO_EDITOR = 'none'
 const PATH_MARK = '{path}'
 const LINE_MARK = '{line}'
@@ -29,14 +34,9 @@ const editorCommand = (path: string, editor: string, line = 1): string[] | undef
   return app ? ['open', '-a', app, path] : undefined
 }
 
-const chosenEditor = (setting?: string): string => {
-  const old = readOldConfig('settings.json') as { editor?: string } | undefined
-  return setting || old?.editor || DEFAULT_EDITOR
-}
-
-export const openFile = async (folder: string, editor?: string, path?: string, line?: number) => {
+export const openFile = async (folder: string, editor: string, path?: string, line?: number) => {
   const target = path ? insideFolder(folder, path) : folder
-  const command = editorCommand(target, chosenEditor(editor), line)
+  const command = editorCommand(target, editor, line)
   if (!command) throw new Problem('refused', 'No editor is set that can open this.')
 
   const opened = await run(command)
@@ -44,7 +44,7 @@ export const openFile = async (folder: string, editor?: string, path?: string, l
   return {}
 }
 
-export default async (asked: Asked<Settings, InputOf<'open-in-editor'>>) => {
+export default async (asked: Asked<Settings, Input>) => {
   const { address, input, settings } = asked
   const folder = await folderOf(address)
   return openFile(folder, settings.editor, input.path, input.line)

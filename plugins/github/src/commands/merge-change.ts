@@ -1,5 +1,5 @@
-import type { InputOf } from '@imhalawa/forge-catalog'
 import { type Asked, Problem } from '@imhalawa/forge-sdk'
+import { fields, oneOf, text, type ValueOf } from '@imhalawa/forge-sdk/shapes'
 
 import { type Gh, ghJson, ghOf } from '../adapters/gh-program'
 import { readRepository } from '../adapters/pull-request-reader'
@@ -9,7 +9,11 @@ import { placeOf } from '../domain/pull-request-address'
 import type { Settings } from '../settings'
 import { refreshPullRequest } from '../store/pull-requests'
 
-type MergeInput = InputOf<'merge-change'>
+export const about = 'Merges when every rule is met and the head commit is still the one looked at.'
+export const input = fields({ headCommit: text }, { method: oneOf('merge', 'squash', 'rebase') })
+export const output = fields({ mergeCommit: text })
+
+type MergeInput = ValueOf<typeof input>
 
 export const mergePullRequest = async (
   gh: Gh,

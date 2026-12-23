@@ -1,10 +1,19 @@
 import type { Asked } from '@imhalawa/forge-sdk'
 import { basename } from 'node:path'
+import { fields, list, text } from '@imhalawa/forge-sdk/shapes'
 
 import { type AgentState, nowInSeconds, type Session, stateOf } from '../domain/session'
 import { sessionIdOf } from '../domain/session-address'
 import type { Settings } from '../settings'
 import { readSession } from '../store/sessions'
+
+const action = fields({ label: text, request: text }, { confirm: text })
+
+export const about = 'How a session looks in the tree.'
+export const output = fields(
+  { label: text },
+  { icon: text, state: text, tone: text, note: text, actions: list(action) },
+)
 
 const TONES: Record<AgentState, string> = { working: 'active', waiting: 'attention', idle: 'neutral', gone: 'neutral' }
 const SHORT_ID_LENGTH = 8

@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 import { Core } from '../src/core'
@@ -71,6 +71,18 @@ test('a settings file that is broken by hand is named', async () => {
   core.plugins.addFolder(makePlugin(folder, 'notes', ANSWERING))
 
   await expect(core.call(CLIENT, 'settings.get', { plugin: 'notes' })).rejects.toThrow('notes.json is not valid JSON')
+  await core.stop()
+})
+
+test('a plugin that no longer comes with forge is forgotten', async () => {
+  const folder = makeFolder()
+  const core = new Core(folder, join(folder, 'core.sock'))
+  const builtIn = makePlugin(folder, 'notes', ANSWERING)
+  core.plugins.addFolder(builtIn)
+  rmSync(builtIn, { recursive: true })
+  core.plugins.forgetMissing()
+
+  expect(core.plugins.all()).toEqual([])
   await core.stop()
 })
 

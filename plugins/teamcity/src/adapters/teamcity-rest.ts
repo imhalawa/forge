@@ -1,7 +1,6 @@
 import { Problem } from '@imhalawa/forge-sdk'
 
 import type { ServerSetting, Settings } from '../settings'
-import { oldTokenName } from './old-settings'
 
 export type Fetch = (url: string, init?: RequestInit) => Promise<Response>
 
@@ -26,8 +25,7 @@ export const connectionTo = (settings: Settings, name: string, fetch: Fetch): Co
   const { url, token } = serverOf(settings, name)
   if (token) return { name, url, token, fetch }
 
-  const variable = oldTokenName(name) ?? 'TEAMCITY_TOKEN'
-  const fix = `In the TeamCity plugin's settings, save servers["${name}"].token as {"env": "${variable}"}`
+  const fix = `In the TeamCity plugin's settings, save servers["${name}"].token as {"env": "TEAMCITY_TOKEN"}`
   throw new Problem('notoken', `There is no TeamCity token for ${name}.`, { fix, url: tokenPage(url) })
 }
 

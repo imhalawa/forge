@@ -1,12 +1,26 @@
 import type { Asked } from '@imhalawa/forge-sdk'
+import { fields, flag, list, number, text } from '@imhalawa/forge-sdk/shapes'
 
 import { type ReviewedFolder, reviewedFolder } from '../adapters/reviewed-folder'
 import type { ChangedFile } from '../domain/changed-file'
 import type { KeptComment } from '../domain/comment'
 import { isOutdated } from '../domain/comment-anchor'
+import { comment } from '../domain/shapes'
 import type { Settings } from '../settings'
 import { isApproved } from '../store/approvals'
 import { readComments, toShown } from '../store/comments'
+
+const file = fields(
+  { path: text, state: text },
+  { additions: number, deletions: number, isStaged: flag, version: text },
+)
+
+export const about = 'The review of one working folder.'
+export const output = fields(
+  { files: list(file), comments: list(comment) },
+  { isApproved: flag, base: text, branch: text },
+)
+export const timeoutSeconds = 30
 
 type ReviewedFile = Omit<ChangedFile, 'version' | 'isBinary'> & Partial<ChangedFile>
 
@@ -22,8 +36,7 @@ const withCommented = (files: ChangedFile[], comments: KeptComment[]): ReviewedF
 export const reviewOf = async (reviewed: ReviewedFolder) => {
   const found = await reviewed.readFiles()
   const { branch, base } = await reviewed.readBranch()
-  const { own, old } = await readComments(reviewed.core, reviewed.folder)
-  const comments = [...own, ...old]
+  const comments = await readComments(reviewed.core, reviewed.folder)
 
   const files = withCommented(found, comments).map(({ patch, ...file }) => file)
   const shown = comments.map(comment => toShown({ ...comment, isOutdated: isOutdated(comment, found) }))

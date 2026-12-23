@@ -1,5 +1,5 @@
-import type { InputOf } from '@imhalawa/forge-catalog'
 import type { Asked } from '@imhalawa/forge-sdk'
+import { fields, text, type ValueOf } from '@imhalawa/forge-sdk/shapes'
 
 import { isFolder, resumeSession } from '../adapters/background-sessions'
 import { type Doing, doing } from '../adapters/claude-program'
@@ -8,6 +8,12 @@ import { sessionIdOf } from '../domain/session-address'
 import type { Settings } from '../settings'
 import { nextMessageId, queueMessage } from '../store/messages'
 import { readSession, saveSession } from '../store/sessions'
+
+export const about = 'Sends a message to a session, now or when it is back.'
+export const input = fields({ text })
+export const output = fields({ isDelivered: { type: 'boolean' } })
+
+type Input = ValueOf<typeof input>
 
 const resuming = new Set<string>()
 
@@ -40,7 +46,7 @@ export const sendMessage = async (doing: Doing, sessionId: string, text: string)
   return { isDelivered: false }
 }
 
-export default (asked: Asked<Settings, InputOf<'send-session-message'>>) => {
+export default (asked: Asked<Settings, Input>) => {
   const sessionId = sessionIdOf(asked.address)
   return sendMessage(doing(asked), sessionId, asked.input.text)
 }

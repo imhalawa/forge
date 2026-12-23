@@ -1,10 +1,14 @@
-import type { InputOf } from '@imhalawa/forge-catalog'
 import type { Asked, Core } from '@imhalawa/forge-sdk'
+import { anything, fields, number, text, type ValueOf } from '@imhalawa/forge-sdk/shapes'
 
 import type { Settings } from '../settings'
 import { keepFailedMessage, readMessage, removeMessage } from '../store/messages'
 
-export type Handled = InputOf<'confirm-message-handled'>
+export const about = 'The session part says what became of a waiting message.'
+export const input = fields({ session: text, message: number }, { problem: text })
+export const output = anything
+
+export type Handled = ValueOf<typeof input>
 
 export const handleMessage = async (core: Core, { session, message: id, problem }: Handled): Promise<void> => {
   const message = await readMessage(core, session, id)

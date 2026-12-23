@@ -1,14 +1,14 @@
 import { describe, expect, test } from 'bun:test'
 
 import { mergeSession, type Session, stateOf } from '../src/domain/session'
-import { mirrorSessions, type OldSession } from '../src/jobs/mirror-old-sessions'
+import noticeGoneSessions from '../src/jobs/notice-gone-sessions'
 import type { Settings } from '../src/settings'
 import { saveSession } from '../src/store/sessions'
 import { fakeCore } from './fake-core'
 
 const SETTINGS: Settings = { model: '', permissionMode: '', program: 'claude', folderAddress: 'git:{folder}' }
 
-const session: Session = { state: 'waiting', note: 'a question', since: 1, seenAt: 100, isReported: true, follows: [] }
+const session: Session = { state: 'waiting', note: 'a question', since: 1, seenAt: 100, follows: [] }
 
 describe('session state', () => {
   test('a session not seen for two minutes is gone', () => {
@@ -32,13 +32,14 @@ describe('session state', () => {
     expect(commits.at(-1)?.unlinks).toEqual([{ from: 'claude:one', name: 'agent.works-on', to: 'git:/acme-api' }])
   })
 
-  test('the old store never overwrites a session that reports itself', async () => {
+  test('a session that stopped reporting becomes gone, and the others stay', async () => {
     const { core, documents } = fakeCore()
-    await saveSession(core, SETTINGS, 'one', { state: 'working', isReported: true, seenAt: 1000 })
-    const old: OldSession = { id: 'one', folder: '/acme-api', seenAt: 1005, state: 'idle', note: '', since: 1 }
+    await saveSession(core, SETTINGS, 'quiet', { state: 'working', seenAt: 1000 })
+    await saveSession(core, SETTINGS, 'busy', { state: 'working' })
 
-    await mirrorSessions(core, SETTINGS, [old], 1010)
+    await noticeGoneSessions({ core, settings: SETTINGS, dataFolder: '' })
 
-    expect((documents.get('sessions one') as Session).state).toBe('working')
+    expect((documents.get('sessions quiet') as Session).state).toBe('gone')
+    expect((documents.get('sessions busy') as Session).state).toBe('working')
   })
 })

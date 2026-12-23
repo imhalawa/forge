@@ -1,4 +1,3 @@
-import { pipelinesOf } from '../adapters/old-settings'
 import { addressOf, repositoryNameOf } from '../domain/deploy-address'
 import type { MergedChange } from '../domain/merged-change'
 import { entriesOf } from '../domain/pipeline'
@@ -24,7 +23,7 @@ export const linkDeploys = async (
   if (state !== 'merged' || !mergeCommit) return
 
   const name = repositoryNameOf(repository)
-  const mapped = pipelinesOf(context.settings)[name]
+  const mapped = context.settings.pipelines[name]
   if (!mapped) return noticeOnce(context, name)
 
   for (const { server, track = '' } of entriesOf(mapped)) {

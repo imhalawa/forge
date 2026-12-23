@@ -25,7 +25,6 @@ export type Manifest = {
   asks?: string[]
   sends?: string[]
   listensTo?: string[]
-  skills?: string
   agentTools?: string[]
 }
 

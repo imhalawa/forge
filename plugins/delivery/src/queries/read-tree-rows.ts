@@ -1,5 +1,6 @@
 import type { Asked } from '@imhalawa/forge-sdk'
 import { existsSync } from 'node:fs'
+import { fields, list, text } from '@imhalawa/forge-sdk/shapes'
 
 import { withTrackerTickets } from '../adapters/tracker-tickets'
 import { changeAddress, folderAddress, keyOfTicketAddress } from '../domain/addresses'
@@ -7,6 +8,14 @@ import { isEveryLive, isLive, nameOf, type Part, partsOf, stateOf, subTasksOf } 
 import { type Look, lookOf } from '../domain/part-look'
 import type { Criterion, Run, RunRecord } from '../domain/run'
 import type { Settings } from '../settings'
+
+const action = fields({ label: text, icon: text, request: text, address: text })
+const look = { state: text, icon: text, tone: text, note: text, counts: list(fields({ text })) }
+const criterion = fields({ label: text }, look)
+const row = fields({ label: text }, { ...look, url: text, actions: list(action), rows: list(criterion) })
+
+export const about = 'The parts of a ticket without a pull request, and its acceptance criteria.'
+export const output = fields({ rows: list(row) })
 
 type Row = Partial<Look> & {
   label: string

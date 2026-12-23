@@ -1,13 +1,20 @@
-import type { InputOf } from '@imhalawa/forge-catalog'
 import { type Asked, Problem } from '@imhalawa/forge-sdk'
+import { fields, text, type ValueOf } from '@imhalawa/forge-sdk/shapes'
 
 import { findCarryingThrough } from '../adapters/carrying-commits'
 import { readDeploy } from '../adapters/deploy-reader'
 import { type Fetch, post } from '../adapters/teamcity-rest'
 import type { FindCarrying } from '../domain/carrying-builds'
 import { placeOf } from '../domain/deploy-address'
+import { state } from '../domain/shapes'
 import type { Settings } from '../settings'
 import { refreshDeploy, storedDeploy } from '../store/deploys'
+
+export const about = 'Starts one environment, never the next one.'
+export const input = fields({ environment: text })
+export const output = fields({ state }, { url: text, number: text })
+
+type Input = ValueOf<typeof input>
 
 type Queued = { number?: string; webUrl?: string }
 
@@ -62,7 +69,7 @@ export const startWaitingDeploy = async (
   }
 }
 
-export default async (asked: Asked<Settings, InputOf<'start-deploy'>>) => {
+export default async (asked: Asked<Settings, Input>) => {
   const { core, address, input, settings } = asked
   const stored = await storedDeploy(asked, address)
   const findCarrying = findCarryingThrough(core, stored?.change)

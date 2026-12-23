@@ -30,11 +30,11 @@ export const DEFINITIONS = [
 
 export const makeFolder = (): string => mkdtempSync(join(tmpdir(), 'forge-core-'))
 
-export type Extra = { settings?: object; [field: string]: unknown }
+export type Extra = { settings?: object; definitions?: object[]; [field: string]: unknown }
 
 export const makePlugin = (folder: string, id: string, body: string, extra: Extra = {}): string => {
   const path = join(folder, id)
-  const { settings, ...fields } = extra
+  const { settings, definitions = DEFINITIONS, ...fields } = extra
   const manifest = {
     id,
     name: id,
@@ -53,7 +53,7 @@ export const makePlugin = (folder: string, id: string, body: string, extra: Extr
   mkdirSync(path, { recursive: true })
   writeFileSync(join(path, 'manifest.json'), JSON.stringify(manifest))
   if (settings) writeFileSync(join(path, 'settings.schema.json'), JSON.stringify(settings))
-  writeFileSync(join(path, 'catalog.json'), JSON.stringify(DEFINITIONS))
+  writeFileSync(join(path, 'catalog.json'), JSON.stringify(definitions))
   writeFileSync(join(path, 'main.js'), source)
   return path
 }

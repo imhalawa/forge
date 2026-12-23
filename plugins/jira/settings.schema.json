@@ -1,12 +1,6 @@
 {
   "type": "object",
   "properties": {
-    "source": {
-      "title": "Source",
-      "description": "Where tickets come from: the old Forge, which is read-only, or Jira itself.",
-      "enum": ["old-store", "jira"],
-      "default": "old-store"
-    },
     "site": {
       "title": "Site",
       "description": "Your Jira site, such as acme.atlassian.net.",

@@ -58,7 +58,7 @@ export class Core {
   }
 
   commit(by: string, commit: Commit) {
-    const events = (commit.events ?? []).map(event => this.checked(event))
+    const events = (commit.events ?? []).map(event => this.checked(by, event))
     const result = this.store.commit(by, { ...commit, events })
     this.subscriptions.deliver()
     return result
@@ -70,8 +70,8 @@ export class Core {
     this.store.close()
   }
 
-  private checked(event: NewEvent): NewEvent {
-    const data = this.catalog.checkedEvent(event.name, event.data)
+  private checked(sender: string, event: NewEvent): NewEvent {
+    const data = this.catalog.checkedEvent(sender, event.name, event.data)
     return { ...event, data }
   }
 

@@ -41,12 +41,3 @@ test('a valid change is written against the version that was read', async () => 
 
   expect(commits[0]).toMatchObject({ writes: [{ key: 'ACME-1', expects: 0 }] })
 })
-
-test('the old store is never changed', async () => {
-  const { core } = fakeCore()
-  const settings = { ...SETTINGS, source: 'old-store' as const }
-
-  const changing = changeRun(asked(core, settings, { command: 'upsert', payload: lane }))
-
-  await expect(changing).rejects.toThrow('old Forge')
-})

@@ -1,18 +1,23 @@
-import type { InputOf } from '@imhalawa/forge-catalog'
 import { type Asked, Problem } from '@imhalawa/forge-sdk'
+import { anything, fields, mapOf, text, type ValueOf } from '@imhalawa/forge-sdk/shapes'
 
 import { addressOf } from '../adapters/folder-address'
 import { type ReviewedFolder, reviewedFolder } from '../adapters/reviewed-folder'
-import { approvalProblem, COMMENTS_LEFT, OLD_COMMENTS_LEFT, type Versions } from '../domain/approval'
+import { approvalProblem, COMMENTS_LEFT, type Versions } from '../domain/approval'
 import type { Settings } from '../settings'
 import { APPROVALS } from '../store/approvals'
 import { readComments } from '../store/comments'
 
+export const about = 'Approves the staged change, when nothing is unsent or changed since.'
+export const input = fields({ versions: mapOf(text) })
+export const output = anything
+
+type Input = ValueOf<typeof input>
+
 export const approve = async (reviewed: ReviewedFolder, versions: Versions) => {
   const { core, folder } = reviewed
-  const { own, old } = await readComments(core, folder)
-  if (own.some(comment => !comment.isSent)) throw new Problem('refused', COMMENTS_LEFT)
-  if (old.length > 0) throw new Problem('refused', OLD_COMMENTS_LEFT)
+  const comments = await readComments(core, folder)
+  if (comments.some(comment => !comment.isSent)) throw new Problem('refused', COMMENTS_LEFT)
 
   const files = await reviewed.readFiles()
   const problem = approvalProblem(files, versions)
@@ -27,7 +32,7 @@ export const approve = async (reviewed: ReviewedFolder, versions: Versions) => {
   return {}
 }
 
-export default async (asked: Asked<Settings, InputOf<'approve-review'>>) => {
+export default async (asked: Asked<Settings, Input>) => {
   const reviewed = await reviewedFolder(asked)
   return approve(reviewed, asked.input.versions)
 }

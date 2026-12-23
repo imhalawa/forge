@@ -1,11 +1,17 @@
 import { type Asked, Problem } from '@imhalawa/forge-sdk'
+import { fields, text } from '@imhalawa/forge-sdk/shapes'
 
 import { jiraApi } from '../adapters/jira'
 import type { NewTicket } from '../domain/ticket'
 import { addressOf, isKey, keyOf } from '../domain/ticket-key'
 import { ticketUrl } from '../domain/ticket-page'
+import { written } from '../domain/shapes'
 import type { Context, Settings } from '../settings'
 import { keepTicket } from '../store/tickets'
+
+export const about = 'Creates a ticket.'
+export const input = fields({ title: text, project: text }, { text, parent: text, type: text })
+export const output = written
 
 export default (asked: Asked<Settings, NewTicket>) => {
   const type = asked.input.type || asked.settings.defaultType

@@ -1,8 +1,18 @@
 import type { Asked } from '@imhalawa/forge-sdk'
+import { fields, list, text } from '@imhalawa/forge-sdk/shapes'
 
 import type { PullRequest } from '../domain/pull-request'
 import type { Settings } from '../settings'
 import { currentPullRequest, storedPullRequest } from '../store/pull-requests'
+
+const count = fields({ text, icon: text, label: text })
+const person = fields({ name: text, state: text, url: text })
+
+export const about = 'How a pull request looks in the tree.'
+export const output = fields(
+  { label: text },
+  { icon: text, state: text, tone: text, url: text, note: text, counts: list(count), people: list(person) },
+)
 
 type Look = {
   word: string
@@ -55,9 +65,6 @@ export const nodeOf = (facts: PullRequest, host: string) => {
 
 export default async (asked: Asked<Settings>) => {
   const stored = await storedPullRequest(asked.core, asked.address)
-  const pullRequest = await currentPullRequest(asked, asked.address).catch(error => {
-    if (stored) return stored.facts
-    throw error
-  })
+  const pullRequest = stored?.facts ?? (await currentPullRequest(asked, asked.address))
   return nodeOf(pullRequest, asked.settings.host)
 }

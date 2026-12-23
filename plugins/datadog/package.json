@@ -8,7 +8,6 @@
     "types": "tsc -p ."
   },
   "dependencies": {
-    "@imhalawa/forge-catalog": "workspace:*",
     "@imhalawa/forge-sdk": "workspace:*"
   },
   "devDependencies": {

@@ -2,7 +2,6 @@ import type { Family, Ticket } from '../domain/ticket'
 import type { Context } from '../settings'
 import { jiraApi } from './jira'
 import { ticketsIn } from './jira-issues'
-import { allOldTickets, oldFamily, oldSite } from './old-tickets'
 
 const jqlFor = ({ keys, parents }: Family): string => {
   const byKey = keys.length > 0 ? [`key in (${keys.join(', ')})`] : []
@@ -10,16 +9,12 @@ const jqlFor = ({ keys, parents }: Family): string => {
   return [...byKey, ...byParent].join(' OR ')
 }
 
-const searchJira = async (context: Context, jql: string): Promise<Ticket[]> => {
-  const answer = await jiraApi(context.settings).search(jql)
-  const site = context.settings.site || oldSite()
-  return ticketsIn(answer, site)
+const searchJira = async ({ settings }: Context, jql: string): Promise<Ticket[]> => {
+  const answer = await jiraApi(settings).search(jql)
+  return ticketsIn(answer, settings.site)
 }
 
-const findFamily = async (context: Context, family: Family): Promise<Ticket[]> => {
-  if (context.settings.source === 'old-store') return oldFamily(context.settings, family)
-  return searchJira(context, jqlFor(family))
-}
+const findFamily = (context: Context, family: Family): Promise<Ticket[]> => searchJira(context, jqlFor(family))
 
 export const fetchTickets = async (context: Context, keys: string[]): Promise<Ticket[]> => {
   const first = await findFamily(context, { keys, parents: keys })
@@ -31,12 +26,7 @@ export const fetchTickets = async (context: Context, keys: string[]): Promise<Ti
   return [...byKey.values()]
 }
 
-export const searchTickets = async (context: Context, text: string): Promise<Ticket[]> => {
-  if (context.settings.source === 'old-store') {
-    const wanted = text.toLowerCase()
-    const items = allOldTickets(context.settings)
-    return items.filter(item => `${item.key} ${item.title}`.toLowerCase().includes(wanted))
-  }
+export const searchTickets = (context: Context, text: string): Promise<Ticket[]> => {
   const escaped = JSON.stringify(text)
   return searchJira(context, `text ~ ${escaped}`)
 }

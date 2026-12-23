@@ -5,5 +5,16 @@
   "description": "Shows Forge in the browser: your work, reviews, plugins and notices.",
   "author": { "name": "Mohamed Halawa", "url": "https://github.com/imhalawa" },
   "icon": "globe",
-  "uses": { "programs": [], "websites": [] }
+  "uses": { "programs": [], "websites": [] },
+  "asks": [
+    "approve-review",
+    "change-review-comment",
+    "open-in-editor",
+    "read-diff",
+    "read-review",
+    "read-tree",
+    "read-view",
+    "send-review",
+    "stage-file"
+  ]
 }

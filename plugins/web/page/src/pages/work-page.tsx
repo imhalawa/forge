@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { Empty } from '../atoms/empty'
 import { Tool } from '../atoms/tool'
 import { act, type Failure, toFailure } from '../core-client/core-client'
+import { drawingProblem } from '../domain/drawable-rows'
 import { filterTree } from '../domain/filtered-tree'
 import { useAsked } from '../hooks/use-asked'
 import { REVIEW_QUERY, reviewerIn } from '../domain/plugin-needs'
@@ -21,6 +22,11 @@ type Props = {
 }
 
 const UNDER_ONE_THING = 'read-tree'
+
+const unreadable = (answer: unknown): Failure | undefined => {
+  const problem = drawingProblem(answer)
+  return problem ? { code: 'invalid-answer', message: `This page cannot be drawn. ${problem}` } : undefined
+}
 
 export const WorkPage = ({ title = 'Work', query = UNDER_ONE_THING, address }: Props) => {
   const asked = { name: query, address }
@@ -57,7 +63,9 @@ export const WorkPage = ({ title = 'Work', query = UNDER_ONE_THING, address }: P
 
   const reviewer = reviewerIn(plugins.value ?? [])
   const rowActions = { press, isBusy, isFiltering: filter !== '', reviewer }
-  const roots = filterTree(tree.value?.roots ?? [], filter)
+  const undrawable = tree.value && unreadable(tree.value)
+  const isRead = tree.value !== undefined && !undrawable
+  const roots = filterTree(isRead ? tree.value!.roots : [], filter)
 
   return (
     <main className="page">
@@ -75,9 +83,10 @@ export const WorkPage = ({ title = 'Work', query = UNDER_ONE_THING, address }: P
         />
       </div>
       <ProblemNotice problem={tree.problem} />
+      <ProblemNotice problem={undrawable} />
       <ProblemNotice problem={failure} />
       {!tree.value && !tree.problem && <Empty title="Reading" />}
-      {tree.value && roots.length === 0 && <Empty title={filter ? 'Nothing matches the filter' : 'Nothing here yet'} />}
+      {isRead && roots.length === 0 && <Empty title={filter ? 'Nothing matches the filter' : 'Nothing here yet'} />}
       {roots.length > 0 && (
         <ul className="run-tree card">
           {roots.map(root => <WorkRow key={root.address} {...root} actions={rowActions} />)}

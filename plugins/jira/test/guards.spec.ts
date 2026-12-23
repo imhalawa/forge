@@ -3,12 +3,13 @@ import { expect, test } from 'bun:test'
 import type { Link, PluginContext } from '@imhalawa/forge-sdk'
 import { jiraApi, type JiraApi } from '../src/adapters/jira'
 import { moveInJira } from '../src/commands/move-ticket'
+import refreshTickets from '../src/jobs/refresh-tickets'
 import { deliveryLinks, familyLinks } from '../src/domain/ticket-links'
 import type { Ticket } from '../src/domain/ticket'
 import type { Settings } from '../src/settings'
 
 const context = {
-  settings: { source: 'old-store' },
+  settings: { site: 'acme.example' },
   core: { get: async () => undefined },
 } as unknown as PluginContext<Settings>
 
@@ -42,8 +43,12 @@ test('moves by status name, and names the possible ones otherwise', async () => 
   expect(moved).toEqual(['7'])
 })
 
-test('refuses to write through the old store', () => {
-  expect(() => jiraApi(context.settings)).toThrow('cannot change them')
+test('leaves Jira alone in the background until it is set up', async () => {
+  await expect(refreshTickets(context)).resolves.toBeUndefined()
+})
+
+test('says which settings are missing', () => {
+  expect(() => jiraApi(context.settings)).toThrow('needs the settings')
 })
 
 test('removes only links about tickets that were read', () => {
@@ -71,7 +76,7 @@ test('drops a pull request that no longer carries the key', () => {
 
 test('sends the token as basic sign-in to the site', async () => {
   const asked: { url: string; options: RequestInit }[] = []
-  const settings = { source: 'jira', site: 'acme.example', email: 'someone@acme.example', token: 'secret' } as Settings
+  const settings = { site: 'acme.example', email: 'someone@acme.example', token: 'secret' } as Settings
   const api = jiraApi(settings, async (url, options) => {
     asked.push({ url, options })
     return new Response('{}')

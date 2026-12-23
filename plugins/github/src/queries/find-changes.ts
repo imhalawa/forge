@@ -1,11 +1,16 @@
-import type { InputOf } from '@imhalawa/forge-catalog'
 import type { Asked } from '@imhalawa/forge-sdk'
+import { fields, list, text, type ValueOf } from '@imhalawa/forge-sdk/shapes'
 
 import { type Gh, ghJson, ghOf } from '../adapters/gh-program'
 import { addressOfUrl, repositoryName } from '../domain/pull-request-address'
 import type { Settings } from '../settings'
 
-type FindInput = InputOf<'find-changes'>
+export const about = 'Finds pull requests by ticket key or by branch.'
+export const input = fields({}, { keys: list(text), repository: text, branch: text })
+export const output = fields({ found: list(fields({ address: text }, { key: text })) })
+export const timeoutSeconds = 60
+
+type FindInput = ValueOf<typeof input>
 
 type Row = { title: string; url: string }
 type Found = { address: string; key?: string }

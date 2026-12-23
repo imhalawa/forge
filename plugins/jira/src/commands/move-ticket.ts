@@ -1,5 +1,5 @@
-import type { InputOf } from '@imhalawa/forge-catalog'
 import { type Asked, Problem } from '@imhalawa/forge-sdk'
+import { fields, text, type ValueOf } from '@imhalawa/forge-sdk/shapes'
 
 import { type JiraApi, jiraApi, listTransitions } from '../adapters/jira'
 import type { Ticket, Transition } from '../domain/ticket'
@@ -7,7 +7,13 @@ import { requiredKey } from '../domain/ticket-key'
 import type { Context, Settings } from '../settings'
 import { keepTicket, TICKETS } from '../store/tickets'
 
-export default (asked: Asked<Settings, InputOf<'move-ticket'>>) =>
+export const about = 'Moves a ticket to a status the user agreed to.'
+export const input = fields({ status: text, userAnswer: text })
+export const output = fields({ status: text })
+
+type Input = ValueOf<typeof input>
+
+export default (asked: Asked<Settings, Input>) =>
   moveInJira(asked, requiredKey(asked.address), asked.input)
 
 export const moveInJira = async (

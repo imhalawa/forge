@@ -28,8 +28,8 @@ export class PluginHost {
   constructor(private readonly options: Options) {}
 
   startInstalled(): void {
-    const installed = this.options.store.plugins.all().filter(plugin => plugin.isOn)
-    for (const { id, folder } of installed) {
+    for (const { id, folder, isOn } of this.options.store.plugins.all()) {
+      if (!isOn) continue
       try {
         this.start(readPlugin(folder))
       } catch (error) {
@@ -48,11 +48,16 @@ export class PluginHost {
     this.options.store.plugins.save({ id: manifest.id, version: manifest.version, folder, isOn })
   }
 
+  forgetMissing(): void {
+    const { plugins } = this.options.store
+    const isMissing = (folder: string) => this.isBuiltIn(folder) && !existsSync(folder)
+    for (const { id, folder } of plugins.all()) if (isMissing(folder)) plugins.remove(id)
+  }
+
   async inspect(zipPath: string): Promise<PluginPreview> {
     const { folder, manifest, settings } = await unpackPlugin(zipPath, this.unpackedFolder)
     rmSync(folder, { recursive: true, force: true })
-    const installed = this.options.store.plugins.get(manifest.id)
-    return { manifest, settings, replaces: installed?.version }
+    return { manifest, settings, replaces: this.options.store.plugins.get(manifest.id)?.version }
   }
 
   async install(zipPath: string): Promise<PluginOverview> {
@@ -133,8 +138,7 @@ export class PluginHost {
   }
 
   async stopAll(): Promise<void> {
-    const ids = [...this.loaded.keys()]
-    await Promise.all(ids.map(id => this.stop(id)))
+    await Promise.all([...this.loaded.keys()].map(id => this.stop(id)))
   }
 
   private get unpackedFolder(): string {

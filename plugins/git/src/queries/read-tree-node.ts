@@ -1,9 +1,18 @@
 import type { Asked } from '@imhalawa/forge-sdk'
 import { basename } from 'node:path'
+import { fields, list, text } from '@imhalawa/forge-sdk/shapes'
 
 import { findFolder } from '../adapters/folder-address'
 import { readWorkingFolder } from '../adapters/working-folder'
 import type { Settings } from '../settings'
+
+const action = fields({ label: text, icon: text, request: text, address: text })
+
+export const about = 'How a working folder looks in the tree.'
+export const output = fields(
+  { label: text },
+  { note: text, icon: text, tone: text, counts: list(fields({ text })), actions: list(action) },
+)
 
 export const toNode = async (address: string, folder: string, settings: Settings) => {
   const { branch, staged, unstaged, unpushed } = await readWorkingFolder(folder, settings)

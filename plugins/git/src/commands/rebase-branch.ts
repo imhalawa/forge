@@ -1,11 +1,17 @@
-import type { InputOf } from '@imhalawa/forge-catalog'
 import { type Asked, Problem } from '@imhalawa/forge-sdk'
 import { existsSync } from 'node:fs'
+import { fields, flag, list, text, type ValueOf } from '@imhalawa/forge-sdk/shapes'
 
 import { commitOf, fetchIfRemote, headCommit } from '../adapters/branches'
 import { checkedName, folderOf } from '../adapters/folder-address'
 import { complaintOf, git, gitLine, nulList, tryGit } from '../adapters/git-program'
 import type { Settings } from '../settings'
+
+export const about = 'Rebases, and undoes itself at the first conflict.'
+export const input = fields({ onto: text }, { from: text })
+export const output = fields({ isDone: flag }, { commit: text, conflicts: list(text) })
+
+type Input = ValueOf<typeof input>
 
 const REBASE_STATES = ['rebase-merge', 'rebase-apply']
 
@@ -59,7 +65,7 @@ export const rebaseOnto = async (folder: string, onto: string, from?: string) =>
   return { isDone: true, commit: await headCommit(folder) }
 }
 
-export default async ({ address, input }: Asked<Settings, InputOf<'rebase-branch'>>) => {
+export default async ({ address, input }: Asked<Settings, Input>) => {
   const folder = await folderOf(address)
   return rebaseOnto(folder, input.onto, input.from)
 }

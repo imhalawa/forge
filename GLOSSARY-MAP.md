@@ -13,7 +13,7 @@ Every plugin has its own words. A word may mean something else in another plugin
 - [Datadog](./plugins/datadog/GLOSSARY.md): Questions about your metrics that have a yes or no answer
 - [Claude](./plugins/claude/GLOSSARY.md): Claude Code as an agent that does work for Forge
 - [Claude mod](./plugins/claude-mod/GLOSSARY.md): Forge beside the chat in Claude Code
-- [.NET rules](./plugins/dotnet/GLOSSARY.md): Which coding rules count for a C# or .NET file
+- [Coding rules](./plugins/rules/GLOSSARY.md): Which of your coding rules count for a file
 - [Tree](./plugins/tree/GLOSSARY.md): Everything that is linked, drawn as one tree
 - [Web](./plugins/web/GLOSSARY.md): Forge in the browser
 
@@ -29,19 +29,15 @@ _Avoid_: Relation, reference
 
 **Query**:
 A question a plugin answers without changing anything, such as `read-ticket`.
-_Avoid_: Contract, endpoint
+_Avoid_: Endpoint
 
 **Command**:
 Something a plugin does when asked, such as `merge-change`. The same command is never done twice.
-_Avoid_: Contract, action
+_Avoid_: Action
 
 **Event**:
 Something that happened, told to whoever listens, such as `change-updated`.
 _Avoid_: Message, signal
-
-**Catalog**:
-Every query, command and event Forge knows, with what goes in and what comes out.
-_Avoid_: Registry
 
 **Change**:
 Code offered for merging, whichever tool holds it. On GitHub it is a pull request.

@@ -16,10 +16,9 @@ export type FullManifest = WrittenManifest & {
   sends?: string[]
   agentTools?: string[]
   answersForOthers?: Record<string, string[]>
-  skills?: string
 }
 
-const WORKED_OUT = ['offers', 'sends', 'agentTools', 'answersForOthers', 'skills']
+const WORKED_OUT = ['offers', 'sends', 'agentTools', 'answersForOthers']
 
 export const readManifest = (source: string): WrittenManifest => {
   const text = readFileSync(join(source, 'manifest.json'), 'utf8')

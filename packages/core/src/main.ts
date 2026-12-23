@@ -31,6 +31,7 @@ const start = (builtInPlugins: string): void => {
   const core = new Core(folder, socket)
   const server = serve(core, socket)
   addBuiltInPlugins(core, builtInPlugins)
+  core.plugins.forgetMissing()
   core.plugins.startInstalled()
 
   const stop = async (): Promise<void> => {

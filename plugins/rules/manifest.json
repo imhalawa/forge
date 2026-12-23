@@ -1,0 +1,9 @@
+{
+  "id": "rules",
+  "name": "Coding rules",
+  "version": "1.1.0",
+  "description": "Gives an agent your own coding rules for the file it is changing.",
+  "author": { "name": "Mohamed Halawa", "url": "https://github.com/imhalawa" },
+  "icon": "code",
+  "uses": { "programs": [], "websites": [] }
+}

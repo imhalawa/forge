@@ -9,23 +9,12 @@
         "typescript": "6.0.3",
       },
     },
-    "packages/catalog": {
-      "name": "@imhalawa/forge-catalog",
-      "dependencies": {
-        "@imhalawa/forge-sdk": "workspace:*",
-      },
-      "devDependencies": {
-        "@types/bun": "1.3.14",
-        "typescript": "6.0.3",
-      },
-    },
     "packages/core": {
       "name": "@imhalawa/forge-core",
       "dependencies": {
         "@imhalawa/forge-sdk": "workspace:*",
       },
       "devDependencies": {
-        "@imhalawa/forge-catalog": "workspace:*",
         "@imhalawa/forge-plugin-builder": "workspace:*",
         "@types/bun": "1.3.14",
         "typescript": "6.0.3",
@@ -37,7 +26,6 @@
         "forge-build-plugin": "./src/main.ts",
       },
       "dependencies": {
-        "@imhalawa/forge-catalog": "workspace:*",
         "@imhalawa/forge-sdk": "workspace:*",
       },
       "devDependencies": {
@@ -58,7 +46,6 @@
     "plugins/claude": {
       "name": "@imhalawa/forge-claude",
       "dependencies": {
-        "@imhalawa/forge-catalog": "workspace:*",
         "@imhalawa/forge-sdk": "workspace:*",
       },
       "devDependencies": {
@@ -78,7 +65,6 @@
     "plugins/datadog": {
       "name": "@imhalawa/forge-datadog",
       "dependencies": {
-        "@imhalawa/forge-catalog": "workspace:*",
         "@imhalawa/forge-sdk": "workspace:*",
       },
       "devDependencies": {
@@ -90,19 +76,6 @@
     "plugins/delivery": {
       "name": "@imhalawa/forge-delivery",
       "dependencies": {
-        "@imhalawa/forge-catalog": "workspace:*",
-        "@imhalawa/forge-sdk": "workspace:*",
-      },
-      "devDependencies": {
-        "@imhalawa/forge-plugin-builder": "workspace:*",
-        "@types/bun": "1.3.14",
-        "typescript": "6.0.3",
-      },
-    },
-    "plugins/dotnet": {
-      "name": "@imhalawa/forge-dotnet",
-      "dependencies": {
-        "@imhalawa/forge-catalog": "workspace:*",
         "@imhalawa/forge-sdk": "workspace:*",
       },
       "devDependencies": {
@@ -114,7 +87,6 @@
     "plugins/git": {
       "name": "@imhalawa/forge-git",
       "dependencies": {
-        "@imhalawa/forge-catalog": "workspace:*",
         "@imhalawa/forge-sdk": "workspace:*",
       },
       "devDependencies": {
@@ -126,7 +98,6 @@
     "plugins/github": {
       "name": "@imhalawa/forge-github",
       "dependencies": {
-        "@imhalawa/forge-catalog": "workspace:*",
         "@imhalawa/forge-sdk": "workspace:*",
       },
       "devDependencies": {
@@ -138,7 +109,17 @@
     "plugins/jira": {
       "name": "@imhalawa/forge-jira",
       "dependencies": {
-        "@imhalawa/forge-catalog": "workspace:*",
+        "@imhalawa/forge-sdk": "workspace:*",
+      },
+      "devDependencies": {
+        "@imhalawa/forge-plugin-builder": "workspace:*",
+        "@types/bun": "1.3.14",
+        "typescript": "6.0.3",
+      },
+    },
+    "plugins/rules": {
+      "name": "@imhalawa/forge-rules",
+      "dependencies": {
         "@imhalawa/forge-sdk": "workspace:*",
       },
       "devDependencies": {
@@ -150,7 +131,6 @@
     "plugins/teamcity": {
       "name": "@imhalawa/forge-teamcity",
       "dependencies": {
-        "@imhalawa/forge-catalog": "workspace:*",
         "@imhalawa/forge-sdk": "workspace:*",
       },
       "devDependencies": {
@@ -186,7 +166,6 @@
       "dependencies": {
         "@fluentui/react-components": "9.75.3",
         "@fluentui/react-icons": "2.0.348",
-        "@imhalawa/forge-catalog": "workspace:*",
         "@imhalawa/forge-sdk": "workspace:*",
         "@imhalawa/veneer": "workspace:*",
         "highlight.js": "11.11.1",
@@ -364,8 +343,6 @@
 
     "@griffel/style-types": ["@griffel/style-types@1.4.3", "", { "dependencies": { "csstype": "^3.2.3" } }, "sha512-sFxMK19oFUPQSmyCKT1Pvj5Nu/ODvhMczqhGjVAoksDTXUj1za40WA0CXqV3o+xxKWPec+K/rbS78jJLmomsQA=="],
 
-    "@imhalawa/forge-catalog": ["@imhalawa/forge-catalog@workspace:packages/catalog"],
-
     "@imhalawa/forge-claude": ["@imhalawa/forge-claude@workspace:plugins/claude"],
 
     "@imhalawa/forge-claude-mod": ["@imhalawa/forge-claude-mod@workspace:plugins/claude-mod"],
@@ -376,8 +353,6 @@
 
     "@imhalawa/forge-delivery": ["@imhalawa/forge-delivery@workspace:plugins/delivery"],
 
-    "@imhalawa/forge-dotnet": ["@imhalawa/forge-dotnet@workspace:plugins/dotnet"],
-
     "@imhalawa/forge-git": ["@imhalawa/forge-git@workspace:plugins/git"],
 
     "@imhalawa/forge-github": ["@imhalawa/forge-github@workspace:plugins/github"],
@@ -385,6 +360,8 @@
     "@imhalawa/forge-jira": ["@imhalawa/forge-jira@workspace:plugins/jira"],
 
     "@imhalawa/forge-plugin-builder": ["@imhalawa/forge-plugin-builder@workspace:packages/plugin-builder"],
+
+    "@imhalawa/forge-rules": ["@imhalawa/forge-rules@workspace:plugins/rules"],
 
     "@imhalawa/forge-sdk": ["@imhalawa/forge-sdk@workspace:packages/sdk"],
 

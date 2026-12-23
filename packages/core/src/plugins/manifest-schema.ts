@@ -31,7 +31,6 @@ export const MANIFEST_SCHEMA: Schema = onlyFields(
     asks: TEXTS,
     sends: TEXTS,
     listensTo: TEXTS,
-    skills: TEXT,
     agentTools: TEXTS,
   },
 )

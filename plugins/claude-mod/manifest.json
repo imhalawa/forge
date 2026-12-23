@@ -6,5 +6,21 @@
   "author": { "name": "Mohamed Halawa", "url": "https://github.com/imhalawa" },
   "icon": "window",
   "runsIn": "Claude",
-  "uses": { "programs": ["open"], "websites": [] }
+  "uses": { "programs": ["open"], "websites": [] },
+  "asks": [
+    "read-tree",
+    "read-web-link"
+  ],
+  "listensTo": [
+    "change-updated",
+    "deploy-updated",
+    "notice-raised",
+    "question-asked",
+    "review-approved",
+    "review-sent",
+    "run-updated",
+    "session-updated",
+    "tests-finished",
+    "ticket-updated"
+  ]
 }

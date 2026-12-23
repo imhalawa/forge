@@ -7,10 +7,10 @@ const requests: unknown[] = []
 
 const core = {
   call: async (method: string) => {
-    if (method === 'plugins.list') return [{ isOn: true, manifest: { agentTools: ['paint-widget'] } }]
+    if (method === 'plugins.list') return [{ id: 'acme', isOn: true, manifest: { agentTools: ['paint-widget'] } }]
     return [
-      { name: 'paint-widget', kind: 'command', about: 'Paints a widget.', input: { type: 'object', properties: {} } },
-      { name: 'hide-widget', kind: 'command', about: 'Not for agents.' },
+      { name: 'paint-widget', plugin: 'acme', kind: 'command', about: 'Paints a widget.' },
+      { name: 'hide-widget', plugin: 'acme', kind: 'command', about: 'Not for agents.' },
     ]
   },
   request: async (name: string, options: unknown) => {

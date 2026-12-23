@@ -1,11 +1,17 @@
-import type { InputOf } from '@imhalawa/forge-catalog'
 import { type Asked, type Core, Problem } from '@imhalawa/forge-sdk'
+import { fields, number, text, type ValueOf } from '@imhalawa/forge-sdk/shapes'
 
 import { addressOf } from '../adapters/folder-address'
 import { type ReviewedFolder, reviewedFolder } from '../adapters/reviewed-folder'
 import { reviewPrompt } from '../domain/review-prompt'
 import type { Settings } from '../settings'
-import { ownComments, saveComment, sendingFolders } from '../store/comments'
+import { readComments, saveComment, sendingFolders } from '../store/comments'
+
+export const about = 'Sends every unsent comment to the agent that built it.'
+export const input = fields({}, { agent: text })
+export const output = fields({ sent: number })
+
+type Input = ValueOf<typeof input>
 
 type Request = {
   reviewed: ReviewedFolder
@@ -26,7 +32,7 @@ const agentFor = async (core: Core, folder: string): Promise<string> => {
 
 const deliver = async ({ reviewed, commandId, agent }: Request) => {
   const { core, folder } = reviewed
-  const comments = await ownComments(core, folder)
+  const comments = await readComments(core, folder)
   const unsent = comments.filter(comment => !comment.isSent)
   if (unsent.length === 0) throw new Problem('refused', NO_COMMENTS)
 
@@ -54,9 +60,9 @@ export const sendComments = async (request: Request) => {
   }
 }
 
-export default async (asked: Asked<Settings, InputOf<'send-review'>>) => {
+export default async (asked: Asked<Settings, Input>) => {
   const { commandId, input } = asked
-  if (!commandId) throw new Problem('invalid-input', 'This changes something, so it needs an commandId.')
+  if (!commandId) throw new Problem('invalid-input', 'This changes something, so it needs a commandId.')
   const reviewed = await reviewedFolder(asked)
   return sendComments({ reviewed, agent: input.agent, commandId })
 }

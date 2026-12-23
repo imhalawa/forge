@@ -10,7 +10,6 @@
     "forge-build-plugin": "./src/main.ts"
   },
   "dependencies": {
-    "@imhalawa/forge-catalog": "workspace:*",
     "@imhalawa/forge-sdk": "workspace:*"
   },
   "devDependencies": {

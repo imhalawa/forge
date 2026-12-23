@@ -1,6 +1,8 @@
 import type { Answered, Core } from '@imhalawa/forge-sdk'
+import { problemsOf } from '@imhalawa/forge-sdk/json-schema'
 
 import type { Row, ShownNode } from '../domain/drawn-tree'
+import { extraRows, treeNode } from '../domain/tree-shapes'
 
 const BATCH_SIZE = 200
 const COLLECTION = 'nodes'
@@ -17,7 +19,7 @@ const askNodes = async (core: Core, addresses: string[]): Promise<Answered<Row>[
   return answers.flat()
 }
 
-const askRows = async (core: Core, addresses: string[]): Promise<Answered<{ rows: Row[] }>[]> => {
+const askExtraRows = async (core: Core, addresses: string[]): Promise<Answered<{ rows: Row[] }>[]> => {
   const batches = batchesOf(addresses)
   const answers = await Promise.all(
     batches.map(batch => core.requestEveryone<{ rows: Row[] }>('read-tree-rows', batch).catch(() => [])),
@@ -25,10 +27,28 @@ const askRows = async (core: Core, addresses: string[]): Promise<Answered<{ rows
   return answers.flat()
 }
 
+const unreadable = (label: string, problem: string): Row => ({
+  label,
+  tone: 'attention',
+  note: `This cannot be drawn: ${problem}`,
+})
+
+const nodeIn = ({ address = '', value }: Answered<Row>): Row | undefined => {
+  if (!value) return undefined
+  const [problem] = problemsOf(value, treeNode)
+  return problem ? unreadable(address, problem) : value
+}
+
+const rowsIn = ({ by = '', value }: Answered<{ rows: Row[] }>): Row[] => {
+  if (!value) return []
+  const [problem] = problemsOf(value, extraRows)
+  return problem ? [unreadable(`Rows of ${by}`, problem)] : value.rows
+}
+
 export const readNodes = async (core: Core, addresses: string[]): Promise<Map<string, ShownNode>> => {
-  const [answers, extraRows, documents] = await Promise.all([
+  const [answers, extraAnswers, documents] = await Promise.all([
     askNodes(core, addresses),
-    askRows(core, addresses),
+    askExtraRows(core, addresses),
     core.list<Row>(COLLECTION),
   ])
   const lastGood = new Map(documents.map(document => [document.key, document.value]))
@@ -38,7 +58,7 @@ export const readNodes = async (core: Core, addresses: string[]): Promise<Map<st
 
   for (const address of addresses) {
     const answered = byAddress.get(address)
-    const fresh = answered?.value
+    const fresh = answered && nodeIn(answered)
     const old = lastGood.get(address)
     const isSlow = SLOW_CODES.includes(answered?.problem?.code ?? '')
 
@@ -51,10 +71,12 @@ export const readNodes = async (core: Core, addresses: string[]): Promise<Map<st
     else shownNodes.set(address, { node: { label: address } })
   }
 
-  for (const { address = '', value } of extraRows) {
+  for (const answered of extraAnswers) {
+    const { address = '' } = answered
     const shown = shownNodes.get(address)
-    if (!shown || !value?.rows.length) continue
-    const rows = [...(shown.node.rows ?? []), ...value.rows]
+    const added = rowsIn(answered)
+    if (!shown || added.length === 0) continue
+    const rows = [...(shown.node.rows ?? []), ...added]
     shownNodes.set(address, { ...shown, node: { ...shown.node, rows } })
   }
 

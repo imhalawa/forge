@@ -1,9 +1,14 @@
 import type { Asked } from '@imhalawa/forge-sdk'
+import { fields, number, text } from '@imhalawa/forge-sdk/shapes'
 
 import { stateOf } from '../domain/session'
 import { sessionIdOf } from '../domain/session-address'
+import { state } from '../domain/shapes'
 import type { Settings } from '../settings'
 import { readSession as readStoredSession } from '../store/sessions'
+
+export const about = 'What one agent session is doing.'
+export const output = fields({ state }, { since: number, note: text, title: text, folder: text })
 
 export default async ({ address, core }: Asked<Settings>) => {
   const stored = await readStoredSession(core, sessionIdOf(address))

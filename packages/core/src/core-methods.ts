@@ -95,7 +95,6 @@ export class CoreMethods {
   }
 
   private describeCatalog(name?: string) {
-    const definitions = this.core.catalog.all().filter(definition => name === undefined || definition.name === name)
-    return definitions.map(definition => ({ ...definition, offeredBy: this.core.plugins.offering(definition.name) }))
+    return this.core.catalog.all().filter(definition => name === undefined || definition.name === name)
   }
 }

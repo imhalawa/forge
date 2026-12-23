@@ -1,5 +1,5 @@
-import type { InputOf } from '@imhalawa/forge-catalog'
 import { type Asked, Problem } from '@imhalawa/forge-sdk'
+import { anything, fields, text, type ValueOf } from '@imhalawa/forge-sdk/shapes'
 
 import { parseRunAddress } from '../domain/addresses'
 import type { RunRecord } from '../domain/run'
@@ -8,9 +8,13 @@ import { RegistryError } from '../domain/run-commands/json'
 import { emptyRegistry, type Registry } from '../domain/run-commands/lanes'
 import type { Settings } from '../settings'
 import { syncLinks } from '../store/run-links'
-import { refuseOldStore, saveRun } from '../store/runs'
+import { saveRun } from '../store/runs'
 
-export type Change = InputOf<'change-run'>
+export const about = 'One checked change to a record.'
+export const input = fields({ command: text }, { argument: text, payload: anything })
+export const output = fields({ record: anything })
+
+export type Change = ValueOf<typeof input>
 
 const applied = (before: Registry, { command, argument = '', payload }: Change) => {
   try {
@@ -22,7 +26,6 @@ const applied = (before: Registry, { command, argument = '', payload }: Change) 
 }
 
 export default async ({ core, settings, address, input }: Asked<Settings, Change>) => {
-  refuseOldStore(settings)
   const { key } = parseRunAddress(address)
   const document = await core.get<Registry>('runs', key)
   const before = document?.value ?? emptyRegistry()

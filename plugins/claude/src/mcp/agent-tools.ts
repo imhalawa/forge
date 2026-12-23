@@ -11,10 +11,12 @@ type Definition = {
   name: string
   kind: string
   about: string
+  plugin: string
   input?: Schema
 }
 
 type InstalledPlugin = {
+  id: string
   isOn: boolean
   manifest?: { agentTools?: string[] }
 }
@@ -27,8 +29,10 @@ const agentQuestions = async (core: Core): Promise<Definition[]> => {
   const plugins = (await core.call('plugins.list', {})) as InstalledPlugin[]
   const definitions = (await core.call('catalog', {})) as Definition[]
 
-  const listed = new Set(plugins.filter(plugin => plugin.isOn).flatMap(plugin => plugin.manifest?.agentTools ?? []))
-  return definitions.filter(definition => listed.has(definition.name))
+  const running = plugins.filter(plugin => plugin.isOn)
+  const toolsOf = new Map(running.map(({ id, manifest }) => [id, manifest?.agentTools ?? []]))
+  const allowed = definitions.filter(({ plugin, name }) => toolsOf.get(plugin)?.includes(name))
+  return [...new Map(allowed.map(definition => [definition.name, definition])).values()]
 }
 
 const withAddress = (input: Schema = {}): Schema => ({

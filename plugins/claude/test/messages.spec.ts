@@ -16,7 +16,7 @@ const never = async () => {
 describe('waiting messages', () => {
   test('a message for a live session waits until it is handled', async () => {
     const { core } = fakeCore()
-    await saveSession(core, SETTINGS, 'one', { state: 'idle', isReported: true })
+    await saveSession(core, SETTINGS, 'one', { state: 'idle' })
 
     const answer = await sendMessage({ core, settings: SETTINGS, run: never }, 'one', 'go on')
     const [message] = await waitingMessages(core, 'one')
@@ -30,7 +30,7 @@ describe('waiting messages', () => {
 
   test('a message the session refused is kept with the reason, and not sent again', async () => {
     const { core } = fakeCore()
-    await saveSession(core, SETTINGS, 'one', { state: 'idle', isReported: true })
+    await saveSession(core, SETTINGS, 'one', { state: 'idle' })
     await sendMessage({ core, settings: SETTINGS, run: never }, 'one', 'go on')
     const [message] = await waitingMessages(core, 'one')
 

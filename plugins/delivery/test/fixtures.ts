@@ -2,7 +2,6 @@ import type { Lane, Run, RunRecord } from '../src/domain/run'
 import type { Settings } from '../src/settings'
 
 export const SETTINGS: Settings = {
-  source: 'own',
   ticketAddress: 'jira:{key}',
   changeAddress: 'github:{owner}/{repo}/{number}',
   folderAddress: 'git:{folder}',

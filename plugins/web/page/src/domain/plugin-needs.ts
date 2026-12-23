@@ -1,10 +1,10 @@
+import { FORGE_EVENTS } from '@imhalawa/forge-sdk/version'
+
 import type { PluginOverview } from './plugin'
 
 export const REVIEW_QUERY = 'read-review'
 
 export const DIFF_QUERY = 'read-diff'
-
-const TOLD_BY_FORGE = ['plugin-updated', 'link-added', 'link-removed']
 
 const running = (plugins: PluginOverview[]): PluginOverview[] => plugins.filter(plugin => plugin.state === 'running')
 
@@ -14,7 +14,7 @@ export const unansweredAsks = (plugin: PluginOverview, plugins: PluginOverview[]
   )
   const { asks = [], listensTo = [] } = plugin.manifest ?? {}
   const needs = [...asks, ...listensTo]
-  return needs.filter(name => !TOLD_BY_FORGE.includes(name) && !provided.has(name))
+  return needs.filter(name => !FORGE_EVENTS.includes(name) && !provided.has(name))
 }
 
 const offering = (plugins: PluginOverview[], name: string): string | undefined =>

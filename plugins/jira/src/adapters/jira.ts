@@ -21,20 +21,18 @@ const SEARCH_LIMIT = 100
 const BAD_REQUEST = 400
 const SHOWN_LENGTH = 200
 const MISSING = 'Jira needs the settings "site", "email" and "token".'
-const READ_ONLY = 'Tickets are read from the old Forge store, which cannot change them.'
-const HOW_TO_CHANGE = 'Set the Jira setting "source" to "jira".'
 
 export const listTransitions = async (api: JiraApi, key: string): Promise<Transition[]> => {
   const answer = await api.transitions(key)
   return transitionsIn(answer)
 }
 
-export const jiraApi = (settings: Settings, fetcher: Fetcher = fetch): JiraApi => {
-  if (settings.source === 'old-store') throw new Problem('refused', READ_ONLY, { fix: HOW_TO_CHANGE })
+export const isSetUp = ({ site, email, token }: Settings): boolean => Boolean(siteUrl(site) && email && token)
 
+export const jiraApi = (settings: Settings, fetcher: Fetcher = fetch): JiraApi => {
   const base = siteUrl(settings.site)
   const { email, token } = settings
-  if (!base || !email || !token) throw new Problem('refused', MISSING, { fix: 'Fill them in the Jira settings.' })
+  if (!isSetUp(settings)) throw new Problem('refused', MISSING, { fix: 'Fill them in the Jira settings.' })
 
   const credentials = Buffer.from(`${email}:${token}`).toString('base64')
   const headers = { 'Authorization': `Basic ${credentials}`, 'Content-Type': 'application/json' }

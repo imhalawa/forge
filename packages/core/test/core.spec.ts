@@ -1,11 +1,9 @@
 import { afterAll, beforeAll, expect, test } from 'bun:test'
-import { readFileSync, writeFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-import { catalog } from '@imhalawa/forge-catalog'
 import type { StoredDocument } from '@imhalawa/forge-sdk/core-types'
 import { Core } from '../src/core'
-import { readPlugin } from '../src/plugins/manifest'
 import { CLIENT, makeFolder, makePlugin, waitForPlugins, waitUntil } from './fixtures'
 
 const NOTES = `
@@ -99,7 +97,7 @@ test('the same command is done once, and its commit reaches the listener', async
   await waitUntil(() => core.store.documents.get('other', 'heard', 'notes:a') !== undefined)
 })
 
-test('an command that stops midway is never repeated', async () => {
+test('a command that stops midway is never repeated', async () => {
   const command = { name: 'write-note', address: 'notes:b', input: { text: 'slow' }, commandId: 'lost' }
   expect(await codeOf(ask(command))).toBe('unknown-outcome')
   expect(await codeOf(ask(command))).toBe('unknown-outcome')
@@ -146,12 +144,6 @@ test('a plugin is installed from a zip, switched off and removed', async () => {
   expect(await codeOf(ask({ name: 'read-note', address: 'zipped:1' }))).toBe('no-answer')
   await core.call(CLIENT, 'plugins.remove', { plugin: 'zipped', isDataDeleted: true })
   expect(core.plugins.all().map(({ id }) => id)).toEqual(['notes', 'other'])
-})
-
-test('everything forge knows can be read back by the core', () => {
-  const path = makePlugin(makeFolder(), 'everything', '', { offers: [], sends: [] })
-  writeFileSync(join(path, 'catalog.json'), JSON.stringify(catalog))
-  expect(readPlugin(path).definitions).toHaveLength(catalog.length)
 })
 
 test('the core names no vendor', () => {

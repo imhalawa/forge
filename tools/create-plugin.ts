@@ -19,12 +19,12 @@ const project = (id: string): object => ({
   private: true,
   type: 'module',
   scripts: { build: 'forge-build-plugin', test: 'bun test', types: 'tsc -p .' },
-  dependencies: { '@imhalawa/forge-catalog': 'workspace:*', '@imhalawa/forge-sdk': 'workspace:*' },
+  dependencies: { '@imhalawa/forge-sdk': 'workspace:*' },
   devDependencies: { '@imhalawa/forge-plugin-builder': 'workspace:*', '@types/bun': '1.3.14', 'typescript': '6.0.3' },
 })
 
-const QUERY = `import { fields, list, text } from '@imhalawa/forge-catalog/shapes'
-import type { Asked } from '@imhalawa/forge-sdk'
+const QUERY = `import type { Asked } from '@imhalawa/forge-sdk'
+import { fields, list, text } from '@imhalawa/forge-sdk/shapes'
 
 export const about = 'Every line, oldest first.'
 export const output = fields({ lines: list(text) })
@@ -36,14 +36,16 @@ export default async ({ core }: Asked) => {
 }
 `
 
-const COMMAND = `import { fields, text, type ValueOf } from '@imhalawa/forge-catalog/shapes'
-import type { Asked } from '@imhalawa/forge-sdk'
+const COMMAND = `import type { Asked } from '@imhalawa/forge-sdk'
+import { fields, text, type ValueOf } from '@imhalawa/forge-sdk/shapes'
 
 export const about = 'Adds one line.'
 export const input = fields({ line: text })
 export const output = fields({ line: text })
 
-export default async ({ core, input: { line } }: Asked<object, ValueOf<typeof input>>) => {
+type Input = ValueOf<typeof input>
+
+export default async ({ core, input: { line } }: Asked<object, Input>) => {
   await core.put('lines', new Date().toISOString(), line)
   return { line }
 }

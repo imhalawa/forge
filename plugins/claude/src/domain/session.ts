@@ -4,7 +4,6 @@ export type Session = {
   state: AgentState
   since: number
   seenAt: number
-  isReported: boolean
   follows: string[]
   note?: string
   title?: string
@@ -26,7 +25,6 @@ export const mergeSession = (before: Session | undefined, changes: SessionChange
 
   return {
     follows: [],
-    isReported: false,
     seenAt: now,
     ...before,
     ...changes,

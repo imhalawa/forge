@@ -1,9 +1,23 @@
 import type { Asked } from '@imhalawa/forge-sdk'
+import { fields, list, text } from '@imhalawa/forge-sdk/shapes'
 
 import type { Deploy, Step, StepState } from '../domain/deploy'
 import { placeOf, repositoryNameOf } from '../domain/deploy-address'
 import type { Settings } from '../settings'
-import { currentDeploy } from '../store/deploys'
+import { refreshDeploy, storedDeploy } from '../store/deploys'
+
+const start = fields({
+  label: text,
+  request: text,
+  address: text,
+  input: fields({ environment: text }),
+  confirm: text,
+})
+const look = { icon: text, tone: text, state: text, note: text }
+const environment = fields({ label: text }, { ...look, url: text, actions: list(start) })
+
+export const about = 'How a deploy looks in the tree, with a row for each environment.'
+export const output = fields({ label: text }, { ...look, rows: list(environment) })
 
 type Look = {
   icon: string
@@ -74,6 +88,7 @@ export const nodeOf = (address: string, { facts, problem }: Deploy) => {
 }
 
 export default async (asked: Asked<Settings>) => {
-  const deploy = await currentDeploy(asked, asked.address)
+  const stored = await storedDeploy(asked, asked.address)
+  const deploy = stored ?? (await refreshDeploy(asked, asked.address))
   return nodeOf(asked.address, deploy)
 }

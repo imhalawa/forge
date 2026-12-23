@@ -2,7 +2,7 @@
 
 [![Tests](https://github.com/imhalawa/forge/actions/workflows/tests.yml/badge.svg)](https://github.com/imhalawa/forge/actions/workflows/tests.yml)
 
-forge connects the tools you build software with. A small core links a ticket to its pull requests, their deploys, the folders and the agents that work on them, and shows it all as one tree. Everything that knows a tool is a plugin, so you add what you use and leave out the rest.
+forge connects the tools you build software with. A small core links a ticket to its pull requests, their deploys, the folders and the agents that work on them, and shows it all as one tree. Everything that knows a tool is a plugin, so you add what you use and leave out the rest. A plugin describes its own data. The core only passes it on.
 
 The core owns the links between things, never the things themselves: a ticket stays in Jira, a pull request stays on GitHub.
 
@@ -17,7 +17,7 @@ The core owns the links between things, never the things themselves: a ticket st
 | `delivery` | remembers which part of a ticket became which pull request, and what comes next |
 | `tests` | keeps the last test results of each folder |
 | `datadog` | reads metrics, and checks them against the limits you set |
-| `dotnet` | says which coding rules count for a C# or .NET file |
+| `rules` | gives an agent your own coding rules for the file it is changing |
 | `claude` | starts and follows Claude Code sessions, and lets them ask forge through MCP |
 | `claude-mod` | the tree in a pane beside the chat in Claude Code |
 | `tree` | draws everything that is linked as one tree |
@@ -52,14 +52,44 @@ claude --plugin-dir dist/claude-session --plugin-dir dist/claude-mod
 
 ## First settings
 
-`jira` and `delivery` start by copying from the older forge, when it was used on this computer. Without it, choose on the Plugins page:
+Fill these in on the Plugins page. `github` needs nothing but `gh`.
 
-| Plugin | Setting | Choose |
-|---|---|---|
-| `jira` | Source | `jira`, and fill in the site, your email and an API token |
-| `delivery` | Source | `own` |
+| Plugin | Needs |
+|---|---|
+| `jira` | the site, your email and an API token |
+| `teamcity` | your servers with a token each, and which pipeline deploys which repository |
+| `datadog` | an API key and an application key |
 
 Everything forge keeps is in `~/.forge`: `core.db`, `config/` for your settings, `data/` for each plugin, and `core/logs/`.
+
+## Your own skills, hooks and rules
+
+Forge brings none. They are yours, so they live in `~/.forge`, and an update of forge never changes them.
+
+| Folder | Holds |
+|---|---|
+| `~/.forge/claude/skills/<name>/SKILL.md` | your [skills](https://code.claude.com/docs/en/skills) for Claude Code |
+| `~/.forge/claude/hooks/hooks.json` | your [hooks](https://code.claude.com/docs/en/hooks) for Claude Code |
+| `~/.forge/rules/**/*.md` | your coding rules. An agent gets a rule just before it changes a file that the rule is for |
+
+`bun run build-claude` makes `~/.forge/claude` when it is not there. Install it once, and every session has what you put in it:
+
+```
+/plugin marketplace add ~/.forge/claude
+/plugin install my-forge@my-forge
+```
+
+Claude Code reads the folder where it is. After a change, type `/reload-plugins`.
+
+A rule names its files at the top, and counts for every file without that:
+
+```md
+---
+paths:
+  - '**/*.py'
+---
+Every function has type hints.
+```
 
 ## Where things are
 
@@ -67,7 +97,6 @@ Everything forge keeps is in `~/.forge`: `core.db`, `config/` for your settings,
 |---|---|
 | `packages/core` | the core: links, queries, commands, events and the plugins it runs |
 | `packages/sdk` | what a plugin or client imports |
-| `packages/catalog` | the queries, commands and events plugins share, with their inputs and outputs |
 | `packages/plugin-builder` | builds a plugin |
 | `packages/veneer` | the component kit of the pane |
 | `plugins/<id>` | one plugin each, a project of its own |
@@ -90,7 +119,7 @@ Forge as one Claude Code plugin, with `/forge`, is on the [`legacy`](https://git
 /plugin install forge@forge
 ```
 
-Both can be used on one computer. They share `~/.forge`, and this version only reads what the older one keeps there.
+Both can be used on one computer. They share the folder `~/.forge` but none of its files, so this version starts empty and never touches what the older one keeps.
 
 ## Contributing
 

@@ -5,5 +5,8 @@
   "description": "Starts Claude Code sessions, follows them, and passes messages to them.",
   "author": { "name": "Mohamed Halawa", "url": "https://github.com/imhalawa" },
   "icon": "agent",
-  "uses": { "programs": ["claude"], "websites": [] }
+  "uses": { "programs": ["claude"], "websites": [] },
+  "asks": [
+    "read-coding-rules"
+  ]
 }

@@ -1,17 +1,20 @@
-import type { InputOf } from '@imhalawa/forge-catalog'
 import { type Asked, Problem } from '@imhalawa/forge-sdk'
+import { anything, fields, text, type ValueOf } from '@imhalawa/forge-sdk/shapes'
 
 import { parseRunAddress } from '../domain/addresses'
 import { answerNote, openQuestions } from '../domain/question'
 import type { RunRecord } from '../domain/run'
 import type { Settings } from '../settings'
-import { refuseOldStore, saveRun } from '../store/runs'
+import { saveRun } from '../store/runs'
 
-export type Answer = InputOf<'answer-question'>
+export const about = 'The answer of the user to an open question.'
+export const input = fields({ question: text, answer: text })
+export const output = anything
 
-export default async ({ core, settings, address, input }: Asked<Settings, Answer>) => {
+export type Answer = ValueOf<typeof input>
+
+export default async ({ core, address, input }: Asked<Settings, Answer>) => {
   const { question, answer } = input
-  refuseOldStore(settings)
   const { key } = parseRunAddress(address)
   const document = await core.get<RunRecord>('runs', key)
   const open = document ? openQuestions({ key, record: document.value }) : []

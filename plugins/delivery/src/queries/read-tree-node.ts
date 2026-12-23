@@ -1,4 +1,5 @@
 import type { Asked } from '@imhalawa/forge-sdk'
+import { fields, list, text } from '@imhalawa/forge-sdk/shapes'
 
 import { parseRunAddress } from '../domain/addresses'
 import { nameOf, partsOf, stateOf } from '../domain/part'
@@ -6,6 +7,12 @@ import { lookOf } from '../domain/part-look'
 import type { Run } from '../domain/run'
 import type { Settings } from '../settings'
 import { findRun } from '../store/runs'
+
+export const about = 'How a delivery, or one part of it, looks in the tree.'
+export const output = fields(
+  { label: text },
+  { icon: text, state: text, tone: text, url: text, note: text, counts: list(fields({ text })) },
+)
 
 export default async ({ core, address }: Asked<Settings>) => {
   const run = await findRun(core, address)

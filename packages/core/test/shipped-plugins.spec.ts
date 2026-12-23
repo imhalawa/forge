@@ -10,6 +10,7 @@ import { MANIFEST_SCHEMA } from '../src/plugins/manifest-schema'
 import { check } from '../src/schema-checks'
 
 const PLUGINS = resolve(import.meta.dir, '..', '..', '..', 'plugins')
+const SENT_BY_ADDED_PLUGINS = 'view-updated'
 const paths = [...new Bun.Glob('*/manifest.json').scanSync(PLUGINS)].sort()
 
 const readSettings = (folder: string): Schema | undefined => {
@@ -28,4 +29,14 @@ test.each(paths)('%s is complete, and lets an agent only read', async path => {
 
   const queries = definitions.filter(({ kind }) => kind === 'query').map(({ name }) => name)
   expect((manifest.agentTools ?? []).filter(name => !queries.includes(name))).toEqual([])
+})
+
+test('whatever a plugin asks or listens to, another one offers or sends', async () => {
+  const described = await Promise.all(paths.map(path => describePlugin(join(PLUGINS, dirname(path)))))
+  const manifests = described.map(({ manifest }) => manifest)
+  const provided = new Set(manifests.flatMap(({ offers, sends = [] }) => [...offers, ...sends]))
+
+  const needed = manifests.flatMap(({ asks = [], listensTo = [] }) => [...asks, ...listensTo])
+  const missing = needed.filter(name => !provided.has(name) && name !== SENT_BY_ADDED_PLUGINS)
+  expect(missing).toEqual([])
 })

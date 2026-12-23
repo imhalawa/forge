@@ -1,10 +1,16 @@
-import type { InputOf } from '@imhalawa/forge-catalog'
 import { type Asked, Problem } from '@imhalawa/forge-sdk'
+import { fields, flag, text, type ValueOf } from '@imhalawa/forge-sdk/shapes'
 
 import { commitOf, defaultBranch } from '../adapters/branches'
 import { checkedName, folderOf } from '../adapters/folder-address'
 import { complaintOf, tryGit } from '../adapters/git-program'
 import type { Settings } from '../settings'
+
+export const about = 'Whether a commit is part of a branch.'
+export const input = fields({ commit: text }, { branch: text })
+export const output = fields({ isContained: flag })
+
+type Input = ValueOf<typeof input>
 
 const NOT_CONTAINED = 1
 
@@ -23,7 +29,7 @@ export const isContained = async (folder: string, settings: Settings, commit: st
   return { isContained: result.exitCode === 0 }
 }
 
-export default async (asked: Asked<Settings, InputOf<'check-branch-has-commit'>>) => {
+export default async (asked: Asked<Settings, Input>) => {
   const { address, input, settings } = asked
   const folder = await folderOf(address)
   return isContained(folder, settings, input.commit, input.branch)

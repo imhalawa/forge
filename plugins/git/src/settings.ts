@@ -1,5 +1,5 @@
 export type Settings = {
   worktreeFolder: string
-  editor?: string
+  editor: string
   defaultBranch?: string
 }

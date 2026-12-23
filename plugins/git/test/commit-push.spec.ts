@@ -6,7 +6,7 @@ import { commitStaged } from '../src/commands/commit-staged-files'
 import { pushFrom } from '../src/commands/push-branch'
 import { commitFile, identify, newRepository, write } from './repository'
 
-const SETTINGS = { worktreeFolder: '.worktrees' }
+const SETTINGS = { worktreeFolder: '.worktrees', editor: 'none' }
 
 test('commit takes exactly what is staged, with the key first and no AI credit', async () => {
   const { folder } = await newRepository()

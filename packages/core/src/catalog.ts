@@ -3,46 +3,48 @@ import type { Definition } from '@imhalawa/forge-sdk/definition'
 import type { Schema } from '@imhalawa/forge-sdk/json-schema'
 import { check } from './schema-checks'
 
-type Copies = Map<string, Definition>
+type Definitions = Map<string, Definition>
 
 export class Catalog {
-  private readonly copiesByPlugin = new Map<string, Copies>()
+  private readonly byPlugin = new Map<string, Definitions>()
 
   add(plugin: string, definitions: Definition[]): void {
-    for (const definition of definitions) this.checkSame(plugin, definition)
+    for (const definition of definitions) this.checkSameKind(plugin, definition)
 
-    const copies = new Map(definitions.map(definition => [definition.name, definition]))
-    this.copiesByPlugin.set(plugin, copies)
+    const byName = new Map(definitions.map(definition => [definition.name, definition]))
+    this.byPlugin.set(plugin, byName)
   }
 
   remove(plugin: string): void {
-    this.copiesByPlugin.delete(plugin)
+    this.byPlugin.delete(plugin)
+  }
+
+  of(plugin: string, name: string): Definition | undefined {
+    return this.byPlugin.get(plugin)?.get(name)
   }
 
   find(name: string): Definition | undefined {
-    for (const copies of this.copiesByPlugin.values()) {
-      const definition = copies.get(name)
-      if (definition) return definition
-    }
-    return undefined
+    const plugin = [...this.byPlugin.keys()].find(id => this.of(id, name))
+    return plugin === undefined ? undefined : this.of(plugin, name)
   }
 
-  all(): Definition[] {
-    const byName = new Map([...this.copiesByPlugin.values()].flatMap(copies => [...copies]))
-    return [...byName.values()].sort((left, right) => left.name.localeCompare(right.name))
+  all(): (Definition & { plugin: string })[] {
+    const plugins = [...this.byPlugin.entries()]
+    const all = plugins.flatMap(([plugin, byName]) => [...byName.values()].map(found => ({ ...found, plugin })))
+    return all.sort((left, right) => left.name.localeCompare(right.name))
   }
 
-  checkedEvent(name: string, data: unknown): Record<string, unknown> {
-    const definition = this.find(name)
-    if (definition?.kind !== 'event') throw new Problem('invalid-input', `No plugin knows the event ${name}.`)
+  checkedEvent(sender: string, name: string, data: unknown): Record<string, unknown> {
+    const definition = this.of(sender, name) ?? this.find(name)
+    if (definition?.kind !== 'event') throw new Problem('invalid-input', `No plugin describes the event ${name}.`)
     return checkedAgainst(definition.output, data, 'invalid-input', name) as Record<string, unknown>
   }
 
-  private checkSame(plugin: string, definition: Definition): void {
-    for (const [other, copies] of this.copiesByPlugin) {
-      const known = copies.get(definition.name)
-      if (other === plugin || !known || Bun.deepEquals(known, definition)) continue
-      throw new Problem('invalid-plugin', `${plugin} and ${other} ship a different ${definition.name}.`)
+  private checkSameKind(plugin: string, { name, kind }: Definition): void {
+    for (const [other, byName] of this.byPlugin) {
+      const known = byName.get(name)
+      if (other === plugin || !known || known.kind === kind) continue
+      throw new Problem('invalid-plugin', `${name} is a ${kind} in ${plugin} and a ${known.kind} in ${other}.`)
     }
   }
 }

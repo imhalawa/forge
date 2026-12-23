@@ -9,8 +9,9 @@
     },
     "editor": {
       "title": "Editor",
-      "description": "vscode, cursor, zed, idea, none, or a command with {path} and {line}. Empty uses the editor of the old Forge.",
-      "type": "string"
+      "description": "vscode, cursor, zed, idea, none, or a command with {path} and {line}.",
+      "type": "string",
+      "default": "vscode"
     },
     "defaultBranch": {
       "title": "Default branch",

@@ -7,7 +7,7 @@ import type { PluginFile } from './plugin-files'
 
 type BuildExtra = { build: (outputFolder: string) => Promise<void> }
 
-const COPIED = ['settings.schema.json', 'assets', 'skills']
+const COPIED = ['settings.schema.json', 'assets']
 
 const bundle = async (source: string, output: string, files: PluginFile[]): Promise<void> => {
   const entry = join(source, 'main.ts')

@@ -7,12 +7,11 @@ import { entriesOf, type PipelineEntry } from '../domain/pipeline'
 import type { Settings } from '../settings'
 import { configurationsOf } from './build-configurations'
 import { buildsOf } from './build-reader'
-import { pipelinesOf } from './old-settings'
 import { connectionTo, type Fetch } from './teamcity-rest'
 
 const entryFor = (settings: Settings, { repository, server, track }: DeployPlace): PipelineEntry => {
   const name = repositoryNameOf(repository)
-  const entries = entriesOf(pipelinesOf(settings)[name])
+  const entries = entriesOf(settings.pipelines[name])
   const entry = entries.find(candidate => candidate.server === server && (candidate.track ?? '') === track)
   if (entry) return entry
   throw new Problem('unmapped', `No pipeline is mapped for ${name}.`, { fix: 'Add it to the pipelines setting' })

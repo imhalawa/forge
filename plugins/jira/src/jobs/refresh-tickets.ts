@@ -1,5 +1,6 @@
 import { logProblem, Problem, runSafely } from '@imhalawa/forge-sdk'
 
+import { isSetUp } from '../adapters/jira'
 import { fetchTickets } from '../adapters/ticket-reader'
 import { Turns } from '../domain/search-turns'
 import { stageOf } from '../domain/stage'
@@ -68,6 +69,8 @@ const readDeliveries = async (context: Context, items: Ticket[]): Promise<void> 
 }
 
 export default async (context: Context): Promise<void> => {
+  if (!isSetUp(context.settings)) return
+
   const keys = await knownKeys(context)
   if (keys.length === 0) return
 

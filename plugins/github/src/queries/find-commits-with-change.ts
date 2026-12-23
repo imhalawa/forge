@@ -1,12 +1,19 @@
-import type { InputOf } from '@imhalawa/forge-catalog'
 import type { Asked } from '@imhalawa/forge-sdk'
+import { fields, list, text, type ValueOf } from '@imhalawa/forge-sdk/shapes'
 
 import { ghOf } from '../adapters/gh-program'
 import type { Settings } from '../settings'
 import { carriedBy } from '../store/carrying-commits'
 import { currentPullRequest } from '../store/pull-requests'
 
-export default async (asked: Asked<Settings, InputOf<'find-commits-with-change'>>) => {
+export const about = 'Which of these commits contain the merge of this pull request.'
+export const input = fields({ commits: list(text) })
+export const output = fields({ carriedBy: list(text) })
+export const timeoutSeconds = 120
+
+type Input = ValueOf<typeof input>
+
+export default async (asked: Asked<Settings, Input>) => {
   const { core, settings, input } = asked
   const { repository, mergeCommit } = await currentPullRequest(asked, asked.address)
   if (!mergeCommit) return { carriedBy: [] }

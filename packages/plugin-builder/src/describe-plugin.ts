@@ -3,7 +3,7 @@ import { join } from 'node:path'
 
 import type { Definition } from '@imhalawa/forge-sdk/definition'
 import { FORGE_VERSION } from '@imhalawa/forge-sdk/version'
-import { PluginConnections } from './connections'
+import { connectionsOf, definitionsOf, undescribedEvents } from './connections'
 import { fileProblems } from './file-rules'
 import { type PluginFile, readPluginFiles } from './plugin-files'
 import { type FullManifest, manifestProblems, readManifest } from './plugin-manifest'
@@ -22,18 +22,18 @@ const entryProblems = (source: string): string[] =>
 export const describePlugin = async (source: string): Promise<PluginDescription> => {
   const written = readManifest(source)
   const files = await readPluginFiles(source)
-  const connections = new PluginConnections(source, written, files)
+  const definitions = definitionsOf(files)
 
   const problems = [
     ...manifestProblems(written),
     ...entryProblems(source),
     ...files.flatMap(fileProblems),
-    ...connections.problems(),
+    ...undescribedEvents(source, definitions),
   ]
   if (problems.length > 0) throw new Error(`${written.id} cannot be built:\n${problems.join('\n')}`)
 
-  const connected = connections.all()
+  const connected = connectionsOf(source, written, files, definitions)
   const minForgeVersion = written.minForgeVersion ?? FORGE_VERSION
   const manifest = { ...written, minForgeVersion, ...connected }
-  return { manifest, definitions: connections.definitions(connected), files }
+  return { manifest, definitions, files }
 }

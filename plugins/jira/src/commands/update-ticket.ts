@@ -1,11 +1,17 @@
 import { type Asked, Problem } from '@imhalawa/forge-sdk'
+import { fields, text } from '@imhalawa/forge-sdk/shapes'
 
 import { jiraApi } from '../adapters/jira'
 import type { Ticket, TicketChange } from '../domain/ticket'
 import { addressOf, requiredKey } from '../domain/ticket-key'
 import { ticketUrl } from '../domain/ticket-page'
+import { written } from '../domain/shapes'
 import type { Context, Settings } from '../settings'
 import { keepTicket, TICKETS } from '../store/tickets'
+
+export const about = 'Changes the title or text of a ticket.'
+export const input = fields({}, { title: text, text })
+export const output = written
 
 export default (asked: Asked<Settings, TicketChange>) =>
   updateInJira(asked, requiredKey(asked.address), asked.input)
