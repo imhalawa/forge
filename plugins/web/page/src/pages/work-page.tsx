@@ -7,7 +7,7 @@ import { Tool } from '../atoms/tool'
 import { act, type Failure, toFailure } from '../core-client/core-client'
 import { filterTree } from '../domain/filtered-tree'
 import { useAsked } from '../hooks/use-asked'
-import { REVIEW_CONTRACT, reviewerIn } from '../domain/plugin-needs'
+import { REVIEW_QUERY, reviewerIn } from '../domain/plugin-needs'
 import type { DrawnNode, NodeAction } from '../domain/tree-node'
 import type { PluginOverview } from '../domain/plugin'
 import { Confirm, type Question } from '../molecules/confirm'
@@ -16,15 +16,15 @@ import { WorkRow } from '../organisms/work-row'
 
 type Props = {
   title?: string
-  contract?: string
+  query?: string
   address?: string
 }
 
 const UNDER_ONE_THING = 'read-tree'
 
-export const WorkPage = ({ title = 'Work', contract = UNDER_ONE_THING, address }: Props) => {
-  const asked = { contract, address }
-  const isPart = contract === UNDER_ONE_THING
+export const WorkPage = ({ title = 'Work', query = UNDER_ONE_THING, address }: Props) => {
+  const asked = { name: query, address }
+  const isPart = query === UNDER_ONE_THING
   const tree = useAsked<{ roots: DrawnNode[] }>('request', asked)
   const plugins = useAsked<PluginOverview[]>('plugins.list')
   const [filter, setFilter] = useState('')
@@ -36,7 +36,7 @@ export const WorkPage = ({ title = 'Work', contract = UNDER_ONE_THING, address }
     setIsBusy(true)
     setFailure(undefined)
     try {
-      await act(action.contract, address, action.input)
+      await act(action.request, address, action.input)
       await tree.reload()
     } catch (error) {
       setFailure(toFailure(error))
@@ -46,7 +46,7 @@ export const WorkPage = ({ title = 'Work', contract = UNDER_ONE_THING, address }
   }
 
   const press = (action: NodeAction, address: string) => {
-    if (action.contract === REVIEW_CONTRACT) {
+    if (action.request === REVIEW_QUERY) {
       location.hash = `#/review/${encodeURIComponent(address)}`
       return
     }

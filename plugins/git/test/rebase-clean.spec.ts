@@ -3,9 +3,9 @@ import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 import { git, gitLine } from '../src/adapters/git-program'
-import { makeWorktree } from '../src/contracts/prepare-worktree'
-import { rebaseOnto } from '../src/contracts/rebase-branch'
-import { removeCleanWorktree } from '../src/contracts/remove-worktree'
+import { makeWorktree } from '../src/commands/prepare-worktree'
+import { rebaseOnto } from '../src/commands/rebase-branch'
+import { removeCleanWorktree } from '../src/commands/remove-worktree'
 import { commitFile, newRepository, write } from './repository'
 
 const prepare = (folder: string, branch: string) =>

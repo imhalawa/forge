@@ -39,8 +39,8 @@ export class Plugin<Settings = Record<string, unknown>> {
   private readonly introduction = readIntroduction()
   private context?: PluginContext<Settings>
 
-  offer(contract: string, answer: Answer<Settings>): this {
-    this.answers.set(contract, answer)
+  offer(name: string, answer: Answer<Settings>): this {
+    this.answers.set(name, answer)
     return this
   }
 
@@ -116,16 +116,16 @@ export class Plugin<Settings = Record<string, unknown>> {
     }
   }
 
-  private async answer({ contract, addresses = [], input, actionId }: Request): Promise<Answered[]> {
-    const answer = this.answers.get(contract)
-    if (!answer) throw new Problem('no-answer', `${this.introduction.id} does not answer ${contract}.`)
+  private async answer({ name, addresses = [], input, commandId }: Request): Promise<Answered[]> {
+    const answer = this.answers.get(name)
+    if (!answer) throw new Problem('no-answer', `${this.introduction.id} does not answer ${name}.`)
 
     const askedAddresses = addresses.length > 0 ? addresses : ['']
     return inBatches(askedAddresses, async address => {
       try {
-        const value = await answer({ ...this.connected(), address, input: input ?? {}, actionId })
+        const value = await answer({ ...this.connected(), address, input: input ?? {}, commandId })
         if (value !== undefined) return { value }
-        throw new Problem('no-answer', `${this.introduction.id} knows nothing about ${address || contract}.`)
+        throw new Problem('no-answer', `${this.introduction.id} knows nothing about ${address || name}.`)
       } catch (error) {
         if (!(error instanceof Problem)) logProblem(error)
         return { problem: toProblem(error).toShape() }

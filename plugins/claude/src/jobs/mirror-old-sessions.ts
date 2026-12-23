@@ -1,8 +1,10 @@
-import { type Core, readOldStore } from '@imhalawa/forge-sdk'
+import { type Core, readOldStore, type PluginContext } from '@imhalawa/forge-sdk'
 
 import { type AgentState, GONE_SECONDS, nowInSeconds, type Session, stateOf } from '../domain/session'
 import type { Settings } from '../settings'
 import { saveSession, SESSIONS } from '../store/sessions'
+
+export const everySeconds = 15
 
 export type OldSession = {
   id: string
@@ -58,7 +60,7 @@ export const mirrorSessions = async (
   }
 }
 
-export const mirrorOldSessions = async (core: Core, settings: Settings): Promise<void> => {
+export default async ({ core, settings }: PluginContext<Settings>): Promise<void> => {
   const oldSessions = readOldStore<OldSession>(SELECT_OLD_SESSIONS)
   await mirrorSessions(core, settings, oldSessions)
 }

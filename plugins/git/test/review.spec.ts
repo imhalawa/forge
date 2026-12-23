@@ -3,10 +3,10 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { approve } from '../src/contracts/approve-review'
-import { changeComment, NOT_FREE } from '../src/contracts/change-review-comment'
-import { reviewOf } from '../src/contracts/read-review'
-import { NO_SESSION, sendComments } from '../src/contracts/send-review'
+import { approve } from '../src/commands/approve-review'
+import { changeComment, NOT_FREE } from '../src/commands/change-review-comment'
+import { reviewOf } from '../src/queries/read-review'
+import { NO_SESSION, sendComments } from '../src/commands/send-review'
 import { CHANGED_SINCE, COMMENTS_LEFT } from '../src/domain/approval'
 import type { ChangedFile } from '../src/domain/changed-file'
 import { FOLDER, madeUpReview } from './made-up-review'
@@ -26,18 +26,18 @@ const comment = { change: 'add' as const, path: 'widget.txt', line: 2, side: 'ne
 test('a comment is marked sent only after the send worked', async () => {
   const failing = madeUpReview({ files: [widget], links: [session], sendFails: true })
   await changeComment(failing.reviewed, comment)
-  await expect(sendComments({ reviewed: failing.reviewed, actionId: 'a' })).rejects.toThrow('gone')
+  await expect(sendComments({ reviewed: failing.reviewed, commandId: 'a' })).rejects.toThrow('gone')
   expect((await reviewOf(failing.reviewed)).comments[0]!.isSent).toBeUndefined()
 
   const nobody = madeUpReview({ files: [widget] })
   await changeComment(nobody.reviewed, comment)
-  await expect(sendComments({ reviewed: nobody.reviewed, actionId: 'a' })).rejects.toThrow(NO_SESSION)
+  await expect(sendComments({ reviewed: nobody.reviewed, commandId: 'a' })).rejects.toThrow(NO_SESSION)
 
   const { reviewed, asked, events } = madeUpReview({ files: [widget], links: [session] })
   const { comments } = await changeComment(reviewed, comment)
-  expect(await sendComments({ reviewed, actionId: 'a' })).toEqual({ sent: 1 })
+  expect(await sendComments({ reviewed, commandId: 'a' })).toEqual({ sent: 1 })
 
-  const sent = asked.find(({ contract }) => contract === 'send-session-message')!
+  const sent = asked.find(({ name }) => name === 'send-session-message')!
   expect(sent.address).toBe('claude:abc')
   expect((sent.input as { text: string }).text).toStartWith(
     'My review comments on "ACME-1-widget" (ACME-1), for the session that built it:\n\n' +
@@ -83,8 +83,8 @@ test('a comment on a range quotes every line and the selected part, after add an
   expect(edited.comments[0]).toMatchObject({ line: 1, endLine: 2, code: 'ne', text: 'Why new?' })
   expect((await reviewOf(reviewed)).comments[0]!.isOutdated).toBe(false)
 
-  await sendComments({ reviewed, actionId: 'c' })
-  const sent = asked.find(({ contract }) => contract === 'send-session-message')!
+  await sendComments({ reviewed, commandId: 'c' })
+  const sent = asked.find(({ name }) => name === 'send-session-message')!
   expect((sent.input as { text: string }).text).toContain(
     '1. widget.txt, lines 1-2\n   > keep\n   > new\n   On this part: ne\n   Why new?',
   )

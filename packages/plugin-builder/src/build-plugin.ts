@@ -1,35 +1,21 @@
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
+import { join, resolve } from 'node:path'
 
-import { contracts } from '@imhalawa/forge-contracts'
-
-type Manifest = {
-  id: string
-  runsIn?: string
-  offers: string[]
-  asks?: string[]
-  sends?: string[]
-  listensTo?: string[]
-  agentTools?: string[]
-  answersForOthers?: Record<string, string[]>
-}
+import { describePlugin } from './describe-plugin'
+import { entryCode } from './entry-code'
+import type { PluginFile } from './plugin-files'
 
 type BuildExtra = { build: (outputFolder: string) => Promise<void> }
 
 const COPIED = ['settings.schema.json', 'assets', 'skills']
 
-const usedContracts = (manifest: Manifest) => {
-  const { offers, asks = [], sends = [], agentTools = [], answersForOthers = {}, listensTo = [] } = manifest
-  const used = new Set([...offers, ...asks, ...sends, ...listensTo, ...agentTools, ...Object.keys(answersForOthers)])
-  const known = contracts.filter(contract => used.delete(contract.id))
-  if (used.size > 0) throw new Error(`${manifest.id} names unknown contracts: ${[...used].join(', ')}`)
-  return known
-}
-
-const bundle = async (source: string, output: string): Promise<void> => {
+const bundle = async (source: string, output: string, files: PluginFile[]): Promise<void> => {
+  const entry = join(source, 'main.ts')
   const result = await Bun.build({
-    entrypoints: [join(source, 'src', 'main.ts')],
+    entrypoints: [entry],
+    files: { [entry]: entryCode(files) },
     outdir: output,
+    naming: 'main.js',
     target: 'bun',
   })
   if (!result.success) throw new AggregateError(result.logs, `${source} could not be bundled.`)
@@ -42,15 +28,17 @@ const buildExtra = async (source: string, output: string): Promise<void> => {
   await extra.build(output)
 }
 
-export const buildPlugin = async (source: string, output: string): Promise<void> => {
-  const text = readFileSync(join(source, 'manifest.json'), 'utf8')
-  const manifest = JSON.parse(text) as Manifest
+const writeJson = (path: string, value: unknown): void => writeFileSync(path, JSON.stringify(value, undefined, 2))
+
+export const buildPlugin = async (sourceFolder: string, output: string): Promise<void> => {
+  const source = resolve(sourceFolder)
+  const { manifest, definitions, files } = await describePlugin(source)
 
   rmSync(output, { recursive: true, force: true })
   mkdirSync(output, { recursive: true })
-  if (!manifest.runsIn) await bundle(source, output)
-  writeFileSync(join(output, 'manifest.json'), text)
-  writeFileSync(join(output, 'contracts.json'), JSON.stringify(usedContracts(manifest), undefined, 2))
+  if (!manifest.runsIn) await bundle(source, output, files)
+  writeJson(join(output, 'manifest.json'), manifest)
+  writeJson(join(output, 'catalog.json'), definitions)
 
   for (const name of COPIED) {
     const path = join(source, name)

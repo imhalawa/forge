@@ -12,10 +12,10 @@ test('a domain file may only import other domain files and the settings', () => 
   expect(layoutProblems(DOMAIN_FILE, refused)).toEqual([`${DOMAIN_FILE}: domain may not import adapters`])
 })
 
-test('a contract may use everything but another part that is not known', () => {
+test('a query may use everything but another part that is not known', () => {
   const uses = "import { readWidget } from '../store/widgets'"
 
-  expect(layoutProblems('plugins/acme/src/contracts/read-widget.ts', uses)).toEqual([])
+  expect(layoutProblems('plugins/acme/src/queries/read-widget.ts', uses)).toEqual([])
   expect(layoutProblems('plugins/acme/src/stuff/widget.ts', '')).toHaveLength(1)
 })
 

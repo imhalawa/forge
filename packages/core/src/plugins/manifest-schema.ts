@@ -42,14 +42,14 @@ export const SETTINGS_SCHEMA: Schema = {
   properties: { type: { enum: ['object'] }, properties: { type: 'object' } },
 }
 
-export const CONTRACTS_SCHEMA: Schema = {
+export const CATALOG_SCHEMA: Schema = {
   type: 'array',
   items: {
     type: 'object',
-    required: ['id', 'kind', 'about'],
+    required: ['name', 'kind', 'about'],
     properties: {
-      id: NAME,
-      kind: { enum: ['read', 'action', 'event'] },
+      name: NAME,
+      kind: { enum: ['query', 'command', 'event'] },
       about: TEXT,
       input: { type: 'object' },
       output: { type: 'object' },

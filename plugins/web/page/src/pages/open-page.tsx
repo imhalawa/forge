@@ -2,14 +2,14 @@ import { useEffect } from 'react'
 
 import { Empty } from '../atoms/empty'
 import { call, request } from '../core-client/core-client'
-import { isReviewable, REVIEW_CONTRACT, reviewerIn } from '../domain/plugin-needs'
+import { isReviewable, REVIEW_QUERY, reviewerIn } from '../domain/plugin-needs'
 import type { PluginOverview } from '../domain/plugin'
 
 const pageFor = async (address: string): Promise<string> => {
   const plugins = await call<PluginOverview[]>('plugins.list')
   if (!isReviewable(address, reviewerIn(plugins))) return 'work'
 
-  await request(REVIEW_CONTRACT, address)
+  await request(REVIEW_QUERY, address)
   return 'review'
 }
 

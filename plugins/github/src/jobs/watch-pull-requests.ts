@@ -4,7 +4,9 @@ import { isPullRequestAddress } from '../domain/pull-request-address'
 import type { Settings } from '../settings'
 import { currentPullRequest } from '../store/pull-requests'
 
-export const watchPullRequests = async (context: PluginContext<Settings>): Promise<void> => {
+export const everySeconds = 30
+
+export default async (context: PluginContext<Settings>): Promise<void> => {
   const links = await context.core.links()
   const ends = links.flatMap(link => [link.from, link.to])
   const addresses = new Set(ends.filter(isPullRequestAddress))

@@ -5,7 +5,7 @@ import type { ChangedFile } from '../src/domain/changed-file'
 export const FOLDER = '/acme/acme-api'
 
 type Sent = {
-  contract: string
+  name: string
   address?: string
   input?: unknown
 }
@@ -23,9 +23,9 @@ export const madeUpReview = ({ files, links = [], sendFails }: Made) => {
   const staged: string[] = []
 
   const core = {
-    request: async (contract: string, { address, input }: Sent) => {
-      asked.push({ contract, address, input })
-      if (contract === 'send-session-message' && sendFails) throw new Error('the session is gone')
+    request: async (name: string, { address, input }: Sent) => {
+      asked.push({ name, address, input })
+      if (name === 'send-session-message' && sendFails) throw new Error('the session is gone')
       return {}
     },
     links: async () => links,

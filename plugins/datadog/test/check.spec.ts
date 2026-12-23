@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test'
 
 import { queryMetric } from '../src/adapters/datadog'
-import { runCheck } from '../src/contracts/run-metric-check'
+import { runCheck } from '../src/queries/run-metric-check'
 import { judge, type MetricCheck } from '../src/domain/metric-check'
 import type { Settings } from '../src/settings'
 

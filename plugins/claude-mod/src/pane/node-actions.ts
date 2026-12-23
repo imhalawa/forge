@@ -23,7 +23,7 @@ async function toastProblem($: EngineInterface, work: () => Promise<void>): Prom
 export function openWeb($: EngineInterface, about?: string): Promise<void> {
   return toastProblem($, async () => {
     const input = about ? { about } : {}
-    const { url } = await callCore<{ url: string }>($, 'request', { contract: 'read-web-link', input })
+    const { url } = await callCore<{ url: string }>($, 'request', { name: 'read-web-link', input })
     if (isWebUrl(url)) await openUrl($, url)
   })
 }
@@ -39,10 +39,10 @@ export function runAction($: EngineInterface, address: string, action: NodeActio
     if (action.confirm && (await $.ui.ask(action.confirm, [YES, NO])) !== YES) return
 
     const answer = await callCore<{ url?: string } | undefined>($, 'request', {
-      contract: action.contract,
+      name: action.request,
       address: action.address ?? address,
       input: action.input,
-      actionId: crypto.randomUUID(),
+      commandId: crypto.randomUUID(),
     })
     if (isWebUrl(answer?.url)) await openUrl($, answer.url)
     await readTree($)

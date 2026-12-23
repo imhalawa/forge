@@ -19,7 +19,7 @@ const ALLOWED_METHODS = new Set([
   'plugins.list',
   'plugins.switch',
   'plugins.remove',
-  'contracts',
+  'catalog',
   'settings.get',
   'settings.save',
   'store.get',

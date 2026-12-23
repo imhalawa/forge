@@ -8,6 +8,7 @@
   "scripts": {
     "start": "bun tools/start-forge.ts",
     "build": "bun tools/build-plugins.ts",
+    "create-plugin": "bun tools/create-plugin.ts",
     "check": "bun tools/check-packages.ts"
   },
   "devDependencies": {

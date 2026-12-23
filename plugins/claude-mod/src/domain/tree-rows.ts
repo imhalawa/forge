@@ -1,6 +1,6 @@
 export type NodeAction = {
   label: string
-  contract: string
+  request: string
   address?: string
   input?: unknown
   confirm?: string

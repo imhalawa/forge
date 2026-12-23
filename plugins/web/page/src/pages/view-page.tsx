@@ -7,12 +7,12 @@ type Props = {
   address?: string
 }
 
-const VIEW_CONTRACT = 'read-view'
+const VIEW_QUERY = 'read-view'
 
 export const ViewPage = ({ views, address }: Props) => {
   if (!views) return <Empty title="Reading the pages" />
 
   const view = views.find(tab => tab.address === address)
-  if (view) return <WorkPage key={view.address} title={view.title} contract={VIEW_CONTRACT} address={view.address} />
+  if (view) return <WorkPage key={view.address} title={view.title} query={VIEW_QUERY} address={view.address} />
   return <Empty title="No plugin shows this page">Switch on the plugin it belongs to.</Empty>
 }

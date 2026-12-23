@@ -1,6 +1,6 @@
 import type { Commit, NewEvent } from '@imhalawa/forge-sdk/core-types'
 import type { Parameters } from '@imhalawa/forge-sdk/message'
-import { ContractBook } from './contract-book'
+import { Catalog } from './catalog'
 import { CoreMethods } from './core-methods'
 import { readCoreSettings } from './core-settings'
 import { pluginEnvironment } from './plugins/environment'
@@ -18,7 +18,7 @@ const DAY_MILLISECONDS = 24 * 60 * 60 * 1000
 
 export class Core {
   readonly store: Store
-  readonly contracts = new ContractBook()
+  readonly catalog = new Catalog()
   readonly plugins: PluginHost
   readonly requests: Requests
   readonly settings: PluginSettings
@@ -35,7 +35,7 @@ export class Core {
       folder,
       environment: pluginEnvironment(folder, socket),
       store: this.store,
-      contracts: this.contracts,
+      catalog: this.catalog,
       handle: (plugin, method, parameters) => this.call({ id: plugin, isClient: false }, method, parameters),
       changed: (plugin, state) => this.pluginChanged(plugin, state),
     })
@@ -44,9 +44,9 @@ export class Core {
     )
     this.requests = new Requests({
       plugins: this.plugins,
-      contracts: this.contracts,
-      actions: this.store.actions,
-      chosenProvider: contract => coreSettings.providers[contract],
+      catalog: this.catalog,
+      commands: this.store.commands,
+      chosenProvider: name => coreSettings.providers[name],
     })
     this.methods = new CoreMethods(this)
     this.cleaning = setInterval(() => this.store.events.forgetOld(), DAY_MILLISECONDS)
@@ -70,7 +70,7 @@ export class Core {
   }
 
   private checked(event: NewEvent): NewEvent {
-    const data = this.contracts.checkedEvent(event.name, event.data)
+    const data = this.catalog.checkedEvent(event.name, event.data)
     return { ...event, data }
   }
 

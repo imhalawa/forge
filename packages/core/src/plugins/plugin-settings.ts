@@ -3,7 +3,7 @@ import { dirname, join } from 'node:path'
 
 import type { Schema } from '@imhalawa/forge-sdk/json-schema'
 
-import { checkedAgainst } from '../contract-book'
+import { checkedAgainst } from '../catalog'
 import { isFields } from '../schema-checks'
 import type { Secrets } from './secrets'
 

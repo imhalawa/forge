@@ -10,22 +10,22 @@ const WAIT_MILLISECONDS = 50
 
 export const CLIENT: Caller = { id: 'client-test', isClient: true }
 
-export const CONTRACTS = [
+export const DEFINITIONS = [
   {
-    id: 'read-note',
-    kind: 'read',
+    name: 'read-note',
+    kind: 'query',
     about: 'One note.',
     output: { type: 'object', required: ['text'], properties: { text: { type: 'string' } } },
     timeoutSeconds: 1,
   },
   {
-    id: 'write-note',
-    kind: 'action',
+    name: 'write-note',
+    kind: 'command',
     about: 'Writes one note.',
     input: { type: 'object', required: ['text'], properties: { text: { type: 'string' } } },
     timeoutSeconds: 1,
   },
-  { id: 'note-updated', kind: 'event', about: 'A note changed.', output: { type: 'object' } },
+  { name: 'note-updated', kind: 'event', about: 'A note changed.', output: { type: 'object' } },
 ]
 
 export const makeFolder = (): string => mkdtempSync(join(tmpdir(), 'forge-core-'))
@@ -53,7 +53,7 @@ export const makePlugin = (folder: string, id: string, body: string, extra: Extr
   mkdirSync(path, { recursive: true })
   writeFileSync(join(path, 'manifest.json'), JSON.stringify(manifest))
   if (settings) writeFileSync(join(path, 'settings.schema.json'), JSON.stringify(settings))
-  writeFileSync(join(path, 'contracts.json'), JSON.stringify(CONTRACTS))
+  writeFileSync(join(path, 'catalog.json'), JSON.stringify(DEFINITIONS))
   writeFileSync(join(path, 'main.js'), source)
   return path
 }

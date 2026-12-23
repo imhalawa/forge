@@ -67,10 +67,10 @@ export type Answered<Value = unknown> = {
 }
 
 export type Request = {
-  contract: string
+  name: string
   address?: string
   addresses?: string[]
   input?: unknown
-  actionId?: string
+  commandId?: string
   everyone?: boolean
 }

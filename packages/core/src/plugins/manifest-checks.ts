@@ -1,23 +1,23 @@
 import { isFields, unknownSchemaWords } from '../schema-checks'
-import { FORGE_VERSION } from '../version'
+import { FORGE_VERSION } from '@imhalawa/forge-sdk/version'
 import type { PluginPackage } from './manifest'
 
 type Check = (plugin: PluginPackage) => string | undefined
 
-const VIEW_CONTRACT = 'read-view'
+const VIEW_QUERY = 'read-view'
 
-const checkSchemaWords: Check = ({ settings, contracts }) => {
-  const ofContracts = contracts.flatMap(contract => [contract.input, contract.output])
-  const schemas = [settings, ...ofContracts].filter(schema => schema !== undefined)
+const checkSchemaWords: Check = ({ settings, definitions }) => {
+  const ofDefinitions = definitions.flatMap(definition => [definition.input, definition.output])
+  const schemas = [settings, ...ofDefinitions].filter(schema => schema !== undefined)
   const words = schemas.flatMap(unknownSchemaWords)
   return words.length > 0 ? `uses schema words forge does not check: ${words.join(', ')}` : undefined
 }
 
-const checkShipsContracts: Check = ({ manifest, contracts }) => {
-  const shipped = new Set(contracts.map(contract => contract.id))
+const checkShipsDefinitions: Check = ({ manifest, definitions }) => {
+  const shipped = new Set(definitions.map(definition => definition.name))
   const named = [...manifest.offers, ...(manifest.sends ?? [])]
   const missing = named.filter(id => !shipped.has(id))
-  return missing.length > 0 ? `does not ship the contracts ${missing.join(', ')}` : undefined
+  return missing.length > 0 ? `does not describe ${missing.join(', ')}` : undefined
 }
 
 const checkSettingsExplained: Check = ({ settings }) => {
@@ -28,8 +28,8 @@ const checkSettingsExplained: Check = ({ settings }) => {
 }
 
 const checkViews: Check = ({ manifest: { views = [], offers } }) => {
-  if (views.length === 0 || offers.includes(VIEW_CONTRACT)) return undefined
-  return `has views, so it must offer ${VIEW_CONTRACT}`
+  if (views.length === 0 || offers.includes(VIEW_QUERY)) return undefined
+  return `has views, so it must offer ${VIEW_QUERY}`
 }
 
 const checkAgentTools: Check = ({ manifest: { agentTools = [], offers } }) => {
@@ -39,7 +39,7 @@ const checkAgentTools: Check = ({ manifest: { agentTools = [], offers } }) => {
 
 const CHECKS = [
   checkSchemaWords,
-  checkShipsContracts,
+  checkShipsDefinitions,
   checkSettingsExplained,
   checkViews,
   checkAgentTools,

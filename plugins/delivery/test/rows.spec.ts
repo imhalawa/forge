@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test'
 import { tmpdir } from 'node:os'
 
-import { rowsOf } from '../src/contracts/read-tree-rows'
+import { rowsOf } from '../src/queries/read-tree-rows'
 import { run, SETTINGS } from './fixtures'
 
 const TICKET = 'ACME-2'
@@ -20,7 +20,7 @@ test('a stopped part stays, because it needs an answer', () => {
 test('a review can be opened only while its folder is there', () => {
   const folder = tmpdir()
   const [row] = rowsFor({ state: 'review', worktree: folder })
-  expect(row?.actions).toMatchObject([{ contract: 'read-review', address: `git:${folder}` }])
+  expect(row?.actions).toMatchObject([{ request: 'read-review', address: `git:${folder}` }])
 
   const [gone] = rowsFor({ state: 'review', worktree: '/tmp/acme-folder-that-is-gone' })
   expect(gone?.actions).toBeUndefined()

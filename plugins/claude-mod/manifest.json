@@ -5,9 +5,6 @@
   "description": "Shows the work tree in a pane beside the chat.",
   "author": { "name": "Mohamed Halawa", "url": "https://github.com/imhalawa" },
   "icon": "window",
-  "minForgeVersion": "1.1.0",
-  "uses": { "programs": ["open"], "websites": [] },
   "runsIn": "Claude",
-  "offers": [],
-  "asks": ["read-tree", "read-web-link"]
+  "uses": { "programs": ["open"], "websites": [] }
 }

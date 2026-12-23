@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test'
 
 import type { Core } from '@imhalawa/forge-sdk'
-import { viewTree } from '../src/contracts/read-tree'
+import { viewTree } from '../src/queries/read-tree'
 
 const SETTINGS = { under: ['work.contains'], depth: 5 }
 

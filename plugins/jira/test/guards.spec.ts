@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test'
 
 import type { Link, PluginContext } from '@imhalawa/forge-sdk'
 import { jiraApi, type JiraApi } from '../src/adapters/jira'
-import { moveInJira } from '../src/contracts/move-ticket'
+import { moveInJira } from '../src/commands/move-ticket'
 import { deliveryLinks, familyLinks } from '../src/domain/ticket-links'
 import type { Ticket } from '../src/domain/ticket'
 import type { Settings } from '../src/settings'

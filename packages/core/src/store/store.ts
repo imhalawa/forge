@@ -1,5 +1,5 @@
 import type { Commit, CommitResult, NewLink } from '@imhalawa/forge-sdk/core-types'
-import { ActionStore } from './action-store'
+import { CommandStore } from './command-store'
 import { DocumentStore } from './document-store'
 import { EventStore } from './event-store'
 import { LinkStore } from './link-store'
@@ -14,7 +14,7 @@ export class Store {
   readonly links: LinkStore
   readonly events: EventStore
   readonly documents: DocumentStore
-  readonly actions: ActionStore
+  readonly commands: CommandStore
   readonly plugins: PluginStore
 
   constructor(folder: string) {
@@ -22,7 +22,7 @@ export class Store {
     this.links = new LinkStore(this.database)
     this.events = new EventStore(this.database)
     this.documents = new DocumentStore(this.database)
-    this.actions = new ActionStore(this.database)
+    this.commands = new CommandStore(this.database)
     this.plugins = new PluginStore(this.database)
   }
 

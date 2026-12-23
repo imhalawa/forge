@@ -5,26 +5,5 @@
   "description": "Shows and changes your working folders, and lets you review a change before it is committed.",
   "author": { "name": "Mohamed Halawa", "url": "https://github.com/imhalawa" },
   "icon": "branch",
-  "minForgeVersion": "1.1.0",
-  "uses": { "programs": ["git", "your editor"], "websites": [] },
-  "offers": [
-    "read-tree-node",
-    "read-working-folder",
-    "read-diff",
-    "check-branch-has-commit",
-    "open-in-editor",
-    "prepare-worktree",
-    "stage-file",
-    "commit-staged-files",
-    "rebase-branch",
-    "push-branch",
-    "remove-worktree",
-    "read-review",
-    "change-review-comment",
-    "send-review",
-    "approve-review"
-  ],
-  "asks": ["send-session-message"],
-  "sends": ["review-sent", "review-approved"],
-  "agentTools": ["read-working-folder", "read-diff"]
+  "uses": { "programs": ["git", "your editor"], "websites": [] }
 }

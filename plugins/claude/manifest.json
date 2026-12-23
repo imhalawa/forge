@@ -5,17 +5,5 @@
   "description": "Starts Claude Code sessions, follows them, and passes messages to them.",
   "author": { "name": "Mohamed Halawa", "url": "https://github.com/imhalawa" },
   "icon": "agent",
-  "minForgeVersion": "1.1.0",
-  "uses": { "programs": ["claude"], "websites": [] },
-  "offers": [
-    "read-tree-node",
-    "read-session",
-    "read-session-messages",
-    "start-session",
-    "send-session-message",
-    "stop-session",
-    "report-session-state",
-    "confirm-message-handled"
-  ],
-  "sends": ["session-updated", "session-message-waiting", "agent-tool-used"]
+  "uses": { "programs": ["claude"], "websites": [] }
 }

@@ -15,6 +15,7 @@
     "plugins",
     "tools/build-plugins.ts",
     "tools/start-forge.ts",
+    "tools/create-plugin.ts",
     "tools/check-packages.ts",
     "tools/check-style.ts",
     "tools/install-packages.ts",

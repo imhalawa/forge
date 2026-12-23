@@ -10,7 +10,8 @@
     "@imhalawa/forge-sdk": "workspace:*"
   },
   "devDependencies": {
-    "@imhalawa/forge-contracts": "workspace:*",
+    "@imhalawa/forge-catalog": "workspace:*",
+    "@imhalawa/forge-plugin-builder": "workspace:*",
     "@types/bun": "1.3.14",
     "typescript": "6.0.3"
   }

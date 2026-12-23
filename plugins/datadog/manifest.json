@@ -5,8 +5,5 @@
   "description": "Reads your metrics, and checks them against the limits you set.",
   "author": { "name": "Mohamed Halawa", "url": "https://github.com/imhalawa" },
   "icon": "chart",
-  "minForgeVersion": "1.1.0",
-  "uses": { "programs": [], "websites": ["api.datadoghq.com"] },
-  "offers": ["read-tree-node", "read-metric", "run-metric-check"],
-  "agentTools": ["read-metric", "run-metric-check"]
+  "uses": { "programs": [], "websites": ["api.datadoghq.com"] }
 }

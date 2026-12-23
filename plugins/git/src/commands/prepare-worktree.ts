@@ -1,0 +1,50 @@
+import type { InputOf } from '@imhalawa/forge-catalog'
+import { type Asked, Problem } from '@imhalawa/forge-sdk'
+import { existsSync } from 'node:fs'
+import { join } from 'node:path'
+
+import { commitOf, fetchIfRemote } from '../adapters/branches'
+import { addressOf, checkedName, folderOf, insideFolder } from '../adapters/folder-address'
+import { git, gitLine } from '../adapters/git-program'
+import { mainFolder } from '../adapters/worktrees'
+import type { Settings } from '../settings'
+
+type NewWorktree = {
+  folder: string
+  worktreeFolder: string
+  branch: string
+  base: string
+}
+
+const checkReusable = async (folder: string, branch: string, baseCommit: string): Promise<void> => {
+  const reference = `refs/heads/${branch}`
+  if (!(await commitOf(folder, reference))) return
+
+  const ahead = await gitLine(folder, ['rev-list', '--count', `${baseCommit}..${reference}`])
+  if (ahead !== '0') throw new Problem('refused', `The branch ${branch} already has work of its own.`)
+}
+
+export const makeWorktree = async ({ folder, worktreeFolder, branch, base }: NewWorktree) => {
+  checkedName(branch)
+  checkedName(base)
+  await git(folder, ['check-ref-format', '--branch', branch])
+
+  const main = await mainFolder(folder)
+  const target = insideFolder(main, join(worktreeFolder, branch))
+  if (existsSync(target)) throw new Problem('refused', `${target} is already there.`)
+
+  await fetchIfRemote(main, base)
+  const baseCommit = await commitOf(main, base)
+  if (!baseCommit) throw new Problem('refused', `There is no commit or branch named ${base}.`)
+
+  await checkReusable(main, branch, baseCommit)
+  await git(main, ['worktree', 'add', '--no-track', '-B', branch, '--', target, baseCommit])
+  return { address: addressOf(target), folder: target, baseCommit }
+}
+
+export default async (asked: Asked<Settings, InputOf<'prepare-worktree'>>) => {
+  const { address, input, settings } = asked
+  const folder = await folderOf(address)
+  const { worktreeFolder } = settings
+  return makeWorktree({ folder, worktreeFolder, branch: input.branch, base: input.base })
+}

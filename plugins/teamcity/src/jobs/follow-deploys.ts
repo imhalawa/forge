@@ -5,6 +5,8 @@ import type { MergedChange } from '../domain/merged-change'
 import { linkDeploys } from '../store/deploy-links'
 import { type Context, DEPLOYS, refreshDeploy } from '../store/deploys'
 
+export const everySeconds = 30
+
 const CATCH_UP_TRIES = 10
 const ADDRESSES_PER_REQUEST = 200
 
@@ -30,7 +32,7 @@ const catchUp = async (context: Context): Promise<void> => {
   triesLeft = isAllAnswered ? 0 : triesLeft - 1
 }
 
-export const followDeploys = async (context: Context): Promise<void> => {
+export default async (context: Context): Promise<void> => {
   if (triesLeft > 0) await catchUp(context).catch(logProblem)
 
   const documents = await context.core.list<Deploy>(DEPLOYS)

@@ -7,10 +7,10 @@ export type PluginContext<Settings> = {
   dataFolder: string
 }
 
-export type Asked<Settings, Input = Record<string, unknown>> = PluginContext<Settings> & {
+export type Asked<Settings = object, Input = Record<string, unknown>> = PluginContext<Settings> & {
   address: string
   input: Input
-  actionId?: string
+  commandId?: string
 }
 
 export type Answer<Settings> = (asked: Asked<Settings, any>) => unknown

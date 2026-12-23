@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 
 import settingsSchema from '../settings.schema.json'
-import { startWaitingDeploy } from '../src/contracts/start-deploy'
+import { startWaitingDeploy } from '../src/commands/start-deploy'
 import { addressOf, placeOf } from '../src/domain/deploy-address'
 import type { Settings } from '../src/settings'
 

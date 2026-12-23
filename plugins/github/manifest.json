@@ -5,19 +5,5 @@
   "description": "Reads your pull requests with their checks and reviews, and opens or merges them when you ask.",
   "author": { "name": "Mohamed Halawa", "url": "https://github.com/imhalawa" },
   "icon": "pull-request",
-  "minForgeVersion": "1.1.0",
-  "uses": { "programs": ["gh"], "websites": ["github.com"] },
-  "offers": [
-    "read-tree-node",
-    "read-change",
-    "find-changes",
-    "read-change-comments",
-    "read-change-failures",
-    "open-change",
-    "update-change",
-    "merge-change",
-    "find-commits-with-change"
-  ],
-  "sends": ["change-updated"],
-  "agentTools": ["read-change", "read-change-comments", "read-change-failures"]
+  "uses": { "programs": ["gh"], "websites": ["github.com"] }
 }

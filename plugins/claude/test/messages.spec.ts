@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 
-import { handleMessage } from '../src/contracts/confirm-message-handled'
-import { sendMessage } from '../src/contracts/send-session-message'
+import { handleMessage } from '../src/commands/confirm-message-handled'
+import { sendMessage } from '../src/commands/send-session-message'
 import type { Settings } from '../src/settings'
 import { readMessage, waitingMessages } from '../src/store/messages'
 import { saveSession } from '../src/store/sessions'

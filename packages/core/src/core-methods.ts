@@ -2,7 +2,7 @@ import type { Commit, LinkQuery, NewEvent, NewLink, Request, Write } from '@imha
 import type { Parameters } from '@imhalawa/forge-sdk/message'
 import { Problem } from '@imhalawa/forge-sdk/problem'
 import type { Caller, Core } from './core'
-import { FORGE_VERSION } from './version'
+import { FORGE_VERSION } from '@imhalawa/forge-sdk/version'
 
 type Method = (caller: Caller, parameters: any) => unknown
 type Place = { plugin?: string; collection: string; key: string }
@@ -27,7 +27,7 @@ export class CoreMethods {
     'store.list': (caller, { plugin, collection, prefix }: Listing) =>
       this.core.store.documents.list(this.readerOf(caller, plugin), collection, prefix),
     'plugins.list': () => this.core.plugins.all(),
-    'contracts': (_, { id }: { id?: string }) => this.describeContracts(id),
+    'catalog': (_, { name }: { name?: string }) => this.describeCatalog(name),
   }
 
   private readonly forPlugins: Record<string, Method> = {
@@ -94,8 +94,8 @@ export class CoreMethods {
     this.core.plugins.process(plugin).tell('settings-changed', { settings })
   }
 
-  private describeContracts(id?: string) {
-    const contracts = this.core.contracts.all().filter(contract => id === undefined || contract.id === id)
-    return contracts.map(contract => ({ ...contract, offeredBy: this.core.plugins.offering(contract.id) }))
+  private describeCatalog(name?: string) {
+    const definitions = this.core.catalog.all().filter(definition => name === undefined || definition.name === name)
+    return definitions.map(definition => ({ ...definition, offeredBy: this.core.plugins.offering(definition.name) }))
   }
 }

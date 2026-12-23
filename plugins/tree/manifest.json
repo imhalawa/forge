@@ -3,37 +3,8 @@
   "name": "Tree",
   "version": "1.1.0",
   "description": "Draws everything that is linked as one tree.",
-  "author": {
-    "name": "Mohamed Halawa",
-    "url": "https://github.com/imhalawa"
-  },
+  "author": { "name": "Mohamed Halawa", "url": "https://github.com/imhalawa" },
   "icon": "task",
-  "minForgeVersion": "1.1.0",
-  "uses": {
-    "programs": [],
-    "websites": []
-  },
-  "views": [
-    {
-      "id": "work",
-      "title": "Work",
-      "icon": "task"
-    }
-  ],
-  "offers": [
-    "read-tree",
-    "read-view"
-  ],
-  "answersForOthers": {
-    "read-tree": [
-      "all"
-    ]
-  },
-  "asks": [
-    "read-tree-node",
-    "read-tree-rows"
-  ],
-  "agentTools": [
-    "read-tree"
-  ]
+  "uses": { "programs": [], "websites": [] },
+  "views": [{ "id": "work", "title": "Work", "icon": "task" }]
 }

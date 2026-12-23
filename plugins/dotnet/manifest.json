@@ -5,9 +5,5 @@
   "description": "Gives an agent the C# and .NET rules for the file it is changing.",
   "author": { "name": "Mohamed Halawa", "url": "https://github.com/imhalawa" },
   "icon": "code",
-  "minForgeVersion": "1.1.0",
-  "uses": { "programs": [], "websites": [] },
-  "offers": ["read-coding-rules"],
-  "agentTools": ["read-coding-rules"],
-  "skills": "skills"
+  "uses": { "programs": [], "websites": [] }
 }

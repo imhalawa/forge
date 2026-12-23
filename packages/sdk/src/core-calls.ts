@@ -4,29 +4,29 @@ import type {
 import type { Parameters } from './message'
 
 type Call = (method: string, parameters: Parameters) => Promise<unknown>
-type RequestOptions = Pick<Request, 'address' | 'input' | 'actionId'>
+type RequestOptions = Pick<Request, 'address' | 'input' | 'commandId'>
 
 export type Core = ReturnType<typeof coreCalls>
 
 export const coreCalls = (call: Call) => ({
   call,
 
-  request: async <Value>(contract: string, options: RequestOptions = {}): Promise<Value> => {
-    const value = await call('request', { contract, ...options })
+  request: async <Value>(name: string, options: RequestOptions = {}): Promise<Value> => {
+    const value = await call('request', { name, ...options })
     return value as Value
   },
 
-  requestMany: async <Value>(contract: string, addresses: string[], input?: unknown): Promise<Answered<Value>[]> => {
-    const answers = await call('request', { contract, addresses, input })
+  requestMany: async <Value>(name: string, addresses: string[], input?: unknown): Promise<Answered<Value>[]> => {
+    const answers = await call('request', { name, addresses, input })
     return answers as Answered<Value>[]
   },
 
   requestEveryone: async <Value>(
-    contract: string,
+    name: string,
     addresses: string[],
     input?: unknown,
   ): Promise<Answered<Value>[]> => {
-    const answers = await call('request', { contract, addresses, input, everyone: true })
+    const answers = await call('request', { name, addresses, input, everyone: true })
     return answers as Answered<Value>[]
   },
 

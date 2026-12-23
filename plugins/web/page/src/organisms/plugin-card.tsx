@@ -65,7 +65,7 @@ export const PluginCard = ({ plugin, plugins, onSwitch, onRemove }: Props) => {
       {unanswered.length > 0 && (
         <div className="names attention">
           <span className="count"><WarningRegular fontSize={16} aria-hidden="true" />Needs, but nobody offers</span>
-          {unanswered.map(contract => <code key={contract}>{contract}</code>)}
+          {unanswered.map(name => <code key={name}>{name}</code>)}
         </div>
       )}
       {connections.length > 0 && (

@@ -2,8 +2,8 @@ import { expect, test } from 'bun:test'
 import { join } from 'node:path'
 
 import { git, gitLine } from '../src/adapters/git-program'
-import { commitStaged } from '../src/contracts/commit-staged-files'
-import { pushFrom } from '../src/contracts/push-branch'
+import { commitStaged } from '../src/commands/commit-staged-files'
+import { pushFrom } from '../src/commands/push-branch'
 import { commitFile, identify, newRepository, write } from './repository'
 
 const SETTINGS = { worktreeFolder: '.worktrees' }

@@ -45,7 +45,7 @@ const TABLES = `
     primary key (plugin, collection, key)
   );
 
-  create table if not exists actions (
+  create table if not exists commands (
     id text primary key,
     asked text not null,
     state text not null,

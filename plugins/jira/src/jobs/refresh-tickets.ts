@@ -9,6 +9,8 @@ import { deliveryLinks, familyLinks, type Found } from '../domain/ticket-links'
 import type { Context } from '../settings'
 import { keepTicket, TICKETS } from '../store/tickets'
 
+export const everySeconds = 60
+
 const PLUGIN_ID = 'jira'
 const KEYS_PER_READ = 50
 const KEYS_PER_SEARCH = 20
@@ -65,7 +67,7 @@ const readDeliveries = async (context: Context, items: Ticket[]): Promise<void> 
   })
 }
 
-export const refreshTickets = async (context: Context): Promise<void> => {
+export default async (context: Context): Promise<void> => {
   const keys = await knownKeys(context)
   if (keys.length === 0) return
 

@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import type { Schema } from '@imhalawa/forge-sdk/json-schema'
 import type { Parameters } from '@imhalawa/forge-sdk/message'
 import { Problem, toProblem } from '@imhalawa/forge-sdk/problem'
-import type { ContractBook } from '../contract-book'
+import type { Catalog } from '../catalog'
 import type { Store } from '../store/store'
 import { readPlugin, type PluginPackage } from './manifest'
 import { unpackPlugin } from './plugin-installer'
@@ -15,7 +15,7 @@ type Options = {
   folder: string
   environment: Record<string, string>
   store: Store
-  contracts: ContractBook
+  catalog: Catalog
   handle: (plugin: string, method: string, parameters: Parameters) => Promise<unknown>
   changed: (plugin: string, state: ProcessState) => void
 }
@@ -58,7 +58,7 @@ export class PluginHost {
     const before = this.options.store.plugins.get(id)
 
     try {
-      this.options.contracts.add(id, plugin.contracts)
+      this.options.catalog.add(id, plugin.definitions)
     } catch (error) {
       rmSync(plugin.folder, { recursive: true, force: true })
       throw error
@@ -97,15 +97,15 @@ export class PluginHost {
     return this.options.store.plugins.all().map(({ id }) => this.overview(id))
   }
 
-  offering(contract: string): string[] {
+  offering(name: string): string[] {
     const running = [...this.loaded.entries()]
-    return running.filter(([, { plugin }]) => plugin.manifest.offers.includes(contract)).map(([id]) => id)
+    return running.filter(([, { plugin }]) => plugin.manifest.offers.includes(name)).map(([id]) => id)
   }
 
-  answeringFor(contract: string, owner: string): string | undefined {
+  answeringFor(name: string, owner: string): string | undefined {
     const running = [...this.loaded.entries()]
-    const answersFor = ({ plugin }: LoadedPlugin, name: string) =>
-      plugin.manifest.answersForOthers?.[contract]?.includes(name)
+    const answersFor = ({ plugin }: LoadedPlugin, wanted: string) =>
+      plugin.manifest.answersForOthers?.[name]?.includes(wanted)
     const forOwner = running.find(([, loaded]) => answersFor(loaded, owner))
     const forAnyone = running.find(([, loaded]) => answersFor(loaded, ANY_OWNER))
     return (forOwner ?? forAnyone)?.[0]
@@ -139,8 +139,8 @@ export class PluginHost {
     const { id, runsIn } = plugin.manifest
     if (runsIn) return
 
-    const { contracts, environment, folder, handle, changed } = this.options
-    contracts.add(id, plugin.contracts)
+    const { catalog, environment, folder, handle, changed } = this.options
+    catalog.add(id, plugin.definitions)
     mkdirSync(this.dataFolder(id), { recursive: true })
 
     const process = new PluginProcess({
@@ -160,7 +160,7 @@ export class PluginHost {
   private async stop(id: string): Promise<void> {
     await this.loaded.get(id)?.process.stop()
     this.loaded.delete(id)
-    this.options.contracts.remove(id)
+    this.options.catalog.remove(id)
   }
 
   private overview(id: string): PluginOverview {

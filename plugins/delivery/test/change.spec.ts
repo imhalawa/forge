@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test'
 
 import type { Asked, Core } from '@imhalawa/forge-sdk'
 
-import { type Change, changeRun } from '../src/contracts/change-run'
+import changeRun, { type Change } from '../src/commands/change-run'
 import type { Settings } from '../src/settings'
 import { SETTINGS } from './fixtures'
 

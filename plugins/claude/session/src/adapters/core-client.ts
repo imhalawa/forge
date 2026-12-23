@@ -5,7 +5,7 @@ const CLIENT = 'claude-session'
 type Asked = {
   address?: string
   input?: unknown
-  actionId?: string
+  commandId?: string
   everyone?: boolean
 }
 
@@ -37,12 +37,12 @@ export async function callCore<Value>(
   return reply.result as Value
 }
 
-export function ask<Value>($: EngineInterface, contract: string, asked: Asked): Promise<Value> {
-  return callCore<Value>($, 'request', { contract, ...asked })
+export function ask<Value>($: EngineInterface, name: string, asked: Asked): Promise<Value> {
+  return callCore<Value>($, 'request', { name, ...asked })
 }
 
-export function act<Value>($: EngineInterface, contract: string, address: string, input: unknown): Promise<Value> {
-  return ask<Value>($, contract, { address, input, actionId: crypto.randomUUID() })
+export function act<Value>($: EngineInterface, name: string, address: string, input: unknown): Promise<Value> {
+  return ask<Value>($, name, { address, input, commandId: crypto.randomUUID() })
 }
 
 export const addressOf = (sessionId: string): string => `claude:${sessionId}`

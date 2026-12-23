@@ -3,35 +3,7 @@
   "name": "Jira",
   "version": "1.1.0",
   "description": "Reads your tickets, and creates, changes or moves them when you ask.",
-  "author": {
-    "name": "Mohamed Halawa",
-    "url": "https://github.com/imhalawa"
-  },
+  "author": { "name": "Mohamed Halawa", "url": "https://github.com/imhalawa" },
   "icon": "ticket",
-  "minForgeVersion": "1.1.0",
-  "uses": {
-    "programs": [],
-    "websites": [
-      "your Jira site"
-    ]
-  },
-  "offers": [
-    "read-tree-node",
-    "read-ticket",
-    "find-tickets",
-    "list-ticket-statuses",
-    "create-ticket",
-    "update-ticket",
-    "move-ticket"
-  ],
-  "asks": [
-    "find-changes"
-  ],
-  "sends": [
-    "ticket-updated"
-  ],
-  "agentTools": [
-    "read-ticket",
-    "find-tickets"
-  ]
+  "uses": { "programs": [], "websites": ["your Jira site"] }
 }

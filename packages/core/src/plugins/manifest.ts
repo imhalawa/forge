@@ -1,13 +1,13 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-import type { Contract } from '@imhalawa/forge-sdk/contract'
+import type { Definition } from '@imhalawa/forge-sdk/definition'
 import type { Schema } from '@imhalawa/forge-sdk/json-schema'
 import { Problem } from '@imhalawa/forge-sdk/problem'
 import { check } from '../schema-checks'
-import { FORGE_VERSION } from '../version'
+import { FORGE_VERSION } from '@imhalawa/forge-sdk/version'
 import { needsNewerForge, problemsOfPlugin } from './manifest-checks'
-import { CONTRACTS_SCHEMA, MANIFEST_SCHEMA, SETTINGS_SCHEMA } from './manifest-schema'
+import { CATALOG_SCHEMA, MANIFEST_SCHEMA, SETTINGS_SCHEMA } from './manifest-schema'
 
 export type Manifest = {
   id: string
@@ -33,12 +33,12 @@ export type PluginPackage = {
   folder: string
   manifest: Manifest
   settings?: Schema
-  contracts: Contract[]
+  definitions: Definition[]
 }
 
 const MANIFEST = 'manifest.json'
 const SETTINGS = 'settings.schema.json'
-const CONTRACTS = 'contracts.json'
+const CATALOG = 'catalog.json'
 
 const readJson = (folder: string, name: string): unknown => {
   const path = join(folder, name)
@@ -72,9 +72,9 @@ const readSettings = (folder: string): Schema | undefined => {
 
 export const readPlugin = (folder: string): PluginPackage => {
   const manifest = readManifest(folder)
-  const givenContracts = readJson(folder, CONTRACTS)
-  const contracts = checked(CONTRACTS, givenContracts, CONTRACTS_SCHEMA) as Contract[]
-  const plugin = { folder, manifest, settings: readSettings(folder), contracts }
+  const givenDefinitions = readJson(folder, CATALOG)
+  const definitions = checked(CATALOG, givenDefinitions, CATALOG_SCHEMA) as Definition[]
+  const plugin = { folder, manifest, settings: readSettings(folder), definitions }
 
   const problems = problemsOfPlugin(plugin)
   if (problems.length > 0) throw new Problem('invalid-plugin', `${manifest.id} ${problems.join(', and ')}.`)

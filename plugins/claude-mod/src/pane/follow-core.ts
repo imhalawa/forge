@@ -35,7 +35,7 @@ function failed($: EngineInterface, error: unknown): void {
 export async function readTree($: EngineInterface): Promise<void> {
   try {
     const after = await callCore<number>($, 'events.last', {})
-    const tree = await callCore<{ roots: DrawnNode[] }>($, 'request', { contract: 'read-tree' })
+    const tree = await callCore<{ roots: DrawnNode[] }>($, 'request', { name: 'read-tree' })
     Object.assign(state, { roots: tree.roots, lastEventId: after, isCoreDown: false, problem: undefined })
     $.ui.invalidate('ui.render')
   } catch (error) {

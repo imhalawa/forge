@@ -7,8 +7,8 @@ type Schema = {
   [word: string]: unknown
 }
 
-type Contract = {
-  id: string
+type Definition = {
+  name: string
   kind: string
   about: string
   input?: Schema
@@ -21,14 +21,14 @@ type InstalledPlugin = {
 
 const NOT_IN_A_TOOL_NAME = /[^a-zA-Z0-9_-]/g
 
-const toolName = (contractId: string): string => contractId.replace(NOT_IN_A_TOOL_NAME, '_')
+const toolName = (name: string): string => name.replace(NOT_IN_A_TOOL_NAME, '_')
 
-const agentContracts = async (core: Core): Promise<Contract[]> => {
+const agentQuestions = async (core: Core): Promise<Definition[]> => {
   const plugins = (await core.call('plugins.list', {})) as InstalledPlugin[]
-  const contracts = (await core.call('contracts', {})) as Contract[]
+  const definitions = (await core.call('catalog', {})) as Definition[]
 
   const listed = new Set(plugins.filter(plugin => plugin.isOn).flatMap(plugin => plugin.manifest?.agentTools ?? []))
-  return contracts.filter(contract => listed.has(contract.id))
+  return definitions.filter(definition => listed.has(definition.name))
 }
 
 const withAddress = (input: Schema = {}): Schema => ({
@@ -38,20 +38,20 @@ const withAddress = (input: Schema = {}): Schema => ({
 })
 
 export const listTools = async (core: Core) => {
-  const contracts = await agentContracts(core)
-  return contracts.map(contract => ({
-    name: toolName(contract.id),
-    description: contract.about,
-    inputSchema: withAddress(contract.input),
+  const definitions = await agentQuestions(core)
+  return definitions.map(definition => ({
+    name: toolName(definition.name),
+    description: definition.about,
+    inputSchema: withAddress(definition.input),
   }))
 }
 
 export const callTool = async (core: Core, name: string, argumentList: Record<string, unknown>): Promise<unknown> => {
-  const contracts = await agentContracts(core)
-  const contract = contracts.find(candidate => toolName(candidate.id) === name)
-  if (!contract) throw new Error(`There is no tool ${name}.`)
+  const definitions = await agentQuestions(core)
+  const definition = definitions.find(candidate => toolName(candidate.name) === name)
+  if (!definition) throw new Error(`There is no tool ${name}.`)
 
   const { address, ...input } = argumentList
-  const actionId = contract.kind === 'action' ? crypto.randomUUID() : undefined
-  return core.request(contract.id, { address: address as string | undefined, input, actionId })
+  const commandId = definition.kind === 'command' ? crypto.randomUUID() : undefined
+  return core.request(definition.name, { address: address as string | undefined, input, commandId })
 }

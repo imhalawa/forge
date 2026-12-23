@@ -38,11 +38,11 @@ const send = async <Value>(path: string, body: BodyInit): Promise<Value> => {
 export const call = <Value>(method: string, params: object = {}): Promise<Value> =>
   send<Value>('/api/call', JSON.stringify({ method, params }))
 
-export const request = <Value>(contract: string, address?: string, input?: unknown): Promise<Value> =>
-  call<Value>('request', { contract, address, input })
+export const request = <Value>(name: string, address?: string, input?: unknown): Promise<Value> =>
+  call<Value>('request', { name, address, input })
 
-export const act = <Value>(contract: string, address?: string, input?: unknown): Promise<Value> =>
-  call<Value>('request', { contract, address, input, actionId: crypto.randomUUID() })
+export const act = <Value>(name: string, address?: string, input?: unknown): Promise<Value> =>
+  call<Value>('request', { name, address, input, commandId: crypto.randomUUID() })
 
 export const inspect = (file: File): Promise<PluginPreview> => send('/api/plugins/inspect', file)
 

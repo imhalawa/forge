@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test'
 
 import settingsSchema from '../settings.schema.json'
 import { readPullRequest } from '../src/adapters/pull-request-reader'
-import { mergePullRequest } from '../src/contracts/merge-change'
+import { mergePullRequest } from '../src/commands/merge-change'
 import { addressOfUrl, placeOf, repositoryName } from '../src/domain/pull-request-address'
 import { freshSeconds } from '../src/store/pull-requests'
 

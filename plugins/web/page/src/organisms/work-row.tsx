@@ -5,7 +5,7 @@ import { useState } from 'react'
 import { iconOf, NodeIcon } from '../atoms/node-icon'
 import { Tool } from '../atoms/tool'
 import { Words } from '../atoms/words'
-import { isReviewable, REVIEW_CONTRACT } from '../domain/plugin-needs'
+import { isReviewable, REVIEW_QUERY } from '../domain/plugin-needs'
 import { startsOpen } from '../domain/open-nodes'
 import type { DrawnNode, NodeAction, Person, RowNode } from '../domain/tree-node'
 
@@ -35,9 +35,9 @@ const PersonChip = ({ name, url, state }: Person) => (
 )
 
 const reviewActionOf = (node: RowNode, address: string, reviewer?: string): NodeAction | undefined => {
-  const hasOwn = node.actions?.some(action => action.contract === REVIEW_CONTRACT)
+  const hasOwn = node.actions?.some(action => action.request === REVIEW_QUERY)
   if (hasOwn || !isReviewable(address, reviewer)) return undefined
-  return { label: 'Review', contract: REVIEW_CONTRACT }
+  return { label: 'Review', request: REVIEW_QUERY }
 }
 
 export const WorkRow = (props: Props) => {
@@ -88,7 +88,7 @@ export const WorkRow = (props: Props) => {
           {buttons.length > 0 && (
             <span className="node-tools">
               {buttons.map((action, index) => {
-                const Icon = action.contract === REVIEW_CONTRACT ? EyeRegular : iconOf(action.icon)
+                const Icon = action.request === REVIEW_QUERY ? EyeRegular : iconOf(action.icon)
                 return (
                   <Button
                     key={index}

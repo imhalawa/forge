@@ -2,7 +2,7 @@ export type Tone = 'neutral' | 'active' | 'good' | 'bad' | 'attention'
 
 export type NodeAction = {
   label: string
-  contract: string
+  request: string
   icon?: string
   address?: string
   input?: unknown

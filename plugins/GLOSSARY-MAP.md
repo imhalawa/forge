@@ -27,9 +27,21 @@ _Avoid_: Id, url
 A named line from one address to another. The links are what Forge itself owns.
 _Avoid_: Relation, reference
 
-**Contract**:
-One question or task that a plugin answers, by a plain name such as `read-ticket`.
-_Avoid_: Endpoint, API, command
+**Query**:
+A question a plugin answers without changing anything, such as `read-ticket`.
+_Avoid_: Contract, endpoint
+
+**Command**:
+Something a plugin does when asked, such as `merge-change`. The same command is never done twice.
+_Avoid_: Contract, action
+
+**Event**:
+Something that happened, told to whoever listens, such as `change-updated`.
+_Avoid_: Message, signal
+
+**Catalog**:
+Every query, command and event Forge knows, with what goes in and what comes out.
+_Avoid_: Registry
 
 **Change**:
 Code offered for merging, whichever tool holds it. On GitHub it is a pull request.
