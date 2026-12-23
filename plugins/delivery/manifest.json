@@ -7,7 +7,6 @@
   "icon": "delivered",
   "minForgeVersion": "1.1.0",
   "uses": { "programs": [], "websites": [] },
-  "run": ["bun", "main.js"],
   "offers": [
     "read-tree-node",
     "read-tree-rows",

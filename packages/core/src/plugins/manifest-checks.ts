@@ -6,11 +6,6 @@ type Check = (plugin: PluginPackage) => string | undefined
 
 const VIEW_CONTRACT = 'read-view'
 
-const checkHowItRuns: Check = ({ manifest: { run, runsIn } }) => {
-  const isOneOfTheTwo = (run === undefined) !== (runsIn === undefined)
-  return isOneOfTheTwo ? undefined : 'needs either "run" or "runsIn", and not both'
-}
-
 const checkSchemaWords: Check = ({ settings, contracts }) => {
   const ofContracts = contracts.flatMap(contract => [contract.input, contract.output])
   const schemas = [settings, ...ofContracts].filter(schema => schema !== undefined)
@@ -43,7 +38,6 @@ const checkAgentTools: Check = ({ manifest: { agentTools = [], offers } }) => {
 }
 
 const CHECKS = [
-  checkHowItRuns,
   checkSchemaWords,
   checkShipsContracts,
   checkSettingsExplained,

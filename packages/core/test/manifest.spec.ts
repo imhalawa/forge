@@ -9,7 +9,7 @@ import { CLIENT, type Extra, makeFolder, makePlugin, waitForPlugins } from './fi
 
 const ANSWERING = "plugin.offer('read-note', () => ({ text: 'hello' })).start()"
 const UNEXPLAINED = { type: 'object', properties: { size: { type: 'string' } } }
-const RUNS_ELSEWHERE = { run: undefined, runsIn: 'the editor', offers: [], sends: [] }
+const RUNS_ELSEWHERE = { runsIn: 'the editor', offers: [], sends: [] }
 
 const folder = makeFolder()
 const core = new Core(folder, join(folder, 'core.sock'))
@@ -33,8 +33,7 @@ test.each([
   ['a setting nobody explained', { settings: UNEXPLAINED }, 'settings size'],
   ['a view nobody answers', { views: [{ id: 'all', title: 'All', icon: 'story' }] }, 'must offer read-view'],
   ['an agent tool of another plugin', { agentTools: ['read-ticket'] }, 'read-ticket, which it does not offer'],
-  ['no way to run', { run: undefined }, 'either "run" or "runsIn"'],
-  ['two ways to run', { runsIn: 'the editor' }, 'either "run" or "runsIn"'],
+  ['its own start command', { run: ['bun', 'main.js'] }, 'run'],
 ])('refuses %s', (_, extra, reason) => {
   expect(readWith(extra)).toThrow(reason)
 })

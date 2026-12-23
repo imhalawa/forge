@@ -20,6 +20,7 @@ type Options = {
 
 type PluginProgram = Subprocess<'pipe', 'pipe', number>
 
+const START_COMMAND = ['bun', 'main.js']
 const RESTART_SECONDS = [1, 5, 30, 120]
 const CRASH_LIMIT = 5
 const CRASH_WINDOW_MILLISECONDS = 10 * 60 * 1000
@@ -42,7 +43,7 @@ export class PluginProcess {
     const log = openSync(logPath, 'a')
 
     try {
-      const program = Bun.spawn(plugin.manifest.run ?? [], {
+      const program = Bun.spawn(START_COMMAND, {
         cwd: plugin.folder,
         env: environment,
         stdin: 'pipe',

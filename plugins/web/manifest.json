@@ -7,7 +7,6 @@
   "icon": "globe",
   "minForgeVersion": "1.1.0",
   "uses": { "programs": [], "websites": [] },
-  "run": ["bun", "main.js"],
   "offers": ["read-web-link"],
   "asks": [
     "read-tree",

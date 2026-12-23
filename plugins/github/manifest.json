@@ -7,7 +7,6 @@
   "icon": "pull-request",
   "minForgeVersion": "1.1.0",
   "uses": { "programs": ["gh"], "websites": ["github.com"] },
-  "run": ["bun", "main.js"],
   "offers": [
     "read-tree-node",
     "read-change",

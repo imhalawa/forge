@@ -7,7 +7,6 @@
   "icon": "ticket",
   "minForgeVersion": "1.1.0",
   "uses": { "programs": [], "websites": ["your Jira site, when it reads with a token"] },
-  "run": ["bun", "main.js"],
   "offers": [
     "read-tree-node",
     "read-ticket",

@@ -44,7 +44,6 @@ export const makePlugin = (folder: string, id: string, body: string, extra: Extr
     icon: 'story',
     minForgeVersion: '1.1.0',
     uses: { programs: [], websites: [] },
-    run: ['bun', 'main.ts'],
     offers: ['read-note', 'write-note'],
     sends: ['note-updated'],
     ...fields,
@@ -55,7 +54,7 @@ export const makePlugin = (folder: string, id: string, body: string, extra: Extr
   writeFileSync(join(path, 'manifest.json'), JSON.stringify(manifest))
   if (settings) writeFileSync(join(path, 'settings.schema.json'), JSON.stringify(settings))
   writeFileSync(join(path, 'contracts.json'), JSON.stringify(CONTRACTS))
-  writeFileSync(join(path, 'main.ts'), source)
+  writeFileSync(join(path, 'main.js'), source)
   return path
 }
 

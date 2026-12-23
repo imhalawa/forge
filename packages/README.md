@@ -73,7 +73,6 @@ What the user chose is never in the plugin. It is in `~/.forge/config/plugins/<i
   "icon": "story",
   "minForgeVersion": "1.1.0",
   "uses": { "programs": [], "websites": ["notes.example.com"] },
-  "run": ["bun", "main.js"],
   "views": [{ "id": "all", "title": "Notes", "icon": "story" }],
   "offers": ["read-tree-node", "read-view"],
   "sends": ["view-updated"],
@@ -86,7 +85,7 @@ What the user chose is never in the plugin. It is in `~/.forge/config/plugins/<i
 | `description`, `author`, `icon` | what it is and who made it. `author.url` may be left out. An icon is a name from `plugins/web/page/src/atoms/node-icon.tsx` |
 | `minForgeVersion` | the oldest Forge it works with |
 | `uses` | the programs it starts and the websites it reaches. People see this before they add it. It is what the plugin says, Forge does not enforce it |
-| `run` or `runsIn` | the command that starts it, or the app that runs it, such as `"Claude"`. A plugin with `runsIn` is listed and never started |
+| `runsIn` | only for a plugin that another app runs, such as `"Claude"`. Forge lists it and never starts it. Every other plugin is started from `src/main.ts`, so it says nothing |
 | `offers`, `asks`, `sends`, `listensTo` | the contracts it answers, the ones it asks, the events it tells, and the events it waits for |
 | `answersForOthers` | the contracts it also answers for things of another plugin: `{ "read-tree-node": ["books"] }`, or `["all"]` |
 | `views` | the pages it adds. Every interface draws them itself |

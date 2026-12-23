@@ -7,7 +7,6 @@
   "icon": "agent",
   "minForgeVersion": "1.1.0",
   "uses": { "programs": ["claude"], "websites": [] },
-  "run": ["bun", "main.js"],
   "offers": [
     "read-tree-node",
     "read-session",

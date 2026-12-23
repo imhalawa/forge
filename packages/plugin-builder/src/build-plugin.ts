@@ -5,7 +5,7 @@ import { contracts } from '@imhalawa/forge-contracts'
 
 type Manifest = {
   id: string
-  run?: string[]
+  runsIn?: string
   offers: string[]
   asks?: string[]
   sends?: string[]
@@ -48,7 +48,7 @@ export const buildPlugin = async (source: string, output: string): Promise<void>
 
   rmSync(output, { recursive: true, force: true })
   mkdirSync(output, { recursive: true })
-  if (manifest.run) await bundle(source, output)
+  if (!manifest.runsIn) await bundle(source, output)
   writeFileSync(join(output, 'manifest.json'), text)
   writeFileSync(join(output, 'contracts.json'), JSON.stringify(usedContracts(manifest), undefined, 2))
 

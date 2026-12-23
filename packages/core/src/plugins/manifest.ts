@@ -18,7 +18,6 @@ export type Manifest = {
   icon: string
   minForgeVersion: string
   uses: { programs: string[]; websites: string[] }
-  run?: string[]
   runsIn?: string
   offers: string[]
   views?: { id: string; title: string; icon: string }[]
