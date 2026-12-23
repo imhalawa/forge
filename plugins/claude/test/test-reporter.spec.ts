@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 
-import { withReporters } from '../session/src/test-reporter'
+import { withReporters } from '../session/src/domain/test-reporter'
 
 describe('test reporter', () => {
   test('each test command writes into the folder', () => {

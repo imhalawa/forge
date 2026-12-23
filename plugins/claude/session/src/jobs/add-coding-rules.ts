@@ -1,6 +1,6 @@
 import type { EngineInterface } from 'claude-code'
 
-import { ask } from './core'
+import { ask } from '../adapters/core-client'
 
 type Rule = { title: string; text: string }
 type Answered = { value?: { rules: Rule[] } }

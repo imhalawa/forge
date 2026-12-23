@@ -1,8 +1,9 @@
 import { describe, expect, test } from 'bun:test'
 
-import { mirrorSessions, type OldSession } from '../src/mirror'
-import { mergeSession, saveSession, stateOf } from '../src/sessions'
-import type { Session, Settings } from '../src/types'
+import { mergeSession, type Session, stateOf } from '../src/domain/session'
+import { mirrorSessions, type OldSession } from '../src/jobs/mirror-old-sessions'
+import type { Settings } from '../src/settings'
+import { saveSession } from '../src/store/sessions'
 import { fakeCore } from './fake-core'
 
 const SETTINGS: Settings = { model: '', permissionMode: '', program: 'claude', folderAddress: 'git:{folder}' }

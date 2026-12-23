@@ -1,4 +1,12 @@
-import { Problem } from '@imhalawa/forge-sdk'
+import { type Core, type PluginContext, Problem } from '@imhalawa/forge-sdk'
+
+import type { Settings } from '../settings'
+
+export type Doing = {
+  core: Core
+  settings: Settings
+  run: Run
+}
 
 export type Ran = {
   exitCode: number
@@ -23,4 +31,9 @@ export const runnerFor = (program: string): Run => async (argumentList, folder) 
   } catch (error) {
     throw new Problem('refused', `${program} could not be run: ${error}`)
   }
+}
+
+export const doing = ({ core, settings }: PluginContext<Settings>): Doing => {
+  const run = runnerFor(settings.program)
+  return { core, settings, run }
 }

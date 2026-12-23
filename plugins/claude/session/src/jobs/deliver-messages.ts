@@ -1,6 +1,6 @@
 import type { EngineInterface } from 'claude-code'
 
-import { act, addressOf, ask } from './core'
+import { act, addressOf, ask } from '../adapters/core-client'
 
 type Message = {
   id: number

@@ -1,7 +1,8 @@
-import { readOldStore, type Core } from '@imhalawa/forge-sdk'
+import { type Core, readOldStore } from '@imhalawa/forge-sdk'
 
-import { GONE_SECONDS, nowInSeconds, saveSession, SESSIONS, stateOf } from './sessions'
-import type { AgentState, Session, Settings } from './types'
+import { type AgentState, GONE_SECONDS, nowInSeconds, type Session, stateOf } from '../domain/session'
+import type { Settings } from '../settings'
+import { saveSession, SESSIONS } from '../store/sessions'
 
 export type OldSession = {
   id: string
@@ -16,11 +17,12 @@ const SELECT_OLD_SESSIONS = `
   select sessions.id, sessions.cwd as folder, sessions.seen_at as seenAt, chats.state, chats.note, chats.since
   from sessions left join chats on chats.session = sessions.id
 `
+
 const LIVE_STATES: readonly AgentState[] = ['working', 'waiting', 'idle']
 
 const liveState = (word: string | null): AgentState => LIVE_STATES.find(state => state === word) ?? 'idle'
 
-export const isNews = (old: OldSession, known: Session | undefined, now: number): boolean => {
+const isNews = (old: OldSession, known: Session | undefined, now: number): boolean => {
   if (!known) return true
   const hasOwnSessionPart = known.isReported && stateOf(known, now) !== 'gone'
   return !hasOwnSessionPart && old.seenAt > known.seenAt
@@ -56,7 +58,7 @@ export const mirrorSessions = async (
   }
 }
 
-export const mirrorOldStore = async (core: Core, settings: Settings): Promise<void> => {
+export const mirrorOldSessions = async (core: Core, settings: Settings): Promise<void> => {
   const oldSessions = readOldStore<OldSession>(SELECT_OLD_SESSIONS)
   await mirrorSessions(core, settings, oldSessions)
 }

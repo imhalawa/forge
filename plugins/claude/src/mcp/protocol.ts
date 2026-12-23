@@ -1,6 +1,6 @@
 import type { Core } from '@imhalawa/forge-sdk'
 
-import { callTool, listTools } from './mcp-tools'
+import { callTool, listTools } from './agent-tools'
 
 type Message = {
   id?: string | number | null

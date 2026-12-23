@@ -1,6 +1,6 @@
 import type { EngineInterface } from 'claude-code'
 
-import { act, addressOf } from './core'
+import { act, addressOf } from '../adapters/core-client'
 
 export type State = 'working' | 'waiting' | 'idle'
 

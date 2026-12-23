@@ -1,7 +1,8 @@
 import { Problem } from '@imhalawa/forge-sdk'
+import { statSync } from 'node:fs'
 
-import type { Ran, Run } from './runner'
-import type { Settings } from './types'
+import type { Settings } from '../settings'
+import type { Ran, Run } from './claude-program'
 
 export type ListedSession = {
   id?: string
@@ -9,9 +10,11 @@ export type ListedSession = {
   pid?: number
 }
 
-export type Resumed = 'resumed' | 'was-running'
+type Resumed = 'resumed' | 'was-running'
 
 const NO_ID = 'The session started, but its id could not be read. Look in `claude agents`.'
+
+export const isFolder = (path: string): boolean => statSync(path, { throwIfNoEntry: false })?.isDirectory() ?? false
 
 const checked = (ran: Ran): Ran => {
   if (ran.exitCode === 0) return ran
@@ -21,7 +24,7 @@ const checked = (ran: Ran): Ran => {
 
 const asPrompt = (text: string): string => (text.startsWith('-') ? ` ${text}` : text)
 
-export const listSessions = async (run: Run): Promise<ListedSession[]> => {
+const listSessions = async (run: Run): Promise<ListedSession[]> => {
   const { output } = checked(await run(['agents', '--json', '--all']))
   try {
     return JSON.parse(output) as ListedSession[]

@@ -1,0 +1,25 @@
+# Claude
+
+Claude Code as an agent that does work for Forge.
+
+## Language
+
+**Session**:
+One conversation with Claude Code, in one folder.
+_Avoid_: Chat, agent, process
+
+**Gone**:
+Said of a session that has not been heard of for a while. A message wakes it.
+_Avoid_: Dead, closed
+
+**Reported session**:
+A session that tells Forge itself how it is doing.
+_Avoid_: Connected
+
+**Message**:
+Text for a session, kept until the session has handled it.
+_Avoid_: Prompt, task
+
+**Agent tool**:
+A tool that only a session can use, asked for by another plugin.
+_Avoid_: MCP call

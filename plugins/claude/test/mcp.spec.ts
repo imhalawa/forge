@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 
 import type { Core } from '@imhalawa/forge-sdk'
-import { replyTo } from '../src/mcp-protocol'
+import { replyTo } from '../src/mcp/protocol'
 
 const requests: unknown[] = []
 

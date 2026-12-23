@@ -1,7 +1,10 @@
+import type { Asked } from '@imhalawa/forge-sdk'
 import { basename } from 'node:path'
 
-import { nowInSeconds, stateOf } from './sessions'
-import type { AgentState, Session } from './types'
+import { type AgentState, nowInSeconds, type Session, stateOf } from '../domain/session'
+import { sessionIdOf } from '../domain/session-address'
+import type { Settings } from '../settings'
+import { readSession } from '../store/sessions'
 
 const TONES: Record<AgentState, string> = { working: 'active', waiting: 'attention', idle: 'neutral', gone: 'neutral' }
 const SHORT_ID_LENGTH = 8
@@ -20,4 +23,10 @@ export const toNode = (sessionId: string, session: Session, now = nowInSeconds()
     note: state === 'gone' ? undefined : session.note,
     actions: state === 'gone' ? [] : [stop],
   }
+}
+
+export const readTreeNode = async ({ address, core }: Asked<Settings>) => {
+  const sessionId = sessionIdOf(address)
+  const stored = await readSession(core, sessionId)
+  return stored ? toNode(sessionId, stored.value) : undefined
 }

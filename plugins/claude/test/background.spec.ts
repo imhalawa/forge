@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test'
 
-import { resumeSession, startSession, type ListedSession } from '../src/background'
-import type { Run } from '../src/runner'
-import type { Settings } from '../src/types'
+import { type ListedSession, resumeSession, startSession } from '../src/adapters/background-sessions'
+import type { Run } from '../src/adapters/claude-program'
+import type { Settings } from '../src/settings'
 
 const SETTINGS: Settings = { model: '', permissionMode: '', program: 'claude', folderAddress: 'git:{folder}' }
 

@@ -1,9 +1,11 @@
 import { describe, expect, test } from 'bun:test'
 
-import { send } from '../src/actions'
-import { saveSession } from '../src/sessions'
-import { askTool, chooseSession, handleMessage, messagesFor } from '../src/tools'
-import type { Settings } from '../src/types'
+import { handleMessage } from '../src/contracts/confirm-message-handled'
+import { messagesFor } from '../src/contracts/read-session-messages'
+import { sendMessage } from '../src/contracts/send-session-message'
+import { askTool, chooseSession } from '../src/contracts/use-agent-tool'
+import type { Settings } from '../src/settings'
+import { saveSession } from '../src/store/sessions'
 import { fakeCore } from './fake-core'
 
 const SETTINGS: Settings = { model: '', permissionMode: '', program: 'claude', folderAddress: 'git:{folder}' }
@@ -17,7 +19,7 @@ describe('waiting messages', () => {
     const { core } = fakeCore()
     await saveSession(core, SETTINGS, 'one', { state: 'idle', isReported: true })
 
-    const answer = await send({ core, settings: SETTINGS, run: never }, 'one', 'go on')
+    const answer = await sendMessage({ core, settings: SETTINGS, run: never }, 'one', 'go on')
     const [message] = await messagesFor(core, 'one')
 
     expect(answer.isDelivered).toBe(false)

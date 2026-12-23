@@ -1,9 +1,9 @@
 import type { Register } from 'claude-code'
 
-import { deliver } from './messages'
-import { newRules } from './rules'
-import { report, reportAgain, stateNow } from './state'
-import { publishToolUsed, reporterFor } from './tool-used'
+import { deliver } from './jobs/deliver-messages'
+import { newRules } from './jobs/add-coding-rules'
+import { report, reportAgain, stateNow } from './jobs/report-state'
+import { publishToolUsed, reporterFor } from './jobs/report-tool-use'
 
 const DELIVER_MILLISECONDS = 1_500
 const HEARTBEAT_MILLISECONDS = 15_000

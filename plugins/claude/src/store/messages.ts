@@ -1,7 +1,7 @@
 import type { Core } from '@imhalawa/forge-sdk'
 
-import { addressOf } from './addresses'
-import type { Message } from './types'
+import type { Message } from '../domain/message'
+import { addressOf } from '../domain/session-address'
 
 const MESSAGES = 'messages'
 

@@ -1,7 +1,7 @@
 import type { EngineInterface } from 'claude-code'
 
-import { addressOf, callCore } from './core'
-import { withReporters } from './test-reporter'
+import { addressOf, callCore } from '../adapters/core-client'
+import { withReporters } from '../domain/test-reporter'
 
 const LARGEST_INPUT_CHARACTERS = 20_000
 const LARGEST_OUTPUT_CHARACTERS = 100_000

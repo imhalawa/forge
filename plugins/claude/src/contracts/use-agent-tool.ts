@@ -1,27 +1,14 @@
-import { Problem, type Core } from '@imhalawa/forge-sdk'
+import { type Asked, type Core, Problem } from '@imhalawa/forge-sdk'
 
-import {
-  keepFailedMessage, nextMessageId, queueMessage, readMessage, removeMessage, waitingMessages,
-} from './messages'
-import { SESSIONS, stateOf } from './sessions'
-import type { Message, Session } from './types'
+import { type Session, stateOf } from '../domain/session'
+import { sessionIdOf } from '../domain/session-address'
+import type { Settings } from '../settings'
+import { nextMessageId, queueMessage, removeMessage } from '../store/messages'
+import { SESSIONS } from '../store/sessions'
+import { waitingTools } from '../store/waiting-tools'
 
 const ANSWER_MILLISECONDS = 110_000
 const NO_SESSION = 'Open a Claude session to read this.'
-
-type Waiting = {
-  resolve: (result: unknown) => void
-  reject: (problem: Problem) => void
-}
-
-export type Handled = {
-  session: string
-  message: number
-  result?: unknown
-  problem?: string
-}
-
-const waitingTools = new Map<number, Waiting>()
 
 export const chooseSession = async (core: Core, sessionId?: string): Promise<string> => {
   const documents = await core.list<Session>(SESSIONS)
@@ -58,22 +45,8 @@ export const askTool = async (
   }
 }
 
-export const messagesFor = async (core: Core, sessionId: string): Promise<Message[]> => {
-  const messages = await waitingMessages(core, sessionId)
-  return messages.filter(message => message.kind !== 'tool' || waitingTools.has(message.id))
-}
-
-export const handleMessage = async (core: Core, { session, message: id, result, problem }: Handled): Promise<void> => {
-  const message = await readMessage(core, session, id)
-  if (!message) return
-
-  if (message.kind === 'tool') {
-    const waiting = waitingTools.get(id)
-    if (problem) waiting?.reject(new Problem('refused', problem))
-    else waiting?.resolve(result ?? null)
-    return
-  }
-
-  if (problem) await keepFailedMessage(core, session, message, problem)
-  else await removeMessage(core, session, id)
+export const useAgentTool = async ({ address, core, input }: Asked<Settings, { tool: string; input?: unknown }>) => {
+  const askedSession = address ? sessionIdOf(address) : undefined
+  const sessionId = await chooseSession(core, askedSession)
+  return askTool(core, sessionId, input.tool, input.input)
 }
