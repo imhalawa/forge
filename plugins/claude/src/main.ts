@@ -12,7 +12,7 @@ import type { Settings } from './types'
 
 const MIRROR_SECONDS = 15
 
-const plugin = new Plugin<Settings>('claude', '1.0.0')
+const plugin = new Plugin<Settings>('claude', '1.1.0')
 
 const doing = ({ core, settings }: PluginContext<Settings>) => ({ core, settings, run: runnerFor(settings.program) })
 

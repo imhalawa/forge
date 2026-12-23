@@ -1,15 +1,26 @@
 {
   "id": "dotnet",
   "name": ".NET",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "protocol": 1,
+  "description": "Gives an agent the C# and .NET rules for the file it is changing.",
+  "author": { "name": "Mohamed Halawa", "url": "https://github.com/imhalawa" },
+  "icon": "code",
+  "minForgeVersion": "1.1.0",
+  "uses": { "programs": [], "websites": [] },
   "run": ["bun", "main.js"],
   "offers": ["guide.for@1"],
+  "agentTools": ["guide.for@1"],
   "skills": "skills",
   "settings": {
     "type": "object",
     "properties": {
-      "ownRules": { "type": "string", "default": "", "title": "Folder with your own rules" }
+      "ownRules": {
+        "title": "Own rules",
+        "description": "A folder with your own rules, added to the built-in ones.",
+        "type": "string",
+        "default": ""
+      }
     }
   }
 }

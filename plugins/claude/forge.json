@@ -1,8 +1,13 @@
 {
   "id": "claude",
   "name": "Claude Code",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "protocol": 1,
+  "description": "Starts Claude Code sessions, follows them, and passes messages to them.",
+  "author": { "name": "Mohamed Halawa", "url": "https://github.com/imhalawa" },
+  "icon": "agent",
+  "minForgeVersion": "1.1.0",
+  "uses": { "programs": ["claude"], "websites": [] },
   "run": ["bun", "main.js"],
   "offers": [
     "tree.node@1",
@@ -15,15 +20,34 @@
     "agent.report@1",
     "agent.handled@1"
   ],
-  "asks": [],
   "sends": ["agent.changed@1", "agent.message-waiting@1", "agent.tool-used@1"],
   "settings": {
     "type": "object",
     "properties": {
-      "model": { "type": "string", "default": "" },
-      "permissionMode": { "type": "string", "default": "" },
-      "program": { "type": "string", "default": "claude" },
-      "folderAddress": { "type": "string", "default": "git:{folder}" }
+      "model": {
+        "title": "Model",
+        "description": "The model of a new session. Empty uses the default of Claude Code.",
+        "type": "string",
+        "default": ""
+      },
+      "permissionMode": {
+        "title": "Permission mode",
+        "description": "The permission mode of a new session. Empty uses the default of Claude Code.",
+        "type": "string",
+        "default": ""
+      },
+      "program": {
+        "title": "Program",
+        "description": "Path to the claude program.",
+        "type": "string",
+        "default": "claude"
+      },
+      "folderAddress": {
+        "title": "Folder address",
+        "description": "How a working folder becomes an address.",
+        "type": "string",
+        "default": "git:{folder}"
+      }
     }
   }
 }

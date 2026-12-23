@@ -6,7 +6,7 @@ import type { Settings } from './types'
 
 const REFRESH_SECONDS = 15
 
-const plugin = new Plugin<Settings>('delivery', '1.0.0')
+const plugin = new Plugin<Settings>('delivery', '1.1.0')
 
 plugin
   .offer('tree.node@1', ({ address, core }) => answerNode(core, address))

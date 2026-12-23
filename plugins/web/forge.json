@@ -1,8 +1,13 @@
 {
   "id": "web",
   "name": "Web",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "protocol": 1,
+  "description": "Shows Forge in the browser: your work, reviews, plugins and notices.",
+  "author": { "name": "Mohamed Halawa", "url": "https://github.com/imhalawa" },
+  "icon": "globe",
+  "minForgeVersion": "1.1.0",
+  "uses": { "programs": [], "websites": [] },
   "run": ["bun", "main.js"],
   "offers": ["web.link@1"],
   "asks": [
@@ -29,9 +34,9 @@
     "type": "object",
     "properties": {
       "port": {
-        "type": "integer",
         "title": "Port",
         "description": "Used after a restart. A free port is taken when this one is busy.",
+        "type": "integer",
         "default": 4823
       }
     }

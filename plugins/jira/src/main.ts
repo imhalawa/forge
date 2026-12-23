@@ -5,7 +5,7 @@ import type { Settings } from './types'
 
 const REFRESH_SECONDS = 60
 
-const plugin = new Plugin<Settings>('jira', '1.0.0')
+const plugin = new Plugin<Settings>('jira', '1.1.0')
 
 plugin
   .offer('tree.node@1', treeNode)

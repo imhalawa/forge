@@ -1,69 +1,50 @@
 {
   "id": "teamcity",
   "name": "TeamCity",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "protocol": 1,
-  "run": [
-    "bun",
-    "main.js"
-  ],
-  "offers": [
-    "tree.node@1",
-    "deploy.facts@1",
-    "deploy.start@1"
-  ],
-  "asks": [
-    "change.facts@1",
-    "change.carried@1"
-  ],
-  "sends": [
-    "deploy.changed@1",
-    "notice@1"
-  ],
+  "description": "Shows how far each merged change is deployed, and starts the next environment when you ask.",
+  "author": { "name": "Mohamed Halawa", "url": "https://github.com/imhalawa" },
+  "icon": "deploy",
+  "minForgeVersion": "1.1.0",
+  "uses": { "programs": [], "websites": ["the TeamCity servers in its settings"] },
+  "run": ["bun", "main.js"],
+  "offers": ["tree.node@1", "deploy.facts@1", "deploy.start@1"],
+  "asks": ["change.facts@1", "change.carried@1"],
+  "sends": ["deploy.changed@1", "notice@1"],
+  "agentTools": ["deploy.facts@1"],
   "settings": {
     "type": "object",
     "properties": {
       "servers": {
-        "type": "object",
+        "title": "Servers",
         "description": "TeamCity servers by name, such as teamcity.example.com.",
+        "type": "object",
         "default": {},
         "additionalProperties": {
           "type": "object",
-          "properties": {
-            "url": {
-              "type": "string"
-            },
-            "token": {
-              "secret": true
-            }
-          }
+          "properties": { "url": { "type": "string" }, "token": { "secret": true } }
         }
       },
       "pipelines": {
-        "type": "object",
+        "title": "Pipelines",
         "description": "Where each repository deploys from, by repository name. Empty reads the old pipelines.json.",
+        "type": "object",
         "default": {}
       },
       "states": {
-        "type": "object",
+        "title": "States",
         "description": "What TeamCity's words mean.",
+        "type": "object",
         "default": {
-          "state": {
-            "queued": "queued",
-            "running": "running",
-            "finished": "finished"
-          },
+          "state": { "queued": "queued", "running": "running", "finished": "finished" },
           "status": {
             "SUCCESS": "passed",
             "FAILURE": "failed",
             "ERROR": "failed",
             "UNKNOWN": "unknown"
           },
-          "type": {
-            "regular": "",
-            "composite": "checks",
-            "deployment": "deploy"
-          }
+          "type": { "regular": "", "composite": "checks", "deployment": "deploy" }
         }
       }
     }

@@ -1,8 +1,16 @@
 {
   "id": "git",
   "name": "Git",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "protocol": 1,
+  "description": "Shows and changes your working folders: worktrees, staging, commits, rebases and pushes.",
+  "author": { "name": "Mohamed Halawa", "url": "https://github.com/imhalawa" },
+  "icon": "branch",
+  "minForgeVersion": "1.1.0",
+  "uses": {
+    "programs": ["git", "your editor"],
+    "websites": []
+  },
   "run": ["bun", "main.js"],
   "offers": [
     "tree.node@1",
@@ -17,12 +25,26 @@
     "code.push@1",
     "code.clean@1"
   ],
+  "agentTools": ["code.workspace@1", "code.diff@1"],
   "settings": {
     "type": "object",
     "properties": {
-      "worktreeFolder": { "type": "string", "default": ".worktrees" },
-      "editor": { "type": "string" },
-      "defaultBranch": { "type": "string" }
+      "worktreeFolder": {
+        "title": "Worktree folder",
+        "description": "Where new worktrees go, inside the repository.",
+        "type": "string",
+        "default": ".worktrees"
+      },
+      "editor": {
+        "title": "Editor",
+        "description": "vscode, cursor, zed, idea, none, or a command with {path} and {line}. Empty uses the editor of the old Forge.",
+        "type": "string"
+      },
+      "defaultBranch": {
+        "title": "Default branch",
+        "description": "The branch that is never pushed to, when origin does not say which one it is.",
+        "type": "string"
+      }
     }
   }
 }

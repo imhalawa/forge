@@ -1,12 +1,14 @@
 {
   "id": "github",
   "name": "GitHub",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "protocol": 1,
-  "run": [
-    "bun",
-    "main.js"
-  ],
+  "description": "Reads your pull requests with their checks and reviews, and opens or merges them when you ask.",
+  "author": { "name": "Mohamed Halawa", "url": "https://github.com/imhalawa" },
+  "icon": "pr",
+  "minForgeVersion": "1.1.0",
+  "uses": { "programs": ["gh"], "websites": ["github.com"] },
+  "run": ["bun", "main.js"],
   "offers": [
     "tree.node@1",
     "change.facts@1",
@@ -18,25 +20,27 @@
     "change.merge@1",
     "change.carried@1"
   ],
-  "sends": [
-    "change.changed@1"
-  ],
+  "sends": ["change.changed@1"],
+  "agentTools": ["change.facts@1", "change.comments@1", "change.failures@1"],
   "settings": {
     "type": "object",
     "properties": {
       "host": {
+        "title": "Host",
+        "description": "The GitHub host.",
         "type": "string",
-        "default": "github.com",
-        "description": "The GitHub host."
+        "default": "github.com"
       },
       "program": {
+        "title": "Program",
+        "description": "Path to the gh program.",
         "type": "string",
-        "default": "gh",
-        "description": "Path to the gh program."
+        "default": "gh"
       },
       "states": {
-        "type": "object",
+        "title": "States",
         "description": "What GitHub's words mean.",
+        "type": "object",
         "default": {
           "check": {
             "SUCCESS": "passed",
@@ -65,11 +69,7 @@
             "COMMENTED": "none",
             "DISMISSED": "none"
           },
-          "mergeable": {
-            "CONFLICTING": "conflicts",
-            "MERGEABLE": "clean",
-            "UNKNOWN": "unknown"
-          },
+          "mergeable": { "CONFLICTING": "conflicts", "MERGEABLE": "clean", "UNKNOWN": "unknown" },
           "mergeState": {
             "CLEAN": "clean",
             "HAS_HOOKS": "clean",

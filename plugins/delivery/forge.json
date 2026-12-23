@@ -1,8 +1,13 @@
 {
   "id": "delivery",
   "name": "Delivery",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "protocol": 1,
+  "description": "Keeps the record of each ticket: its parts, its acceptance criteria, and what happens next.",
+  "author": { "name": "Mohamed Halawa", "url": "https://github.com/imhalawa" },
+  "icon": "delivered",
+  "minForgeVersion": "1.1.0",
+  "uses": { "programs": [], "websites": [] },
   "run": ["bun", "main.js"],
   "offers": [
     "tree.node@1",
@@ -14,19 +19,49 @@
   ],
   "asks": ["change.facts@1"],
   "sends": ["delivery.changed@1", "delivery.asked@1"],
+  "agentTools": ["delivery.run@1", "delivery.next@1"],
   "settings": {
     "type": "object",
     "properties": {
-      "source": { "type": "string", "enum": ["old-store", "own"], "default": "old-store" },
-      "ticketAddress": { "type": "string", "default": "jira:{key}" },
-      "changeAddress": { "type": "string", "default": "github:{owner}/{repo}/{number}" },
-      "folderAddress": { "type": "string", "default": "git:{folder}" },
+      "source": {
+        "title": "Source",
+        "description": "The old Forge, which is read-only here, or its own records.",
+        "type": "string",
+        "enum": ["old-store", "own"],
+        "default": "old-store"
+      },
+      "ticketAddress": {
+        "title": "Ticket address",
+        "description": "How a ticket key becomes an address.",
+        "type": "string",
+        "default": "jira:{key}"
+      },
+      "changeAddress": {
+        "title": "Pull request address",
+        "description": "How a pull request becomes an address.",
+        "type": "string",
+        "default": "github:{owner}/{repo}/{number}"
+      },
+      "folderAddress": {
+        "title": "Folder address",
+        "description": "How a working folder becomes an address.",
+        "type": "string",
+        "default": "git:{folder}"
+      },
       "environments": {
+        "title": "Environments",
+        "description": "The environments a change goes through, in order.",
         "type": "array",
         "items": { "type": "string" },
         "default": ["testing", "acceptance", "production"]
       },
-      "doneStatuses": { "type": "array", "items": { "type": "string" }, "default": ["Done", "Resolved", "Closed"] }
+      "doneStatuses": {
+        "title": "Done statuses",
+        "description": "Ticket statuses that count as finished.",
+        "type": "array",
+        "items": { "type": "string" },
+        "default": ["Done", "Resolved", "Closed"]
+      }
     }
   }
 }

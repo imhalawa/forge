@@ -55,6 +55,10 @@ export const treeContracts = [
   read('tree.rows@1', 'Extra rows a plugin adds under a thing that another plugin owns.', {
     output: fields({ rows: list(row) }),
   }),
+  read('view.read@1', 'The rows of a page that a plugin adds, asked at "<plugin>:<view id>".', {
+    output: drawnTree,
+    timeoutSeconds: 20,
+  }),
   read('tree.view@1', 'The nested rows under one address, or under every root when no address is given.', {
     output: drawnTree,
     timeoutSeconds: 20,

@@ -43,7 +43,7 @@ export const buildPlugin = async (name: string, outputFolder = OUTPUT): Promise<
 
   rmSync(output, { recursive: true, force: true })
   mkdirSync(output, { recursive: true })
-  await bundle(source, output)
+  if (manifest.run) await bundle(source, output)
   writeFileSync(join(output, 'forge.json'), text)
   writeFileSync(join(output, 'contracts.json'), JSON.stringify(usedContracts(manifest), undefined, 2))
 

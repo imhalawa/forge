@@ -1,0 +1,14 @@
+{
+  "id": "claude-mod",
+  "name": "Claude pane",
+  "version": "1.1.0",
+  "protocol": 1,
+  "description": "Shows the work tree in a pane beside the chat.",
+  "author": { "name": "Mohamed Halawa", "url": "https://github.com/imhalawa" },
+  "icon": "window",
+  "minForgeVersion": "1.1.0",
+  "uses": { "programs": ["open"], "websites": [] },
+  "runsIn": "Claude",
+  "offers": [],
+  "asks": ["tree.view@1", "web.link@1"]
+}

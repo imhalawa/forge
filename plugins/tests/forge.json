@@ -1,16 +1,24 @@
 {
   "id": "tests",
   "name": "Tests",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "protocol": 1,
+  "description": "Keeps the last test results of each working folder.",
+  "author": { "name": "Mohamed Halawa", "url": "https://github.com/imhalawa" },
+  "icon": "tests",
+  "minForgeVersion": "1.1.0",
+  "uses": { "programs": [], "websites": [] },
   "run": ["bun", "main.js"],
   "offers": ["tree.node@1", "test.results@1", "test.record@1"],
   "asks": ["code.workspace@1"],
   "sends": ["test.finished@1"],
+  "agentTools": ["test.results@1"],
   "settings": {
     "type": "object",
     "properties": {
       "outcomes": {
+        "title": "Outcomes",
+        "description": "What each test runner's words mean.",
         "type": "object",
         "default": {
           "trx": {

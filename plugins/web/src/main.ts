@@ -20,7 +20,7 @@ const EVENT_NAMES = [
   'core.plugin-changed@1',
 ]
 
-const plugin = new Plugin<Settings>('web', '1.0.0')
+const plugin = new Plugin<Settings>('web', '1.1.0')
 let server: WebServer | undefined
 
 for (const name of EVENT_NAMES) plugin.on(name, () => server?.tell(name))

@@ -3,7 +3,7 @@ import { folderOf, testRecord, testResults, toNode } from './answers'
 import { onToolUsed } from './tool-used'
 import type { Settings } from './types'
 
-const plugin = new Plugin<Settings>('tests', '1.0.0')
+const plugin = new Plugin<Settings>('tests', '1.1.0')
 
 plugin
   .offer('tree.node@1', ({ address, core }) => toNode(core, folderOf(address)))

@@ -14,7 +14,7 @@ import { open, update } from './write'
 
 const WATCH_SECONDS = 30
 
-const plugin = new Plugin<Settings>('github', '1.0.0')
+const plugin = new Plugin<Settings>('github', '1.1.0')
 
 plugin
   .offer('tree.node@1', async asked => {

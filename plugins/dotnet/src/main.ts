@@ -5,7 +5,7 @@ type Settings = {
   ownRules: string
 }
 
-const plugin = new Plugin<Settings>('dotnet', '1.0.0')
+const plugin = new Plugin<Settings>('dotnet', '1.1.0')
 
 plugin
   .offer('guide.for@1', ({ input, settings }) => {

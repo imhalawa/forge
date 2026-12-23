@@ -6,7 +6,7 @@ import { toNode } from './node'
 import { readReview } from './read'
 import { sendComments } from './send'
 
-const plugin = new Plugin('review', '1.0.0')
+const plugin = new Plugin('review', '1.1.0')
 
 const required = (actionId?: string): string => {
   if (actionId) return actionId

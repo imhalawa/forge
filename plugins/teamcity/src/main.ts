@@ -9,7 +9,7 @@ import type { Settings } from './types'
 
 const FOLLOW_SECONDS = 30
 
-const plugin = new Plugin<Settings>('teamcity', '1.0.0')
+const plugin = new Plugin<Settings>('teamcity', '1.1.0')
 
 plugin
   .offer('tree.node@1', async asked => {

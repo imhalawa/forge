@@ -12,7 +12,7 @@ import type { Settings } from './types'
 import { readWorkspace } from './workspace'
 import { cleanWorktree, prepareWorktree } from './worktree'
 
-const plugin = new Plugin<Settings>('git', '1.0.0')
+const plugin = new Plugin<Settings>('git', '1.1.0')
 
 plugin
   .offer('tree.node@1', async ({ address, settings }) => {
