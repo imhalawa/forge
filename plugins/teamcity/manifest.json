@@ -1,9 +1,0 @@
-{
-  "id": "teamcity",
-  "name": "TeamCity",
-  "version": "1.1.0",
-  "description": "Shows how far each merged change is deployed, and starts the next environment when you ask.",
-  "author": { "name": "Mohamed Halawa", "url": "https://github.com/imhalawa" },
-  "icon": "deploy",
-  "uses": { "programs": [], "websites": ["the TeamCity servers in its settings"] }
-}

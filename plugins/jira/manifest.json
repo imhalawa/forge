@@ -1,9 +1,0 @@
-{
-  "id": "jira",
-  "name": "Jira",
-  "version": "1.1.0",
-  "description": "Reads your tickets, and creates, changes or moves them when you ask.",
-  "author": { "name": "Mohamed Halawa", "url": "https://github.com/imhalawa" },
-  "icon": "ticket",
-  "uses": { "programs": [], "websites": ["your Jira site"] }
-}

@@ -1,9 +1,0 @@
-{
-  "id": "delivery",
-  "name": "Delivery",
-  "version": "1.1.0",
-  "description": "Remembers how a ticket is being delivered: which part became which pull request, who is building it, and what comes next.",
-  "author": { "name": "Mohamed Halawa", "url": "https://github.com/imhalawa" },
-  "icon": "delivered",
-  "uses": { "programs": [], "websites": [] }
-}

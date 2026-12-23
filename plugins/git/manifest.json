@@ -1,9 +1,0 @@
-{
-  "id": "git",
-  "name": "Git",
-  "version": "1.1.0",
-  "description": "Shows and changes your working folders, and lets you review a change before it is committed.",
-  "author": { "name": "Mohamed Halawa", "url": "https://github.com/imhalawa" },
-  "icon": "branch",
-  "uses": { "programs": ["git", "your editor"], "websites": [] }
-}

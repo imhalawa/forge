@@ -1,9 +1,0 @@
-{
-  "id": "claude",
-  "name": "Claude Code",
-  "version": "1.1.0",
-  "description": "Starts Claude Code sessions, follows them, and passes messages to them.",
-  "author": { "name": "Mohamed Halawa", "url": "https://github.com/imhalawa" },
-  "icon": "agent",
-  "uses": { "programs": ["claude"], "websites": [] }
-}

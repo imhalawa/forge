@@ -1,9 +1,0 @@
-{
-  "id": "web",
-  "name": "Web",
-  "version": "1.1.0",
-  "description": "Shows Forge in the browser: your work, reviews, plugins and notices.",
-  "author": { "name": "Mohamed Halawa", "url": "https://github.com/imhalawa" },
-  "icon": "globe",
-  "uses": { "programs": [], "websites": [] }
-}

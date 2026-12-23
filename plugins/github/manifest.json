@@ -1,9 +1,0 @@
-{
-  "id": "github",
-  "name": "GitHub",
-  "version": "1.1.0",
-  "description": "Reads your pull requests with their checks and reviews, and opens or merges them when you ask.",
-  "author": { "name": "Mohamed Halawa", "url": "https://github.com/imhalawa" },
-  "icon": "pull-request",
-  "uses": { "programs": ["gh"], "websites": ["github.com"] }
-}

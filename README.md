@@ -1,6 +1,8 @@
 # forge
 
-[![Tests](https://github.com/imhalawa/forge/actions/workflows/tests.yml/badge.svg)](https://github.com/imhalawa/forge/actions/workflows/tests.yml)
+[![Tests](https://github.com/imhalawa/forge/actions/workflows/tests.yml/badge.svg?branch=legacy)](https://github.com/imhalawa/forge/actions/workflows/tests.yml)
+
+> This is the older version of forge, as one Claude Code plugin. The current one, a core with plugins, is on [`main`](https://github.com/imhalawa/forge).
 
 forge is a [Claude Code](https://code.claude.com) plugin and mod. It takes one ticket from planning to a verified, cleaned-up finish, and you call only one command: `/forge`.
 
@@ -45,7 +47,7 @@ A missing piece found later goes back to Plan: forge works out the gap, fits it 
 
 1. Install the plugin:
    ```
-   /plugin marketplace add imhalawa/forge
+   /plugin marketplace add https://github.com/imhalawa/forge.git#legacy
    /plugin install forge@forge
    ```
 2. Restart Claude Code.

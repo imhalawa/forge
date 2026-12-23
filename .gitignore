@@ -4,6 +4,3 @@ evals/results/
 *.tmp
 web/node_modules/
 .worktrees/
-/dist/
-node_modules/
-plugins/*/dist/

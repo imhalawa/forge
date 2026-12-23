@@ -1,8 +1,0 @@
-{
-  "extends": "@imhalawa/forge-sdk/tsconfig.plugin.json",
-  "include": [
-    "src",
-    "test",
-    "*.ts"
-  ]
-}

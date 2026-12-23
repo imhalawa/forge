@@ -1,9 +1,0 @@
-{
-  "id": "datadog",
-  "name": "Datadog",
-  "version": "1.1.0",
-  "description": "Reads your metrics, and checks them against the limits you set.",
-  "author": { "name": "Mohamed Halawa", "url": "https://github.com/imhalawa" },
-  "icon": "chart",
-  "uses": { "programs": [], "websites": ["api.datadoghq.com"] }
-}

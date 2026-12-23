@@ -1,9 +1,0 @@
-{
-  "id": "tests",
-  "name": "Tests",
-  "version": "1.1.0",
-  "description": "Keeps the last test results of each working folder.",
-  "author": { "name": "Mohamed Halawa", "url": "https://github.com/imhalawa" },
-  "icon": "tests",
-  "uses": { "programs": [], "websites": [] }
-}
