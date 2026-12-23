@@ -38,12 +38,12 @@ export const PluginsPage = () => {
     }
     setFailure(undefined)
     try {
-      const { manifest, replaces } = await inspect(file)
+      const { manifest, settings, replaces } = await inspect(file)
       const { name, version, runsIn } = manifest
       const start = runsIn ? `It runs in ${runsIn}.` : STARTS_AT_ONCE
       setQuestion({
         title: `Add ${name} ${version}`,
-        about: <PluginFacts manifest={manifest} />,
+        about: <PluginFacts manifest={manifest} settings={settings} />,
         text: replaces ? `It replaces ${name} ${replaces}. ${start}` : start,
         yes: 'Add it',
         run: () => void run(),

@@ -18,7 +18,7 @@ const catchUp = async (context: Context): Promise<void> => {
   let isAllAnswered = true
   for (let start = 0; start < changes.length; start += ADDRESSES_PER_REQUEST) {
     const group = changes.slice(start, start + ADDRESSES_PER_REQUEST)
-    const answers = await core.requestMany<ChangeFacts>('change.facts@1', group)
+    const answers = await core.requestMany<ChangeFacts>('read-change', group)
 
     for (const { address, value } of answers) {
       if (value) await linkDeploys(context, address!, value).catch(logProblem)

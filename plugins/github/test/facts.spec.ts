@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'bun:test'
 
-import manifest from '../forge.json'
+import settingsSchema from '../settings.schema.json'
 import { addressOfUrl, placeOf, repositoryName } from '../src/address'
 import { freshSeconds } from '../src/changes'
 import { mergePullRequest } from '../src/merge'
 import { readFacts } from '../src/read'
 
-const states = manifest.settings.properties.states.default
+const states = settingsSchema.properties.states.default
 const place = placeOf('github:acme/acme-api/7', 'github.com')
 
 const view = {

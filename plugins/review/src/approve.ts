@@ -40,7 +40,7 @@ export const approve = async ({ core, folder, versions, actionId }: Request) => 
   if (problem) throw new Problem('changed', problem)
 
   for (const [path, version] of Object.entries(versions)) {
-    await core.request('code.stage@1', {
+    await core.request('stage-file', {
       address: gitAddress(folder),
       input: { path, version, isStaged: true },
       actionId: `${actionId}:stage:${path}`,
@@ -48,7 +48,7 @@ export const approve = async ({ core, folder, versions, actionId }: Request) => 
   }
   const { branch } = await workspaceOf(core, folder)
   await core.put(COLLECTION, folder, { versions })
-  await core.publish({ name: 'review.approved@1', address: `review:${folder}`, data: { branch } })
+  await core.publish({ name: 'review-approved', address: `review:${folder}`, data: { branch } })
   return {}
 }
 

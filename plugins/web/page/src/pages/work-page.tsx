@@ -19,7 +19,7 @@ type Props = {
   address?: string
 }
 
-const UNDER_ONE_THING = 'tree.view@1'
+const UNDER_ONE_THING = 'read-tree'
 
 export const WorkPage = ({ title = 'Work', contract = UNDER_ONE_THING, address }: Props) => {
   const asked = { contract, address }

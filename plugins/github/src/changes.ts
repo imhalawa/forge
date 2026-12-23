@@ -34,7 +34,7 @@ export const refresh = async (
 
   const isDifferent = JSON.stringify(before?.facts) !== JSON.stringify(facts)
   const value: StoredChange = { facts, readAt: Date.now() }
-  const event = { name: 'change.changed@1', address, data: { state: facts.state } }
+  const event = { name: 'change-updated', address, data: { state: facts.state } }
   await core.commit({
     writes: [{ collection: COLLECTION, key: address, value }],
     events: isDifferent ? [event] : [],

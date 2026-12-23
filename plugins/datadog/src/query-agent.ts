@@ -45,6 +45,6 @@ export const queryWithAgent = async (
     telemetry: { intent: 'Run a stored check' },
   }
   const options = { input: { tool, input }, actionId: crypto.randomUUID() }
-  const { result } = await core.request<{ result: unknown }>('agent.tool@1', options)
+  const { result } = await core.request<{ result: unknown }>('use-agent-tool', options)
   return valuesIn(result)
 }

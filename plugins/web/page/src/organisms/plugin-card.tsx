@@ -33,12 +33,13 @@ export const PluginCard = ({ plugin, plugins, onSwitch, onRemove }: Props) => {
   const [isSettingsOpen, setIsSettingsOpen] = useState(false)
   const { Icon, words, tone } = STATES[plugin.state]
   const unanswered = plugin.isOn ? unansweredAsks(plugin, plugins) : []
-  const { manifest } = plugin
+  const { manifest, settings } = plugin
   const PluginIcon = pluginIcon(manifest?.icon)
   const connections = [
     { label: 'Offers', names: manifest?.offers ?? [] },
     { label: 'Asks', names: manifest?.asks ?? [] },
     { label: 'Tells', names: manifest?.sends ?? [] },
+    { label: 'Listens to', names: manifest?.listensTo ?? [] },
     { label: 'Agents may ask', names: manifest?.agentTools ?? [] },
   ].filter(({ names }) => names.length > 0)
   const problem = plugin.problem ? { code: 'plugin', message: plugin.problem } : undefined
@@ -60,10 +61,10 @@ export const PluginCard = ({ plugin, plugins, onSwitch, onRemove }: Props) => {
         <Tool icon={<DeleteRegular />} label={`Remove ${plugin.name}`} onPress={onRemove} />
       </header>
       <ProblemNotice problem={problem} />
-      {manifest && <PluginFacts manifest={manifest} />}
+      {manifest && <PluginFacts manifest={manifest} settings={settings} />}
       {unanswered.length > 0 && (
         <div className="names attention">
-          <span className="count"><WarningRegular fontSize={16} aria-hidden="true" />Asks, but nobody offers</span>
+          <span className="count"><WarningRegular fontSize={16} aria-hidden="true" />Needs, but nobody offers</span>
           {unanswered.map(contract => <code key={contract}>{contract}</code>)}
         </div>
       )}
@@ -80,7 +81,7 @@ export const PluginCard = ({ plugin, plugins, onSwitch, onRemove }: Props) => {
           </div>
         </details>
       )}
-      {manifest?.settings !== undefined && (
+      {settings !== undefined && (
         <details onToggle={event => setIsSettingsOpen(event.currentTarget.open)}>
           <summary>Settings</summary>
           {isSettingsOpen && <SettingsForm plugin={plugin.id} />}

@@ -10,13 +10,13 @@ const settings = {
     servers: { additionalProperties: { properties: { token: { title: 'Server token', secret: true } } } },
   },
 }
-const manifest = { uses: { programs: ['widget'], websites: [] }, settings } as unknown as Manifest
+const manifest = { uses: { programs: ['widget'], websites: [] } } as unknown as Manifest
 
 const withView = (id: string, view: string, state: PluginOverview['state'] = 'running') =>
   ({ id, state, manifest: { views: [{ id: view, title: view, icon: 'story' }] } }) as unknown as PluginOverview
 
 test('says which programs and secrets a plugin uses, also the secrets inside a setting', () => {
-  expect(usesOf(manifest)).toEqual([
+  expect(usesOf(manifest, settings)).toEqual([
     { label: 'Programs', names: ['widget'] },
     { label: 'Secrets', names: ['ACME_KEY', 'Server token'] },
   ])

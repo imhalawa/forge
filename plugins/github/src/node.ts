@@ -9,8 +9,8 @@ type Look = {
 const lookOf = ({ state, draft }: ChangeFacts): Look => {
   if (state === 'merged') return { word: 'Merged', icon: 'merged', tone: 'active' }
   if (state === 'closed') return { word: 'Closed', icon: 'closed', tone: 'bad' }
-  if (draft) return { word: 'Draft', icon: 'pr-draft', tone: 'neutral' }
-  return { word: 'Open', icon: 'pr', tone: 'good' }
+  if (draft) return { word: 'Draft', icon: 'pull-request-draft', tone: 'neutral' }
+  return { word: 'Open', icon: 'pull-request', tone: 'good' }
 }
 
 const countsOf = ({ checks, reviews, openThreads }: ChangeFacts) => {

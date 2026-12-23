@@ -1,0 +1,36 @@
+{
+  "id": "web",
+  "name": "Web",
+  "version": "1.1.0",
+  "description": "Shows Forge in the browser: your work, reviews, plugins and notices.",
+  "author": { "name": "Mohamed Halawa", "url": "https://github.com/imhalawa" },
+  "icon": "globe",
+  "minForgeVersion": "1.1.0",
+  "uses": { "programs": [], "websites": [] },
+  "run": ["bun", "main.js"],
+  "offers": ["read-web-link"],
+  "asks": [
+    "read-tree",
+    "read-review",
+    "change-review-comment",
+    "send-review",
+    "approve-review",
+    "read-diff",
+    "stage-file",
+    "open-in-editor",
+    "read-view"
+  ],
+  "listensTo": [
+    "change-updated",
+    "deploy-updated",
+    "ticket-updated",
+    "run-updated",
+    "question-asked",
+    "tests-finished",
+    "session-updated",
+    "review-sent",
+    "review-approved",
+    "notice-raised",
+    "view-updated"
+  ]
+}

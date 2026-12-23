@@ -17,7 +17,7 @@ export const agentApi = (core: Core, settings: Settings): JiraApi => {
   const call = async (name: string, input: Record<string, unknown>, code?: string): Promise<unknown> => {
     const tool = `mcp__${server}__${name}`
     const options = { input: { tool, input: { cloudId, ...input } }, actionId: crypto.randomUUID() }
-    const { result } = await core.request<{ result: unknown }>('agent.tool@1', options)
+    const { result } = await core.request<{ result: unknown }>('use-agent-tool', options)
     return answerOf(result, code)
   }
 

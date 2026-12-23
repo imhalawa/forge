@@ -31,12 +31,12 @@ const deliver = async ({ core, folder, actionId, agent }: Request) => {
   const address = agent ?? (await agentFor(core, folder))
   const { branch } = await workspaceOf(core, folder)
   const text = reviewPrompt(folder, branch, unsent)
-  await core.request('agent.send@1', { address, input: { text }, actionId: `${actionId}:send` })
+  await core.request('send-session-message', { address, input: { text }, actionId: `${actionId}:send` })
 
   for (const comment of unsent) {
     await saveComment(core, folder, { ...comment, isSent: true })
   }
-  await core.publish({ name: 'review.sent@1', address: `review:${folder}`, data: { sent: unsent.length } })
+  await core.publish({ name: 'review-sent', address: `review:${folder}`, data: { sent: unsent.length } })
   return { sent: unsent.length }
 }
 

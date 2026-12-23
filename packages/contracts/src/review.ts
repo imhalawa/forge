@@ -18,11 +18,11 @@ const file = fields(
 )
 
 export const reviewContracts = [
-  read('review.read@1', 'The review of one working folder.', {
+  read('read-review', 'The review of one working folder.', {
     output: fields({ files: list(file), comments: list(comment) }, { isApproved: flag, base: text, branch: text }),
     timeoutSeconds: 30,
   }),
-  action('review.comment@1', 'Adds, changes or deletes a comment that is not sent yet.', {
+  action('change-review-comment', 'Adds, changes or deletes a comment that is not sent yet.', {
     input: fields(
       { change: oneOf('add', 'edit', 'delete') },
       {
@@ -38,14 +38,14 @@ export const reviewContracts = [
     ),
     output: fields({ comments: list(comment) }),
   }),
-  action('review.send@1', 'Sends every unsent comment to the agent that built it.', {
+  action('send-review', 'Sends every unsent comment to the agent that built it.', {
     input: fields({}, { agent: text }),
     output: fields({ sent: number }),
   }),
-  action('review.approve@1', 'Approves the staged change, when nothing is unsent or changed since.', {
+  action('approve-review', 'Approves the staged change, when nothing is unsent or changed since.', {
     input: fields({ versions: { type: 'object', additionalProperties: text } }),
     output: anything,
   }),
-  event('review.sent@1', 'Review comments were sent.', fields({ sent: number })),
-  event('review.approved@1', 'The user approved a change.', fields({}, { branch: text })),
+  event('review-sent', 'Review comments were sent.', fields({ sent: number })),
+  event('review-approved', 'The user approved a change.', fields({}, { branch: text })),
 ]

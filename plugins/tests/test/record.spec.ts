@@ -3,14 +3,14 @@ import { mkdirSync, mkdtempSync, rmSync, utimesSync, writeFileSync } from 'node:
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import manifest from '../forge.json'
+import settingsSchema from '../settings.schema.json'
 import { reportLocations, runnerOf } from '../src/commands'
 import { parseResults } from '../src/parse'
 import { casesOf } from '../src/record'
 import { isOutdated, merged } from '../src/results'
 import type { OutcomeWords } from '../src/types'
 
-const words = manifest.settings.properties.outcomes.default as OutcomeWords
+const words = settingsSchema.properties.outcomes.default as OutcomeWords
 const junit = (name: string, body = '') =>
   `<testsuites><testsuite><testcase classname="Widget" name="${name}">${body}</testcase></testsuite></testsuites>`
 

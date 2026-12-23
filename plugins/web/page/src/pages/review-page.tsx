@@ -64,12 +64,12 @@ export const ReviewPage = ({ review: reviewAddress, code }: { review: string; co
     type: draft.type,
     pick: rows => begin(rows),
     step: by => show(files[at + by]?.path),
-    open: shown => void change('code.open@1', { path: shown.path }),
+    open: shown => void change('open-in-editor', { path: shown.path }),
     stage: shown => {
       const input = { path: shown.path, version: shown.version ?? '', isStaged: !shown.isStaged }
-      void change('code.stage@1', input)
+      void change('stage-file', input)
     },
-    remove: comment => void change('review.comment@1', { change: 'delete', id: comment.id }),
+    remove: comment => void change('change-review-comment', { change: 'delete', id: comment.id }),
     save: async (written, text) => {
       const version = files.find(candidate => candidate.path === written.path)?.version
       const input = {
@@ -83,18 +83,18 @@ export const ReviewPage = ({ review: reviewAddress, code }: { review: string; co
         version,
         text,
       }
-      const isSaved = await change('review.comment@1', input)
+      const isSaved = await change('change-review-comment', input)
       if (isSaved) draft.close()
     },
   }
 
   const send = () => {
-    if (unsent > 0 && !writing && !isBusy) void change('review.send@1')
+    if (unsent > 0 && !writing && !isBusy) void change('send-review')
   }
   const staged = files.filter(shown => shown.isStaged)
   const isPart = staged.length > 0 && staged.length < files.length
   const approve = () => {
-    const approveFiles = (chosen: ReviewFile[]) => void change('review.approve@1', { versions: versionsOf(chosen) })
+    const approveFiles = (chosen: ReviewFile[]) => void change('approve-review', { versions: versionsOf(chosen) })
     const all = { label: `Approve all ${files.length} files`, run: () => approveFiles(files) }
     setQuestion({
       title: 'Approve this change',

@@ -34,13 +34,13 @@ test('a comment is marked sent only after the send worked', async () => {
   const { comments } = await changeComment(core, FOLDER, comment)
   expect(await sendComments({ core, folder: FOLDER, actionId: 'a' })).toEqual({ sent: 1 })
 
-  const sent = asked.find(({ contract }) => contract === 'agent.send@1')!
+  const sent = asked.find(({ contract }) => contract === 'send-session-message')!
   expect(sent.address).toBe('claude:abc')
   expect((sent.input as { text: string }).text).toStartWith(
     'My review comments on "ACME-1-widget" (ACME-1), for the session that built it:\n\n' +
       '1. widget.txt, line 2\n   > new\n   Why new?\n\n',
   )
-  expect(events).toEqual(['review.sent@1'])
+  expect(events).toEqual(['review-sent'])
   await expect(changeComment(core, FOLDER, { change: 'delete', id: comments[0]!.id })).rejects.toThrow(NOT_FREE)
 })
 
@@ -55,11 +55,11 @@ test('approval needs no unsent comment and the versions that were looked at', as
 
   const { comments } = await changeComment(core, FOLDER, comment)
   await expect(approve({ ...request, versions: both })).rejects.toThrow(COMMENTS_LEFT)
-  expect(asked.filter(({ contract }) => contract === 'code.stage@1')).toEqual([])
+  expect(asked.filter(({ contract }) => contract === 'stage-file')).toEqual([])
 
   await changeComment(core, FOLDER, { change: 'delete', id: comments[0]!.id })
   await approve({ ...request, versions: both })
-  expect(asked.filter(({ contract }) => contract === 'code.stage@1')).toHaveLength(2)
+  expect(asked.filter(({ contract }) => contract === 'stage-file')).toHaveLength(2)
 })
 
 test('a comment is outdated when its line no longer reads the same', async () => {
@@ -82,7 +82,7 @@ test('a comment on a range quotes every line and the selected part, after add an
   expect((await readReview(core, FOLDER)).comments[0]!.isOutdated).toBe(false)
 
   await sendComments({ core, folder: FOLDER, actionId: 'c' })
-  const sent = asked.find(({ contract }) => contract === 'agent.send@1')!
+  const sent = asked.find(({ contract }) => contract === 'send-session-message')!
   expect((sent.input as { text: string }).text).toContain(
     '1. widget.txt, lines 1-2\n   > keep\n   > new\n   On this part: ne\n   Why new?',
   )

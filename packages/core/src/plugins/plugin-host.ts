@@ -4,8 +4,9 @@ import { join } from 'node:path'
 import type { Parameters } from '../../../sdk/src/message'
 import { Problem, toProblem } from '../../../sdk/src/problem'
 import type { ContractBook } from '../contract-book'
+import type { Schema } from '../schema-checks'
 import type { Store } from '../store/store'
-import { readPlugin, type Manifest, type PluginPackage } from './manifest'
+import { readPlugin, type PluginPackage } from './manifest'
 import { unpackPlugin } from './plugin-installer'
 import { overviewOf, type LoadedPlugin, type PluginOverview, type PluginPreview } from './plugin-overview'
 import { PluginProcess, type ProcessState } from './plugin-process'
@@ -19,7 +20,7 @@ type Options = {
   changed: (plugin: string, state: ProcessState) => void
 }
 
-const ANY_OWNER = '*'
+const ANY_OWNER = 'all'
 
 export class PluginHost {
   private readonly loaded = new Map<string, LoadedPlugin>()
@@ -45,10 +46,10 @@ export class PluginHost {
   }
 
   async inspect(zipPath: string): Promise<PluginPreview> {
-    const { folder, manifest } = await unpackPlugin(zipPath, this.unpackedFolder)
+    const { folder, manifest, settings } = await unpackPlugin(zipPath, this.unpackedFolder)
     rmSync(folder, { recursive: true, force: true })
     const installed = this.options.store.plugins.get(manifest.id)
-    return { manifest, replaces: installed?.version }
+    return { manifest, settings, replaces: installed?.version }
   }
 
   async install(zipPath: string): Promise<PluginOverview> {
@@ -101,17 +102,18 @@ export class PluginHost {
     return running.filter(([, { plugin }]) => plugin.manifest.offers.includes(contract)).map(([id]) => id)
   }
 
-  bridging(contract: string, owner: string): string | undefined {
+  answeringFor(contract: string, owner: string): string | undefined {
     const running = [...this.loaded.entries()]
-    const isBridge = (plugin: PluginPackage, name: string) => plugin.manifest.bridges?.[contract]?.includes(name)
-    const forOwner = running.find(([, { plugin }]) => isBridge(plugin, owner))
-    const forAnyone = running.find(([, { plugin }]) => isBridge(plugin, ANY_OWNER))
+    const answersFor = ({ plugin }: LoadedPlugin, name: string) =>
+      plugin.manifest.answersForOthers?.[contract]?.includes(name)
+    const forOwner = running.find(([, loaded]) => answersFor(loaded, owner))
+    const forAnyone = running.find(([, loaded]) => answersFor(loaded, ANY_OWNER))
     return (forOwner ?? forAnyone)?.[0]
   }
 
-  manifest(id: string): Manifest {
-    const loaded = this.loaded.get(id)
-    return loaded?.plugin.manifest ?? readPlugin(this.installed(id).folder).manifest
+  settingsSchema(id: string): Schema | undefined {
+    const plugin = this.loaded.get(id)?.plugin ?? readPlugin(this.installed(id).folder)
+    return plugin.settings
   }
 
   process(id: string): PluginProcess {

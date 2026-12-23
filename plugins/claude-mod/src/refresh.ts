@@ -5,19 +5,19 @@ import { state } from './state'
 import type { DrawnNode } from './tree'
 
 const CHANGE_EVENTS = [
-  'work.changed@1',
-  'change.changed@1',
-  'deploy.changed@1',
-  'agent.changed@1',
-  'delivery.changed@1',
-  'delivery.asked@1',
-  'review.sent@1',
-  'review.approved@1',
-  'test.finished@1',
-  'core.plugin-changed@1',
-  'notice@1',
+  'ticket-updated',
+  'change-updated',
+  'deploy-updated',
+  'session-updated',
+  'run-updated',
+  'question-asked',
+  'review-sent',
+  'review-approved',
+  'tests-finished',
+  'plugin-updated',
+  'notice-raised',
 ]
-const NOTICE = 'notice@1'
+const NOTICE = 'notice-raised'
 
 type CoreEvent = {
   id: number
@@ -35,7 +35,7 @@ function failed($: EngineInterface, error: unknown): void {
 export async function readTree($: EngineInterface): Promise<void> {
   try {
     const after = await callCore<number>($, 'events.last', {})
-    const tree = await callCore<{ roots: DrawnNode[] }>($, 'request', { contract: 'tree.view@1' })
+    const tree = await callCore<{ roots: DrawnNode[] }>($, 'request', { contract: 'read-tree' })
     Object.assign(state, { roots: tree.roots, lastEventId: after, isCoreDown: false, problem: undefined })
     $.ui.invalidate('ui.render')
   } catch (error) {

@@ -14,7 +14,7 @@ export const keep = async ({ core, settings }: Context, item: WorkItem): Promise
 
   await core.put(COLLECTION, item.key, item)
   const data = { status: item.status, stage: stageOf(item, settings) }
-  await core.publish({ name: 'work.changed@1', address: addressOf(item.key), data })
+  await core.publish({ name: 'ticket-updated', address: addressOf(item.key), data })
 }
 
 export const lookUp = async (context: Context, key: string): Promise<WorkItem | undefined> => {

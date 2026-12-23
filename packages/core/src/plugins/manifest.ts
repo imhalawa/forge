@@ -6,13 +6,12 @@ import type { Contract } from '../contract-book'
 import { check, type Schema } from '../schema-checks'
 import { FORGE_VERSION } from '../version'
 import { needsNewerForge, problemsOfPlugin } from './manifest-checks'
-import { CONTRACTS_SCHEMA, MANIFEST_SCHEMA } from './manifest-schema'
+import { CONTRACTS_SCHEMA, MANIFEST_SCHEMA, SETTINGS_SCHEMA } from './manifest-schema'
 
 export type Manifest = {
   id: string
   name: string
   version: string
-  protocol: number
   description: string
   author: { name: string; url?: string }
   icon: string
@@ -22,10 +21,10 @@ export type Manifest = {
   runsIn?: string
   offers: string[]
   views?: { id: string; title: string; icon: string }[]
-  bridges?: Record<string, string[]>
+  answersForOthers?: Record<string, string[]>
   asks?: string[]
   sends?: string[]
-  settings?: Schema
+  listensTo?: string[]
   skills?: string
   agentTools?: string[]
 }
@@ -33,8 +32,13 @@ export type Manifest = {
 export type PluginPackage = {
   folder: string
   manifest: Manifest
+  settings?: Schema
   contracts: Contract[]
 }
+
+const MANIFEST = 'manifest.json'
+const SETTINGS = 'settings.schema.json'
+const CONTRACTS = 'contracts.json'
 
 const readJson = (folder: string, name: string): unknown => {
   const path = join(folder, name)
@@ -55,17 +59,22 @@ const checked = (name: string, given: unknown, schema: Schema): unknown => {
 }
 
 const readManifest = (folder: string): Manifest => {
-  const given = readJson(folder, 'forge.json')
+  const given = readJson(folder, MANIFEST)
   const newer = needsNewerForge(given)
   if (newer) throw new Problem('invalid-plugin', `This plugin needs forge ${newer}, this is ${FORGE_VERSION}.`)
-  return checked('forge.json', given, MANIFEST_SCHEMA) as Manifest
+  return checked(MANIFEST, given, MANIFEST_SCHEMA) as Manifest
+}
+
+const readSettings = (folder: string): Schema | undefined => {
+  if (!existsSync(join(folder, SETTINGS))) return undefined
+  return checked(SETTINGS, readJson(folder, SETTINGS), SETTINGS_SCHEMA) as Schema
 }
 
 export const readPlugin = (folder: string): PluginPackage => {
   const manifest = readManifest(folder)
-  const givenContracts = readJson(folder, 'contracts.json')
-  const contracts = checked('contracts.json', givenContracts, CONTRACTS_SCHEMA) as Contract[]
-  const plugin = { folder, manifest, contracts }
+  const givenContracts = readJson(folder, CONTRACTS)
+  const contracts = checked(CONTRACTS, givenContracts, CONTRACTS_SCHEMA) as Contract[]
+  const plugin = { folder, manifest, settings: readSettings(folder), contracts }
 
   const problems = problemsOfPlugin(plugin)
   if (problems.length > 0) throw new Problem('invalid-plugin', `${manifest.id} ${problems.join(', and ')}.`)

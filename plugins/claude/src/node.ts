@@ -10,7 +10,7 @@ export const toNode = (sessionId: string, session: Session, now = nowInSeconds()
   const state = stateOf(session, now)
   const folderName = session.folder ? basename(session.folder) : undefined
   const label = session.title ?? folderName ?? sessionId.slice(0, SHORT_ID_LENGTH)
-  const stop = { label: 'Stop', contract: 'agent.stop@1', confirm: 'Stop this session?' }
+  const stop = { label: 'Stop', contract: 'stop-session', confirm: 'Stop this session?' }
 
   return {
     label,

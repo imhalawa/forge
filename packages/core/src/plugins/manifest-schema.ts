@@ -17,7 +17,6 @@ export const MANIFEST_SCHEMA: Schema = onlyFields(
     id: NAME,
     name: TEXT,
     version: TEXT,
-    protocol: { type: 'integer' },
     description: TEXT,
     author: onlyFields({ name: TEXT }, { url: WEB_ADDRESS }),
     icon: TEXT,
@@ -29,14 +28,20 @@ export const MANIFEST_SCHEMA: Schema = onlyFields(
     run: TEXTS,
     runsIn: TEXT,
     views: { type: 'array', items: onlyFields({ id: NAME, title: TEXT, icon: TEXT }) },
-    bridges: { type: 'object', additionalProperties: TEXTS },
+    answersForOthers: { type: 'object', additionalProperties: TEXTS },
     asks: TEXTS,
     sends: TEXTS,
-    settings: { type: 'object' },
+    listensTo: TEXTS,
     skills: TEXT,
     agentTools: TEXTS,
   },
 )
+
+export const SETTINGS_SCHEMA: Schema = {
+  type: 'object',
+  required: ['type', 'properties'],
+  properties: { type: { enum: ['object'] }, properties: { type: 'object' } },
+}
 
 export const CONTRACTS_SCHEMA: Schema = {
   type: 'array',
@@ -44,7 +49,7 @@ export const CONTRACTS_SCHEMA: Schema = {
     type: 'object',
     required: ['id', 'kind', 'about'],
     properties: {
-      id: { type: 'string', pattern: '^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)?@[1-9][0-9]*$' },
+      id: NAME,
       kind: { enum: ['read', 'action', 'event'] },
       about: TEXT,
       input: { type: 'object' },

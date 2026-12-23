@@ -59,9 +59,9 @@ Links in use: `work.contains` (story to sub-task), `work.waits-on`, `work.delive
   "uses": { "programs": [], "websites": ["notes.example.com"] },
   "run": ["bun", "main.js"],
   "views": [{ "id": "all", "title": "Notes", "icon": "story" }],
-  "offers": ["tree.node@1", "view.read@1"],
-  "sends": ["view.changed@1"],
-  "agentTools": ["view.read@1"],
+  "offers": ["read-tree-node", "read-view"],
+  "sends": ["view-updated"],
+  "agentTools": ["read-view"],
   "settings": {
     "type": "object",
     "properties": {
@@ -90,10 +90,10 @@ Links in use: `work.contains` (story to sub-task), `work.waits-on`, `work.delive
 
 A field Forge does not know is refused, so a spelling mistake shows at once.
 
-A page is asked with `view.read@1` at `<plugin>:<view id>`, and answers `{ roots: [{ address, node, children }] }`. Send `view.changed@1` when its rows change, and open pages read it again:
+A page is asked with `read-view` at `<plugin>:<view id>`, and answers `{ roots: [{ address, node, children }] }`. Send `view-updated` when its rows change, and open pages read it again:
 
 ```ts
-plugin.offer('view.read@1', async ({ address, core }) => {
+plugin.offer('read-view', async ({ address, core }) => {
   if (address !== 'notes:all') return undefined
   const notes = await core.list<Note>('notes')
   return { roots: notes.map(note => ({ address: note.key, node: toNode(note.value) })) }
@@ -110,7 +110,7 @@ import type { Note, Settings } from './types'
 const plugin = new Plugin<Settings>('notes', '1.0.0')
 
 plugin
-  .offer('tree.node@1', async ({ address, core }) => {
+  .offer('read-tree-node', async ({ address, core }) => {
     const note = await core.get<Note>('notes', address)
     return note ? toNode(note.value) : undefined
   })
@@ -122,7 +122,7 @@ plugin
 - To say no, throw `new Problem('refused', 'why, in plain words', { fix, url })`.
 - `core` has `request`, `requestMany`, `requestEveryone`, `publish`, `link`, `unlink`, `links`, `commit`, `get`, `list`, `put`, `delete`. The types are in `packages/sdk/src/core-calls.ts` and `core-types.ts`.
 - A secret setting arrives as its value, or `undefined` when it was not found.
-- `"bridges": { "tree.node@1": ["books"] }` answers for another plugin's addresses, when that plugin does not. `["*"]` answers for any address.
+- `"bridges": { "read-tree-node": ["books"] }` answers for another plugin's addresses, when that plugin does not. `["*"]` answers for any address.
 - Settings the plugin has no use for are not added.
 - Standard output belongs to the core. Write to standard error, with `logProblem`.
 - `readOldStore` and `readOldConfig` read the old Forge's database and settings. Nothing writes them.

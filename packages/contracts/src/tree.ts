@@ -51,16 +51,16 @@ const drawnTree: Schema = {
 }
 
 export const treeContracts = [
-  read('tree.node@1', 'How one thing looks as a row in a tree.', { output: node }),
-  read('tree.rows@1', 'Extra rows a plugin adds under a thing that another plugin owns.', {
+  read('read-tree-node', 'How one thing looks as a row in a tree.', { output: node }),
+  read('read-tree-rows', 'Extra rows a plugin adds under a thing that another plugin owns.', {
     output: fields({ rows: list(row) }),
   }),
-  read('view.read@1', 'The rows of a page that a plugin adds, asked at "<plugin>:<view id>".', {
+  read('read-view', 'The rows of a page that a plugin adds, asked at "<plugin>:<view id>".', {
     output: drawnTree,
     timeoutSeconds: 20,
   }),
-  event('view.changed@1', 'A page that a plugin adds has different rows.', fields({})),
-  read('tree.view@1', 'The nested rows under one address, or under every root when no address is given.', {
+  event('view-updated', 'A page that a plugin adds has different rows.', fields({})),
+  read('read-tree', 'The nested rows under one address, or under every root when no address is given.', {
     output: drawnTree,
     timeoutSeconds: 20,
   }),

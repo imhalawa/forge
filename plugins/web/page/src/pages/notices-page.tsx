@@ -7,7 +7,7 @@ const MILLISECONDS_PER_SECOND = 1_000
 const SECONDS_LIMIT = 100_000_000_000
 
 const markOf = ({ name, data }: CoreEvent) => {
-  if (name === 'delivery.asked@1') return { Icon: QuestionCircleRegular, words: 'Question for you' }
+  if (name === 'question-asked') return { Icon: QuestionCircleRegular, words: 'Question for you' }
   if (data.urgent) return { Icon: AlertUrgentRegular, words: 'Urgent' }
   return { Icon: InfoRegular, words: 'Notice' }
 }

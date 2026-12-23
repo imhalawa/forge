@@ -9,11 +9,11 @@ type BuildExtra = { build: (outputFolder: string) => Promise<void> }
 const FORGE = resolve(import.meta.dir, '..')
 const PLUGINS = join(FORGE, 'plugins')
 const OUTPUT = join(FORGE, 'dist', 'plugins')
-const COPIED_FOLDERS = ['assets', 'skills']
+const COPIED = ['settings.schema.json', 'assets', 'skills']
 
 const usedContracts = (manifest: Manifest) => {
-  const { offers, asks = [], sends = [], agentTools = [], bridges = {} } = manifest
-  const used = new Set([...offers, ...asks, ...sends, ...agentTools, ...Object.keys(bridges)])
+  const { offers, asks = [], sends = [], agentTools = [], answersForOthers = {}, listensTo = [] } = manifest
+  const used = new Set([...offers, ...asks, ...sends, ...listensTo, ...agentTools, ...Object.keys(answersForOthers)])
   const known = contracts.filter(contract => used.delete(contract.id))
   if (used.size > 0) throw new Error(`${manifest.id} names unknown contracts: ${[...used].join(', ')}`)
   return known
@@ -38,25 +38,25 @@ const buildExtra = async (source: string, output: string): Promise<void> => {
 export const buildPlugin = async (name: string, outputFolder = OUTPUT): Promise<string> => {
   const source = join(PLUGINS, name)
   const output = join(outputFolder, name)
-  const text = readFileSync(join(source, 'forge.json'), 'utf8')
+  const text = readFileSync(join(source, 'manifest.json'), 'utf8')
   const manifest = JSON.parse(text) as Manifest
 
   rmSync(output, { recursive: true, force: true })
   mkdirSync(output, { recursive: true })
   if (manifest.run) await bundle(source, output)
-  writeFileSync(join(output, 'forge.json'), text)
+  writeFileSync(join(output, 'manifest.json'), text)
   writeFileSync(join(output, 'contracts.json'), JSON.stringify(usedContracts(manifest), undefined, 2))
 
-  for (const folder of COPIED_FOLDERS) {
-    const path = join(source, folder)
-    if (existsSync(path)) cpSync(path, join(output, folder), { recursive: true })
+  for (const name of COPIED) {
+    const path = join(source, name)
+    if (existsSync(path)) cpSync(path, join(output, name), { recursive: true })
   }
   await buildExtra(source, output)
   return output
 }
 
 export const pluginNames = (): string[] =>
-  readdirSync(PLUGINS).filter(name => existsSync(join(PLUGINS, name, 'forge.json')))
+  readdirSync(PLUGINS).filter(name => existsSync(join(PLUGINS, name, 'manifest.json')))
 
 export const buildAllPlugins = async (outputFolder = OUTPUT): Promise<string> => {
   await Promise.all(pluginNames().map(name => buildPlugin(name, outputFolder)))

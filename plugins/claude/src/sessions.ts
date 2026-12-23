@@ -67,7 +67,7 @@ export const saveSession = async (
   const address = addressOf(sessionId)
   const data = { state: session.state, title: session.title }
   const hasChanged = before?.state !== session.state
-  const events = hasChanged ? [{ name: 'agent.changed@1', address, data }] : []
+  const events = hasChanged ? [{ name: 'session-updated', address, data }] : []
 
   await core.commit({
     writes: [{ collection: SESSIONS, key: sessionId, value: session }],

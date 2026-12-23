@@ -1,0 +1,16 @@
+{
+  "id": "teamcity",
+  "name": "TeamCity",
+  "version": "1.1.0",
+  "description": "Shows how far each merged change is deployed, and starts the next environment when you ask.",
+  "author": { "name": "Mohamed Halawa", "url": "https://github.com/imhalawa" },
+  "icon": "deploy",
+  "minForgeVersion": "1.1.0",
+  "uses": { "programs": [], "websites": ["the TeamCity servers in its settings"] },
+  "run": ["bun", "main.js"],
+  "offers": ["read-tree-node", "read-deploy", "start-deploy"],
+  "asks": ["read-change", "find-commits-with-change"],
+  "sends": ["deploy-updated", "notice-raised"],
+  "listensTo": ["change-updated"],
+  "agentTools": ["read-deploy"]
+}

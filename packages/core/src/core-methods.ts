@@ -41,7 +41,7 @@ export class CoreMethods {
 
   private readonly forClients: Record<string, Method> = {
     'settings.get': (_, { plugin }: { plugin: string }) => {
-      const { settings: schema = {} } = this.core.plugins.manifest(plugin)
+      const schema = this.core.plugins.settingsSchema(plugin) ?? {}
       return { schema, values: this.core.settings.view(plugin, schema) }
     },
     'settings.save': (_, { plugin, values }: { plugin: string; values: unknown }) =>
@@ -65,7 +65,7 @@ export class CoreMethods {
     if (introduction.id !== id) {
       throw new Problem('invalid-input', `This program was started as ${id}, not as ${introduction.id}.`)
     }
-    const { settings: schema } = this.core.plugins.manifest(id)
+    const schema = this.core.plugins.settingsSchema(id)
     this.core.plugins.process(id).connected()
     return {
       version: FORGE_VERSION,
@@ -85,7 +85,7 @@ export class CoreMethods {
   }
 
   private saveSettings(plugin: string, values: unknown): void {
-    const { settings: schema } = this.core.plugins.manifest(plugin)
+    const schema = this.core.plugins.settingsSchema(plugin)
     this.core.settings.save(plugin, schema, values)
 
     const isLoaded = this.core.plugins.all().some(({ id, state }) => id === plugin && state === 'running')

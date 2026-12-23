@@ -11,7 +11,7 @@ const failure = fields({ name: text, lines: list(text) }, { url: text })
 const opened = fields({ address: text, url: text })
 
 export const changeContracts = [
-  read('change.facts@1', 'What is true now about one pull request.', {
+  read('read-change', 'What is true now about one pull request.', {
     output: fields(
       { title: text, number, state, url: text, repository: text, head: text, base: text },
       {
@@ -31,36 +31,36 @@ export const changeContracts = [
     ),
     timeoutSeconds: 30,
   }),
-  read('change.find@1', 'Finds pull requests by ticket key or by branch.', {
+  read('find-changes', 'Finds pull requests by ticket key or by branch.', {
     input: fields({}, { keys: list(text), repository: text, branch: text }),
     output: fields({ found: list(fields({ address: text }, { key: text })) }),
     timeoutSeconds: 60,
   }),
-  read('change.carried@1', 'Which of these commits contain the merge of this pull request.', {
+  read('find-commits-with-change', 'Which of these commits contain the merge of this pull request.', {
     input: fields({ commits: list(text) }),
     output: fields({ carriedBy: list(text) }),
     timeoutSeconds: 120,
   }),
-  read('change.comments@1', 'Review comments, newest last.', {
+  read('read-change-comments', 'Review comments, newest last.', {
     input: fields({}, { after: text }),
     output: fields({ comments: list(comment) }),
     timeoutSeconds: 30,
   }),
-  read('change.failures@1', 'Failed checks with the log lines that matter.', {
+  read('read-change-failures', 'Failed checks with the log lines that matter.', {
     output: fields({ failures: list(failure) }),
     timeoutSeconds: 60,
   }),
-  action('change.open@1', 'Opens a pull request for a pushed branch.', {
+  action('open-change', 'Opens a pull request for a pushed branch.', {
     input: fields({ repository: text, title: text, text, head: text, base: text }, { draft: flag }),
     output: opened,
   }),
-  action('change.update@1', 'Changes the title, text or base branch.', {
+  action('update-change', 'Changes the title, text or base branch.', {
     input: fields({}, { title: text, text, base: text }),
     output: opened,
   }),
-  action('change.merge@1', 'Merges when every rule is met and the head commit is still the one looked at.', {
+  action('merge-change', 'Merges when every rule is met and the head commit is still the one looked at.', {
     input: fields({ headCommit: text }, { method: oneOf('merge', 'squash', 'rebase') }),
     output: fields({ mergeCommit: text }),
   }),
-  event('change.changed@1', 'A pull request is different from the last time it was read.', fields({ state })),
+  event('change-updated', 'A pull request is different from the last time it was read.', fields({ state })),
 ]

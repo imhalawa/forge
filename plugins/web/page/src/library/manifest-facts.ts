@@ -1,14 +1,6 @@
-import type { Manifest, PluginOverview } from './types'
+import type { Manifest, PluginOverview, SettingSchema } from './types'
 
 export type ViewTab = { address: string; title: string; icon: string }
-
-type SettingSchema = {
-  title?: string
-  secret?: boolean
-  default?: unknown
-  properties?: Record<string, SettingSchema>
-  additionalProperties?: boolean | SettingSchema
-}
 
 const secretsIn = (name: string, schema: SettingSchema): string[] => {
   const { title = name, secret, properties = {}, additionalProperties } = schema
@@ -20,11 +12,13 @@ const secretsIn = (name: string, schema: SettingSchema): string[] => {
   return [...inside, ...others]
 }
 
-export const usesOf = ({ uses, settings }: Manifest): { label: string; names: string[] }[] => {
+type Use = { label: string; names: string[] }
+
+export const usesOf = ({ uses }: Manifest, settings: SettingSchema = {}): Use[] => {
   const groups = [
     { label: 'Programs', names: uses.programs },
     { label: 'Websites', names: uses.websites },
-    { label: 'Secrets', names: secretsIn('settings', (settings ?? {}) as SettingSchema) },
+    { label: 'Secrets', names: secretsIn('settings', settings) },
   ]
   return groups.filter(({ names }) => names.length > 0)
 }

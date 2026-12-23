@@ -12,45 +12,48 @@ export const CLIENT: Caller = { id: 'client-test', isClient: true }
 
 export const CONTRACTS = [
   {
-    id: 'note.read@1',
+    id: 'read-note',
     kind: 'read',
     about: 'One note.',
     output: { type: 'object', required: ['text'], properties: { text: { type: 'string' } } },
     timeoutSeconds: 1,
   },
   {
-    id: 'note.write@1',
+    id: 'write-note',
     kind: 'action',
     about: 'Writes one note.',
     input: { type: 'object', required: ['text'], properties: { text: { type: 'string' } } },
     timeoutSeconds: 1,
   },
-  { id: 'note.changed@1', kind: 'event', about: 'A note changed.', output: { type: 'object' } },
+  { id: 'note-updated', kind: 'event', about: 'A note changed.', output: { type: 'object' } },
 ]
 
 export const makeFolder = (): string => mkdtempSync(join(tmpdir(), 'forge-core-'))
 
-export const makePlugin = (folder: string, id: string, body: string, extra: object = {}): string => {
+type Extra = { settings?: object; [field: string]: unknown }
+
+export const makePlugin = (folder: string, id: string, body: string, extra: Extra = {}): string => {
   const path = join(folder, id)
+  const { settings, ...fields } = extra
   const manifest = {
     id,
     name: id,
     version: '1.0.0',
-    protocol: 1,
     description: `The ${id} plugin.`,
     author: { name: 'Acme' },
     icon: 'story',
     minForgeVersion: '1.1.0',
     uses: { programs: [], websites: [] },
     run: ['bun', 'main.ts'],
-    offers: ['note.read@1', 'note.write@1'],
-    sends: ['note.changed@1'],
-    ...extra,
+    offers: ['read-note', 'write-note'],
+    sends: ['note-updated'],
+    ...fields,
   }
   const source = `import { Plugin, Problem } from '${SDK}'\nconst plugin = new Plugin('${id}', '1.0.0')\n${body}`
 
   mkdirSync(path, { recursive: true })
-  writeFileSync(join(path, 'forge.json'), JSON.stringify(manifest))
+  writeFileSync(join(path, 'manifest.json'), JSON.stringify(manifest))
+  if (settings) writeFileSync(join(path, 'settings.schema.json'), JSON.stringify(settings))
   writeFileSync(join(path, 'contracts.json'), JSON.stringify(CONTRACTS))
   writeFileSync(join(path, 'main.ts'), source)
   return path

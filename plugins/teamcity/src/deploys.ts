@@ -37,7 +37,7 @@ export const changedEvents = (address: string, before: DeployFacts | undefined, 
       return known?.state !== step.state || known?.number !== step.number
     })
     .map(({ environment, state, url }) => ({
-      name: 'deploy.changed@1',
+      name: 'deploy-updated',
       address,
       data: { environment, state, ...(url ? { url } : {}) },
     }))
@@ -45,7 +45,7 @@ export const changedEvents = (address: string, before: DeployFacts | undefined, 
 const linkedChange = async ({ core }: Context, address: string): Promise<Partial<Deploy>> => {
   const [link] = await core.links({ to: address, names: ['deploy.runs'] })
   if (!link) return {}
-  const facts = await core.request<ChangeFacts>('change.facts@1', { address: link.from }).catch(() => undefined)
+  const facts = await core.request<ChangeFacts>('read-change', { address: link.from }).catch(() => undefined)
   return { change: link.from, mergedAt: facts?.mergedAt }
 }
 

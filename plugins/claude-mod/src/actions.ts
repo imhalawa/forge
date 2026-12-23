@@ -23,7 +23,7 @@ async function toastProblem($: EngineInterface, work: () => Promise<void>): Prom
 export function openWeb($: EngineInterface, about?: string): Promise<void> {
   return toastProblem($, async () => {
     const input = about ? { about } : {}
-    const { url } = await callCore<{ url: string }>($, 'request', { contract: 'web.link@1', input })
+    const { url } = await callCore<{ url: string }>($, 'request', { contract: 'read-web-link', input })
     if (isWebUrl(url)) await openUrl($, url)
   })
 }

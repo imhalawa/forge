@@ -16,7 +16,7 @@ const keyOf = (sessionId: string, id: number): string => `${sessionId}/${id}`
 
 export const queueMessage = async (core: Core, sessionId: string, message: Message): Promise<void> => {
   const address = addressOf(sessionId)
-  const waiting = { name: 'agent.message-waiting@1', address, data: { session: sessionId } }
+  const waiting = { name: 'session-message-waiting', address, data: { session: sessionId } }
 
   await core.commit({
     writes: [{ collection: MESSAGES, key: keyOf(sessionId, message.id), value: message }],

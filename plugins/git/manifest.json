@@ -1,0 +1,25 @@
+{
+  "id": "git",
+  "name": "Git",
+  "version": "1.1.0",
+  "description": "Shows and changes your working folders: worktrees, staging, commits, rebases and pushes.",
+  "author": { "name": "Mohamed Halawa", "url": "https://github.com/imhalawa" },
+  "icon": "branch",
+  "minForgeVersion": "1.1.0",
+  "uses": { "programs": ["git", "your editor"], "websites": [] },
+  "run": ["bun", "main.js"],
+  "offers": [
+    "read-tree-node",
+    "read-working-folder",
+    "read-diff",
+    "check-branch-has-commit",
+    "open-in-editor",
+    "prepare-worktree",
+    "stage-file",
+    "commit-staged-files",
+    "rebase-branch",
+    "push-branch",
+    "remove-worktree"
+  ],
+  "agentTools": ["read-working-folder", "read-diff"]
+}

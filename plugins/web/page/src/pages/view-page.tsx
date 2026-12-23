@@ -7,7 +7,7 @@ type Props = {
   address?: string
 }
 
-const VIEW_CONTRACT = 'view.read@1'
+const VIEW_CONTRACT = 'read-view'
 
 export const ViewPage = ({ views, address }: Props) => {
   if (!views) return <Empty title="Reading the pages" />

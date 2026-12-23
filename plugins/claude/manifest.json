@@ -1,0 +1,23 @@
+{
+  "id": "claude",
+  "name": "Claude Code",
+  "version": "1.1.0",
+  "description": "Starts Claude Code sessions, follows them, and passes messages to them.",
+  "author": { "name": "Mohamed Halawa", "url": "https://github.com/imhalawa" },
+  "icon": "agent",
+  "minForgeVersion": "1.1.0",
+  "uses": { "programs": ["claude"], "websites": [] },
+  "run": ["bun", "main.js"],
+  "offers": [
+    "read-tree-node",
+    "read-session",
+    "read-session-messages",
+    "start-session",
+    "send-session-message",
+    "stop-session",
+    "use-agent-tool",
+    "report-session-state",
+    "confirm-message-handled"
+  ],
+  "sends": ["session-updated", "session-message-waiting", "agent-tool-used"]
+}

@@ -9,7 +9,7 @@ const passedOn = new Set<string>()
 
 export async function newRules($: EngineInterface, path: string, content?: string): Promise<string | undefined> {
   const input = { path, ...(content ? { content } : {}) }
-  const answers = await ask<Answered[]>($, 'guide.for@1', { input, everyone: true })
+  const answers = await ask<Answered[]>($, 'read-coding-rules', { input, everyone: true })
 
   const rules = answers.flatMap(answer => answer.value?.rules ?? [])
   const fresh = rules.filter(rule => !passedOn.has(rule.title))

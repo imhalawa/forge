@@ -1,0 +1,29 @@
+{
+  "type": "object",
+  "properties": {
+    "model": {
+      "title": "Model",
+      "description": "The model of a new session. Empty uses the default of Claude Code.",
+      "type": "string",
+      "default": ""
+    },
+    "permissionMode": {
+      "title": "Permission mode",
+      "description": "The permission mode of a new session. Empty uses the default of Claude Code.",
+      "type": "string",
+      "default": ""
+    },
+    "program": {
+      "title": "Program",
+      "description": "Path to the claude program.",
+      "type": "string",
+      "default": "claude"
+    },
+    "folderAddress": {
+      "title": "Folder address",
+      "description": "How a working folder becomes an address.",
+      "type": "string",
+      "default": "git:{folder}"
+    }
+  }
+}

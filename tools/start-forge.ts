@@ -44,7 +44,7 @@ const waitForLink = async (): Promise<string> => {
   const core = connectClient('launcher')
   for (let step = 0; step < WAIT_STEPS; step += 1) {
     try {
-      const { url } = await core.request<{ url: string }>('web.link@1')
+      const { url } = await core.request<{ url: string }>('read-web-link')
       return url
     } catch {
       await Bun.sleep(WAIT_MILLISECONDS)

@@ -14,13 +14,13 @@ const required = (actionId?: string): string => {
 }
 
 plugin
-  .offer('tree.node@1', ({ address, core }) => toNode(core, folderOf(address)))
-  .offer('review.read@1', ({ address, core }) => readReview(core, folderOf(address)))
-  .offer('review.comment@1', ({ address, input, core }) => changeComment(core, folderOf(address), input))
-  .offer('review.send@1', ({ address, input, core, actionId }) =>
+  .offer('read-tree-node', ({ address, core }) => toNode(core, folderOf(address)))
+  .offer('read-review', ({ address, core }) => readReview(core, folderOf(address)))
+  .offer('change-review-comment', ({ address, input, core }) => changeComment(core, folderOf(address), input))
+  .offer('send-review', ({ address, input, core, actionId }) =>
     sendComments({ core, folder: folderOf(address), agent: input.agent, actionId: required(actionId) }),
   )
-  .offer('review.approve@1', ({ address, input, core, actionId }) =>
+  .offer('approve-review', ({ address, input, core, actionId }) =>
     approve({ core, folder: folderOf(address), versions: input.versions, actionId: required(actionId) }),
   )
   .start()

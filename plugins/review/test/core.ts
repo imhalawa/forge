@@ -21,9 +21,9 @@ export const madeUpCore = ({ files, links = [], sendFails }: Made) => {
   const core = {
     request: async (contract: string, { address, input }: Sent) => {
       asked.push({ contract, address, input })
-      if (contract === 'agent.send@1' && sendFails) throw new Error('the session is gone')
-      if (contract === 'code.diff@1') return { files }
-      if (contract === 'code.workspace@1') return { branch: 'ACME-1-widget' }
+      if (contract === 'send-session-message' && sendFails) throw new Error('the session is gone')
+      if (contract === 'read-diff') return { files }
+      if (contract === 'read-working-folder') return { branch: 'ACME-1-widget' }
       return {}
     },
     links: async () => links,

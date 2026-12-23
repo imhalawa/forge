@@ -17,7 +17,7 @@ const WATCH_SECONDS = 30
 const plugin = new Plugin<Settings>('github', '1.1.0')
 
 plugin
-  .offer('tree.node@1', async asked => {
+  .offer('read-tree-node', async asked => {
     const stored = await storedChange(asked.core, asked.address)
     const facts = await currentFacts(asked, asked.address).catch(error => {
       if (stored) return stored.facts
@@ -25,25 +25,25 @@ plugin
     })
     return nodeOf(facts, asked.settings.host)
   })
-  .offer('change.facts@1', asked => currentFacts(asked, asked.address))
-  .offer('change.find@1', ({ input, settings }) => find(ghOf(settings), input))
-  .offer('change.carried@1', async asked => {
+  .offer('read-change', asked => currentFacts(asked, asked.address))
+  .offer('find-changes', ({ input, settings }) => find(ghOf(settings), input))
+  .offer('find-commits-with-change', async asked => {
     const { repository, mergeCommit } = await currentFacts(asked, asked.address)
     if (!mergeCommit) return { carriedBy: [] }
 
     const commits = await carriedBy(asked.core, ghOf(asked.settings), { repository, mergeCommit }, asked.input.commits)
     return { carriedBy: commits }
   })
-  .offer('change.comments@1', ({ address, input, settings }) => {
+  .offer('read-change-comments', ({ address, input, settings }) => {
     const place = placeOf(address, settings.host)
     return readComments(ghOf(settings), place, input.after)
   })
-  .offer('change.failures@1', async asked => {
+  .offer('read-change-failures', async asked => {
     const facts = await currentFacts(asked, asked.address)
     return failuresOf(ghOf(asked.settings), facts)
   })
-  .offer('change.open@1', open)
-  .offer('change.update@1', update)
-  .offer('change.merge@1', merge)
+  .offer('open-change', open)
+  .offer('update-change', update)
+  .offer('merge-change', merge)
   .every(WATCH_SECONDS, watchLinked)
   .start()

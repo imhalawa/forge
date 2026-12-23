@@ -6,8 +6,8 @@ import { LinkStore } from './link-store'
 import { PluginStore } from './plugin-store'
 import { openDatabase } from './tables'
 
-export const LINK_ADDED = 'core.link-added@1'
-export const LINK_REMOVED = 'core.link-removed@1'
+export const LINK_ADDED = 'link-added'
+export const LINK_REMOVED = 'link-removed'
 
 export class Store {
   private readonly database

@@ -1,4 +1,5 @@
 import { toProblem } from '../../../sdk/src/problem'
+import type { Schema } from '../schema-checks'
 import type { InstalledPlugin } from '../store/plugin-store'
 import { readPlugin, type Manifest, type PluginPackage } from './manifest'
 import type { PluginProcess, ProcessState } from './plugin-process'
@@ -11,18 +12,22 @@ export type PluginOverview = {
   state: ProcessState | 'elsewhere'
   problem?: string
   manifest?: Manifest
+  settings?: Schema
 }
 
 export type PluginPreview = {
   manifest: Manifest
+  settings?: Schema
   replaces?: string
 }
 
 export type LoadedPlugin = { plugin: PluginPackage; process: PluginProcess }
 
-const readFrom = (folder: string): { manifest?: Manifest; unreadable?: string } => {
+type Read = Partial<PluginPackage> & { unreadable?: string }
+
+const readFrom = (folder: string): Read => {
   try {
-    return { manifest: readPlugin(folder).manifest }
+    return readPlugin(folder)
   } catch (error) {
     return { unreadable: toProblem(error).message }
   }
@@ -31,11 +36,12 @@ const readFrom = (folder: string): { manifest?: Manifest; unreadable?: string } 
 export const overviewOf = (installed: InstalledPlugin, loaded?: LoadedPlugin): PluginOverview => {
   const { id, version, isOn, problem, folder } = installed
   if (loaded) {
-    const { manifest } = loaded.plugin
-    return { id, name: manifest.name, version, isOn, state: loaded.process.state, problem, manifest }
+    const { manifest, settings } = loaded.plugin
+    return { id, name: manifest.name, version, isOn, state: loaded.process.state, problem, manifest, settings }
   }
 
-  const { manifest, unreadable } = readFrom(folder)
+  const { manifest, settings, unreadable } = readFrom(folder)
   const state = manifest?.runsIn ? 'elsewhere' : 'stopped'
-  return { id, name: manifest?.name ?? id, version, isOn, state, problem: unreadable ?? problem, manifest }
+  const name = manifest?.name ?? id
+  return { id, name, version, isOn, state, problem: unreadable ?? problem, manifest, settings }
 }

@@ -17,12 +17,12 @@ export const gitAddress = (folder: string): string => `git:${folder}`
 
 export const changedFiles = async (core: Core, folder: string): Promise<ChangedFile[]> => {
   const address = gitAddress(folder)
-  const { files } = await core.request<{ files: ChangedFile[] }>('code.diff@1', { address })
+  const { files } = await core.request<{ files: ChangedFile[] }>('read-diff', { address })
   return files
 }
 
 export const workspaceOf = async (core: Core, folder: string): Promise<Workspace> => {
-  const workspace = await core.request<Workspace | undefined>('code.workspace@1', { address: gitAddress(folder) })
+  const workspace = await core.request<Workspace | undefined>('read-working-folder', { address: gitAddress(folder) })
   if (workspace) return workspace
   throw new Problem('refused', `${folder} is not a working folder.`)
 }

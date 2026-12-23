@@ -15,50 +15,50 @@ import { cleanWorktree, prepareWorktree } from './worktree'
 const plugin = new Plugin<Settings>('git', '1.1.0')
 
 plugin
-  .offer('tree.node@1', async ({ address, settings }) => {
+  .offer('read-tree-node', async ({ address, settings }) => {
     const folder = await findFolder(address)
     return folder ? toNode(address, folder, settings) : undefined
   })
-  .offer('code.workspace@1', async ({ address, settings }) => {
+  .offer('read-working-folder', async ({ address, settings }) => {
     const folder = await findFolder(address)
     return folder ? readWorkspace(folder, settings) : undefined
   })
-  .offer('code.diff@1', async ({ address, input, dataFolder }) => {
+  .offer('read-diff', async ({ address, input, dataFolder }) => {
     const folder = await folderOf(address)
     return readDiff({ folder, dataFolder, base: input.base, path: input.path })
   })
-  .offer('code.contains@1', async ({ address, input, settings }) => {
+  .offer('check-branch-has-commit', async ({ address, input, settings }) => {
     const folder = await folderOf(address)
     return isContained(folder, settings, input.commit, input.branch)
   })
-  .offer('code.open@1', async ({ address, input, settings }) => {
+  .offer('open-in-editor', async ({ address, input, settings }) => {
     const folder = await folderOf(address)
     return openInEditor(folder, settings.editor, input.path, input.line)
   })
-  .offer('code.prepare@1', async ({ address, input, settings }) => {
+  .offer('prepare-worktree', async ({ address, input, settings }) => {
     const folder = await folderOf(address)
     const { worktreeFolder } = settings
     return prepareWorktree({ folder, worktreeFolder, branch: input.branch, base: input.base })
   })
-  .offer('code.stage@1', async ({ address, input, dataFolder }) => {
+  .offer('stage-file', async ({ address, input, dataFolder }) => {
     const folder = await folderOf(address)
     const { path, version, isStaged } = input
     await stageFile({ folder, dataFolder, path, version, isStaged })
     return {}
   })
-  .offer('code.commit@1', async ({ address, input }) => {
+  .offer('commit-staged-files', async ({ address, input }) => {
     const folder = await folderOf(address)
     return commitStaged(folder, input.message, input.key)
   })
-  .offer('code.rebase@1', async ({ address, input }) => {
+  .offer('rebase-branch', async ({ address, input }) => {
     const folder = await folderOf(address)
     return rebaseOnto(folder, input.onto, input.from)
   })
-  .offer('code.push@1', async ({ address, input, settings }) => {
+  .offer('push-branch', async ({ address, input, settings }) => {
     const folder = await folderOf(address)
     return pushBranch(folder, settings, input.isRebased === true)
   })
-  .offer('code.clean@1', async ({ address }) => {
+  .offer('remove-worktree', async ({ address }) => {
     const folder = await folderOf(address)
     return cleanWorktree(folder)
   })

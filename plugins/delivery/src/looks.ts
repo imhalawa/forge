@@ -14,7 +14,7 @@ const LOOKS: Record<string, Look> = {
   stopped: { state: 'Stopped, needs your answer', icon: 'you', tone: 'attention' },
   review: { state: 'Ready for your review', icon: 'review', tone: 'attention' },
   call: { state: 'Ready to merge', icon: 'you', tone: 'attention' },
-  open: { state: 'Open', icon: 'pr', tone: 'active' },
+  open: { state: 'Open', icon: 'pull-request', tone: 'active' },
   ci: { state: 'Checks running', icon: 'ci', tone: 'active' },
   passed: { state: 'Checks passed', icon: 'done', tone: 'good' },
   failed: { state: 'Checks failed', icon: 'fail', tone: 'bad' },

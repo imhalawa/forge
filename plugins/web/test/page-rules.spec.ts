@@ -9,16 +9,16 @@ const plugin = (id: string, manifest: Partial<Manifest>, state: PluginOverview['
   ({ id, name: id, version: '1.0.0', isOn: true, state, manifest }) as PluginOverview
 
 test('names what a plugin asks that nobody running offers', () => {
-  const asker = plugin('acme', { offers: [], asks: ['note.read@1', 'note.changed@1', 'core.link-added@1'] })
-  const stopped = plugin('notes', { offers: ['note.read@1'] }, 'stopped')
-  const sender = plugin('news', { offers: [], sends: ['note.changed@1'] })
+  const asker = plugin('acme', { offers: [], asks: ['read-note', 'note-updated', 'link-added'] })
+  const stopped = plugin('notes', { offers: ['read-note'] }, 'stopped')
+  const sender = plugin('news', { offers: [], sends: ['note-updated'] })
 
-  expect(unansweredAsks(asker, [asker, stopped, sender])).toEqual(['note.read@1'])
+  expect(unansweredAsks(asker, [asker, stopped, sender])).toEqual(['read-note'])
 })
 
 test('takes the review and code addresses from who offers them', () => {
-  const reviewer = plugin('acme', { offers: ['review.read@1'] })
-  const coder = plugin('folder', { offers: ['code.diff@1'] })
+  const reviewer = plugin('acme', { offers: ['read-review'] })
+  const coder = plugin('folder', { offers: ['read-diff'] })
   const sources = reviewSources([reviewer, coder])
 
   expect(sources).toEqual({ review: 'acme', code: 'folder' })

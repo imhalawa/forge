@@ -15,7 +15,7 @@ export function report($: EngineInterface, state: State, note?: string): void {
     .then(async () => {
       const session = await $.session.id()
       const folder = await $.session.cwd()
-      await act($, 'agent.report@1', addressOf(session), { session, state, folder, ...(note ? { note } : {}) })
+      await act($, 'report-session-state', addressOf(session), { session, state, folder, ...(note ? { note } : {}) })
     })
     .catch(() => undefined)
 }

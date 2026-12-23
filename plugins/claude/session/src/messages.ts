@@ -43,14 +43,14 @@ async function carryOut($: EngineInterface, message: Message): Promise<void> {
 export async function deliver($: EngineInterface): Promise<void> {
   const session = await $.session.id()
   const address = addressOf(session)
-  const { messages } = await ask<{ messages: Message[] }>($, 'agent.messages@1', { address })
+  const { messages } = await ask<{ messages: Message[] }>($, 'read-session-messages', { address })
 
   for (const message of messages) {
     const outcome = outcomes.get(message.id)
     if (outcome === undefined) {
       void carryOut($, message)
     } else if (outcome !== 'running') {
-      await act($, 'agent.handled@1', address, { session, message: message.id, ...outcome })
+      await act($, 'confirm-message-handled', address, { session, message: message.id, ...outcome })
       outcomes.delete(message.id)
     }
   }

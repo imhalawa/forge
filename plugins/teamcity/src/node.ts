@@ -34,7 +34,7 @@ const rowOf = (address: string, step: Step) => {
   const { icon, tone, word } = LOOKS[step.state]
   const start = {
     label: 'Start',
-    contract: 'deploy.start@1',
+    contract: 'start-deploy',
     address,
     input: { environment: step.environment },
     confirm: `Start the deploy to ${labelOf(step.environment)}?`,

@@ -59,7 +59,7 @@ const readDeliveries = async (context: Context, items: WorkItem[]): Promise<void
   if (keys.length === 0) return
 
   await runSafely(async () => {
-    const { found } = await context.core.request<{ found: Found[] }>('change.find@1', { input: { keys } })
+    const { found } = await context.core.request<{ found: Found[] }>('find-changes', { input: { keys } })
     const own = await ownLinks(context)
     await context.core.commit(deliveryLinks(keys, found, own))
   })

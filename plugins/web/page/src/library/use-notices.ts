@@ -4,7 +4,7 @@ import { call } from './api'
 import { Tick } from './live'
 import type { CoreEvent } from './types'
 
-const NAMES = ['notice@1', 'delivery.asked@1']
+const NAMES = ['notice-raised', 'question-asked']
 
 export const useNotices = (): CoreEvent[] => {
   const tick = useContext(Tick)

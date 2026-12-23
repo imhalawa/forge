@@ -6,8 +6,8 @@ import type { Settings } from './types'
 const plugin = new Plugin<Settings>('tests', '1.1.0')
 
 plugin
-  .offer('tree.node@1', ({ address, core }) => toNode(core, folderOf(address)))
-  .offer('test.results@1', ({ address, core }) => testResults(core, folderOf(address)))
-  .offer('test.record@1', ({ input, core, settings }) => testRecord(core, input, settings.outcomes))
-  .on('agent.tool-used@1', onToolUsed)
+  .offer('read-tree-node', ({ address, core }) => toNode(core, folderOf(address)))
+  .offer('read-test-results', ({ address, core }) => testResults(core, folderOf(address)))
+  .offer('record-test-results', ({ input, core, settings }) => testRecord(core, input, settings.outcomes))
+  .on('agent-tool-used', onToolUsed)
   .start()

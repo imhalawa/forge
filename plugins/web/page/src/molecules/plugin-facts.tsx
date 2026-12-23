@@ -1,11 +1,13 @@
 import { Link } from '@fluentui/react-components'
 
 import { usesOf } from '../library/manifest-facts'
-import type { Manifest } from '../library/types'
+import type { Manifest, SettingSchema } from '../library/types'
 
-export const PluginFacts = ({ manifest }: { manifest: Manifest }) => {
+type Props = { manifest: Manifest; settings?: SettingSchema }
+
+export const PluginFacts = ({ manifest, settings }: Props) => {
   const { description, author } = manifest
-  const uses = usesOf(manifest)
+  const uses = usesOf(manifest, settings)
 
   return (
     <div className="facts">

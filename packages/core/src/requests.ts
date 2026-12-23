@@ -95,7 +95,7 @@ export class Requests {
     const offering = this.options.plugins.offering(contract)
     if (address !== undefined) {
       const owner = ownerOf(address)
-      const provider = offering.includes(owner) ? owner : this.options.plugins.bridging(contract, owner)
+      const provider = offering.includes(owner) ? owner : this.options.plugins.answeringFor(contract, owner)
       if (provider) return provider
       throw new Problem('no-answer', `Nobody answers ${contract} for ${address}.`)
     }

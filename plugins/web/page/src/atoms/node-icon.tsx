@@ -15,12 +15,12 @@ const ICONS: Record<string, FluentIcon> = {
   delivered: FlagRegular, merged: MergeRegular, fail: DismissCircleFilled, closed: DismissCircleFilled,
   changes: QuestionCircleRegular, you: PersonAlertRegular, review: EyeRegular, call: PlayCircleRegular,
   stopped: StopRegular, progress: CircleHalfFillRegular, hammer: WrenchRegular, ci: ArrowSyncRegular,
-  deploy: RocketRegular, pr: BranchRequestRegular, rebased: BranchForkRegular, queue: MoreCircleRegular,
+  deploy: RocketRegular, 'pull-request': BranchRequestRegular, rebased: BranchForkRegular, queue: MoreCircleRegular,
   waits: ClockRegular, waiting: ClockRegular, pending: CircleRegular, cancelled: ProhibitedRegular,
   story: BookRegular, bug: BugRegular, task: TaskListSquareLtrRegular, ticket: TicketDiagonalRegular,
   open: OpenRegular, comment: CommentRegular, agent: BotRegular, branch: BranchForkRegular, tests: BeakerRegular,
   chart: DataTrendingRegular, code: CodeRegular, globe: GlobeRegular, window: WindowRegular,
-  'pr-draft': BranchRequestRegular,
+  'pull-request-draft': BranchRequestRegular,
 }
 
 export const iconOf = (name: string | undefined): FluentIcon | undefined => ICONS[name ?? '']

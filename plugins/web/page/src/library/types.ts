@@ -83,8 +83,16 @@ export type Manifest = {
   offers: string[]
   asks?: string[]
   sends?: string[]
-  settings?: unknown
+  listensTo?: string[]
   agentTools?: string[]
+}
+
+export type SettingSchema = {
+  title?: string
+  secret?: boolean
+  default?: unknown
+  properties?: Record<string, SettingSchema>
+  additionalProperties?: boolean | SettingSchema
 }
 
 export type PluginOverview = {
@@ -95,10 +103,12 @@ export type PluginOverview = {
   state: 'starting' | 'running' | 'restarting' | 'stopped' | 'failed' | 'elsewhere'
   problem?: string
   manifest?: Manifest
+  settings?: SettingSchema
 }
 
 export type PluginPreview = {
   manifest: Manifest
+  settings?: SettingSchema
   replaces?: string
 }
 

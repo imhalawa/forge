@@ -7,7 +7,7 @@ import { readPlugin } from '../src/plugins/manifest'
 import type { PluginPreview } from '../src/plugins/plugin-overview'
 import { CLIENT, makeFolder, makePlugin, waitForPlugins } from './fixtures'
 
-const ANSWERING = "plugin.offer('note.read@1', () => ({ text: 'hello' })).start()"
+const ANSWERING = "plugin.offer('read-note', () => ({ text: 'hello' })).start()"
 const RUNS_ELSEWHERE = { run: undefined, runsIn: 'the editor', offers: [], sends: [] }
 
 const folder = makeFolder()
@@ -29,9 +29,9 @@ test.each([
   ['a misspelled field inside another', { uses: { programs: [], websites: [], files: [] } }, 'uses.files: is not'],
   ['an author link that is no web address', { author: { name: 'Acme', url: 'javascript:1' } }, 'author.url'],
   ['a newer forge, before anything else', { minForgeVersion: '99.0.0', later: 1 }, 'needs forge 99.0.0'],
-  ['a setting nobody explained', { settings: { properties: { size: { type: 'string' } } } }, 'settings size'],
-  ['a view nobody answers', { views: [{ id: 'all', title: 'All', icon: 'story' }] }, 'must offer view.read@1'],
-  ['an agent tool of another plugin', { agentTools: ['work.item@1'] }, 'work.item@1, which it does not offer'],
+  ['a setting nobody explained', { settings: { type: 'object', properties: { size: { type: 'string' } } } }, 'settings size'],
+  ['a view nobody answers', { views: [{ id: 'all', title: 'All', icon: 'story' }] }, 'must offer read-view'],
+  ['an agent tool of another plugin', { agentTools: ['read-ticket'] }, 'read-ticket, which it does not offer'],
   ['no way to run', { run: undefined }, 'either "run" or "runsIn"'],
   ['two ways to run', { runsIn: 'the editor' }, 'either "run" or "runsIn"'],
 ])('refuses %s', (_, extra, reason) => {
@@ -47,8 +47,8 @@ test('a plugin that is off, or unreadable, is still listed', async () => {
   await core.plugins.switch('notes', false)
   expect(overviewOf('notes')).toMatchObject({ state: 'stopped', manifest: { description: 'The notes plugin.' } })
 
-  writeFileSync(join(source, 'forge.json'), '{')
-  expect(overviewOf('notes')).toMatchObject({ name: 'notes', problem: 'forge.json is not valid JSON.' })
+  writeFileSync(join(source, 'manifest.json'), '{')
+  expect(overviewOf('notes')).toMatchObject({ name: 'notes', problem: 'manifest.json is not valid JSON.' })
 })
 
 test('a plugin that runs elsewhere is listed, and never started or switched', async () => {

@@ -12,14 +12,14 @@ const batchesOf = (addresses: string[]): string[][] => {
 
 const askNodes = async (core: Core, addresses: string[]): Promise<Answered<Row>[]> => {
   const batches = batchesOf(addresses)
-  const answers = await Promise.all(batches.map(batch => core.requestMany<Row>('tree.node@1', batch)))
+  const answers = await Promise.all(batches.map(batch => core.requestMany<Row>('read-tree-node', batch)))
   return answers.flat()
 }
 
 const askRows = async (core: Core, addresses: string[]): Promise<Answered<{ rows: Row[] }>[]> => {
   const batches = batchesOf(addresses)
   const answers = await Promise.all(
-    batches.map(batch => core.requestEveryone<{ rows: Row[] }>('tree.rows@1', batch).catch(() => [])),
+    batches.map(batch => core.requestEveryone<{ rows: Row[] }>('read-tree-rows', batch).catch(() => [])),
   )
   return answers.flat()
 }

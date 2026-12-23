@@ -4,22 +4,16 @@ import type { PluginPackage } from './manifest'
 
 type Check = (plugin: PluginPackage) => string | undefined
 
-const SUPPORTED_PROTOCOL = 1
-const VIEW_CONTRACT = 'view.read@1'
-
-const checkProtocol: Check = ({ manifest: { protocol } }) => {
-  if (protocol === SUPPORTED_PROTOCOL) return undefined
-  return `needs protocol ${protocol}, forge has ${SUPPORTED_PROTOCOL}`
-}
+const VIEW_CONTRACT = 'read-view'
 
 const checkHowItRuns: Check = ({ manifest: { run, runsIn } }) => {
   const isOneOfTheTwo = (run === undefined) !== (runsIn === undefined)
   return isOneOfTheTwo ? undefined : 'needs either "run" or "runsIn", and not both'
 }
 
-const checkSchemaWords: Check = ({ manifest, contracts }) => {
+const checkSchemaWords: Check = ({ settings, contracts }) => {
   const ofContracts = contracts.flatMap(contract => [contract.input, contract.output])
-  const schemas = [manifest.settings, ...ofContracts].filter(schema => schema !== undefined)
+  const schemas = [settings, ...ofContracts].filter(schema => schema !== undefined)
   const words = schemas.flatMap(unknownSchemaWords)
   return words.length > 0 ? `uses schema words forge does not check: ${words.join(', ')}` : undefined
 }
@@ -31,8 +25,8 @@ const checkShipsContracts: Check = ({ manifest, contracts }) => {
   return missing.length > 0 ? `does not ship the contracts ${missing.join(', ')}` : undefined
 }
 
-const checkSettingsExplained: Check = ({ manifest }) => {
-  const fields = Object.entries(manifest.settings?.properties ?? {})
+const checkSettingsExplained: Check = ({ settings }) => {
+  const fields = Object.entries(settings?.properties ?? {})
   const unexplained = fields.filter(([, field]) => !field.title || !field.description).map(([name]) => name)
   if (unexplained.length === 0) return undefined
   return `needs a title and a description for the settings ${unexplained.join(', ')}`
@@ -49,7 +43,6 @@ const checkAgentTools: Check = ({ manifest: { agentTools = [], offers } }) => {
 }
 
 const CHECKS = [
-  checkProtocol,
   checkHowItRuns,
   checkSchemaWords,
   checkShipsContracts,

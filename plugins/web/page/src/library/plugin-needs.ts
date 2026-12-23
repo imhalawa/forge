@@ -1,10 +1,10 @@
 import type { PluginOverview } from './types'
 
-export const REVIEW_CONTRACT = 'review.read@1'
+export const REVIEW_CONTRACT = 'read-review'
 
-export const DIFF_CONTRACT = 'code.diff@1'
+export const DIFF_CONTRACT = 'read-diff'
 
-const BUILT_IN = 'core.'
+const TOLD_BY_FORGE = ['plugin-updated', 'link-added', 'link-removed']
 
 export type ReviewSources = { review: string; code: string }
 
@@ -14,8 +14,9 @@ export const unansweredAsks = (plugin: PluginOverview, plugins: PluginOverview[]
   const provided = new Set(
     running(plugins).flatMap(({ manifest }) => [...(manifest?.offers ?? []), ...(manifest?.sends ?? [])]),
   )
-  const asks = plugin.manifest?.asks ?? []
-  return asks.filter(contract => !contract.startsWith(BUILT_IN) && !provided.has(contract))
+  const { asks = [], listensTo = [] } = plugin.manifest ?? {}
+  const needs = [...asks, ...listensTo]
+  return needs.filter(contract => !TOLD_BY_FORGE.includes(contract) && !provided.has(contract))
 }
 
 const offering = (plugins: PluginOverview[], contract: string): string | undefined =>

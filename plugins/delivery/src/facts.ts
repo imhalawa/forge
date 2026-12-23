@@ -17,7 +17,7 @@ export const readFacts = async (
   const addresses = open.slice(0, BATCH_SIZE).map(part => part.address)
   if (addresses.length === 0) return new Map()
 
-  const answers = await core.requestMany<ChangeFacts>('change.facts@1', addresses).catch(() => [])
+  const answers = await core.requestMany<ChangeFacts>('read-change', addresses).catch(() => [])
   const byAddress = new Map(answers.map(answered => [answered.address, answered.value]))
 
   return new Map(

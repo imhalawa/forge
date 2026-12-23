@@ -10,7 +10,7 @@ export const readResults = async (core: Core, folder: string): Promise<Results |
 
 export const stampOf = async (core: Core, folder: string): Promise<Stamp> => {
   try {
-    const workspace = await core.request<Stamp | undefined>('code.workspace@1', { address: `git:${folder}` })
+    const workspace = await core.request<Stamp | undefined>('read-working-folder', { address: `git:${folder}` })
     const { commit, staged, unstaged } = workspace ?? {}
     return { commit, staged, unstaged }
   } catch {
@@ -46,6 +46,6 @@ export const keepResults = async (core: Core, folder: string, cases: TestCase[],
   await core.put(COLLECTION, folder, results, kept?.version ?? 0)
 
   const totals = totalsOf(cases)
-  await core.publish({ name: 'test.finished@1', address: `tests:${folder}`, data: totals })
+  await core.publish({ name: 'tests-finished', address: `tests:${folder}`, data: totals })
   return totals
 }

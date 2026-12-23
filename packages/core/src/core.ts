@@ -13,7 +13,7 @@ import { Store } from './store/store'
 import { Subscriptions } from './subscriptions'
 
 const CORE = 'core'
-const PLUGIN_CHANGED = 'core.plugin-changed@1'
+const PLUGIN_CHANGED = 'plugin-updated'
 const DAY_MILLISECONDS = 24 * 60 * 60 * 1000
 
 export class Core {

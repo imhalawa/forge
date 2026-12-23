@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 
-import manifest from '../forge.json'
+import settingsSchema from '../settings.schema.json'
 import { addressOf, placeOf } from '../src/address'
 import { startDeploy } from '../src/start'
 import type { Settings } from '../src/types'
@@ -11,7 +11,7 @@ const environments = { testing: 'Acme_Testing', production: 'Acme_Production' }
 const settings: Settings = {
   servers: { [server]: { token: 'made-up' } },
   pipelines: { 'acme-api': { server, project: 'Acme', environments } },
-  states: manifest.settings.properties.states.default,
+  states: settingsSchema.properties.states.default,
 }
 
 const address = addressOf({ server, track: '', repository: 'acme/acme-api', commit: 'aaa' })

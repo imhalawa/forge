@@ -18,6 +18,6 @@ export const toNode = async (address: string, folder: string, settings: Settings
     icon: 'branch',
     tone: shown.length > 0 ? 'attention' : 'neutral',
     counts: shown.map(({ number, word }) => ({ text: `${number} ${word}` })),
-    actions: [{ label: 'Open in editor', icon: 'open', contract: 'code.open@1', address }],
+    actions: [{ label: 'Open in editor', icon: 'open', contract: 'open-in-editor', address }],
   }
 }

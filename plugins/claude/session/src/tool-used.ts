@@ -38,5 +38,5 @@ export async function publishToolUsed($: EngineInterface, { call, output, starte
     ...(output ? { output: output.slice(-LARGEST_OUTPUT_CHARACTERS) } : {}),
   }
 
-  await callCore($, 'publish', { name: 'agent.tool-used@1', address: addressOf(session), data })
+  await callCore($, 'publish', { name: 'agent-tool-used', address: addressOf(session), data })
 }

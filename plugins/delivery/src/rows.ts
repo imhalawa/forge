@@ -14,7 +14,7 @@ type Row = Partial<Look> & {
   rows?: Row[]
 }
 
-const REVIEW_CONTRACT = 'review.read@1'
+const REVIEW_CONTRACT = 'read-review'
 
 const isShownAsChange = (part: Part, settings: Settings): boolean => {
   const needsAnswer = part.lane?.state === 'stopped'
