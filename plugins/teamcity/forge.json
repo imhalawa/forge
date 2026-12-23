@@ -1,0 +1,70 @@
+{
+  "id": "teamcity",
+  "name": "TeamCity",
+  "version": "1.0.0",
+  "protocol": 1,
+  "run": [
+    "bun",
+    "main.js"
+  ],
+  "offers": [
+    "tree.node@1",
+    "deploy.facts@1",
+    "deploy.start@1"
+  ],
+  "asks": [
+    "change.facts@1"
+  ],
+  "sends": [
+    "deploy.changed@1",
+    "notice@1"
+  ],
+  "settings": {
+    "type": "object",
+    "properties": {
+      "servers": {
+        "type": "object",
+        "description": "TeamCity servers by name, such as teamcity.example.com.",
+        "default": {},
+        "additionalProperties": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string"
+            },
+            "token": {
+              "secret": true
+            }
+          }
+        }
+      },
+      "pipelines": {
+        "type": "object",
+        "description": "Where each repository deploys from, by repository name. Empty reads the old pipelines.json.",
+        "default": {}
+      },
+      "states": {
+        "type": "object",
+        "description": "What TeamCity's words mean.",
+        "default": {
+          "state": {
+            "queued": "queued",
+            "running": "running",
+            "finished": "finished"
+          },
+          "status": {
+            "SUCCESS": "passed",
+            "FAILURE": "failed",
+            "ERROR": "failed",
+            "UNKNOWN": "unknown"
+          },
+          "type": {
+            "regular": "",
+            "composite": "checks",
+            "deployment": "deploy"
+          }
+        }
+      }
+    }
+  }
+}

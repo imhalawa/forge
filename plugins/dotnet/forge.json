@@ -1,0 +1,15 @@
+{
+  "id": "dotnet",
+  "name": ".NET",
+  "version": "1.0.0",
+  "protocol": 1,
+  "run": ["bun", "main.js"],
+  "offers": ["guide.for@1"],
+  "skills": "skills",
+  "settings": {
+    "type": "object",
+    "properties": {
+      "ownRules": { "type": "string", "default": "", "title": "Folder with your own rules" }
+    }
+  }
+}

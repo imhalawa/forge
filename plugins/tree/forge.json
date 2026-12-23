@@ -1,0 +1,44 @@
+{
+  "id": "tree",
+  "name": "Tree",
+  "version": "1.0.0",
+  "protocol": 1,
+  "run": [
+    "bun",
+    "main.js"
+  ],
+  "offers": [
+    "tree.view@1"
+  ],
+  "asks": [
+    "tree.node@1",
+    "tree.rows@1"
+  ],
+  "sends": [],
+  "settings": {
+    "type": "object",
+    "properties": {
+      "under": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "default": [
+          "work.contains",
+          "work.delivers",
+          "deploy.runs"
+        ]
+      },
+      "depth": {
+        "type": "integer",
+        "minimum": 1,
+        "default": 5
+      }
+    }
+  },
+  "bridges": {
+    "tree.view@1": [
+      "*"
+    ]
+  }
+}

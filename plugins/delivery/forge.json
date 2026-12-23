@@ -1,0 +1,32 @@
+{
+  "id": "delivery",
+  "name": "Delivery",
+  "version": "1.0.0",
+  "protocol": 1,
+  "run": ["bun", "main.js"],
+  "offers": [
+    "tree.node@1",
+    "tree.rows@1",
+    "delivery.run@1",
+    "delivery.next@1",
+    "delivery.change@1",
+    "delivery.answer@1"
+  ],
+  "asks": ["change.facts@1"],
+  "sends": ["delivery.changed@1", "delivery.asked@1"],
+  "settings": {
+    "type": "object",
+    "properties": {
+      "source": { "type": "string", "enum": ["old-store", "own"], "default": "old-store" },
+      "ticketAddress": { "type": "string", "default": "jira:{key}" },
+      "changeAddress": { "type": "string", "default": "github:{owner}/{repo}/{number}" },
+      "folderAddress": { "type": "string", "default": "git:{folder}" },
+      "environments": {
+        "type": "array",
+        "items": { "type": "string" },
+        "default": ["testing", "acceptance", "production"]
+      },
+      "doneStatuses": { "type": "array", "items": { "type": "string" }, "default": ["Done", "Resolved", "Closed"] }
+    }
+  }
+}

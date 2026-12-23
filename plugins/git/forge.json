@@ -1,0 +1,28 @@
+{
+  "id": "git",
+  "name": "Git",
+  "version": "1.0.0",
+  "protocol": 1,
+  "run": ["bun", "main.js"],
+  "offers": [
+    "tree.node@1",
+    "code.workspace@1",
+    "code.diff@1",
+    "code.contains@1",
+    "code.open@1",
+    "code.prepare@1",
+    "code.stage@1",
+    "code.commit@1",
+    "code.rebase@1",
+    "code.push@1",
+    "code.clean@1"
+  ],
+  "settings": {
+    "type": "object",
+    "properties": {
+      "worktreeFolder": { "type": "string", "default": ".worktrees" },
+      "editor": { "type": "string" },
+      "defaultBranch": { "type": "string" }
+    }
+  }
+}

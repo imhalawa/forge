@@ -1,0 +1,10 @@
+{
+  "id": "review",
+  "name": "Review",
+  "version": "1.0.0",
+  "protocol": 1,
+  "run": ["bun", "main.js"],
+  "offers": ["tree.node@1", "review.read@1", "review.comment@1", "review.send@1", "review.approve@1"],
+  "asks": ["code.diff@1", "code.stage@1", "code.workspace@1", "agent.send@1"],
+  "sends": ["review.sent@1", "review.approved@1"]
+}

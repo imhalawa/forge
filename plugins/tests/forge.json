@@ -1,0 +1,37 @@
+{
+  "id": "tests",
+  "name": "Tests",
+  "version": "1.0.0",
+  "protocol": 1,
+  "run": ["bun", "main.js"],
+  "offers": ["tree.node@1", "test.results@1", "test.record@1"],
+  "asks": ["code.workspace@1"],
+  "sends": ["test.finished@1"],
+  "settings": {
+    "type": "object",
+    "properties": {
+      "outcomes": {
+        "type": "object",
+        "default": {
+          "trx": {
+            "Passed": "passed",
+            "Failed": "failed",
+            "NotExecuted": "skipped",
+            "Inconclusive": "skipped",
+            "Timeout": "skipped",
+            "Error": "skipped",
+            "Aborted": "skipped"
+          },
+          "jest": {
+            "passed": "passed",
+            "failed": "failed",
+            "pending": "skipped",
+            "skipped": "skipped",
+            "todo": "skipped",
+            "disabled": "skipped"
+          }
+        }
+      }
+    }
+  }
+}

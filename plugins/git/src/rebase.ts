@@ -1,0 +1,58 @@
+import { existsSync } from 'node:fs'
+
+import { Problem } from '../../../packages/sdk/src'
+import { commitOf, fetchIfRemote, headCommit } from './branches'
+import { checkedName } from './folder'
+import { complaintOf, git, gitLine, nulList, tryGit } from './git'
+
+const REBASE_STATES = ['rebase-merge', 'rebase-apply']
+
+const isRebasing = async (folder: string): Promise<boolean> => {
+  const paths = REBASE_STATES.map(name => gitLine(folder, ['rev-parse', '--path-format=absolute', '--git-path', name]))
+  const found = await Promise.all(paths)
+  return found.some(path => existsSync(path))
+}
+
+const conflictsIn = async (folder: string): Promise<string[]> => {
+  const output = await git(folder, ['diff', '--name-only', '--diff-filter=U', '-z'])
+  return nulList(output)
+}
+
+const checkedCommit = async (folder: string, name: string): Promise<void> => {
+  checkedName(name)
+  if (await commitOf(folder, name)) return
+  throw new Problem('refused', `There is no commit or branch named ${name}.`)
+}
+
+const undoStashConflict = async (folder: string, before: string): Promise<void> => {
+  await git(folder, ['reset', '--hard', before])
+  await git(folder, ['stash', 'pop', '--index'])
+}
+
+export const rebaseOnto = async (folder: string, onto: string, from?: string) => {
+  checkedName(onto)
+  if (await isRebasing(folder)) throw new Problem('refused', 'A rebase is already under way here. Finish it first.')
+  if ((await conflictsIn(folder)).length > 0) throw new Problem('refused', 'Resolve the conflicts here first.')
+
+  await fetchIfRemote(folder, onto)
+  await checkedCommit(folder, onto)
+  if (from) await checkedCommit(folder, from)
+
+  const before = await headCommit(folder)
+  const range = from ? ['--onto', onto, from] : [onto]
+  const result = await tryGit(folder, ['rebase', '--autostash', ...range])
+
+  if (result.exitCode !== 0) {
+    const conflicts = await conflictsIn(folder)
+    if (await isRebasing(folder)) await git(folder, ['rebase', '--abort'])
+    if (conflicts.length === 0) throw new Problem('refused', complaintOf(result))
+    return { isDone: false, conflicts }
+  }
+
+  const conflicts = await conflictsIn(folder)
+  if (conflicts.length > 0) {
+    await undoStashConflict(folder, before)
+    return { isDone: false, conflicts }
+  }
+  return { isDone: true, commit: await headCommit(folder) }
+}

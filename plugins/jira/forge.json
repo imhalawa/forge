@@ -1,0 +1,41 @@
+{
+  "id": "jira",
+  "name": "Jira",
+  "version": "1.0.0",
+  "protocol": 1,
+  "run": ["bun", "main.js"],
+  "offers": [
+    "tree.node@1",
+    "work.item@1",
+    "work.find@1",
+    "work.statuses@1",
+    "work.create@1",
+    "work.update@1",
+    "work.move@1"
+  ],
+  "asks": ["agent.tool@1", "change.find@1"],
+  "sends": ["work.changed@1"],
+  "settings": {
+    "type": "object",
+    "properties": {
+      "source": { "enum": ["old-store", "agent", "token"], "default": "old-store" },
+      "site": { "type": "string", "default": "" },
+      "email": { "type": "string", "default": "" },
+      "token": { "secret": true, "default": { "env": "JIRA_API_TOKEN" } },
+      "server": { "type": "string", "default": "", "title": "MCP server of the Atlassian tools" },
+      "cloudId": { "type": "string", "default": "" },
+      "defaultType": { "type": "string", "default": "Task" },
+      "stages": {
+        "type": "object",
+        "default": {},
+        "additionalProperties": { "enum": ["todo", "doing", "done"] }
+      },
+      "doneStatuses": { "type": "array", "items": { "type": "string" }, "default": ["Done"] },
+      "categories": {
+        "type": "object",
+        "additionalProperties": { "enum": ["todo", "doing", "done"] },
+        "default": { "new": "todo", "indeterminate": "doing", "done": "done", "todo": "todo", "progress": "doing" }
+      }
+    }
+  }
+}

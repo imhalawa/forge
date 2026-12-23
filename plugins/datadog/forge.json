@@ -1,0 +1,34 @@
+{
+  "id": "datadog",
+  "name": "Datadog",
+  "version": "1.0.0",
+  "protocol": 1,
+  "run": ["bun", "main.js"],
+  "offers": ["tree.node@1", "check.run@1"],
+  "asks": ["agent.tool@1"],
+  "settings": {
+    "type": "object",
+    "properties": {
+      "site": { "type": "string", "default": "datadoghq.com" },
+      "source": { "enum": ["token", "agent"], "default": "token" },
+      "server": { "type": "string", "default": "claude_ai_Datadog", "title": "MCP server of the Datadog tools" },
+      "apiKey": { "secret": true, "default": { "env": "DD_API_KEY" } },
+      "applicationKey": { "secret": true, "default": { "env": "DD_APP_KEY" } },
+      "checks": {
+        "type": "object",
+        "default": {},
+        "additionalProperties": {
+          "type": "object",
+          "required": ["name", "query", "limit", "compare"],
+          "properties": {
+            "name": { "type": "string" },
+            "query": { "type": "string" },
+            "limit": { "type": "number" },
+            "compare": { "enum": ["below", "above"] },
+            "minutes": { "type": "number", "default": 15 }
+          }
+        }
+      }
+    }
+  }
+}

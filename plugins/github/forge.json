@@ -1,0 +1,69 @@
+{
+  "id": "github",
+  "name": "GitHub",
+  "version": "1.0.0",
+  "protocol": 1,
+  "run": ["bun", "main.js"],
+  "offers": [
+    "tree.node@1",
+    "change.facts@1",
+    "change.find@1",
+    "change.comments@1",
+    "change.failures@1",
+    "change.open@1",
+    "change.update@1",
+    "change.merge@1"
+  ],
+  "sends": ["change.changed@1"],
+  "settings": {
+    "type": "object",
+    "properties": {
+      "host": { "type": "string", "default": "github.com", "description": "The GitHub host." },
+      "program": { "type": "string", "default": "gh", "description": "Path to the gh program." },
+      "states": {
+        "type": "object",
+        "description": "What GitHub's words mean.",
+        "default": {
+          "check": {
+            "SUCCESS": "passed",
+            "NEUTRAL": "passed",
+            "SKIPPED": "skipped",
+            "STALE": "passed",
+            "COMPLETED": "passed",
+            "FAILURE": "failed",
+            "ERROR": "failed",
+            "TIMED_OUT": "failed",
+            "CANCELLED": "failed",
+            "ACTION_REQUIRED": "failed",
+            "STARTUP_FAILURE": "failed",
+            "REQUESTED": "running",
+            "QUEUED": "running",
+            "IN_PROGRESS": "running",
+            "WAITING": "running",
+            "PENDING": "running",
+            "EXPECTED": "running"
+          },
+          "review": {
+            "APPROVED": "approved",
+            "CHANGES_REQUESTED": "changes",
+            "REVIEW_REQUIRED": "required",
+            "PENDING": "none",
+            "COMMENTED": "none",
+            "DISMISSED": "none"
+          },
+          "mergeable": { "CONFLICTING": "conflicts", "MERGEABLE": "clean", "UNKNOWN": "unknown" },
+          "mergeState": {
+            "CLEAN": "clean",
+            "HAS_HOOKS": "clean",
+            "BEHIND": "behind its base",
+            "BLOCKED": "blocked by a branch rule",
+            "DIRTY": "in conflict",
+            "DRAFT": "a draft",
+            "UNSTABLE": "not passing every check",
+            "UNKNOWN": "still being worked out"
+          }
+        }
+      }
+    }
+  }
+}
