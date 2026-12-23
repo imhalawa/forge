@@ -1,12 +1,9 @@
 import type { Link, NewLink } from '@imhalawa/forge-sdk'
-import { addressOf } from './keys'
-import type { WorkItem } from './types'
 
-export const CONTAINS = 'work.contains'
-export const WAITS_ON = 'work.waits-on'
-export const DELIVERS = 'work.delivers'
+import type { Ticket } from './ticket'
+import { addressOf } from './ticket-key'
 
-export type LinkChanges = {
+type LinkChanges = {
   links: NewLink[]
   unlinks: NewLink[]
 }
@@ -15,6 +12,10 @@ export type Found = {
   address: string
   key?: string
 }
+
+const CONTAINS = 'work.contains'
+const WAITS_ON = 'work.waits-on'
+const DELIVERS = 'work.delivers'
 
 const idOf = ({ from, name, to }: NewLink): string => `${from} ${name} ${to}`
 
@@ -32,7 +33,7 @@ const changesBetween = (
   return { links, unlinks }
 }
 
-export const familyLinks = (items: WorkItem[], own: Link[]): LinkChanges => {
+export const familyLinks = (items: Ticket[], own: Link[]): LinkChanges => {
   const contains = items.flatMap(item => {
     if (!item.parent) return []
     return [{ from: addressOf(item.parent), name: CONTAINS, to: addressOf(item.key) }]

@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test'
 
-import { Turns } from '../src/turns'
+import { Turns } from '../src/domain/search-turns'
 
 test('every item gets its turn, then it starts again', () => {
   const turns = new Turns(2)

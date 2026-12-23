@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test'
 
-import { answerOf } from '../src/answers'
-import { workItemsIn } from '../src/issues'
-import { keyOf } from '../src/keys'
-import { stageOf } from '../src/stage'
-import type { Settings } from '../src/types'
+import { answerOf } from '../src/adapters/jira-answers'
+import { ticketsIn } from '../src/adapters/jira-issues'
+import { stageOf } from '../src/domain/stage'
+import { keyOf } from '../src/domain/ticket-key'
+import type { Settings } from '../src/settings'
 
 const settings = {
   stages: { 'In review': 'doing' },
@@ -25,7 +25,7 @@ const issue = {
 test('reads issues without taking their parent or linked stubs as tickets', () => {
   const answer = answerOf({ content: [{ text: JSON.stringify({ issues: [issue] }) }] })
 
-  const items = workItemsIn(answer, 'acme.example')
+  const items = ticketsIn(answer, 'acme.example')
 
   expect(items).toHaveLength(1)
   expect(items[0]).toMatchObject({ key: 'ACME-2', parent: 'ACME-1', blockers: ['ACME-3'] })

@@ -1,17 +1,17 @@
-import { logProblem, Problem, runSafely, type PluginContext } from '@imhalawa/forge-sdk'
-import { COLLECTION, keep } from './cache'
-import { keyOf } from './keys'
-import { deliveryLinks, familyLinks, type Found } from './links'
-import { stageOf } from './stage'
-import { readTickets } from './tickets'
-import { Turns } from './turns'
-import type { Settings, WorkItem } from './types'
+import { logProblem, Problem, runSafely } from '@imhalawa/forge-sdk'
+
+import { fetchTickets } from '../adapters/ticket-reader'
+import { Turns } from '../domain/search-turns'
+import { stageOf } from '../domain/stage'
+import type { Ticket } from '../domain/ticket'
+import { keyOf } from '../domain/ticket-key'
+import { deliveryLinks, familyLinks, type Found } from '../domain/ticket-links'
+import type { Context } from '../settings'
+import { keepTicket, TICKETS } from '../store/tickets'
 
 const PLUGIN_ID = 'jira'
 const KEYS_PER_READ = 50
 const KEYS_PER_SEARCH = 20
-
-type Context = PluginContext<Settings>
 
 const searchTurns = new Turns(KEYS_PER_SEARCH)
 
@@ -21,7 +21,7 @@ const inGroups = <Item>(items: Item[], size: number): Item[][] => {
 }
 
 const knownKeys = async ({ core }: Context): Promise<string[]> => {
-  const documents = await core.list<WorkItem>(COLLECTION)
+  const documents = await core.list<Ticket>(TICKETS)
   const links = await core.links()
   const linked = links.flatMap(link => [keyOf(link.from), keyOf(link.to)])
 
@@ -29,18 +29,18 @@ const knownKeys = async ({ core }: Context): Promise<string[]> => {
   return [...new Set(keys.filter(key => key !== undefined))]
 }
 
-const readGroup = async (context: Context, keys: string[]): Promise<WorkItem[]> => {
+const readGroup = async (context: Context, keys: string[]): Promise<Ticket[]> => {
   try {
-    return await readTickets(context, keys)
+    return await fetchTickets(context, keys)
   } catch (error) {
     const isOneBadKey = error instanceof Problem && error.code === 'invalid-input' && keys.length > 1
     if (!isOneBadKey) throw error
   }
 
-  const items: WorkItem[] = []
+  const items: Ticket[] = []
   for (const key of keys) {
     try {
-      items.push(...(await readTickets(context, [key])))
+      items.push(...(await fetchTickets(context, [key])))
     } catch (error) {
       logProblem(error)
     }
@@ -53,7 +53,7 @@ const ownLinks = async ({ core }: Context) => {
   return links.filter(link => link.by === PLUGIN_ID)
 }
 
-const readDeliveries = async (context: Context, items: WorkItem[]): Promise<void> => {
+const readDeliveries = async (context: Context, items: Ticket[]): Promise<void> => {
   const open = items.filter(item => stageOf(item, context.settings) !== 'done')
   const keys = searchTurns.next(open.map(item => item.key))
   if (keys.length === 0) return
@@ -65,17 +65,17 @@ const readDeliveries = async (context: Context, items: WorkItem[]): Promise<void
   })
 }
 
-export const refresh = async (context: Context): Promise<void> => {
+export const refreshTickets = async (context: Context): Promise<void> => {
   const keys = await knownKeys(context)
   if (keys.length === 0) return
 
-  const byKey = new Map<string, WorkItem>()
+  const byKey = new Map<string, Ticket>()
   for (const group of inGroups(keys, KEYS_PER_READ)) {
     const items = await readGroup(context, group)
     for (const item of items) byKey.set(item.key, item)
   }
   const items = [...byKey.values()]
-  for (const item of items) await keep(context, item)
+  for (const item of items) await keepTicket(context, item)
 
   const own = await ownLinks(context)
   await context.core.commit(familyLinks(items, own))

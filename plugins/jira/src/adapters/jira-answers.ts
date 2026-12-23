@@ -1,8 +1,8 @@
 import { Problem } from '@imhalawa/forge-sdk'
 
-const SHOWN_LENGTH = 200
-
 type Block = { text?: string }
+
+const SHOWN_LENGTH = 200
 
 const textOf = (result: unknown): string => {
   if (typeof result === 'string') return result

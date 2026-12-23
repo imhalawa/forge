@@ -1,7 +1,10 @@
-import type { Settings, Stage, WorkItem } from './types'
+import type { Settings } from '../settings'
+import type { Ticket } from './ticket'
+
+export type Stage = 'todo' | 'doing' | 'done'
 
 export const stageOf = (
-  item: Pick<WorkItem, 'status' | 'category'>,
+  item: Pick<Ticket, 'status' | 'category'>,
   settings: Settings,
 ): Stage | undefined => {
   const chosen = settings.stages[item.status]

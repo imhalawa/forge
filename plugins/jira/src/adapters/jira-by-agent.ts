@@ -1,7 +1,9 @@
 import type { Core } from '@imhalawa/forge-sdk'
-import { answerOf } from './answers'
+
+import type { Settings } from '../settings'
+import { answerOf } from './jira-answers'
+import type { JiraApi } from './jira-connection'
 import { oldSource } from './old-tickets'
-import type { JiraApi, Settings } from './types'
 
 const DEFAULT_SERVER = 'claude_ai_Atlassian_Rovo'
 const SEARCH_FIELDS = ['summary', 'status', 'issuetype', 'parent', 'issuelinks']

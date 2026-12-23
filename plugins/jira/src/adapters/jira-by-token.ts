@@ -1,6 +1,10 @@
 import { Problem } from '@imhalawa/forge-sdk'
-import { siteUrl } from './site'
-import type { JiraApi, Settings } from './types'
+
+import { siteUrl } from '../domain/ticket-page'
+import type { Settings } from '../settings'
+import type { JiraApi } from './jira-connection'
+
+type Fetcher = (url: string, options: RequestInit) => Promise<Response>
 
 const API = '/rest/api/2'
 const SEARCH_FIELDS = ['summary', 'status', 'issuetype', 'parent', 'issuelinks']
@@ -8,8 +12,6 @@ const SEARCH_LIMIT = 100
 const BAD_REQUEST = 400
 const SHOWN_LENGTH = 200
 const MISSING = 'Reading Jira with a token needs the settings "site", "email" and "token".'
-
-export type Fetcher = (url: string, options: RequestInit) => Promise<Response>
 
 export const tokenApi = (settings: Settings, fetcher: Fetcher = fetch): JiraApi => {
   const base = siteUrl(settings.site)

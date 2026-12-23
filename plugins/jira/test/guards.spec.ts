@@ -1,11 +1,12 @@
 import { expect, test } from 'bun:test'
 
 import type { Link, PluginContext } from '@imhalawa/forge-sdk'
-import { jiraApi } from '../src/api'
-import { deliveryLinks, familyLinks } from '../src/links'
-import { tokenApi } from '../src/token-api'
-import type { JiraApi, Settings, WorkItem } from '../src/types'
-import { moveTicket } from '../src/writes'
+import { tokenApi } from '../src/adapters/jira-by-token'
+import { jiraApi, type JiraApi } from '../src/adapters/jira-connection'
+import { moveInJira } from '../src/contracts/move-ticket'
+import { deliveryLinks, familyLinks } from '../src/domain/ticket-links'
+import type { Ticket } from '../src/domain/ticket'
+import type { Settings } from '../src/settings'
 
 const context = {
   settings: { source: 'old-store' },
@@ -22,11 +23,11 @@ const fakeApi = (moved: string[]): JiraApi => ({
 
 const link = (from: string, name: string, to: string): Link => ({ from, name, to, by: 'jira', at: 0 })
 
-const item = { key: 'ACME-2', parent: 'ACME-1', blockers: [] } as unknown as WorkItem
+const item = { key: 'ACME-2', parent: 'ACME-1', blockers: [] } as unknown as Ticket
 
 test('does not move without an answer of the user', async () => {
   const moved: string[] = []
-  const attempt = moveTicket(context, 'ACME-1', { status: 'Done', userAnswer: '  ' }, fakeApi(moved))
+  const attempt = moveInJira(context, 'ACME-1', { status: 'Done', userAnswer: '  ' }, fakeApi(moved))
 
   await expect(attempt).rejects.toThrow('agreed')
   expect(moved).toEqual([])
@@ -35,8 +36,8 @@ test('does not move without an answer of the user', async () => {
 test('moves by status name, and names the possible ones otherwise', async () => {
   const moved: string[] = []
 
-  await moveTicket(context, 'ACME-1', { status: 'done', userAnswer: 'yes' }, fakeApi(moved))
-  const attempt = moveTicket(context, 'ACME-1', { status: 'Later', userAnswer: 'yes' }, fakeApi(moved))
+  await moveInJira(context, 'ACME-1', { status: 'done', userAnswer: 'yes' }, fakeApi(moved))
+  const attempt = moveInJira(context, 'ACME-1', { status: 'Later', userAnswer: 'yes' }, fakeApi(moved))
 
   await expect(attempt).rejects.toThrow('Possible statuses: Done.')
   expect(moved).toEqual(['7'])

@@ -1,14 +1,12 @@
-import { isKey } from './keys'
-import { ticketUrl } from './site'
-import type { Transition, WorkItem } from './types'
-
-const EPIC_LEVEL = 1
-const BLOCKS_LINK_TYPE = 'blocks'
+import type { Ticket, Transition } from '../domain/ticket'
+import { isKey } from '../domain/ticket-key'
+import { ticketUrl } from '../domain/ticket-page'
 
 type Named = { name?: string }
 type Status = Named & { statusCategory?: { key?: string } }
 type Keyed = { key?: string }
 type IssueLink = { type?: Named; inwardIssue?: Keyed }
+
 type Fields = {
   summary?: string
   status?: Status
@@ -16,7 +14,11 @@ type Fields = {
   parent?: { key?: string }
   issuelinks?: IssueLink[]
 }
+
 type Issue = { key: string; fields: Fields }
+
+const EPIC_LEVEL = 1
+const BLOCKS_LINK_TYPE = 'blocks'
 
 const isIssue = (value: object): value is Issue => {
   const { key, fields } = value as { key?: unknown; fields?: unknown }
@@ -38,7 +40,7 @@ const blockersOf = (links: IssueLink[]): string[] => {
   return blocking.flatMap(link => (link.inwardIssue?.key ? [link.inwardIssue.key] : []))
 }
 
-const toWorkItem = ({ key, fields }: Issue, site: string): WorkItem => ({
+const toTicket = ({ key, fields }: Issue, site: string): Ticket => ({
   key,
   title: fields.summary ?? '',
   status: fields.status?.name ?? '',
@@ -50,8 +52,8 @@ const toWorkItem = ({ key, fields }: Issue, site: string): WorkItem => ({
   blockers: fields.issuelinks && blockersOf(fields.issuelinks),
 })
 
-export const workItemsIn = (answer: unknown, site: string): WorkItem[] =>
-  issuesIn(answer).map(issue => toWorkItem(issue, site))
+export const ticketsIn = (answer: unknown, site: string): Ticket[] =>
+  issuesIn(answer).map(issue => toTicket(issue, site))
 
 export const transitionsIn = (answer: unknown): Transition[] => {
   type Listed = { id?: string; to?: Status }

@@ -1,11 +1,9 @@
 import { readOldStore } from '@imhalawa/forge-sdk'
-import { isKey } from './keys'
-import { ticketUrl } from './site'
-import type { Family, Settings, WorkItem } from './types'
 
-const EPIC_TYPE = 'epic'
-const SELECT_ITEMS = 'select item from jira_items'
-const SELECT_SOURCE = 'select value from jira_source where name = ?'
+import type { Family, Ticket } from '../domain/ticket'
+import { isKey } from '../domain/ticket-key'
+import { ticketUrl } from '../domain/ticket-page'
+import type { Settings } from '../settings'
 
 type OldItem = {
   key: string
@@ -15,6 +13,10 @@ type OldItem = {
   category?: string
   parent?: string
 }
+
+const EPIC_TYPE = 'epic'
+const SELECT_ITEMS = 'select item from jira_items'
+const SELECT_SOURCE = 'select value from jira_source where name = ?'
 
 const oldSetting = (name: string): unknown => {
   const [row] = readOldStore<{ value: string }>(SELECT_SOURCE, name)
@@ -29,7 +31,7 @@ export const oldSite = (): string => {
 export const oldSource = (): { server?: string; cloudId?: string } =>
   (oldSetting('source') ?? {}) as { server?: string; cloudId?: string }
 
-export const fromOldItem = (item: OldItem, site: string): WorkItem => ({
+const fromOldItem = (item: OldItem, site: string): Ticket => ({
   key: item.key,
   title: item.summary ?? '',
   status: item.status ?? '',
@@ -40,12 +42,12 @@ export const fromOldItem = (item: OldItem, site: string): WorkItem => ({
   url: ticketUrl(site, item.key),
 })
 
-export const allOldItems = (settings: Settings): WorkItem[] => {
+export const allOldTickets = (settings: Settings): Ticket[] => {
   const site = settings.site || oldSite()
   const rows = readOldStore<{ item: string }>(SELECT_ITEMS)
   const items = rows.map(row => JSON.parse(row.item) as OldItem)
   return items.filter(item => isKey(item.key)).map(item => fromOldItem(item, site))
 }
 
-export const oldFamily = (settings: Settings, { keys, parents }: Family): WorkItem[] =>
-  allOldItems(settings).filter(item => keys.includes(item.key) || parents.includes(item.parent ?? ''))
+export const oldFamily = (settings: Settings, { keys, parents }: Family): Ticket[] =>
+  allOldTickets(settings).filter(item => keys.includes(item.key) || parents.includes(item.parent ?? ''))
