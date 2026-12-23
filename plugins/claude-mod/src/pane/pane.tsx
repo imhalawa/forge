@@ -1,5 +1,5 @@
-import type { Kit } from '../kit'
-import { flatten, type DrawnNode, type NodeAction, type NodeRow, type Row } from './tree'
+import type { Kit } from '../../kit'
+import { flatten, type DrawnNode, type NodeAction, type NodeRow, type Row } from '../domain/tree-rows'
 
 export type Drawing = {
   roots: DrawnNode[]

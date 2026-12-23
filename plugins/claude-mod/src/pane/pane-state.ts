@@ -1,4 +1,4 @@
-import type { DrawnNode } from './tree'
+import type { DrawnNode } from '../domain/tree-rows'
 
 type State = {
   roots: DrawnNode[]

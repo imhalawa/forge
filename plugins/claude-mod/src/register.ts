@@ -1,10 +1,10 @@
 import type { Register } from 'claude-code'
 
 import { makeKit } from '../kit'
-import { openLink, openWeb, runAction } from './actions'
-import { pane } from './pane'
-import { followEvents, readTree } from './refresh'
-import { state } from './state'
+import { openLink, openWeb, runAction } from './pane/node-actions'
+import { pane } from './pane/pane'
+import { followEvents, readTree } from './pane/follow-core'
+import { state } from './pane/pane-state'
 
 const PANE = 'forge-mod'
 const COMMAND = 'forge-pane'

@@ -1,8 +1,8 @@
 import type { EngineInterface } from 'claude-code'
 
-import { callCore } from './core'
-import { readTree } from './refresh'
-import { isWebUrl, type NodeAction } from './tree'
+import { callCore } from '../adapters/core-client'
+import { readTree } from './follow-core'
+import { isWebUrl, type NodeAction } from '../domain/tree-rows'
 
 const YES = 'Yes'
 const NO = 'No'

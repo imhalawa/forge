@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 
-import { flatten, isWebUrl, type DrawnNode } from '../src/tree'
+import { flatten, isWebUrl, type DrawnNode } from '../src/domain/tree-rows'
 
 const story: DrawnNode = {
   address: 'acme:ACME-1',

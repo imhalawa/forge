@@ -1,8 +1,8 @@
 import type { EngineInterface } from 'claude-code'
 
-import { callCore, CoreIsDown } from './core'
-import { state } from './state'
-import type { DrawnNode } from './tree'
+import { callCore, CoreIsDown } from '../adapters/core-client'
+import { state } from './pane-state'
+import type { DrawnNode } from '../domain/tree-rows'
 
 const CHANGE_EVENTS = [
   'ticket-updated',
