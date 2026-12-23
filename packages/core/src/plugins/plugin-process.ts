@@ -90,8 +90,12 @@ export class PluginProcess {
 
   private follow(program: PluginProgram): void {
     const writeLine = (line: string): void => {
-      program.stdin.write(`${line}\n`)
-      program.stdin.flush()
+      try {
+        program.stdin.write(`${line}\n`)
+        program.stdin.flush()
+      } catch {
+        program.kill('SIGKILL')
+      }
     }
     const peer = createPeer(writeLine, this.options.handle)
     this.program = program

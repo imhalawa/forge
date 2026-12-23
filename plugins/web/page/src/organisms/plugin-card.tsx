@@ -58,7 +58,9 @@ export const PluginCard = ({ plugin, plugins, onSwitch, onRemove }: Props) => {
           <Switch checked={plugin.isOn} label={plugin.isOn ? 'On' : 'Off'} aria-label={`Use ${plugin.name}`}
             onChange={(_event, data) => onSwitch(data.checked)} />
         )}
-        <Tool icon={<DeleteRegular />} label={`Remove ${plugin.name}`} onPress={onRemove} />
+        {!plugin.isBuiltIn && (
+          <Tool icon={<DeleteRegular />} label={`Remove ${plugin.name}`} onPress={onRemove} />
+        )}
       </header>
       <ProblemNotice problem={problem} />
       {manifest && <PluginFacts manifest={manifest} settings={settings} />}

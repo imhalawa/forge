@@ -1,8 +1,5 @@
-__pycache__/
-.claude-plugin/types/
-evals/results/
 *.tmp
-web/node_modules/
+.claude-plugin/types/
 .worktrees/
 /dist/
 node_modules/

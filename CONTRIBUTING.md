@@ -5,7 +5,7 @@ Thanks for helping. forge is young, so bug reports are as welcome as code.
 ## Report a problem
 
 - [Open an issue](https://github.com/imhalawa/forge/issues/new/choose) and pick a template.
-- Include your OS, your Claude Code version, and the forge version.
+- Include your OS, your Bun version, and the plugin it is about.
 - Remove anything private first: ticket keys, repository names, URLs, code.
 - Report security problems privately. See [SECURITY.md](SECURITY.md).
 
@@ -13,9 +13,9 @@ Thanks for helping. forge is young, so bug reports are as welcome as code.
 
 1. Fork the repository and create a branch from `main`.
 2. Write a failing test first, then the change that makes it pass.
-3. Run every check (types, tests and the manifest):
+3. Run every check (types, style, layout and tests):
    ```bash
-   bun tools/check.ts
+   bun run check
    ```
 4. Open a pull request against `main` and fill in the template.
 

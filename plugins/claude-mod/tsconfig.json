@@ -1,5 +1,4 @@
 {
-  "extends": "../../.claude-plugin/types/tsconfig.json",
-  "compilerOptions": { "rootDirs": [".", "../../src"] },
-  "include": ["../../.claude-plugin/types", "../../src/kit/globals.d.ts", "src"]
+  "extends": "./.claude-plugin/types/tsconfig.json",
+  "include": [".claude-plugin/types", "kit/globals.d.ts", "src"]
 }

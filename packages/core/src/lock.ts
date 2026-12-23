@@ -1,32 +1,29 @@
-import { readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { Database } from 'bun:sqlite'
+import { rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-const isAlive = (processId: number): boolean => {
-  try {
-    process.kill(processId, 0)
-    return true
-  } catch {
-    return false
-  }
-}
+const LOCK = 'core.lock'
+const PROCESS_ID = 'core.pid'
 
-const tryLock = (path: string): boolean => {
+const lockedDatabase = (path: string): Database | undefined => {
+  const database = new Database(path)
   try {
-    writeFileSync(path, String(process.pid), { flag: 'wx' })
-    return true
+    database.run('begin exclusive')
+    return database
   } catch {
-    return false
+    database.close()
+    return undefined
   }
 }
 
 export const takeLock = (folder: string): (() => void) | undefined => {
-  const path = join(folder, 'core.lock')
-  const release = () => rmSync(path, { force: true })
-  if (tryLock(path)) return release
+  const lock = lockedDatabase(join(folder, LOCK))
+  if (!lock) return undefined
 
-  const holder = Number(readFileSync(path, 'utf8'))
-  if (holder > 0 && isAlive(holder)) return undefined
-
-  release()
-  return tryLock(path) ? release : undefined
+  const processIdPath = join(folder, PROCESS_ID)
+  writeFileSync(processIdPath, String(process.pid))
+  return () => {
+    rmSync(processIdPath, { force: true })
+    lock.close()
+  }
 }

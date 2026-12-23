@@ -1,4 +1,4 @@
-import { mkdirSync, rmSync } from 'node:fs'
+import { existsSync, mkdirSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 
 import type { Schema } from '@imhalawa/forge-sdk/json-schema'
@@ -41,6 +41,9 @@ export class PluginHost {
   addFolder(folder: string): void {
     const { manifest } = readPlugin(folder)
     const known = this.options.store.plugins.get(manifest.id)
+    const isReplaced = known && !this.isBuiltIn(known.folder) && existsSync(known.folder)
+    if (isReplaced) return
+
     const isOn = known?.isOn ?? true
     this.options.store.plugins.save({ id: manifest.id, version: manifest.version, folder, isOn })
   }
@@ -73,6 +76,9 @@ export class PluginHost {
 
   async remove(id: string, isDataDeleted: boolean): Promise<void> {
     const installed = this.installed(id)
+    if (this.isBuiltIn(installed.folder)) {
+      throw new Problem('refused', `${id} comes with Forge, so it cannot be removed. Switch it off instead.`)
+    }
     await this.stop(id)
     this.options.store.plugins.remove(id)
     this.deleteUnpacked(installed.folder)
@@ -164,7 +170,8 @@ export class PluginHost {
   }
 
   private overview(id: string): PluginOverview {
-    return overviewOf(this.installed(id), this.loaded.get(id))
+    const installed = this.installed(id)
+    return overviewOf(installed, this.isBuiltIn(installed.folder), this.loaded.get(id))
   }
 
   private installed(id: string) {
@@ -179,6 +186,10 @@ export class PluginHost {
   }
 
   private deleteUnpacked(folder: string): void {
-    if (folder.startsWith(`${this.unpackedFolder}/`)) rmSync(folder, { recursive: true, force: true })
+    if (!this.isBuiltIn(folder)) rmSync(folder, { recursive: true, force: true })
+  }
+
+  private isBuiltIn(folder: string): boolean {
+    return !folder.startsWith(`${this.unpackedFolder}/`)
   }
 }

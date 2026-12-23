@@ -2,7 +2,7 @@ import { cpSync, rmSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 
 const FORGE = resolve(import.meta.dir, '..', '..')
-const KIT = join(FORGE, 'src', 'kit')
+const KIT = join(FORGE, 'packages', 'veneer', 'src')
 const OUTPUT = join(FORGE, 'dist', 'claude-mod')
 const SHIPPED = ['.claude-plugin', 'hooks', 'src']
 

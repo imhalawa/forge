@@ -1,48 +1,46 @@
-import { spawnSync } from 'node:child_process'
-import { existsSync, mkdirSync, mkdtempSync } from 'node:fs'
-import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 
+import { installPackages } from './install-packages'
+
 const FORGE = resolve(import.meta.dir, '..')
-const BUN_TYPES = join(tmpdir(), 'forge-check')
+const COMPILER = join(FORGE, 'node_modules', '.bin', 'tsc')
 
-const scriptTypesCommand = (): string[] => {
-  const types = join(BUN_TYPES, 'node_modules', '@types')
-  if (!existsSync(join(types, 'bun'))) {
-    mkdirSync(BUN_TYPES, { recursive: true })
-    spawnSync('bun', ['init', '-y'], { cwd: BUN_TYPES })
-    spawnSync('bun', ['add', '--dev', 'typescript', '@types/bun'], { cwd: BUN_TYPES })
-  }
-  return [join(BUN_TYPES, 'node_modules', '.bin', 'tsc'), '-p', 'tsconfig.scripts.json', '--typeRoots', types]
+type Step = { name: string; command: string[] }
+
+const run = async (command: string[], folder: string) => {
+  const program = Bun.spawn(command, { cwd: folder, stdout: 'pipe', stderr: 'pipe' })
+  const [output, complaint] = await Promise.all([
+    new Response(program.stdout).text(),
+    new Response(program.stderr).text(),
+  ])
+  const exitCode = await program.exited
+  return { hasPassed: exitCode === 0, text: `${output}${complaint}`.trim() }
 }
 
-const webTypesCommand = (): string[] => {
-  if (!existsSync(join(FORGE, 'web', 'node_modules'))) spawnSync('bun', ['install', '--frozen-lockfile'], { cwd: join(FORGE, 'web') })
-  return [join(FORGE, 'web', 'node_modules', '.bin', 'tsc'), '-p', 'web']
-}
+const PAGE_TYPES: Step = { name: 'Page types', command: [COMPILER, '-p', 'plugins/web/page'] }
+const CLAUDE_PARTS: Step = { name: 'Claude parts', command: ['bun', 'tools/check-claude-parts.ts'] }
 
-const STEPS: { name: string; command: () => string[] }[] = [
-  { name: 'Hooks types', command: () => ['bunx', 'tsc', '--noEmit', '-p', '.'] },
-  { name: 'Scripts types', command: scriptTypesCommand },
-  { name: 'Web types', command: webTypesCommand },
-  { name: 'Web build', command: () => ['bun', 'tools/build-web.ts', mkdtempSync(join(tmpdir(), 'forge-web-build-'))] },
-  { name: 'Plugin tests', command: () => ['claude', 'plugin', 'test', '.'] },
-  { name: 'Scripts tests', command: () => ['bun', 'test', 'test/scripts', 'test/server'] },
-  { name: 'Plugin manifest', command: () => ['claude', 'plugin', 'validate', '.'] },
+const stepsFor = (folders: string[]): Step[] => [
+  { name: 'Types', command: [COMPILER, '-p', 'tsconfig.json'] },
+  { name: 'Style', command: ['bun', 'tools/check-style.ts', ...folders] },
+  { name: 'Tests', command: ['bun', 'test', ...folders.map(folder => `./${folder}`)] },
 ]
 
-export const check = (folder = FORGE): boolean => {
-  for (const step of STEPS) {
-    const [program, ...argumentList] = step.command()
-    const run = spawnSync(program!, argumentList, { cwd: folder, encoding: 'utf8' })
-    const passed = run.status === 0
-    console.log(`${passed ? 'pass' : 'FAIL'}  ${step.name}`)
-    if (!passed) {
-      console.log(`${run.stdout}${run.stderr}`.trim().split('\n').slice(-30).join('\n'))
-      return false
-    }
-  }
-  return true
+const isAbout = (line: string, folders: string[]): boolean => folders.some(folder => line.startsWith(folder))
+
+const report = async ({ name, command }: Step, folders: string[]): Promise<boolean> => {
+  const { hasPassed, text } = await run(command, FORGE)
+  const lines = text.split('\n')
+  const shown = name === 'Types' ? lines.filter(line => isAbout(line, folders)) : lines
+  const isFine = hasPassed || (name === 'Types' && shown.length === 0 && lines.some(line => line.includes('error TS')))
+
+  console.log(`${isFine ? 'pass' : 'FAIL'}  ${name}`)
+  if (!isFine) console.log(shown.length > 0 ? shown.join('\n') : text)
+  return isFine
 }
 
-if (import.meta.main) process.exit(check(process.argv[2] ?? FORGE) ? 0 : 1)
+const folders = process.argv.length > 2 ? process.argv.slice(2) : ['packages', 'plugins', 'tools', 'test']
+await installPackages()
+const steps = [...stepsFor(folders), PAGE_TYPES, CLAUDE_PARTS]
+const results = await Promise.all(steps.map(step => report(step, folders)))
+process.exit(results.every(Boolean) ? 0 : 1)

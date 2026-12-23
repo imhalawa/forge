@@ -20,19 +20,19 @@ body:
     validations:
       required: true
   - type: dropdown
-    id: step
+    id: part
     attributes:
-      label: Step
-      options: [Plan, Implement, Deploy, Verify, Clean up, Pane, Chat cards, Other]
+      label: Part
+      options: [Core, Web page, Claude pane, jira, github, teamcity, git, delivery, tests, datadog, dotnet, claude, tree, My own plugin, Older version, Other]
   - type: input
     id: versions
     attributes:
       label: Versions
-      description: Claude Code, forge, Bun and gh.
-      placeholder: "claude 2.x, forge 0.12.0, bun 1.3, gh 2.x"
+      description: Your OS, Bun, and the version of the plugin on the Plugins page.
+      placeholder: "macOS 26, bun 1.3.14, github 1.1.0"
   - type: textarea
-    id: state
+    id: log
     attributes:
-      label: State file
-      description: The part of ~/.forge/<ticket>.json that matters, with private values replaced.
-      render: json
+      label: Log
+      description: The lines of ~/.forge/core/logs/<plugin>.log that matter, with private values replaced.
+      render: text

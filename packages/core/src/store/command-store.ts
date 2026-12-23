@@ -31,6 +31,10 @@ export class CommandStore {
     this.database.run(update, [JSON.stringify(outcome), id])
   }
 
+  forgetOld(before: number): void {
+    this.database.run("delete from commands where at < ? and state <> 'running'", [before])
+  }
+
   loseTrackOf(id: string): void {
     this.database.run("update commands set state = 'unknown' where id = ?", [id])
   }

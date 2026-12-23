@@ -1,10 +1,11 @@
-import { chmodSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
+import { chmodSync, mkdirSync, renameSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 
 import type { Schema } from '@imhalawa/forge-sdk/json-schema'
 
 import { checkedAgainst } from '../catalog'
 import { isFields } from '../schema-checks'
+import { readSettingsFile } from '../settings-file'
 import type { Secrets } from './secrets'
 
 type Values = Record<string, unknown>
@@ -58,10 +59,7 @@ export class PluginSettings {
   }
 
   private saved(plugin: string): Values {
-    const path = this.pathOf(plugin)
-    if (!existsSync(path)) return {}
-    const text = readFileSync(path, 'utf8')
-    return JSON.parse(text) as Values
+    return readSettingsFile(this.pathOf(plugin))
   }
 
   private pathOf(plugin: string): string {

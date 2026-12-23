@@ -46,7 +46,7 @@ const checkedFiles = (folders: readonly string[]): string[] => {
 }
 
 if (import.meta.main) {
-  const folders = process.argv.length > 2 ? process.argv.slice(2) : ['packages', 'plugins']
+  const folders = process.argv.length > 2 ? process.argv.slice(2) : ['packages', 'plugins', 'tools', 'test']
   const problems = checkedFiles(folders).flatMap(styleProblems)
   console.log(problems.length ? problems.join('\n') : 'pass')
   process.exit(problems.length ? 1 : 0)

@@ -65,11 +65,11 @@ export class CoreMethods {
     if (introduction.id !== id) {
       throw new Problem('invalid-input', `This program was started as ${id}, not as ${introduction.id}.`)
     }
-    const schema = this.core.plugins.settingsSchema(id)
+    const settings = this.core.settings.resolved(id, this.core.plugins.settingsSchema(id))
     this.core.plugins.process(id).connected()
     return {
       version: FORGE_VERSION,
-      settings: this.core.settings.resolved(id, schema),
+      settings,
       dataFolder: this.core.plugins.dataFolder(id),
     }
   }

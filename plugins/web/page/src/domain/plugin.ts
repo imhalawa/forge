@@ -28,6 +28,7 @@ export type PluginOverview = {
   name: string
   version: string
   isOn: boolean
+  isBuiltIn: boolean
   state: 'starting' | 'running' | 'restarting' | 'stopped' | 'failed' | 'elsewhere'
   problem?: string
   manifest?: Manifest

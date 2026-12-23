@@ -15,7 +15,7 @@ export type Presses = {
   openWeb: (about?: string) => unknown
 }
 
-const HOW_TO_START = 'Start it in the Forge folder with: bun tools/start-forge.ts'
+const HOW_TO_START = 'Start it in the Forge folder with: bun run start'
 
 const TONES = { neutral: 'muted', active: 'info', good: 'success', bad: 'danger', attention: 'warning' } as const
 

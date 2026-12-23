@@ -9,8 +9,6 @@
 ## Checks
 
 - [ ] A test covers the change.
-- [ ] `bun test test/scripts test/server` passes.
-- [ ] `claude plugin test .` passes.
-- [ ] `claude plugin validate .` passes.
-- [ ] A changed skill keeps its evals passing (`claude plugin eval .`).
+- [ ] `bun run check` passes.
+- [ ] A new word is in the glossary of its plugin.
 - [ ] No private data: ticket keys, names, URLs or code from real systems.

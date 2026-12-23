@@ -9,25 +9,12 @@
       "Every vendor state comes from the vendor's own answer or the user's config: PR states, Jira statuses, CI results, deploy states. Never a hard-coded list of state values in types or code.": "judge"
     }
   },
-  "skills.md": {
-    "Planning": {
-      "Plan writes each PR rule's Gherkin `steps` in forge's own format to forge's local store. Never to the ticket or its sub-tasks.": "judge"
-    }
-  },
   "design-system.md": {
     "Veneer": {
-      "Every icon, color and component in forge's views comes from the vendored Veneer kit in `src/kit`. A missing one is requested from Veneer, never built in forge.": "judge"
+      "Every icon, color and component in the Claude pane comes from the Veneer kit in `packages/veneer`. A missing one is requested from Veneer, never built in forge.": "judge"
     },
     "Tree": {
       "The pane is one tree: stories as roots, TeamCity steps under their PR, criteria under one Acceptance criteria row. Steps show only from a live read. Never a chooser outside the tree.": "judge"
-    }
-  },
-  "server.md": {
-    "Store server": {
-      "One forge store server, owned by no Claude session, tracks every session and gives each its forge state. The first session to find it down starts it. Never two at once.": "judge"
-    },
-    "Store schema": {
-      "Every store write matches one JSON Schema of forge's own values: issue types, states, environments, row fields. Vendor values map in first. Never a free-form field.": "judge"
     }
   }
 }

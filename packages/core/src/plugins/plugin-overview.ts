@@ -9,6 +9,7 @@ export type PluginOverview = {
   name: string
   version: string
   isOn: boolean
+  isBuiltIn: boolean
   state: ProcessState | 'elsewhere'
   problem?: string
   manifest?: Manifest
@@ -33,15 +34,20 @@ const readFrom = (folder: string): Read => {
   }
 }
 
-export const overviewOf = (installed: InstalledPlugin, loaded?: LoadedPlugin): PluginOverview => {
+export const overviewOf = (
+  installed: InstalledPlugin,
+  isBuiltIn: boolean,
+  loaded?: LoadedPlugin,
+): PluginOverview => {
   const { id, version, isOn, problem, folder } = installed
   if (loaded) {
     const { manifest, settings } = loaded.plugin
-    return { id, name: manifest.name, version, isOn, state: loaded.process.state, problem, manifest, settings }
+    const { state } = loaded.process
+    return { id, name: manifest.name, version, isOn, isBuiltIn, state, problem, manifest, settings }
   }
 
   const { manifest, settings, unreadable } = readFrom(folder)
   const state = manifest?.runsIn ? 'elsewhere' : 'stopped'
   const name = manifest?.name ?? id
-  return { id, name, version, isOn, state, problem: unreadable ?? problem, manifest, settings }
+  return { id, name, version, isOn, isBuiltIn, state, problem: unreadable ?? problem, manifest, settings }
 }

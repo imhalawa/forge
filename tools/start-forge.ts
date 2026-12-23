@@ -40,20 +40,31 @@ const startCore = (folder: string, plugins: string): void => {
   core.unref()
 }
 
+const readLink = async (): Promise<string | undefined> => {
+  try {
+    const { url } = await connectClient('launcher').request<{ url: string }>('read-web-link')
+    return url
+  } catch {
+    return undefined
+  }
+}
+
 const waitForLink = async (): Promise<string> => {
-  const core = connectClient('launcher')
   for (let step = 0; step < WAIT_STEPS; step += 1) {
-    try {
-      const { url } = await core.request<{ url: string }>('read-web-link')
-      return url
-    } catch {
-      await Bun.sleep(WAIT_MILLISECONDS)
-    }
+    const link = await readLink()
+    if (link) return link
+    await Bun.sleep(WAIT_MILLISECONDS)
   }
   throw new Error(`Forge did not start. Look in ${join(forgeFolder(), 'core', 'logs')}.`)
 }
 
 const folder = forgeFolder()
+const running = await readLink()
+if (running) {
+  console.log(`${running}\nForge was already running. To load changed code: bun run stop, then bun run start.`)
+  process.exit(0)
+}
+
 await installPackages()
 const { buildPlugins } = await import('./build-plugins')
 const plugins = await buildPlugins()

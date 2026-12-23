@@ -49,7 +49,8 @@ export class Core {
       chosenProvider: name => coreSettings.providers[name],
     })
     this.methods = new CoreMethods(this)
-    this.cleaning = setInterval(() => this.store.events.forgetOld(), DAY_MILLISECONDS)
+    this.store.forgetOld()
+    this.cleaning = setInterval(() => this.store.forgetOld(), DAY_MILLISECONDS)
   }
 
   async call(caller: Caller, method: string, parameters: Parameters): Promise<unknown> {

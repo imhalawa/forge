@@ -1,5 +1,29 @@
 {
-  "extends": "./.claude-plugin/types/tsconfig.json",
-  "include": [".claude-plugin/types", "src", "test", "types"],
-  "exclude": ["src/scripts", "src/server", "test/scripts", "test/server"]
+  "compilerOptions": {
+    "target": "ESNext",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "allowImportingTsExtensions": true,
+    "types": [
+      "bun"
+    ]
+  },
+  "include": [
+    "packages",
+    "plugins",
+    "tools",
+    "test"
+  ],
+  "exclude": [
+    "plugins/claude-mod",
+    "plugins/claude/session",
+    "**/in-claude",
+    "plugins/web/page",
+    "packages/veneer",
+    "**/node_modules"
+  ]
 }

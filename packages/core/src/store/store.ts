@@ -8,6 +8,7 @@ import { openDatabase } from './tables'
 
 export const LINK_ADDED = 'link-added'
 export const LINK_REMOVED = 'link-removed'
+const KEEP_MILLISECONDS = 30 * 24 * 60 * 60 * 1000
 
 export class Store {
   private readonly database
@@ -38,6 +39,12 @@ export class Store {
       this.events.removeMark(id)
     })
     forget()
+  }
+
+  forgetOld(): void {
+    const before = Date.now() - KEEP_MILLISECONDS
+    this.events.forgetOld(before)
+    this.commands.forgetOld(before)
   }
 
   close(): void {

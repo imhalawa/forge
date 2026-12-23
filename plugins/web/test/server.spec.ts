@@ -8,6 +8,8 @@ import { startServer } from '../src/adapters/web-server'
 
 const dataFolder = mkdtempSync(join(tmpdir(), 'forge-web-test-'))
 const calls: string[] = []
+const SLOW = 'merge-change'
+const SLOW_MILLISECONDS = 12_000
 let zipPath = ''
 
 const server = startServer({
@@ -16,6 +18,7 @@ const server = startServer({
   pageFolder: dataFolder,
   call: async (method, parameters) => {
     calls.push(method)
+    if (parameters.name === SLOW) await Bun.sleep(SLOW_MILLISECONDS)
     if (method.startsWith('plugins.')) zipPath = String(parameters.path)
     if (method === 'links') throw new Problem('refused', 'No.', { fix: 'Ask later.' })
     return 'done'
@@ -67,3 +70,8 @@ test.each([
   expect(zipPath).toEndWith('plugin.zip')
   expect(existsSync(zipPath)).toBe(false)
 })
+
+test('a slow command keeps its connection', async () => {
+  const slow = await post('/api/call', JSON.stringify({ method: 'request', params: { name: SLOW } }))
+  expect(await slow.json()).toEqual({ value: 'done' })
+}, SLOW_MILLISECONDS * 2)

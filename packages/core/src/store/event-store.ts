@@ -8,7 +8,6 @@ type EventRow = { id: number; name: string; address: string | null; data: string
 type IdRow = { id: number | null }
 
 const PAGE_SIZE = 500
-const KEEP_MILLISECONDS = 30 * 24 * 60 * 60 * 1000
 
 const toEvent = (row: EventRow): CoreEvent => ({
   id: row.id,
@@ -66,8 +65,7 @@ export class EventStore {
     this.database.run('delete from event_marks where plugin = ?', [plugin])
   }
 
-  forgetOld(): void {
-    const oldest = Date.now() - KEEP_MILLISECONDS
-    this.database.run('delete from events where at < ? and id < (select max(id) from events)', [oldest])
+  forgetOld(before: number): void {
+    this.database.run('delete from events where at < ? and id < (select max(id) from events)', [before])
   }
 }
