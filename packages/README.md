@@ -29,7 +29,7 @@ Every plugin runs and is connected. The Forge in `src/` stays the active one, so
 | Plugin | Now | To let it write |
 |---|---|---|
 | `delivery` | mirrors the runs of the old store | set `source` to `own` |
-| `jira` | mirrors the tickets of the old store | set `source` to `token` or `agent` |
+| `jira` | mirrors the tickets of the old store | set `source` to `jira` |
 
 Not done yet: starting a real Claude session from the `claude` plugin has never been tried, the mod has no cards, tracker or terminal review, and the workflow skills still belong to the old Forge.
 

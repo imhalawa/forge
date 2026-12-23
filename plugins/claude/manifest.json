@@ -14,7 +14,6 @@
     "start-session",
     "send-session-message",
     "stop-session",
-    "use-agent-tool",
     "report-session-state",
     "confirm-message-handled"
   ],

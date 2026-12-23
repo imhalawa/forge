@@ -1,8 +1,7 @@
 import { expect, test } from 'bun:test'
 
 import type { Link, PluginContext } from '@imhalawa/forge-sdk'
-import { tokenApi } from '../src/adapters/jira-by-token'
-import { jiraApi, type JiraApi } from '../src/adapters/jira-connection'
+import { jiraApi, type JiraApi } from '../src/adapters/jira'
 import { moveInJira } from '../src/contracts/move-ticket'
 import { deliveryLinks, familyLinks } from '../src/domain/ticket-links'
 import type { Ticket } from '../src/domain/ticket'
@@ -44,7 +43,7 @@ test('moves by status name, and names the possible ones otherwise', async () => 
 })
 
 test('refuses to write through the old store', () => {
-  expect(() => jiraApi(context)).toThrow('cannot change tickets')
+  expect(() => jiraApi(context.settings)).toThrow('cannot change them')
 })
 
 test('removes only links about tickets that were read', () => {
@@ -72,8 +71,8 @@ test('drops a pull request that no longer carries the key', () => {
 
 test('sends the token as basic sign-in to the site', async () => {
   const asked: { url: string; options: RequestInit }[] = []
-  const settings = { site: 'acme.example', email: 'someone@acme.example', token: 'secret' } as Settings
-  const api = tokenApi(settings, async (url, options) => {
+  const settings = { source: 'jira', site: 'acme.example', email: 'someone@acme.example', token: 'secret' } as Settings
+  const api = jiraApi(settings, async (url, options) => {
     asked.push({ url, options })
     return new Response('{}')
   })

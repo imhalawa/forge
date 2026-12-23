@@ -8,7 +8,6 @@ import { reportSessionState } from './contracts/report-session-state'
 import { sendSessionMessage } from './contracts/send-session-message'
 import { startSession } from './contracts/start-session'
 import { stopSession } from './contracts/stop-session'
-import { useAgentTool } from './contracts/use-agent-tool'
 import { mirrorOldSessions } from './jobs/mirror-old-sessions'
 import type { Settings } from './settings'
 
@@ -23,7 +22,6 @@ plugin
   .offer('start-session', startSession)
   .offer('send-session-message', sendSessionMessage)
   .offer('stop-session', stopSession)
-  .offer('use-agent-tool', useAgentTool)
   .offer('report-session-state', reportSessionState)
   .offer('confirm-message-handled', confirmMessageHandled)
   .every(MIRROR_SECONDS, ({ core, settings }) => mirrorOldSessions(core, settings))

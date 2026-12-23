@@ -28,9 +28,6 @@ export const oldSite = (): string => {
   return typeof site === 'string' ? site : ''
 }
 
-export const oldSource = (): { server?: string; cloudId?: string } =>
-  (oldSetting('source') ?? {}) as { server?: string; cloudId?: string }
-
 const fromOldItem = (item: OldItem, site: string): Ticket => ({
   key: item.key,
   title: item.summary ?? '',

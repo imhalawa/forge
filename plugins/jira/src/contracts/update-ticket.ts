@@ -1,6 +1,6 @@
 import { type Asked, Problem } from '@imhalawa/forge-sdk'
 
-import { jiraApi } from '../adapters/jira-connection'
+import { jiraApi } from '../adapters/jira'
 import type { Ticket, TicketChange } from '../domain/ticket'
 import { addressOf, requiredKey } from '../domain/ticket-key'
 import { ticketUrl } from '../domain/ticket-page'
@@ -12,7 +12,7 @@ export const updateTicket = (asked: Asked<Settings, TicketChange>) =>
 
 const updateInJira = async (context: Context, key: string, change: TicketChange) => {
   if (!change.title && !change.text) throw new Problem('invalid-input', 'Give a new title or a new text.')
-  await jiraApi(context).update(key, change)
+  await jiraApi(context.settings).update(key, change)
 
   const stored = await context.core.get<Ticket>(TICKETS, key)
   if (stored && change.title) await keepTicket(context, { ...stored.value, title: change.title })

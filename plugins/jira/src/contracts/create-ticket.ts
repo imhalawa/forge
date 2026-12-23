@@ -1,7 +1,6 @@
 import { type Asked, Problem } from '@imhalawa/forge-sdk'
 
-import { answerOf } from '../adapters/jira-answers'
-import { jiraApi } from '../adapters/jira-connection'
+import { jiraApi } from '../adapters/jira'
 import type { NewTicket } from '../domain/ticket'
 import { addressOf, isKey, keyOf } from '../domain/ticket-key'
 import { ticketUrl } from '../domain/ticket-page'
@@ -15,8 +14,8 @@ export const createTicket = (asked: Asked<Settings, NewTicket>) => {
 
 const createInJira = async (context: Context, ticket: NewTicket) => {
   const parent = ticket.parent && (keyOf(ticket.parent) ?? ticket.parent)
-  const answer = await jiraApi(context).create({ ...ticket, parent })
-  const { key } = answerOf(answer, 'unknown-outcome') as { key?: string }
+  const answer = await jiraApi(context.settings).create({ ...ticket, parent })
+  const { key } = answer as { key?: string }
   if (!key || !isKey(key)) throw new Problem('unknown-outcome', 'Jira did not name the new ticket. Look in Jira.')
 
   const url = ticketUrl(context.settings.site, key)

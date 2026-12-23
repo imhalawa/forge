@@ -1,8 +1,17 @@
 import { Problem } from '@imhalawa/forge-sdk'
 
+import type { NewTicket, TicketChange, Transition } from '../domain/ticket'
 import { siteUrl } from '../domain/ticket-page'
 import type { Settings } from '../settings'
-import type { JiraApi } from './jira-connection'
+import { transitionsIn } from './jira-issues'
+
+export type JiraApi = {
+  search: (jql: string) => Promise<unknown>
+  transitions: (key: string) => Promise<unknown>
+  transition: (key: string, transitionId: string) => Promise<unknown>
+  create: (ticket: NewTicket) => Promise<unknown>
+  update: (key: string, change: TicketChange) => Promise<unknown>
+}
 
 type Fetcher = (url: string, options: RequestInit) => Promise<Response>
 
@@ -11,9 +20,18 @@ const SEARCH_FIELDS = ['summary', 'status', 'issuetype', 'parent', 'issuelinks']
 const SEARCH_LIMIT = 100
 const BAD_REQUEST = 400
 const SHOWN_LENGTH = 200
-const MISSING = 'Reading Jira with a token needs the settings "site", "email" and "token".'
+const MISSING = 'Jira needs the settings "site", "email" and "token".'
+const READ_ONLY = 'Tickets are read from the old Forge store, which cannot change them.'
+const HOW_TO_CHANGE = 'Set the Jira setting "source" to "jira".'
 
-export const tokenApi = (settings: Settings, fetcher: Fetcher = fetch): JiraApi => {
+export const listTransitions = async (api: JiraApi, key: string): Promise<Transition[]> => {
+  const answer = await api.transitions(key)
+  return transitionsIn(answer)
+}
+
+export const jiraApi = (settings: Settings, fetcher: Fetcher = fetch): JiraApi => {
+  if (settings.source === 'old-store') throw new Problem('refused', READ_ONLY, { fix: HOW_TO_CHANGE })
+
   const base = siteUrl(settings.site)
   const { email, token } = settings
   if (!base || !email || !token) throw new Problem('refused', MISSING, { fix: 'Fill them in the Jira settings.' })

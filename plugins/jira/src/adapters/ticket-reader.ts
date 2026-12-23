@@ -1,6 +1,6 @@
 import type { Family, Ticket } from '../domain/ticket'
 import type { Context } from '../settings'
-import { jiraApi } from './jira-connection'
+import { jiraApi } from './jira'
 import { ticketsIn } from './jira-issues'
 import { allOldTickets, oldFamily, oldSite } from './old-tickets'
 
@@ -11,7 +11,7 @@ const jqlFor = ({ keys, parents }: Family): string => {
 }
 
 const searchJira = async (context: Context, jql: string): Promise<Ticket[]> => {
-  const answer = await jiraApi(context).search(jql)
+  const answer = await jiraApi(context.settings).search(jql)
   const site = context.settings.site || oldSite()
   return ticketsIn(answer, site)
 }

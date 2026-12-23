@@ -4,6 +4,7 @@ const testCase = fields(
   { name: text, outcome: oneOf('passed', 'failed', 'skipped') },
   { message: text, seconds: number, file: text },
 )
+const series = fields({ name: text, points: list(fields({ at: number, value: number })) })
 const totals = { passed: number, failed: number, skipped: number }
 
 export const otherContracts = [
@@ -15,6 +16,11 @@ export const otherContracts = [
     output: fields(totals),
   }),
   event('tests-finished', 'A test run ended.', fields(totals)),
+  read('read-metric', 'The values of a metric query over the last minutes.', {
+    input: fields({ query: text }, { minutes: number }),
+    output: fields({ series: list(series), url: text }),
+    timeoutSeconds: 60,
+  }),
   read('run-metric-check', 'Runs a stored check over a time window.', {
     input: fields({}, { minutes: number }),
     output: fields({ outcome: oneOf('holds', 'fails', 'no-data') }, { value: number, limit: number, url: text }),

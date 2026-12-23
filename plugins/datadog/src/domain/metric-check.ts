@@ -17,11 +17,6 @@ export type Outcome = {
   url?: string
 }
 
-export type Window = {
-  from: number
-  to: number
-}
-
 const PREFIX = 'datadog:'
 
 export const checkOf = ({ address, settings }: Asked<Settings>) => {

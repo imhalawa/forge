@@ -1,6 +1,5 @@
 import { expect, test } from 'bun:test'
 
-import { answerOf } from '../src/adapters/jira-answers'
 import { ticketsIn } from '../src/adapters/jira-issues'
 import { stageOf } from '../src/domain/stage'
 import { keyOf } from '../src/domain/ticket-key'
@@ -23,18 +22,11 @@ const issue = {
 }
 
 test('reads issues without taking their parent or linked stubs as tickets', () => {
-  const answer = answerOf({ content: [{ text: JSON.stringify({ issues: [issue] }) }] })
-
-  const items = ticketsIn(answer, 'acme.example')
+  const items = ticketsIn({ issues: [issue] }, 'acme.example')
 
   expect(items).toHaveLength(1)
   expect(items[0]).toMatchObject({ key: 'ACME-2', parent: 'ACME-1', blockers: ['ACME-3'] })
   expect(items[0]?.url).toBe('https://acme.example/browse/ACME-2')
-})
-
-test('refuses an error answer', () => {
-  expect(() => answerOf('{"errorMessages":["No such issue"]}')).toThrow('No such issue')
-  expect(() => answerOf('not allowed')).toThrow('not allowed')
 })
 
 test('takes the stage from the settings first, then from the Jira category', () => {

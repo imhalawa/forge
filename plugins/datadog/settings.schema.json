@@ -7,27 +7,15 @@
       "type": "string",
       "default": "datadoghq.com"
     },
-    "source": {
-      "title": "Source",
-      "description": "Ask Datadog with keys, or through a running agent session.",
-      "enum": ["token", "agent"],
-      "default": "token"
-    },
-    "server": {
-      "title": "Agent server",
-      "description": "The name of the Datadog tools in the agent, used when the source is \"agent\".",
-      "type": "string",
-      "default": "claude_ai_Datadog"
-    },
     "apiKey": {
       "title": "API key",
-      "description": "Used when the source is \"token\".",
+      "description": "The key of your organization.",
       "secret": true,
       "default": { "env": "DD_API_KEY" }
     },
     "applicationKey": {
       "title": "Application key",
-      "description": "Used when the source is \"token\".",
+      "description": "Your own key, which says what may be read.",
       "secret": true,
       "default": { "env": "DD_APP_KEY" }
     },

@@ -1,10 +1,9 @@
 import { describe, expect, test } from 'bun:test'
 
 import { handleMessage } from '../src/contracts/confirm-message-handled'
-import { messagesFor } from '../src/contracts/read-session-messages'
 import { sendMessage } from '../src/contracts/send-session-message'
-import { askTool, chooseSession } from '../src/contracts/use-agent-tool'
 import type { Settings } from '../src/settings'
+import { readMessage, waitingMessages } from '../src/store/messages'
 import { saveSession } from '../src/store/sessions'
 import { fakeCore } from './fake-core'
 
@@ -20,40 +19,24 @@ describe('waiting messages', () => {
     await saveSession(core, SETTINGS, 'one', { state: 'idle', isReported: true })
 
     const answer = await sendMessage({ core, settings: SETTINGS, run: never }, 'one', 'go on')
-    const [message] = await messagesFor(core, 'one')
+    const [message] = await waitingMessages(core, 'one')
 
     expect(answer.isDelivered).toBe(false)
     expect(message?.text).toBe('go on')
 
     await handleMessage(core, { session: 'one', message: message!.id })
-    expect(await messagesFor(core, 'one')).toEqual([])
+    expect(await waitingMessages(core, 'one')).toEqual([])
   })
 
-  test('a tool resolves when the session says what came of it', async () => {
+  test('a message the session refused is kept with the reason, and not sent again', async () => {
     const { core } = fakeCore()
-    const asked = askTool(core, 'one', 'mcp__acme__widget', {})
-    await Bun.sleep(1)
-    const [message] = await messagesFor(core, 'one')
+    await saveSession(core, SETTINGS, 'one', { state: 'idle', isReported: true })
+    await sendMessage({ core, settings: SETTINGS, run: never }, 'one', 'go on')
+    const [message] = await waitingMessages(core, 'one')
 
-    await handleMessage(core, { session: 'one', message: message!.id, result: 'done' })
+    await handleMessage(core, { session: 'one', message: message!.id, problem: 'refused' })
 
-    expect(await asked).toEqual({ result: 'done' })
-    expect(await messagesFor(core, 'one')).toEqual([])
-  })
-
-  test('a tool that nobody takes is removed, so it never runs later', async () => {
-    const { core, documents } = fakeCore()
-
-    const asked = askTool(core, 'one', 'mcp__acme__widget', {}, 5)
-
-    await expect(asked).rejects.toThrow('in time')
-    expect(documents.size).toBe(0)
-  })
-
-  test('a tool is refused when no session with the session part is live', async () => {
-    const { core } = fakeCore()
-    await saveSession(core, SETTINGS, 'old', { state: 'idle' })
-
-    await expect(chooseSession(core)).rejects.toThrow('Open a Claude session to read this.')
+    expect(await waitingMessages(core, 'one')).toEqual([])
+    expect((await readMessage(core, 'one', message!.id))?.problem).toBe('refused')
   })
 })

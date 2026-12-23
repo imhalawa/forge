@@ -35,7 +35,7 @@ export const sendMessage = async (doing: Doing, sessionId: string, text: string)
     if (isDelivered) return { isDelivered }
   }
 
-  await queueMessage(doing.core, sessionId, { id: nextMessageId(), kind: 'message', text })
+  await queueMessage(doing.core, sessionId, { id: nextMessageId(), text })
   return { isDelivered: false }
 }
 

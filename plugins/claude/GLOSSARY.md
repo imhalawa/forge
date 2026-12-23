@@ -21,5 +21,5 @@ Text for a session, kept until the session has handled it.
 _Avoid_: Prompt, task
 
 **Agent tool**:
-A tool that only a session can use, asked for by another plugin.
-_Avoid_: MCP call
+A question another plugin lets an agent ask. The agent gets them all through one MCP server.
+_Avoid_: Skill, command

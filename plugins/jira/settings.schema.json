@@ -3,8 +3,8 @@
   "properties": {
     "source": {
       "title": "Source",
-      "description": "Where tickets come from: the old Forge, a running agent session, or Jira itself with a token. The old Forge is read-only.",
-      "enum": ["old-store", "agent", "token"],
+      "description": "Where tickets come from: the old Forge, which is read-only, or Jira itself.",
+      "enum": ["old-store", "jira"],
       "default": "old-store"
     },
     "site": {
@@ -21,21 +21,9 @@
     },
     "token": {
       "title": "Token",
-      "description": "The API token, used when the source is \"token\".",
+      "description": "The API token of that account.",
       "secret": true,
       "default": { "env": "JIRA_API_TOKEN" }
-    },
-    "server": {
-      "title": "Agent server",
-      "description": "The name of the Atlassian tools in the agent, used when the source is \"agent\".",
-      "type": "string",
-      "default": ""
-    },
-    "cloudId": {
-      "title": "Cloud ID",
-      "description": "Which Atlassian site the agent reads. Empty uses the site.",
-      "type": "string",
-      "default": ""
     },
     "defaultType": {
       "title": "Default type",

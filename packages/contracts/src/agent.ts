@@ -1,7 +1,7 @@
 import { action, anything, event, fields, list, number, oneOf, read, text } from './shapes'
 
 const state = oneOf('working', 'waiting', 'idle', 'gone')
-const message = fields({ id: number, kind: text, text }, { input: anything })
+const message = fields({ id: number, text })
 const session = fields({ session: text })
 
 export const agentContracts = [
@@ -20,17 +20,12 @@ export const agentContracts = [
     output: fields({ isDelivered: { type: 'boolean' } }),
   }),
   action('stop-session', 'Stops a session.', { output: anything }),
-  action('use-agent-tool', 'Runs a tool that only a live agent session can reach.', {
-    input: fields({ tool: text, input: anything }),
-    output: fields({ result: anything }),
-    timeoutSeconds: 120,
-  }),
   action('report-session-state', 'The session part tells the harness how a session is doing.', {
     input: fields({ session: text, state }, { title: text, folder: text, note: text, follows: list(text) }),
     output: anything,
   }),
   action('confirm-message-handled', 'The session part says what became of a waiting message.', {
-    input: fields({ session: text, message: number }, { result: anything, problem: text }),
+    input: fields({ session: text, message: number }, { problem: text }),
     output: anything,
   }),
   event('session-updated', 'A session changed state.', fields({ state }, { title: text })),

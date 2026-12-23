@@ -1,6 +1,6 @@
 import { type Asked, Problem } from '@imhalawa/forge-sdk'
 
-import { type JiraApi, jiraApi, listTransitions } from '../adapters/jira-connection'
+import { type JiraApi, jiraApi, listTransitions } from '../adapters/jira'
 import type { Ticket, Transition } from '../domain/ticket'
 import { requiredKey } from '../domain/ticket-key'
 import type { Context, Settings } from '../settings'
@@ -18,7 +18,7 @@ export const moveInJira = async (
   if (!input.userAnswer.trim()) {
     throw new Problem('refused', 'A ticket only moves when you agreed to it. No answer of yours was passed on.')
   }
-  const tracker = api ?? jiraApi(context)
+  const tracker = api ?? jiraApi(context.settings)
   const transitions = await listTransitions(tracker, key)
   const { id, status, category } = transitionTo(transitions, input.status)
   await tracker.transition(key, id)

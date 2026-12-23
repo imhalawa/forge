@@ -1,13 +1,13 @@
 import type { Asked } from '@imhalawa/forge-sdk'
 
-import { jiraApi, type JiraApi, listTransitions } from '../adapters/jira-connection'
+import { jiraApi, type JiraApi, listTransitions } from '../adapters/jira'
 import { stageOf } from '../domain/stage'
 import { requiredKey } from '../domain/ticket-key'
 import type { Settings } from '../settings'
 
 export const listTicketStatuses = async (asked: Asked<Settings>) => {
   const key = requiredKey(asked.address)
-  const statuses = await statusesOf(jiraApi(asked), key, asked.settings)
+  const statuses = await statusesOf(jiraApi(asked.settings), key, asked.settings)
   return { statuses }
 }
 
