@@ -3,11 +3,12 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { approve, CHANGED_SINCE, COMMENTS_LEFT } from '../src/approve'
-import { changeComment, NOT_FREE } from '../src/comment'
-import { readReview } from '../src/read'
-import { NO_SESSION, sendComments } from '../src/send'
-import type { ChangedFile } from '../src/types'
+import { approve } from '../src/contracts/approve-review'
+import { changeComment, NOT_FREE } from '../src/contracts/change-review-comment'
+import { reviewOf } from '../src/contracts/read-review'
+import { NO_SESSION, sendComments } from '../src/contracts/send-review'
+import { CHANGED_SINCE, COMMENTS_LEFT } from '../src/domain/approval'
+import type { ChangedFile } from '../src/domain/changed-file'
 import { FOLDER, madeUpReview } from './made-up-review'
 
 const home = mkdtempSync(join(tmpdir(), 'forge-review-'))
@@ -26,7 +27,7 @@ test('a comment is marked sent only after the send worked', async () => {
   const failing = madeUpReview({ files: [widget], links: [session], sendFails: true })
   await changeComment(failing.reviewed, comment)
   await expect(sendComments({ reviewed: failing.reviewed, actionId: 'a' })).rejects.toThrow('gone')
-  expect((await readReview(failing.reviewed)).comments[0]!.isSent).toBeUndefined()
+  expect((await reviewOf(failing.reviewed)).comments[0]!.isSent).toBeUndefined()
 
   const nobody = madeUpReview({ files: [widget] })
   await changeComment(nobody.reviewed, comment)
@@ -67,10 +68,10 @@ test('a comment is outdated when its line no longer reads the same', async () =>
   const files = [{ ...widget }]
   const { reviewed } = madeUpReview({ files })
   await changeComment(reviewed, comment)
-  expect((await readReview(reviewed)).comments[0]!.isOutdated).toBe(false)
+  expect((await reviewOf(reviewed)).comments[0]!.isOutdated).toBe(false)
 
   files[0]!.patch = PATCH.replace('+new', '+newer')
-  expect((await readReview(reviewed)).comments[0]!.isOutdated).toBe(true)
+  expect((await reviewOf(reviewed)).comments[0]!.isOutdated).toBe(true)
 })
 
 test('a comment on a range quotes every line and the selected part, after add and edit', async () => {
@@ -80,7 +81,7 @@ test('a comment on a range quotes every line and the selected part, after add an
 
   const edited = await changeComment(reviewed, { change: 'edit', id, endLine: 2, code: 'ne' })
   expect(edited.comments[0]).toMatchObject({ line: 1, endLine: 2, code: 'ne', text: 'Why new?' })
-  expect((await readReview(reviewed)).comments[0]!.isOutdated).toBe(false)
+  expect((await reviewOf(reviewed)).comments[0]!.isOutdated).toBe(false)
 
   await sendComments({ reviewed, actionId: 'c' })
   const sent = asked.find(({ contract }) => contract === 'send-session-message')!

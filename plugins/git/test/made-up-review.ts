@@ -1,6 +1,6 @@
 import type { Core, Link } from '@imhalawa/forge-sdk'
-import type { ReviewedFolder } from '../src/reviewed-folder'
-import type { ChangedFile } from '../src/types'
+import type { ReviewedFolder } from '../src/adapters/reviewed-folder'
+import type { ChangedFile } from '../src/domain/changed-file'
 
 export const FOLDER = '/acme/acme-api'
 

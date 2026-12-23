@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, realpathSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { git } from '../src/git'
+import { git } from '../src/adapters/git-program'
 
 export const temporaryFolder = (): string => realpathSync(mkdtempSync(join(tmpdir(), 'forge-git-')))
 

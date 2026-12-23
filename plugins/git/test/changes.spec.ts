@@ -2,10 +2,10 @@ import { expect, test } from 'bun:test'
 import { symlinkSync } from 'node:fs'
 import { join } from 'node:path'
 
-import { readDiff } from '../src/diff'
-import { findFolder, insideFolder } from '../src/folder'
-import { git } from '../src/git'
-import { FILE_CHANGED, stageFile } from '../src/stage'
+import { readDiff } from '../src/adapters/diff-reader'
+import { findFolder, insideFolder } from '../src/adapters/folder-address'
+import { git } from '../src/adapters/git-program'
+import { FILE_CHANGED, stageFile } from '../src/adapters/staging'
 import { newRepository, write } from './repository'
 
 const staged = async (folder: string): Promise<string> => git(folder, ['diff', '--cached', '--name-only'])

@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test'
 import { join } from 'node:path'
 
-import { commitStaged } from '../src/commit'
-import { git, gitLine } from '../src/git'
-import { pushBranch } from '../src/push'
+import { git, gitLine } from '../src/adapters/git-program'
+import { commitStaged } from '../src/contracts/commit-staged-files'
+import { pushFrom } from '../src/contracts/push-branch'
 import { commitFile, identify, newRepository, write } from './repository'
 
 const SETTINGS = { worktreeFolder: '.worktrees' }
@@ -28,15 +28,15 @@ test('commit takes exactly what is staged, with the key first and no AI credit',
 
 test('push never goes to the default branch, and overwrites only after a rebase', async () => {
   const { root, remote, folder } = await newRepository()
-  await expect(pushBranch(folder, SETTINGS, true)).rejects.toThrow('default branch')
+  await expect(pushFrom(folder, SETTINGS, true)).rejects.toThrow('default branch')
 
   await git(folder, ['checkout', '-b', 'ACME-1-widget'])
   await commitFile(folder, 'first.txt', 'first\n')
-  await pushBranch(folder, SETTINGS, false)
+  await pushFrom(folder, SETTINGS, false)
 
   await git(folder, ['commit', '--amend', '-m', 'ACME-1 reworded'])
-  await expect(pushBranch(folder, SETTINGS, false)).rejects.toThrow()
-  const { commit } = await pushBranch(folder, SETTINGS, true)
+  await expect(pushFrom(folder, SETTINGS, false)).rejects.toThrow()
+  const { commit } = await pushFrom(folder, SETTINGS, true)
   expect(await gitLine(remote, ['rev-parse', 'ACME-1-widget'])).toBe(commit)
 
   const other = join(root, 'other')
@@ -46,5 +46,5 @@ test('push never goes to the default branch, and overwrites only after a rebase'
   await git(other, ['push'])
 
   await git(folder, ['commit', '--amend', '-m', 'ACME-1 reworded again'])
-  await expect(pushBranch(folder, SETTINGS, true)).rejects.toThrow()
+  await expect(pushFrom(folder, SETTINGS, true)).rejects.toThrow()
 })
