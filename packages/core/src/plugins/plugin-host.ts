@@ -7,17 +7,8 @@ import type { ContractBook } from '../contract-book'
 import type { Store } from '../store/store'
 import { readPlugin, type Manifest, type PluginPackage } from './manifest'
 import { unpackPlugin } from './plugin-installer'
+import { overviewOf, type LoadedPlugin, type PluginOverview, type PluginPreview } from './plugin-overview'
 import { PluginProcess, type ProcessState } from './plugin-process'
-
-export type PluginOverview = {
-  id: string
-  name: string
-  version: string
-  isOn: boolean
-  state: ProcessState
-  problem?: string
-  manifest?: Manifest
-}
 
 type Options = {
   folder: string
@@ -28,12 +19,10 @@ type Options = {
   changed: (plugin: string, state: ProcessState) => void
 }
 
-type Running = { plugin: PluginPackage; process: PluginProcess }
-
 const ANY_OWNER = '*'
 
 export class PluginHost {
-  private readonly loaded = new Map<string, Running>()
+  private readonly loaded = new Map<string, LoadedPlugin>()
 
   constructor(private readonly options: Options) {}
 
@@ -53,6 +42,13 @@ export class PluginHost {
     const known = this.options.store.plugins.get(manifest.id)
     const isOn = known?.isOn ?? true
     this.options.store.plugins.save({ id: manifest.id, version: manifest.version, folder, isOn })
+  }
+
+  async inspect(zipPath: string): Promise<PluginPreview> {
+    const { folder, manifest } = await unpackPlugin(zipPath, this.unpackedFolder)
+    rmSync(folder, { recursive: true, force: true })
+    const installed = this.options.store.plugins.get(manifest.id)
+    return { manifest, replaces: installed?.version }
   }
 
   async install(zipPath: string): Promise<PluginOverview> {
@@ -87,6 +83,9 @@ export class PluginHost {
 
   async switch(id: string, isOn: boolean): Promise<PluginOverview> {
     const installed = this.installed(id)
+    const runsIn = this.overview(id).manifest?.runsIn
+    if (runsIn) throw new Problem('refused', `${id} runs in ${runsIn}. Switch it on or off there.`)
+
     await this.stop(id)
     this.options.store.plugins.save({ ...installed, isOn, problem: undefined })
     if (isOn) this.start(readPlugin(installed.folder))
@@ -135,7 +134,9 @@ export class PluginHost {
   }
 
   private start(plugin: PluginPackage): void {
-    const { id } = plugin.manifest
+    const { id, runsIn } = plugin.manifest
+    if (runsIn) return
+
     const { contracts, environment, folder, handle, changed } = this.options
     contracts.add(id, plugin.contracts)
     mkdirSync(this.dataFolder(id), { recursive: true })
@@ -155,20 +156,13 @@ export class PluginHost {
   }
 
   private async stop(id: string): Promise<void> {
-    const loaded = this.loaded.get(id)
-    if (!loaded) return
-
-    await loaded.process.stop()
+    await this.loaded.get(id)?.process.stop()
     this.loaded.delete(id)
     this.options.contracts.remove(id)
   }
 
   private overview(id: string): PluginOverview {
-    const { version, isOn, problem } = this.installed(id)
-    const loaded = this.loaded.get(id)
-    const manifest = loaded?.plugin.manifest
-    const state = loaded?.process.state ?? 'stopped'
-    return { id, name: manifest?.name ?? id, version, isOn, state, problem, manifest }
+    return overviewOf(this.installed(id), this.loaded.get(id))
   }
 
   private installed(id: string) {

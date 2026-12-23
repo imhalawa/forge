@@ -38,7 +38,9 @@ plugin
 `
 const TOKEN_SETTINGS = {
   type: 'object',
-  properties: { token: { secret: true, default: { env: 'FORGE_TEST_TOKEN' } } },
+  properties: {
+    token: { title: 'Token', description: 'A test token.', secret: true, default: { env: 'FORGE_TEST_TOKEN' } },
+  },
 }
 
 const OTHER_MANIFEST = { settings: TOKEN_SETTINGS, bridges: { 'note.read@1': ['books'] } }

@@ -16,7 +16,7 @@ const server = startServer({
   pageFolder: dataFolder,
   call: async (method, parameters) => {
     calls.push(method)
-    if (method === 'plugins.install') zipPath = String(parameters.path)
+    if (method.startsWith('plugins.')) zipPath = String(parameters.path)
     if (method === 'links') throw new Problem('refused', 'No.', { fix: 'Ask later.' })
     return 'done'
   },
@@ -56,10 +56,14 @@ test('gives a problem back with its fix', async () => {
   expect(await response.json()).toEqual({ problem: { code: 'refused', message: 'No.', fix: 'Ask later.' } })
 })
 
-test('installs an uploaded zip and deletes it', async () => {
-  const response = await post('/api/plugins', 'zip bytes')
+test.each([
+  ['/api/plugins/inspect', 'plugins.inspect'],
+  ['/api/plugins', 'plugins.install'],
+])('%s hands an uploaded zip to %s and deletes it', async (path, method) => {
+  const response = await post(path, 'zip bytes')
 
   expect(response.status).toBe(200)
+  expect(calls.at(-1)).toBe(method)
   expect(zipPath).toEndWith('plugin.zip')
   expect(existsSync(zipPath)).toBe(false)
 })

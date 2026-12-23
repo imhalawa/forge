@@ -54,7 +54,7 @@ export const callCore = async (request: Request, call: Call): Promise<Response> 
   }
 }
 
-export const installPlugin = async (request: Request, call: Call): Promise<Response> => {
+const withZip = async (request: Request, use: (path: string) => Promise<unknown>): Promise<Response> => {
   const folder = mkdtempSync(join(tmpdir(), 'forge-web-'))
   try {
     const bytes = await request.arrayBuffer()
@@ -64,7 +64,7 @@ export const installPlugin = async (request: Request, call: Call): Promise<Respo
 
     const path = join(folder, 'plugin.zip')
     await Bun.write(path, bytes)
-    const value = await call('plugins.install', { path })
+    const value = await use(path)
     return answerWith(value)
   } catch (error) {
     return problemResponse(error)
@@ -72,3 +72,9 @@ export const installPlugin = async (request: Request, call: Call): Promise<Respo
     rmSync(folder, { recursive: true, force: true })
   }
 }
+
+export const inspectPlugin = (request: Request, call: Call): Promise<Response> =>
+  withZip(request, path => call('plugins.inspect', { path }))
+
+export const installPlugin = (request: Request, call: Call): Promise<Response> =>
+  withZip(request, path => call('plugins.install', { path }))

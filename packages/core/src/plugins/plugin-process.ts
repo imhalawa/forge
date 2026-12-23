@@ -42,7 +42,7 @@ export class PluginProcess {
     const log = openSync(logPath, 'a')
 
     try {
-      const program = Bun.spawn(plugin.manifest.run, {
+      const program = Bun.spawn(plugin.manifest.run ?? [], {
         cwd: plugin.folder,
         env: environment,
         stdin: 'pipe',

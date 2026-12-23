@@ -1,7 +1,7 @@
 import { join } from 'node:path'
 
 import { Problem } from '../../../packages/sdk/src'
-import { callCore, installPlugin, ZIP_LIMIT, type Call } from './api'
+import { callCore, inspectPlugin, installPlugin, ZIP_LIMIT, type Call } from './api'
 import { eventStream } from './event-stream'
 import { readKey } from './key'
 import { notFound, problemResponse, SAFE_HEADERS } from './responses'
@@ -57,6 +57,7 @@ export const startServer = ({ port, dataFolder, pageFolder, call }: Options) => 
     }
 
     if (route === 'POST /api/call') return callCore(request, call)
+    if (route === 'POST /api/plugins/inspect') return inspectPlugin(request, call)
     if (route === 'POST /api/plugins') return installPlugin(request, call)
     if (route !== 'GET /api/events') return notFound()
     server.timeout(request, 0)

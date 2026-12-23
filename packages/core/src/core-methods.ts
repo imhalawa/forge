@@ -2,12 +2,11 @@ import type { Commit, LinkQuery, NewEvent, NewLink, Request, Write } from '../..
 import type { Parameters } from '../../sdk/src/message'
 import { Problem } from '../../sdk/src/problem'
 import type { Caller, Core } from './core'
+import { FORGE_VERSION } from './version'
 
 type Method = (caller: Caller, parameters: any) => unknown
 type Place = { plugin?: string; collection: string; key: string }
 type Listing = { plugin?: string; collection: string; prefix?: string }
-
-const VERSION = '1.0.0'
 
 export class CoreMethods {
   constructor(private readonly core: Core) {}
@@ -47,6 +46,7 @@ export class CoreMethods {
     },
     'settings.save': (_, { plugin, values }: { plugin: string; values: unknown }) =>
       this.saveSettings(plugin, values),
+    'plugins.inspect': (_, { path }: { path: string }) => this.core.plugins.inspect(path),
     'plugins.install': (_, { path }: { path: string }) => this.core.plugins.install(path),
     'plugins.remove': (_, { plugin, isDataDeleted }: { plugin: string; isDataDeleted?: boolean }) =>
       this.core.plugins.remove(plugin, isDataDeleted === true),
@@ -68,7 +68,7 @@ export class CoreMethods {
     const { settings: schema } = this.core.plugins.manifest(id)
     this.core.plugins.process(id).connected()
     return {
-      version: VERSION,
+      version: FORGE_VERSION,
       settings: this.core.settings.resolved(id, schema),
       dataFolder: this.core.plugins.dataFolder(id),
     }
