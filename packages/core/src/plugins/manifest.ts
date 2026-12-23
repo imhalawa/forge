@@ -1,9 +1,10 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-import { Problem } from '../../../sdk/src/problem'
-import type { Contract } from '../contract-book'
-import { check, type Schema } from '../schema-checks'
+import type { Contract } from '@imhalawa/forge-sdk/contract'
+import type { Schema } from '@imhalawa/forge-sdk/json-schema'
+import { Problem } from '@imhalawa/forge-sdk/problem'
+import { check } from '../schema-checks'
 import { FORGE_VERSION } from '../version'
 import { needsNewerForge, problemsOfPlugin } from './manifest-checks'
 import { CONTRACTS_SCHEMA, MANIFEST_SCHEMA, SETTINGS_SCHEMA } from './manifest-schema'

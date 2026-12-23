@@ -1,4 +1,4 @@
-import { type Asked, Problem } from '../../../packages/sdk/src'
+import { type Asked, Problem } from '@imhalawa/forge-sdk'
 import { placeOf } from './address'
 import { refresh } from './changes'
 import { type Gh, ghJson, ghOf } from './gh'

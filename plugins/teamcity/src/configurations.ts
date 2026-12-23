@@ -1,4 +1,4 @@
-import { Problem } from '../../../packages/sdk/src'
+import { Problem } from '@imhalawa/forge-sdk'
 import { type Connection, get } from './rest'
 import type { PipelineEntry, States } from './types'
 

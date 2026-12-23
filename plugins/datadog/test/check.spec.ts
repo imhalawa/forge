@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test'
 
-import type { PluginContext } from '../../../packages/sdk/src'
+import type { PluginContext } from '@imhalawa/forge-sdk'
 import { judge } from '../src/judge'
 import { valuesIn } from '../src/query-agent'
 import { runCheck } from '../src/run-check'

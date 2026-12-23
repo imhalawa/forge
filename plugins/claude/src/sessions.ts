@@ -1,5 +1,5 @@
-import type { Core } from '../../../packages/sdk/src'
-import type { NewLink, StoredDocument } from '../../../packages/sdk/src/core-types'
+import type { Core } from '@imhalawa/forge-sdk'
+import type { NewLink, StoredDocument } from '@imhalawa/forge-sdk'
 
 import { addressOf } from './addresses'
 import type { AgentState, Session, Settings } from './types'

@@ -1,8 +1,10 @@
 import { chmodSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 
+import type { Schema } from '@imhalawa/forge-sdk/json-schema'
+
 import { checkedAgainst } from '../contract-book'
-import { isFields, type Schema } from '../schema-checks'
+import { isFields } from '../schema-checks'
 import type { Secrets } from './secrets'
 
 type Values = Record<string, unknown>

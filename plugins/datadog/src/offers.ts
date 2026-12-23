@@ -1,4 +1,4 @@
-import type { Asked } from '../../../packages/sdk/src'
+import type { Asked } from '@imhalawa/forge-sdk'
 import { runCheck } from './run-check'
 import type { Outcome, Settings } from './types'
 

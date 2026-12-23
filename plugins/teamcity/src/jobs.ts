@@ -1,4 +1,4 @@
-import { logProblem } from '../../../packages/sdk/src'
+import { logProblem } from '@imhalawa/forge-sdk'
 import { COLLECTION, type Context, isDue, refresh } from './deploys'
 import { linkDeploys } from './link'
 import type { ChangeFacts, Deploy } from './types'

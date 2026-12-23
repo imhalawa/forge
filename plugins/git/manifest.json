@@ -2,7 +2,7 @@
   "id": "git",
   "name": "Git",
   "version": "1.1.0",
-  "description": "Shows and changes your working folders: worktrees, staging, commits, rebases and pushes.",
+  "description": "Shows and changes your working folders, and lets you review a change before it is committed.",
   "author": { "name": "Mohamed Halawa", "url": "https://github.com/imhalawa" },
   "icon": "branch",
   "minForgeVersion": "1.1.0",
@@ -19,7 +19,13 @@
     "commit-staged-files",
     "rebase-branch",
     "push-branch",
-    "remove-worktree"
+    "remove-worktree",
+    "read-review",
+    "change-review-comment",
+    "send-review",
+    "approve-review"
   ],
+  "asks": ["send-session-message"],
+  "sends": ["review-sent", "review-approved"],
   "agentTools": ["read-working-folder", "read-diff"]
 }

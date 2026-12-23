@@ -1,4 +1,4 @@
-import { readOldStore, type Core } from '../../../packages/sdk/src'
+import { readOldStore, type Core } from '@imhalawa/forge-sdk'
 
 import { GONE_SECONDS, nowInSeconds, saveSession, SESSIONS, stateOf } from './sessions'
 import type { AgentState, Session, Settings } from './types'

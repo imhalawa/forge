@@ -1,6 +1,6 @@
 import { statSync } from 'node:fs'
 
-import { Problem, type Core } from '../../../packages/sdk/src'
+import { Problem, type Core } from '@imhalawa/forge-sdk'
 
 import { addressOf } from './addresses'
 import { resumeSession, startSession, stopSession } from './background'

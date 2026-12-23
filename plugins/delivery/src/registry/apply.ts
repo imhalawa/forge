@@ -1,7 +1,7 @@
 import { fill } from './fill'
 import { isObject, RegistryError } from './json'
 import type { JsonObject, JsonValue } from './json'
-import { problemsOf, type Schema } from './json-schema'
+import { problemsOf, type Schema } from '@imhalawa/forge-sdk/json-schema'
 import { freeSlots, merge, patch, restackOrder, upsert, type Registry } from './lanes'
 import { patchRow } from './patch-row'
 import { setPlan } from './set-plan'

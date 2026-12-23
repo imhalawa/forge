@@ -1,8 +1,8 @@
 import { existsSync, mkdirSync, readdirSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 
-import { forgeFolder, socketPath } from '../../sdk/src/client'
-import { logProblem } from '../../sdk/src/log'
+import { forgeFolder, socketPath } from '@imhalawa/forge-sdk/client'
+import { logProblem } from '@imhalawa/forge-sdk/log'
 import { Core } from './core'
 import { takeLock } from './lock'
 import { serve } from './server'

@@ -1,4 +1,4 @@
-import type { PluginContext } from '../../../packages/sdk/src'
+import type { PluginContext } from '@imhalawa/forge-sdk'
 import { addressOf } from './keys'
 import { stageOf } from './stage'
 import { readTickets } from './tickets'

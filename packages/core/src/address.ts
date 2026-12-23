@@ -1,4 +1,4 @@
-import { Problem } from '../../sdk/src/problem'
+import { Problem } from '@imhalawa/forge-sdk/problem'
 
 const LENGTH_LIMIT = 512
 const SHOWN_LENGTH = 80

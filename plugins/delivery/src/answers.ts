@@ -1,4 +1,4 @@
-import type { Core } from '../../../packages/sdk/src'
+import type { Core } from '@imhalawa/forge-sdk'
 import { keyOfTicketAddress, parseRunAddress } from './addresses'
 import { readFacts } from './facts'
 import { nextSteps } from './next'

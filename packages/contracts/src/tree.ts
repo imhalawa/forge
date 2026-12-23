@@ -1,5 +1,5 @@
 import { anything, event, fields, flag, list, oneOf, read, text } from './shapes'
-import type { Schema } from '../../core/src/schema-checks'
+import type { Schema } from '@imhalawa/forge-sdk/json-schema'
 
 const count = fields({ text }, { icon: text, label: text })
 

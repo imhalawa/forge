@@ -1,4 +1,4 @@
-import type { Answered, Core } from '../../../packages/sdk/src'
+import type { Answered, Core } from '@imhalawa/forge-sdk'
 import type { Row, ShownNode } from './types'
 
 const BATCH_SIZE = 200

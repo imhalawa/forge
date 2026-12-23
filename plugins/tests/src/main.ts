@@ -1,9 +1,9 @@
-import { Plugin } from '../../../packages/sdk/src'
+import { Plugin } from '@imhalawa/forge-sdk'
 import { folderOf, testRecord, testResults, toNode } from './answers'
 import { onToolUsed } from './tool-used'
 import type { Settings } from './types'
 
-const plugin = new Plugin<Settings>('tests', '1.1.0')
+const plugin = new Plugin<Settings>()
 
 plugin
   .offer('read-tree-node', ({ address, core }) => toNode(core, folderOf(address)))

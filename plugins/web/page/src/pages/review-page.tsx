@@ -26,8 +26,8 @@ const PICKED_HEIGHT = 48
 const versionsOf = (files: ReviewFile[]) =>
   Object.fromEntries(files.map(file => [file.path, file.version ?? '']))
 
-export const ReviewPage = ({ review: reviewAddress, code }: { review: string; code: string }) => {
-  const { review, diff, problem, isBusy, change } = useReview(reviewAddress, code)
+export const ReviewPage = ({ address }: { address: string }) => {
+  const { review, diff, problem, isBusy, change } = useReview(address)
   const { picked, clear } = usePickedText()
   const [path, setPath] = useState<string>()
   const draft = useDraft()
@@ -141,7 +141,7 @@ export const ReviewPage = ({ review: reviewAddress, code }: { review: string; co
           isDisabled={isBlocked} onPress={approve} />
       </header>
       <p className="muted folder">
-        {folderOf(code)}{review?.base && ` compared with ${review.base}`}
+        {folderOf(address)}{review?.base && ` compared with ${review.base}`}
         {files.length > 0 && `, ${staged.length} of ${files.length} staged`}
       </p>
       <ProblemNotice problem={problem} />

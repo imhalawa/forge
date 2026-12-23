@@ -1,7 +1,7 @@
 import type { Database } from 'bun:sqlite'
 
-import type { CoreEvent, NewEvent } from '../../../sdk/src/core-types'
-import { Problem } from '../../../sdk/src/problem'
+import type { CoreEvent, NewEvent } from '@imhalawa/forge-sdk/core-types'
+import { Problem } from '@imhalawa/forge-sdk/problem'
 import { checkAddress } from '../address'
 
 type EventRow = { id: number; name: string; address: string | null; data: string; made_by: string; at: number }

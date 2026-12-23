@@ -1,10 +1,10 @@
-import { Plugin } from '../../../packages/sdk/src'
+import { Plugin } from '@imhalawa/forge-sdk'
 import type { Settings } from './types'
 import { viewTree } from './view'
 
 const WORK_VIEW = 'tree:work'
 
-const plugin = new Plugin<Settings>('tree', '1.1.0')
+const plugin = new Plugin<Settings>()
 
 plugin
   .offer('read-tree', ({ address, core, settings }) => viewTree(core, settings, address))

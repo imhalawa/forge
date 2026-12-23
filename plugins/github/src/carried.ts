@@ -1,4 +1,4 @@
-import type { Core } from '../../../packages/sdk/src'
+import type { Core } from '@imhalawa/forge-sdk'
 import type { Gh } from './gh'
 
 const COLLECTION = 'carried'

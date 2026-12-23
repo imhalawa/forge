@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs'
 
-import { Problem } from '../../../packages/sdk/src'
+import { Problem } from '@imhalawa/forge-sdk'
 import { commitOf, fetchIfRemote, headCommit } from './branches'
 import { checkedName } from './folder'
 import { complaintOf, git, gitLine, nulList, tryGit } from './git'

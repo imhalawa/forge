@@ -1,4 +1,4 @@
-import type { Core } from '../../../packages/sdk/src'
+import type { Core } from '@imhalawa/forge-sdk'
 import { syncLinks } from './links'
 import { copyRuns, readOldRuns } from './old-store'
 import type { Settings } from './types'

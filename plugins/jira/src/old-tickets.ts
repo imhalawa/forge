@@ -1,4 +1,4 @@
-import { readOldStore } from '../../../packages/sdk/src'
+import { readOldStore } from '@imhalawa/forge-sdk'
 import { isKey } from './keys'
 import { ticketUrl } from './site'
 import type { Family, Settings, WorkItem } from './types'

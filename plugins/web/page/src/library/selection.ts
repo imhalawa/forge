@@ -1,5 +1,5 @@
-import type { DiffSide, DiffView } from '../../../../../src/kit/components/diff/types'
-import { diffLines, type DiffRow, diffRows, diffText, targetOf } from '../../../../../src/kit/shared/diff-lines'
+import type { DiffSide, DiffView } from '@imhalawa/veneer/components/diff/types'
+import { diffLines, type DiffRow, diffRows, diffText, targetOf } from '@imhalawa/veneer/shared/diff-lines'
 
 export type Place = {
   path: string

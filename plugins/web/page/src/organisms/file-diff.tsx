@@ -2,8 +2,8 @@ import { AddSquareRegular, ArrowDownRegular, ArrowUpRegular, CheckmarkSquareFill
 import { OpenRegular } from '@fluentui/react-icons'
 import { Fragment, type ReactNode, useMemo, useRef } from 'react'
 
-import type { DiffView } from '../../../../../src/kit/components/diff/types'
-import { type DiffLine, diffLines, diffRows, lineAt } from '../../../../../src/kit/shared/diff-lines'
+import type { DiffView } from '@imhalawa/veneer/components/diff/types'
+import { type DiffLine, diffLines, diffRows, lineAt } from '@imhalawa/veneer/shared/diff-lines'
 import { Counts } from '../atoms/counts'
 import { PathName } from '../atoms/path-name'
 import { Tool } from '../atoms/tool'

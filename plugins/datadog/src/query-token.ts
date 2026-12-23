@@ -1,4 +1,4 @@
-import { Problem } from '../../../packages/sdk/src'
+import { Problem } from '@imhalawa/forge-sdk'
 import type { Settings, Window } from './types'
 
 const SHOWN_LENGTH = 200

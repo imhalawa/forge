@@ -1,4 +1,4 @@
-import { Plugin, Problem } from '../../../packages/sdk/src'
+import { Plugin, Problem } from '@imhalawa/forge-sdk'
 import { carryingOf } from './carrying'
 import { currentDeploy, refresh, storedDeploy } from './deploys'
 import { followDeploys } from './jobs'
@@ -9,7 +9,7 @@ import type { Settings } from './types'
 
 const FOLLOW_SECONDS = 30
 
-const plugin = new Plugin<Settings>('teamcity', '1.1.0')
+const plugin = new Plugin<Settings>()
 
 plugin
   .offer('read-tree-node', async asked => {

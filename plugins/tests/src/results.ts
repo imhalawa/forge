@@ -1,4 +1,4 @@
-import type { Core } from '../../../packages/sdk/src'
+import type { Core } from '@imhalawa/forge-sdk'
 import type { Outcome, Results, Stamp, TestCase } from './types'
 
 const COLLECTION = 'results'

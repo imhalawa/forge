@@ -1,4 +1,4 @@
-import { Problem } from '../../../packages/sdk/src'
+import { Problem } from '@imhalawa/forge-sdk'
 import type { Settings } from './types'
 
 const TOOL_PATH = '/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin'

@@ -1,4 +1,4 @@
-import { logProblem, type PluginContext } from '../../../packages/sdk/src'
+import { logProblem, type PluginContext } from '@imhalawa/forge-sdk'
 import { isPullRequestAddress } from './address'
 import { currentFacts } from './changes'
 import type { Settings } from './types'

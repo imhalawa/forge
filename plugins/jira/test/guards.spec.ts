@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test'
 
-import type { Link, PluginContext } from '../../../packages/sdk/src'
+import type { Link, PluginContext } from '@imhalawa/forge-sdk'
 import { jiraApi } from '../src/api'
 import { deliveryLinks, familyLinks } from '../src/links'
 import { tokenApi } from '../src/token-api'

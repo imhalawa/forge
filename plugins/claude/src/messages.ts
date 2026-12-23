@@ -1,4 +1,4 @@
-import type { Core } from '../../../packages/sdk/src'
+import type { Core } from '@imhalawa/forge-sdk'
 
 import { addressOf } from './addresses'
 import type { Message } from './types'

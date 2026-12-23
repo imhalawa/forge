@@ -1,4 +1,4 @@
-import { Problem } from '../../../packages/sdk/src'
+import { Problem } from '@imhalawa/forge-sdk'
 import { oldTokenName, serverOf } from './configured'
 import type { Settings } from './types'
 

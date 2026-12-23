@@ -1,4 +1,4 @@
-import type { Schema } from '../schema-checks'
+import type { Schema } from '@imhalawa/forge-sdk/json-schema'
 
 const TEXT: Schema = { type: 'string', minLength: 1 }
 const TEXTS: Schema = { type: 'array', items: TEXT }

@@ -1,7 +1,7 @@
 import { existsSync, realpathSync } from 'node:fs'
 import { join } from 'node:path'
 
-import { Problem } from '../../../packages/sdk/src'
+import { Problem } from '@imhalawa/forge-sdk'
 import { commitOf, fetchIfRemote } from './branches'
 import { addressOf, checkedName, insideFolder } from './folder'
 import { git, gitLine, tryGit } from './git'

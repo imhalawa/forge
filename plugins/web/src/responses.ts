@@ -1,4 +1,4 @@
-import { toProblem } from '../../../packages/sdk/src'
+import { toProblem } from '@imhalawa/forge-sdk'
 
 export const SAFE_HEADERS = {
   'cache-control': 'no-store',

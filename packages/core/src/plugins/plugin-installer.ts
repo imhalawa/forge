@@ -1,7 +1,7 @@
 import { lstatSync, mkdirSync, mkdtempSync, readdirSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 
-import { Problem } from '../../../sdk/src/problem'
+import { Problem } from '@imhalawa/forge-sdk/problem'
 import { readPlugin, type PluginPackage } from './manifest'
 
 const unzip = async (parameters: string[]): Promise<string> => {

@@ -1,4 +1,4 @@
-import type { CoreEvent, PluginContext } from '../../../packages/sdk/src'
+import type { CoreEvent, PluginContext } from '@imhalawa/forge-sdk'
 import { runnerOf } from './commands'
 import { recordRun } from './record'
 import type { Settings } from './types'

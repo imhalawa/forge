@@ -1,4 +1,4 @@
-import { Problem } from '../../../packages/sdk/src'
+import { Problem } from '@imhalawa/forge-sdk'
 import { placeOf } from './address'
 import { type Fetch, post } from './rest'
 import { readDeploy } from './reading'

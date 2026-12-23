@@ -1,4 +1,4 @@
-import type { Link, NewLink } from '../../../packages/sdk/src'
+import type { Link, NewLink } from '@imhalawa/forge-sdk'
 import { addressOf } from './keys'
 import type { WorkItem } from './types'
 

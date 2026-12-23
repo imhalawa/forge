@@ -1,5 +1,5 @@
-import type { Contract } from '../../core/src/contract-book'
-import type { Schema } from '../../core/src/schema-checks'
+import type { Contract } from '@imhalawa/forge-sdk/contract'
+import type { Schema } from '@imhalawa/forge-sdk/json-schema'
 
 type Fields = Record<string, Schema>
 type Details = Pick<Contract, 'input' | 'output' | 'timeoutSeconds'>

@@ -1,4 +1,4 @@
-import type { Commit, CommitResult, NewLink } from '../../../sdk/src/core-types'
+import type { Commit, CommitResult, NewLink } from '@imhalawa/forge-sdk/core-types'
 import { ActionStore } from './action-store'
 import { DocumentStore } from './document-store'
 import { EventStore } from './event-store'

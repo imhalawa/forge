@@ -1,0 +1,18 @@
+{
+  "name": "@imhalawa/forge-plugin-builder",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/build-plugin.ts"
+  },
+  "bin": {
+    "forge-build-plugin": "./src/main.ts"
+  },
+  "dependencies": {
+    "@imhalawa/forge-contracts": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/bun": "1.3.14",
+    "typescript": "6.0.3"
+  }
+}

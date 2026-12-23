@@ -1,4 +1,4 @@
-import type { CoreEvent } from '../../sdk/src/core-types'
+import type { CoreEvent } from '@imhalawa/forge-sdk/core-types'
 import type { EventStore } from './store/event-store'
 
 type Subscription = { names: string[]; lastSentId: number }

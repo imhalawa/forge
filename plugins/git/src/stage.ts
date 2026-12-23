@@ -1,4 +1,4 @@
-import { Problem } from '../../../packages/sdk/src'
+import { Problem } from '@imhalawa/forge-sdk'
 import { readChanges } from './changes'
 import { insideFolder } from './folder'
 import { git } from './git'

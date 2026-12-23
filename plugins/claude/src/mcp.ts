@@ -1,4 +1,4 @@
-import { connectClient } from '../../../packages/sdk/src'
+import { connectClient } from '@imhalawa/forge-sdk'
 
 import { replyTo } from './mcp-protocol'
 

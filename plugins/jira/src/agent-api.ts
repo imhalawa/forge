@@ -1,4 +1,4 @@
-import type { Core } from '../../../packages/sdk/src'
+import type { Core } from '@imhalawa/forge-sdk'
 import { answerOf } from './answers'
 import { oldSource } from './old-tickets'
 import type { JiraApi, Settings } from './types'

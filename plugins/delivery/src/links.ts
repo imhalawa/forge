@@ -1,4 +1,4 @@
-import type { Core, NewLink } from '../../../packages/sdk/src'
+import type { Core, NewLink } from '@imhalawa/forge-sdk'
 import { changeAddress, folderAddress, partAddress, runAddress, ticketAddress } from './addresses'
 import { partsOf, subTasksOf } from './parts'
 import type { Part, Run, RunRecord, Settings } from './types'

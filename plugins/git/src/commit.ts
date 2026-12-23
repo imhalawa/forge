@@ -1,4 +1,4 @@
-import { Problem } from '../../../packages/sdk/src'
+import { Problem } from '@imhalawa/forge-sdk'
 import { headCommit } from './branches'
 import { git } from './git'
 import { hasStaged, readStatus } from './status'

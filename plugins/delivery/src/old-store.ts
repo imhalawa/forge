@@ -1,4 +1,4 @@
-import { logProblem, readOldStore, type Core } from '../../../packages/sdk/src'
+import { logProblem, readOldStore, type Core } from '@imhalawa/forge-sdk'
 import type { JsonObject } from './registry/json'
 import { tidyRegistry } from './registry/tidy'
 import { saveRun } from './save'

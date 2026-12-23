@@ -1,4 +1,4 @@
-import { logProblem, Problem, runSafely, type PluginContext } from '../../../packages/sdk/src'
+import { logProblem, Problem, runSafely, type PluginContext } from '@imhalawa/forge-sdk'
 import { COLLECTION, keep } from './cache'
 import { keyOf } from './keys'
 import { deliveryLinks, familyLinks, type Found } from './links'

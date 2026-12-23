@@ -7,7 +7,7 @@ import { Tool } from '../atoms/tool'
 import { act, type Failure, toFailure } from '../library/api'
 import { filterTree } from '../library/filter-tree'
 import { useAsked } from '../library/live'
-import { REVIEW_CONTRACT, reviewSources } from '../library/plugin-needs'
+import { REVIEW_CONTRACT, reviewerIn } from '../library/plugin-needs'
 import type { DrawnNode, NodeAction, PluginOverview } from '../library/types'
 import { Confirm, type Question } from '../molecules/confirm'
 import { ProblemNotice } from '../molecules/problem-notice'
@@ -54,8 +54,8 @@ export const WorkPage = ({ title = 'Work', contract = UNDER_ONE_THING, address }
     setQuestion({ title: action.label, text: action.confirm, yes: action.label, run })
   }
 
-  const sources = reviewSources(plugins.value ?? [])
-  const rowActions = { press, isBusy, isFiltering: filter !== '', reviewSources: sources }
+  const reviewer = reviewerIn(plugins.value ?? [])
+  const rowActions = { press, isBusy, isFiltering: filter !== '', reviewer }
   const roots = filterTree(tree.value?.roots ?? [], filter)
 
   return (

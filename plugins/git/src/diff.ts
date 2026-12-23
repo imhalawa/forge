@@ -1,4 +1,4 @@
-import { Problem } from '../../../packages/sdk/src'
+import { Problem } from '@imhalawa/forge-sdk'
 import { commitOf } from './branches'
 import { readChanges } from './changes'
 import { checkedName, insideFolder } from './folder'

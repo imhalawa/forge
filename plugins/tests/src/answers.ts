@@ -1,4 +1,4 @@
-import { type Core, Problem } from '../../../packages/sdk/src'
+import { type Core, Problem } from '@imhalawa/forge-sdk'
 import { type Run, recordRun } from './record'
 import { isOutdated, readResults, stampOf, totalsOf } from './results'
 import type { OutcomeWords } from './types'

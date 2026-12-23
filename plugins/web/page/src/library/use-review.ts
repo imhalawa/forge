@@ -5,14 +5,13 @@ import { useAsked } from './live'
 import { DIFF_CONTRACT, REVIEW_CONTRACT } from './plugin-needs'
 import type { Diff, Review } from './types'
 
-export const useReview = (reviewAddress: string, codeAddress: string) => {
-  const review = useAsked<Review>('request', { contract: REVIEW_CONTRACT, address: reviewAddress })
-  const diff = useAsked<Diff>('request', { contract: DIFF_CONTRACT, address: codeAddress })
+export const useReview = (address: string) => {
+  const review = useAsked<Review>('request', { contract: REVIEW_CONTRACT, address })
+  const diff = useAsked<Diff>('request', { contract: DIFF_CONTRACT, address })
   const [isBusy, setIsBusy] = useState(false)
   const [failure, setFailure] = useState<Failure>()
 
   const change = async (contract: string, input: object = {}): Promise<boolean> => {
-    const address = contract.startsWith('code.') ? codeAddress : reviewAddress
     setIsBusy(true)
     setFailure(undefined)
     try {

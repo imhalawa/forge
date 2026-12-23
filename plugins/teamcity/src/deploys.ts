@@ -1,4 +1,4 @@
-import { type PluginContext, toProblem } from '../../../packages/sdk/src'
+import { type PluginContext, toProblem } from '@imhalawa/forge-sdk'
 import { placeOf } from './address'
 import { carryingOf } from './carrying'
 import { readDeploy } from './reading'

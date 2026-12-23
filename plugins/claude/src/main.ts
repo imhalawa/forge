@@ -1,4 +1,4 @@
-import { Plugin, type PluginContext } from '../../../packages/sdk/src'
+import { Plugin, type PluginContext } from '@imhalawa/forge-sdk'
 
 import { send, start, stop, type Start } from './actions'
 import { sessionIdOf } from './addresses'
@@ -12,7 +12,7 @@ import type { Settings } from './types'
 
 const MIRROR_SECONDS = 15
 
-const plugin = new Plugin<Settings>('claude', '1.1.0')
+const plugin = new Plugin<Settings>()
 
 const doing = ({ core, settings }: PluginContext<Settings>) => ({ core, settings, run: runnerFor(settings.program) })
 

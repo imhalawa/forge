@@ -2,7 +2,7 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { Problem } from '../../../packages/sdk/src'
+import { Problem } from '@imhalawa/forge-sdk'
 import { answerWith, problemResponse } from './responses'
 
 export type Call = (method: string, parameters: Record<string, unknown>) => Promise<unknown>

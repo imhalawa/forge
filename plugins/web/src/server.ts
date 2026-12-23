@@ -1,6 +1,6 @@
 import { join } from 'node:path'
 
-import { Problem } from '../../../packages/sdk/src'
+import { Problem } from '@imhalawa/forge-sdk'
 import { callCore, inspectPlugin, installPlugin, ZIP_LIMIT, type Call } from './api'
 import { eventStream } from './event-stream'
 import { readKey } from './key'

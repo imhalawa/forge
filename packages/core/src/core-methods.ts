@@ -1,6 +1,6 @@
-import type { Commit, LinkQuery, NewEvent, NewLink, Request, Write } from '../../sdk/src/core-types'
-import type { Parameters } from '../../sdk/src/message'
-import { Problem } from '../../sdk/src/problem'
+import type { Commit, LinkQuery, NewEvent, NewLink, Request, Write } from '@imhalawa/forge-sdk/core-types'
+import type { Parameters } from '@imhalawa/forge-sdk/message'
+import { Problem } from '@imhalawa/forge-sdk/problem'
 import type { Caller, Core } from './core'
 import { FORGE_VERSION } from './version'
 

@@ -1,4 +1,4 @@
-import { Problem } from '../../../packages/sdk/src'
+import { Problem } from '@imhalawa/forge-sdk'
 import { type DeployPlace } from './address'
 import { buildsOf } from './builds'
 import { configurationsOf } from './configurations'

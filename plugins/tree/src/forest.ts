@@ -1,4 +1,4 @@
-import type { Link } from '../../../packages/sdk/src'
+import type { Link } from '@imhalawa/forge-sdk'
 
 export type Forest = {
   roots: string[]

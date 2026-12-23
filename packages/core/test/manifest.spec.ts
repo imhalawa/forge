@@ -5,16 +5,17 @@ import { join } from 'node:path'
 import { Core } from '../src/core'
 import { readPlugin } from '../src/plugins/manifest'
 import type { PluginPreview } from '../src/plugins/plugin-overview'
-import { CLIENT, makeFolder, makePlugin, waitForPlugins } from './fixtures'
+import { CLIENT, type Extra, makeFolder, makePlugin, waitForPlugins } from './fixtures'
 
 const ANSWERING = "plugin.offer('read-note', () => ({ text: 'hello' })).start()"
+const UNEXPLAINED = { type: 'object', properties: { size: { type: 'string' } } }
 const RUNS_ELSEWHERE = { run: undefined, runsIn: 'the editor', offers: [], sends: [] }
 
 const folder = makeFolder()
 const core = new Core(folder, join(folder, 'core.sock'))
 afterAll(() => core.stop())
 
-const readWith = (extra: object) => () => readPlugin(makePlugin(makeFolder(), 'sample', '', extra))
+const readWith = (extra: Extra) => () => readPlugin(makePlugin(makeFolder(), 'sample', '', extra))
 const overviewOf = (id: string) => core.plugins.all().find(plugin => plugin.id === id)
 
 const zipOf = async (source: string): Promise<string> => {
@@ -29,7 +30,7 @@ test.each([
   ['a misspelled field inside another', { uses: { programs: [], websites: [], files: [] } }, 'uses.files: is not'],
   ['an author link that is no web address', { author: { name: 'Acme', url: 'javascript:1' } }, 'author.url'],
   ['a newer forge, before anything else', { minForgeVersion: '99.0.0', later: 1 }, 'needs forge 99.0.0'],
-  ['a setting nobody explained', { settings: { type: 'object', properties: { size: { type: 'string' } } } }, 'settings size'],
+  ['a setting nobody explained', { settings: UNEXPLAINED }, 'settings size'],
   ['a view nobody answers', { views: [{ id: 'all', title: 'All', icon: 'story' }] }, 'must offer read-view'],
   ['an agent tool of another plugin', { agentTools: ['read-ticket'] }, 'read-ticket, which it does not offer'],
   ['no way to run', { run: undefined }, 'either "run" or "runsIn"'],

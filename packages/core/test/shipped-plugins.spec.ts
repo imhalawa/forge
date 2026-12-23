@@ -2,11 +2,12 @@ import { expect, test } from 'bun:test'
 import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 
-import { contracts } from '../../contracts/src'
+import { contracts } from '@imhalawa/forge-contracts'
+import type { Schema } from '@imhalawa/forge-sdk/json-schema'
 import type { Manifest } from '../src/plugins/manifest'
 import { problemsOfPlugin } from '../src/plugins/manifest-checks'
 import { MANIFEST_SCHEMA } from '../src/plugins/manifest-schema'
-import { check, type Schema } from '../src/schema-checks'
+import { check } from '../src/schema-checks'
 
 const PLUGINS = resolve(import.meta.dir, '..', '..', '..', 'plugins')
 const paths = [...new Bun.Glob('*/manifest.json').scanSync(PLUGINS)].sort()

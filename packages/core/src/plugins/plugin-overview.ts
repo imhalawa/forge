@@ -1,5 +1,5 @@
-import { toProblem } from '../../../sdk/src/problem'
-import type { Schema } from '../schema-checks'
+import type { Schema } from '@imhalawa/forge-sdk/json-schema'
+import { toProblem } from '@imhalawa/forge-sdk/problem'
 import type { InstalledPlugin } from '../store/plugin-store'
 import { readPlugin, type Manifest, type PluginPackage } from './manifest'
 import type { PluginProcess, ProcessState } from './plugin-process'

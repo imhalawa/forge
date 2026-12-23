@@ -1,7 +1,8 @@
-import type { Answered, Request } from '../../sdk/src/core-types'
-import { fromShape, Problem, toProblem } from '../../sdk/src/problem'
+import type { Contract } from '@imhalawa/forge-sdk/contract'
+import type { Answered, Request } from '@imhalawa/forge-sdk/core-types'
+import { fromShape, Problem, toProblem } from '@imhalawa/forge-sdk/problem'
 import { checkAddress, ownerOf } from './address'
-import { checkedAgainst, type Contract, type ContractBook } from './contract-book'
+import { checkedAgainst, type ContractBook } from './contract-book'
 import type { PluginHost } from './plugins/plugin-host'
 import type { ActionStore } from './store/action-store'
 

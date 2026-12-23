@@ -1,6 +1,6 @@
 import type { Database } from 'bun:sqlite'
 
-import type { Link, LinkQuery, NewLink } from '../../../sdk/src/core-types'
+import type { Link, LinkQuery, NewLink } from '@imhalawa/forge-sdk/core-types'
 import { checkAddress, checkLinkName } from '../address'
 
 type LinkRow = { source: string; name: string; target: string; made_by: string; at: number }

@@ -1,4 +1,4 @@
-import type { Contract } from '../../core/src/contract-book'
+import type { Contract } from '@imhalawa/forge-sdk/contract'
 import { agentContracts } from './agent'
 import { changeContracts } from './change'
 import { codeContracts } from './code'

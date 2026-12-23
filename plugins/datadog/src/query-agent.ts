@@ -1,4 +1,4 @@
-import { Problem, type Core } from '../../../packages/sdk/src'
+import { Problem, type Core } from '@imhalawa/forge-sdk'
 import type { Settings, Window } from './types'
 
 const DATA_START = '<JSON_DATA>'

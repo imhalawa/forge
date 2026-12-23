@@ -1,5 +1,5 @@
-import type { Core } from '../../../packages/sdk/src'
-import type { Commit } from '../../../packages/sdk/src/core-types'
+import type { Core } from '@imhalawa/forge-sdk'
+import type { Commit } from '@imhalawa/forge-sdk'
 
 export const fakeCore = () => {
   const documents = new Map<string, unknown>()

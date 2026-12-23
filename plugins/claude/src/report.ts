@@ -1,4 +1,4 @@
-import type { Core } from '../../../packages/sdk/src'
+import type { Core } from '@imhalawa/forge-sdk'
 
 import { checkSessionId } from './addresses'
 import { nowInSeconds, saveSession } from './sessions'

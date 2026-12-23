@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test'
 
-import type { Core } from '../../../packages/sdk/src'
+import type { Core } from '@imhalawa/forge-sdk'
 import { carriedBy } from '../src/carried'
 
 const merge = { repository: 'acme/acme-api', mergeCommit: 'aaa' }

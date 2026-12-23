@@ -4,11 +4,11 @@ import { join, resolve } from 'node:path'
 const FORGE = resolve(import.meta.dir, '..')
 const LINE_LIMIT = 120
 const FILE_LIMIT = 200
+const VENEER = 'packages/veneer'
 const SHORT_NAME = /\b(?:const|let|function)\s+[a-z]\b|[(,]\s*[a-z]\s*(?:[,)]\s*=>|\s=>)/u
 const NESTED_CHOICE = /\?[^?:.]+:[^?]+\s\?\s[^?:]+:/u
 const INLINE_FIELDS = /\{[^{}]*\}/gu
 const QUOTED = /'[^']*'|`[^`]*`|"[^"]*"/gu
-const COPIED_UNCHANGED = ['packages/core/src/json-schema.ts']
 
 const hasTwoStatements = (line: string): boolean => {
   if (line.includes('for (')) return false
@@ -39,7 +39,7 @@ const checkedFiles = (folders: readonly string[]): string[] => {
   const glob = new Bun.Glob('**/*.{ts,tsx}')
   return folders
     .flatMap(folder => [...glob.scanSync({ cwd: join(FORGE, folder) })].map(file => join(folder, file)))
-    .filter(path => !path.includes('node_modules') && !COPIED_UNCHANGED.includes(path))
+    .filter(path => !path.includes('node_modules') && !path.startsWith(VENEER))
 }
 
 if (import.meta.main) {

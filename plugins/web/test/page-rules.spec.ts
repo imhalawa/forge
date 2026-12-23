@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test'
 
 import { filterTree } from '../page/src/library/filter-tree'
-import { addressFor, isReviewable, reviewSources, unansweredAsks } from '../page/src/library/plugin-needs'
+import { isReviewable, reviewerIn, unansweredAsks } from '../page/src/library/plugin-needs'
 import { toDraft, toValues, type Fields } from '../page/src/library/settings-fields'
 import type { Manifest, PluginOverview } from '../page/src/library/types'
 
@@ -16,15 +16,12 @@ test('names what a plugin asks that nobody running offers', () => {
   expect(unansweredAsks(asker, [asker, stopped, sender])).toEqual(['read-note'])
 })
 
-test('takes the review and code addresses from who offers them', () => {
-  const reviewer = plugin('acme', { offers: ['read-review'] })
-  const coder = plugin('folder', { offers: ['read-diff'] })
-  const sources = reviewSources([reviewer, coder])
+test('only the folders of the plugin that offers a review can be reviewed', () => {
+  const reviewer = reviewerIn([plugin('acme', { offers: ['read-review'] })])
 
-  expect(sources).toEqual({ review: 'acme', code: 'folder' })
-  expect(isReviewable('folder:/tmp/widget', sources)).toBe(true)
-  expect(isReviewable('work:ACME-1', sources)).toBe(false)
-  expect(addressFor('acme', 'folder:/tmp/widget')).toBe('acme:/tmp/widget')
+  expect(isReviewable('acme:/tmp/widget', reviewer)).toBe(true)
+  expect(isReviewable('work:ACME-1', reviewer)).toBe(false)
+  expect(isReviewable('acme:/tmp/widget', reviewerIn([]))).toBe(false)
 })
 
 test('keeps the parents of a row that matches the filter', () => {

@@ -1,4 +1,4 @@
-import { Problem } from '../../../packages/sdk/src'
+import { Problem } from '@imhalawa/forge-sdk'
 
 import type { Ran, Run } from './runner'
 import type { Settings } from './types'

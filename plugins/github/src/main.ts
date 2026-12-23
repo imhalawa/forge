@@ -1,4 +1,4 @@
-import { Plugin } from '../../../packages/sdk/src'
+import { Plugin } from '@imhalawa/forge-sdk'
 import { placeOf } from './address'
 import { carriedBy } from './carried'
 import { currentFacts, storedChange } from './changes'
@@ -14,7 +14,7 @@ import { open, update } from './write'
 
 const WATCH_SECONDS = 30
 
-const plugin = new Plugin<Settings>('github', '1.1.0')
+const plugin = new Plugin<Settings>()
 
 plugin
   .offer('read-tree-node', async asked => {

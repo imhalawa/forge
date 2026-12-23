@@ -1,4 +1,4 @@
-import { readOldConfig } from '../../../packages/sdk/src'
+import { readOldConfig } from '@imhalawa/forge-sdk'
 import type { PipelineEntry, Pipelines, ServerSetting, Settings } from './types'
 
 type OldSettings = { teamcityTokens?: Record<string, string> }

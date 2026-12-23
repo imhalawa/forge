@@ -30,7 +30,7 @@ export const CONTRACTS = [
 
 export const makeFolder = (): string => mkdtempSync(join(tmpdir(), 'forge-core-'))
 
-type Extra = { settings?: object; [field: string]: unknown }
+export type Extra = { settings?: object; [field: string]: unknown }
 
 export const makePlugin = (folder: string, id: string, body: string, extra: Extra = {}): string => {
   const path = join(folder, id)
@@ -49,7 +49,7 @@ export const makePlugin = (folder: string, id: string, body: string, extra: Extr
     sends: ['note-updated'],
     ...fields,
   }
-  const source = `import { Plugin, Problem } from '${SDK}'\nconst plugin = new Plugin('${id}', '1.0.0')\n${body}`
+  const source = `import { Plugin, Problem } from '${SDK}'\nconst plugin = new Plugin()\n${body}`
 
   mkdirSync(path, { recursive: true })
   writeFileSync(join(path, 'manifest.json'), JSON.stringify(manifest))

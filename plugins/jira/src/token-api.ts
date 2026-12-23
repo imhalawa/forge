@@ -1,4 +1,4 @@
-import { Problem } from '../../../packages/sdk/src'
+import { Problem } from '@imhalawa/forge-sdk'
 import { siteUrl } from './site'
 import type { JiraApi, Settings } from './types'
 

@@ -1,4 +1,4 @@
-import type { Core } from '../../../packages/sdk/src'
+import type { Core } from '@imhalawa/forge-sdk'
 import { drawTree } from './draw'
 import { addressesWithin, buildForest } from './forest'
 import { readNodes } from './nodes'

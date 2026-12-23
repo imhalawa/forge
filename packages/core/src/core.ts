@@ -1,5 +1,5 @@
-import type { Commit, NewEvent } from '../../sdk/src/core-types'
-import type { Parameters } from '../../sdk/src/message'
+import type { Commit, NewEvent } from '@imhalawa/forge-sdk/core-types'
+import type { Parameters } from '@imhalawa/forge-sdk/message'
 import { ContractBook } from './contract-book'
 import { CoreMethods } from './core-methods'
 import { readCoreSettings } from './core-settings'

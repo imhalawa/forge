@@ -1,4 +1,4 @@
-import type { PluginContext } from '../../../packages/sdk/src'
+import type { PluginContext } from '@imhalawa/forge-sdk'
 import { jiraApi } from './api'
 import { workItemsIn } from './issues'
 import { allOldItems, oldFamily, oldSite } from './old-tickets'

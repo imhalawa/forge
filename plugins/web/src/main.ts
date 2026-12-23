@@ -1,4 +1,4 @@
-import { connectClient, Plugin, Problem } from '../../../packages/sdk/src'
+import { connectClient, Plugin, Problem } from '@imhalawa/forge-sdk'
 import { join } from 'node:path'
 import { startServer, type WebServer } from './server'
 
@@ -21,7 +21,7 @@ const EVENT_NAMES = [
   'plugin-updated',
 ]
 
-const plugin = new Plugin<Settings>('web', '1.1.0')
+const plugin = new Plugin<Settings>()
 let server: WebServer | undefined
 
 for (const name of EVENT_NAMES) plugin.on(name, () => server?.tell(name))

@@ -1,4 +1,4 @@
-import { Problem, readOldConfig } from '../../../packages/sdk/src'
+import { Problem, readOldConfig } from '@imhalawa/forge-sdk'
 import { insideFolder } from './folder'
 import { run } from './git'
 

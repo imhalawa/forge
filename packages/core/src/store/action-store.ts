@@ -1,6 +1,6 @@
 import type { Database } from 'bun:sqlite'
 
-import type { Answered } from '../../../sdk/src/core-types'
+import type { Answered } from '@imhalawa/forge-sdk/core-types'
 
 type ActionState = 'running' | 'done' | 'unknown'
 type ActionRow = { asked: string; state: ActionState; outcome: string | null }

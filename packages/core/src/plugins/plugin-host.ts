@@ -1,10 +1,10 @@
 import { mkdirSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 
-import type { Parameters } from '../../../sdk/src/message'
-import { Problem, toProblem } from '../../../sdk/src/problem'
+import type { Schema } from '@imhalawa/forge-sdk/json-schema'
+import type { Parameters } from '@imhalawa/forge-sdk/message'
+import { Problem, toProblem } from '@imhalawa/forge-sdk/problem'
 import type { ContractBook } from '../contract-book'
-import type { Schema } from '../schema-checks'
 import type { Store } from '../store/store'
 import { readPlugin, type PluginPackage } from './manifest'
 import { unpackPlugin } from './plugin-installer'

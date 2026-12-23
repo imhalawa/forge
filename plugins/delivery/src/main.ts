@@ -1,4 +1,4 @@
-import { Plugin } from '../../../packages/sdk/src'
+import { Plugin } from '@imhalawa/forge-sdk'
 import { answerNext, answerNode, answerRows, answerRun } from './answers'
 import { answerQuestion, changeRun, type Answer, type Change } from './change'
 import { refresh } from './refresh'
@@ -6,7 +6,7 @@ import type { Settings } from './types'
 
 const REFRESH_SECONDS = 15
 
-const plugin = new Plugin<Settings>('delivery', '1.1.0')
+const plugin = new Plugin<Settings>()
 
 plugin
   .offer('read-tree-node', ({ address, core }) => answerNode(core, address))

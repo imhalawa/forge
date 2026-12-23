@@ -1,4 +1,4 @@
-import type { DiffLine } from '../../../../../src/kit/shared/diff-lines'
+import type { DiffLine } from '@imhalawa/veneer/shared/diff-lines'
 import { piecesOf } from '../library/highlight'
 import type { useDrag } from '../library/use-picking'
 import type { Side } from '../library/types'

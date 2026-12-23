@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test'
 
-import type { Core } from '../../../packages/sdk/src'
+import type { Core } from '@imhalawa/forge-sdk'
 import { changeRun } from '../src/change'
 import { SETTINGS } from './fixtures'
 

@@ -1,4 +1,4 @@
-import type { Asked } from '../../../packages/sdk/src'
+import type { Asked } from '@imhalawa/forge-sdk'
 import { addressOfUrl, placeOf, repositoryName } from './address'
 import { ghOf } from './gh'
 import type { Settings } from './types'

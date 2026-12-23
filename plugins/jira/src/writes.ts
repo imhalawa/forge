@@ -1,4 +1,4 @@
-import { Problem, type PluginContext } from '../../../packages/sdk/src'
+import { Problem, type PluginContext } from '@imhalawa/forge-sdk'
 import { answerOf } from './answers'
 import { jiraApi } from './api'
 import { COLLECTION, keep } from './cache'

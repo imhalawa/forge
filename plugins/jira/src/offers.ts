@@ -1,4 +1,4 @@
-import { Problem, type Asked } from '../../../packages/sdk/src'
+import { Problem, type Asked } from '@imhalawa/forge-sdk'
 import { jiraApi } from './api'
 import { lookUp } from './cache'
 import { addressOf, isKey, keyOf } from './keys'

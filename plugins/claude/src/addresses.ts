@@ -1,4 +1,4 @@
-import { Problem } from '../../../packages/sdk/src'
+import { Problem } from '@imhalawa/forge-sdk'
 
 const PREFIX = 'claude:'
 const SESSION_ID = /^[A-Za-z0-9][A-Za-z0-9_-]*$/

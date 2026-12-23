@@ -1,4 +1,4 @@
-import type { PluginContext } from '../../../packages/sdk/src'
+import type { PluginContext } from '@imhalawa/forge-sdk'
 import { judge } from './judge'
 import { queryWithAgent } from './query-agent'
 import { queryWithToken, type Fetcher } from './query-token'

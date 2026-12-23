@@ -1,4 +1,4 @@
-import { type Core, Problem } from '../../../packages/sdk/src'
+import { type Core, Problem } from '@imhalawa/forge-sdk'
 import type { FindCarrying } from './rule'
 
 export const carryingOf = (core: Core, change: string | undefined): FindCarrying => async commits => {

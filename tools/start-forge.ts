@@ -3,7 +3,7 @@ import { homedir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 
 import { connectClient, forgeFolder, readOldConfig } from '../packages/sdk/src'
-import { buildAllPlugins } from './build-plugins'
+import { installPackages } from './install-packages'
 
 type OldSettings = { teamcityTokens?: Record<string, string> }
 
@@ -54,7 +54,9 @@ const waitForLink = async (): Promise<string> => {
 }
 
 const folder = forgeFolder()
-const plugins = await buildAllPlugins()
+await installPackages()
+const { buildPlugins } = await import('./build-plugins')
+const plugins = await buildPlugins()
 writeFirstSettings(folder)
 startCore(folder, plugins)
 console.log(await waitForLink())

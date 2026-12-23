@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+
 import { coreCalls } from './core-calls'
 import type { Answered, CoreEvent, Request } from './core-types'
 import { inBatches } from './in-batches'
@@ -15,6 +17,17 @@ type RepeatedJob<Settings> = {
   job: Job<Settings>
 }
 
+type Introduction = {
+  id: string
+  version: string
+}
+
+const readIntroduction = (): Introduction => {
+  const text = readFileSync('manifest.json', 'utf8')
+  const { id, version } = JSON.parse(text) as Introduction
+  return { id, version }
+}
+
 export class Plugin<Settings = Record<string, unknown>> {
   private readonly answers = new Map<string, Answer<Settings>>()
   private readonly listeners = new Map<string, Listener<Settings>>()
@@ -23,12 +36,8 @@ export class Plugin<Settings = Record<string, unknown>> {
   private readonly repeatedJobs: RepeatedJob<Settings>[] = []
   private readonly ready = Promise.withResolvers<void>()
   private heardEvents = Promise.resolve()
+  private readonly introduction = readIntroduction()
   private context?: PluginContext<Settings>
-
-  constructor(
-    private readonly id: string,
-    private readonly version: string,
-  ) {}
 
   offer(contract: string, answer: Answer<Settings>): this {
     this.answers.set(contract, answer)
@@ -72,7 +81,7 @@ export class Plugin<Settings = Record<string, unknown>> {
   }
 
   private async connect(peer: Peer): Promise<void> {
-    const introduction = { id: this.id, version: this.version, protocol: PROTOCOL }
+    const introduction = { ...this.introduction, protocol: PROTOCOL }
     const welcome = await peer.call('connect', introduction)
     const { settings, dataFolder } = welcome as Pick<PluginContext<Settings>, 'settings' | 'dataFolder'>
     this.context = { core: coreCalls(peer.call), settings, dataFolder }
@@ -85,7 +94,7 @@ export class Plugin<Settings = Record<string, unknown>> {
   }
 
   private connected(): PluginContext<Settings> {
-    if (!this.context) throw new Problem('unavailable', `${this.id} is not connected yet.`)
+    if (!this.context) throw new Problem('unavailable', `${this.introduction.id} is not connected yet.`)
     return this.context
   }
 
@@ -109,14 +118,14 @@ export class Plugin<Settings = Record<string, unknown>> {
 
   private async answer({ contract, addresses = [], input, actionId }: Request): Promise<Answered[]> {
     const answer = this.answers.get(contract)
-    if (!answer) throw new Problem('no-answer', `${this.id} does not answer ${contract}.`)
+    if (!answer) throw new Problem('no-answer', `${this.introduction.id} does not answer ${contract}.`)
 
     const askedAddresses = addresses.length > 0 ? addresses : ['']
     return inBatches(askedAddresses, async address => {
       try {
         const value = await answer({ ...this.connected(), address, input: input ?? {}, actionId })
         if (value !== undefined) return { value }
-        throw new Problem('no-answer', `${this.id} knows nothing about ${address || contract}.`)
+        throw new Problem('no-answer', `${this.introduction.id} knows nothing about ${address || contract}.`)
       } catch (error) {
         if (!(error instanceof Problem)) logProblem(error)
         return { problem: toProblem(error).toShape() }

@@ -1,4 +1,4 @@
-import type { Core, PluginContext } from '../../../packages/sdk/src'
+import type { Core, PluginContext } from '@imhalawa/forge-sdk'
 import { placeOf } from './address'
 import { ghOf } from './gh'
 import { readFacts } from './read'

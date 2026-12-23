@@ -1,12 +1,9 @@
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
-import { homedir } from 'node:os'
 import { join, resolve } from 'node:path'
 
+import { installPackages } from './install-packages'
+
 const FORGE = resolve(import.meta.dir, '..')
-const TYPES = join(homedir(), '.cache', 'forge-types')
-const MODULES = join(TYPES, 'node_modules')
-const COMPILER = join(MODULES, '.bin', 'tsc')
-const VERSIONS = { 'typescript': '5.9.3', '@types/bun': '1.3.14' }
+const COMPILER = join(FORGE, 'node_modules', '.bin', 'tsc')
 
 type Step = { name: string; command: string[] }
 
@@ -20,19 +17,10 @@ const run = async (command: string[], folder: string) => {
   return { hasPassed: exitCode === 0, text: `${output}${complaint}`.trim() }
 }
 
-const installCompiler = async (): Promise<void> => {
-  if (existsSync(join(MODULES, 'typescript', 'lib', 'tsc.js'))) return
-  mkdirSync(TYPES, { recursive: true })
-  writeFileSync(join(TYPES, 'package.json'), JSON.stringify({ private: true, devDependencies: VERSIONS }))
-  const { hasPassed, text } = await run(['bun', 'install', '--force'], TYPES)
-  if (!hasPassed) throw new Error(text)
-}
+const PAGE_TYPES: Step = { name: 'Page types', command: [COMPILER, '-p', 'plugins/web/page'] }
 
 const stepsFor = (folders: string[]): Step[] => [
-  {
-    name: 'Types',
-    command: [COMPILER, '-p', 'tsconfig.packages.json', '--typeRoots', join(MODULES, '@types')],
-  },
+  { name: 'Types', command: [COMPILER, '-p', 'tsconfig.packages.json'] },
   { name: 'Style', command: ['bun', 'tools/check-style.ts', ...folders] },
   { name: 'Tests', command: ['bun', 'test', ...folders.map(folder => `./${folder}`)] },
 ]
@@ -51,6 +39,7 @@ const report = async ({ name, command }: Step, folders: string[]): Promise<boole
 }
 
 const folders = process.argv.length > 2 ? process.argv.slice(2) : ['packages', 'plugins']
-await installCompiler()
-const results = await Promise.all(stepsFor(folders).map(step => report(step, folders)))
+await installPackages()
+const steps = [...stepsFor(folders), PAGE_TYPES]
+const results = await Promise.all(steps.map(step => report(step, folders)))
 process.exit(results.every(Boolean) ? 0 : 1)

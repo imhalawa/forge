@@ -1,4 +1,4 @@
-import { Problem } from '../../../packages/sdk/src'
+import { Problem } from '@imhalawa/forge-sdk'
 
 const PREFIX = 'teamcity:'
 const PART_COUNT = 5

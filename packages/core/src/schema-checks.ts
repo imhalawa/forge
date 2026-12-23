@@ -1,14 +1,4 @@
-import { problemsOf, type Schema as BaseSchema } from './json-schema'
-
-export type Schema = Omit<BaseSchema, 'properties' | 'items' | 'additionalProperties' | '$defs' | 'anyOf'> & {
-  properties?: Record<string, Schema>
-  items?: Schema
-  additionalProperties?: boolean | Schema
-  anyOf?: Schema[]
-  $defs?: Record<string, Schema>
-  default?: unknown
-  secret?: boolean
-}
+import { problemsOf, type Schema } from '@imhalawa/forge-sdk/json-schema'
 
 type Fields = Record<string, unknown>
 type Checked = { value: unknown; problems: string[] }
@@ -67,5 +57,5 @@ export const check = (value: unknown, schema: Schema = {}): Checked => {
   const text = JSON.stringify(value ?? {})
   const plain: unknown = JSON.parse(text)
   const kept = withoutUnknownFields(plain, schema, schema)
-  return { value: kept, problems: problemsOf(kept, schema as BaseSchema) }
+  return { value: kept, problems: problemsOf(kept, schema) }
 }

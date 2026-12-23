@@ -1,18 +1,28 @@
-import { Plugin } from '../../../packages/sdk/src'
+import { type Asked, Plugin, Problem } from '@imhalawa/forge-sdk'
 import { commitStaged } from './commit'
+import { approve } from './approve'
+import { changeComment } from './comment'
 import { isContained } from './contains'
 import { readDiff } from './diff'
 import { openInEditor } from './editor'
 import { findFolder, folderOf } from './folder'
 import { toNode } from './node'
 import { pushBranch } from './push'
+import { readReview } from './read'
 import { rebaseOnto } from './rebase'
+import { reviewedFolder } from './reviewed-folder'
+import { sendComments } from './send'
 import { stageFile } from './stage'
 import type { Settings } from './types'
 import { readWorkspace } from './workspace'
 import { cleanWorktree, prepareWorktree } from './worktree'
 
-const plugin = new Plugin<Settings>('git', '1.1.0')
+const plugin = new Plugin<Settings>()
+
+const reviewed = async (asked: Asked<Settings>) => {
+  const folder = await folderOf(asked.address)
+  return reviewedFolder(folder, asked)
+}
 
 plugin
   .offer('read-tree-node', async ({ address, settings }) => {
@@ -62,4 +72,12 @@ plugin
     const folder = await folderOf(address)
     return cleanWorktree(folder)
   })
+  .offer('read-review', async asked => readReview(await reviewed(asked)))
+  .offer('change-review-comment', async asked => changeComment(await reviewed(asked), asked.input))
+  .offer('send-review', async asked => {
+    const { actionId, input } = asked
+    if (!actionId) throw new Problem('invalid-input', 'This changes something, so it needs an actionId.')
+    return sendComments({ reviewed: await reviewed(asked), agent: input.agent, actionId })
+  })
+  .offer('approve-review', async asked => approve(await reviewed(asked), asked.input.versions))
   .start()

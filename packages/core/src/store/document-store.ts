@@ -1,7 +1,7 @@
 import type { Database } from 'bun:sqlite'
 
-import type { StoredDocument, Write } from '../../../sdk/src/core-types'
-import { Problem } from '../../../sdk/src/problem'
+import type { StoredDocument, Write } from '@imhalawa/forge-sdk/core-types'
+import { Problem } from '@imhalawa/forge-sdk/problem'
 
 type DocumentRow = { key: string; version: number; value: string }
 

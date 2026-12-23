@@ -1,7 +1,7 @@
 import { chmodSync, rmSync } from 'node:fs'
 
-import { readMessage, toReply } from '../../sdk/src/message'
-import { Problem } from '../../sdk/src/problem'
+import { readMessage, toReply } from '@imhalawa/forge-sdk/message'
+import { Problem } from '@imhalawa/forge-sdk/problem'
 import type { Core } from './core'
 
 const MESSAGE_BYTES = 8 * 1024 * 1024

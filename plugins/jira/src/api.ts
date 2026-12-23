@@ -1,4 +1,4 @@
-import { Problem, type PluginContext } from '../../../packages/sdk/src'
+import { Problem, type PluginContext } from '@imhalawa/forge-sdk'
 import { agentApi } from './agent-api'
 import { tokenApi } from './token-api'
 import type { JiraApi, Settings } from './types'

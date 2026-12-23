@@ -1,4 +1,4 @@
-import type { Core } from '../../../packages/sdk/src'
+import type { Core } from '@imhalawa/forge-sdk'
 import { changeAddress } from './addresses'
 import { partsOf } from './parts'
 import type { ChangeFacts, RunRecord, Settings } from './types'

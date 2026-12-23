@@ -1,7 +1,7 @@
 import { homedir } from 'node:os'
 import { isAbsolute, resolve } from 'node:path'
 
-import { type Core, Problem } from '../../../packages/sdk/src'
+import { type Core, Problem } from '@imhalawa/forge-sdk'
 import { reportLocations, runnerOf } from './commands'
 import { reportsAt } from './files'
 import { parseResults } from './parse'

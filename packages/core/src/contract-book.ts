@@ -1,14 +1,7 @@
-import { Problem } from '../../sdk/src/problem'
-import { check, type Schema } from './schema-checks'
-
-export type Contract = {
-  id: string
-  kind: 'read' | 'action' | 'event'
-  about: string
-  input?: Schema
-  output?: Schema
-  timeoutSeconds?: number
-}
+import { Problem } from '@imhalawa/forge-sdk/problem'
+import type { Contract } from '@imhalawa/forge-sdk/contract'
+import type { Schema } from '@imhalawa/forge-sdk/json-schema'
+import { check } from './schema-checks'
 
 type Copies = Map<string, Contract>
 

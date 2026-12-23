@@ -5,13 +5,13 @@ import { useState } from 'react'
 import { iconOf, NodeIcon } from '../atoms/node-icon'
 import { Tool } from '../atoms/tool'
 import { Words } from '../atoms/words'
-import { isReviewable, REVIEW_CONTRACT, type ReviewSources } from '../library/plugin-needs'
+import { isReviewable, REVIEW_CONTRACT } from '../library/plugin-needs'
 import { startsOpen } from '../library/starts-open'
 import type { DrawnNode, NodeAction, Person, RowNode } from '../library/types'
 
 export type RowActions = {
   press: (action: NodeAction, address: string) => void
-  reviewSources?: ReviewSources
+  reviewer?: string
   isBusy: boolean
   isFiltering: boolean
 }
@@ -34,9 +34,9 @@ const PersonChip = ({ name, url, state }: Person) => (
   </span>
 )
 
-const reviewActionOf = (node: RowNode, address: string, sources?: ReviewSources): NodeAction | undefined => {
+const reviewActionOf = (node: RowNode, address: string, reviewer?: string): NodeAction | undefined => {
   const hasOwn = node.actions?.some(action => action.contract === REVIEW_CONTRACT)
-  if (hasOwn || !isReviewable(address, sources)) return undefined
+  if (hasOwn || !isReviewable(address, reviewer)) return undefined
   return { label: 'Review', contract: REVIEW_CONTRACT }
 }
 
@@ -46,7 +46,7 @@ export const WorkRow = (props: Props) => {
   const isOpen = chosen ?? (actions.isFiltering || startsOpen(node, children))
   const rows = node.rows ?? []
   const isFoldable = rows.length + children.length > 0
-  const review = isExtra ? undefined : reviewActionOf(node, address, actions.reviewSources)
+  const review = isExtra ? undefined : reviewActionOf(node, address, actions.reviewer)
   const buttons = [...(review ? [review] : []), ...(node.actions ?? [])]
 
   return (
