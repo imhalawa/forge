@@ -262,7 +262,7 @@ export function testsPut(database: Database, key: string, pullRequest: string, r
   const refused = results.find((result) => !OUTCOMES.includes(result.outcome))
   if (refused) throw new RegistryError(`a test outcome is passed, failed or skipped, not ${refused.outcome}`)
   inTransaction(database, () => {
-    const put = database.prepare('insert into tests values(?,?,?,?,?,?) on conflict(run, pr, name) do update set outcome=excluded.outcome, at=excluded.at, agent=excluded.agent')
+    const put = database.query('insert into tests values(?,?,?,?,?,?) on conflict(run, pr, name) do update set outcome=excluded.outcome, at=excluded.at, agent=excluded.agent')
     for (const result of results) put.run(key, pullRequest, result.name, result.outcome, now, agent)
   })
   return null
@@ -383,7 +383,7 @@ export function jiraPut(database: Database, share: { source?: JsonValue; site?: 
   inTransaction(database, () => {
     if (share.source !== undefined) database.run('insert into jira_source values(?,?) on conflict(name) do update set value=excluded.value', ['source', JSON.stringify(share.source)])
     if (share.site !== undefined) database.run('insert into jira_source values(?,?) on conflict(name) do update set value=excluded.value', ['site', JSON.stringify(share.site)])
-    const put = database.prepare('insert into jira_items values(?,?,?) on conflict(key) do update set item=excluded.item, read_at=excluded.read_at')
+    const put = database.query('insert into jira_items values(?,?,?) on conflict(key) do update set item=excluded.item, read_at=excluded.read_at')
     for (const item of share.items ?? []) if (isObject(item) && isText(item.key)) put.run(item.key, JSON.stringify(item), now)
   })
   return null
@@ -396,7 +396,7 @@ export function jiraGet(database: Database): JiraShare {
 }
 
 export function eventsSeen(database: Database, ids: number[]): null {
-  const update = database.prepare('update events set seen=1 where id=?')
+  const update = database.query('update events set seen=1 where id=?')
   for (const id of ids) update.run(id)
   return null
 }

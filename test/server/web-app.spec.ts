@@ -36,7 +36,7 @@ beforeEach(() => {
   database.run('insert into runs values(?,?,?)', ['PROJ-1', JSON.stringify({ parent: 'PROJ-1', maxLanes: 3, lanes: [LANE] }), 1])
   web = startWeb(database, folder, { config, hasToken: async () => true })
 })
-afterEach(() => { web.stop(); database.close(); rmSync(folder, { recursive: true, force: true }) })
+afterEach(() => { web.stop(); database.close(true); rmSync(folder, { recursive: true, force: true }) })
 
 test('the list of runs shows the progress of the run itself', async () => {
   database.run('insert into runs values(?,?,?)', ['PROJ-5', JSON.stringify({ parent: 'PROJ-5', maxLanes: 3, lanes: [{ ...LANE, subTask: 'PROJ-6' }, { ...LANE, id: 'wt-2', subTask: 'PROJ-7' }] }), 2])

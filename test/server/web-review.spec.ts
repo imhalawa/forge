@@ -47,7 +47,7 @@ beforeEach(() => {
   database.run('insert into runs values(?,?,?)', ['PROJ-1', JSON.stringify({ parent: 'PROJ-1', lanes: [lane] }), 1])
   open()
 })
-afterEach(() => { web.stop(); database.close(); rmSync(folder, { recursive: true, force: true }) })
+afterEach(() => { web.stop(); database.close(true); rmSync(folder, { recursive: true, force: true }) })
 
 test('shows every changed file with its own diff, and leaves no index copy behind', async () => {
   const { ticket, files } = await review()
