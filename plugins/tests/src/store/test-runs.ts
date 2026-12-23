@@ -1,14 +1,12 @@
+import { type Core, Problem } from '@imhalawa/forge-sdk'
 import { homedir } from 'node:os'
 import { isAbsolute, resolve } from 'node:path'
 
-import { type Core, Problem } from '@imhalawa/forge-sdk'
-import { reportLocations, runnerOf } from './commands'
-import { reportsAt } from './files'
-import { parseResults } from './parse'
-import { keepResults, readResults } from './results'
-import type { OutcomeWords, TestCase } from './types'
-
-const RECENT_MILLISECONDS = 600_000
+import { reportsAt } from '../adapters/result-files'
+import { type OutcomeWords, parseResults } from '../domain/result-file'
+import type { TestCase } from '../domain/test-results'
+import { reportLocations, runnerOf } from '../domain/test-runner'
+import { keepResults, readResults } from './test-results'
 
 export type Run = {
   folder: string
@@ -17,6 +15,8 @@ export type Run = {
   output?: string
   startedAt?: number
 }
+
+const RECENT_MILLISECONDS = 600_000
 
 export const casesOf = (run: Run, previousAt: number, words: OutcomeWords): TestCase[] => {
   const { folder, file, command, output, startedAt } = run

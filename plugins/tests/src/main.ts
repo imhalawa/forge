@@ -1,13 +1,16 @@
 import { Plugin } from '@imhalawa/forge-sdk'
-import { folderOf, testRecord, testResults, toNode } from './answers'
-import { onToolUsed } from './tool-used'
-import type { Settings } from './types'
+
+import { readTestResults } from './contracts/read-test-results'
+import { readTreeNode } from './contracts/read-tree-node'
+import { recordTestResults } from './contracts/record-test-results'
+import { recordAgentTestRun } from './jobs/record-agent-test-run'
+import type { Settings } from './settings'
 
 const plugin = new Plugin<Settings>()
 
 plugin
-  .offer('read-tree-node', ({ address, core }) => toNode(core, folderOf(address)))
-  .offer('read-test-results', ({ address, core }) => testResults(core, folderOf(address)))
-  .offer('record-test-results', ({ input, core, settings }) => testRecord(core, input, settings.outcomes))
-  .on('agent-tool-used', onToolUsed)
+  .offer('read-tree-node', readTreeNode)
+  .offer('read-test-results', readTestResults)
+  .offer('record-test-results', recordTestResults)
+  .on('agent-tool-used', recordAgentTestRun)
   .start()

@@ -1,20 +1,20 @@
 import { resolve } from 'node:path'
 
-const commandWord = (pattern: string): RegExp => new RegExp(`(?<=^|[\\s;&|(])${pattern}(?=\\s|$|[;&|)])`, 'u')
-
-const GIVEN_PATH = '(?:=|\\s+)(\'[^\']+\'|"[^"]+"|[^\\s;&|)]+)'
-const givenPath = (flag: string): RegExp => new RegExp(`${flag}${GIVEN_PATH}`, 'gu')
-
-const DOTNET_REPORTER_SET = /--logger\b|--results-directory\b/u
-const QUOTES = /^['"]|['"]$/gu
-const HOME_PREFIX = /^~(?=\/|$)/u
-
 type Runner = {
   name: string
   invocation: RegExp
   location: RegExp
   fallback?: string
 }
+
+const GIVEN_PATH = '(?:=|\\s+)(\'[^\']+\'|"[^"]+"|[^\\s;&|)]+)'
+const DOTNET_REPORTER_SET = /--logger\b|--results-directory\b/u
+const QUOTES = /^['"]|['"]$/gu
+const HOME_PREFIX = /^~(?=\/|$)/u
+
+const commandWord = (pattern: string): RegExp => new RegExp(`(?<=^|[\\s;&|(])${pattern}(?=\\s|$|[;&|)])`, 'u')
+
+const givenPath = (flag: string): RegExp => new RegExp(`${flag}${GIVEN_PATH}`, 'gu')
 
 const RUNNERS: readonly Runner[] = [
   {

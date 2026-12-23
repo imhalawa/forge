@@ -1,4 +1,8 @@
-import type { Outcome, OutcomeWords, TestCase } from './types'
+import type { Outcome, TestCase } from './test-results'
+
+export type OutcomeWords = Record<string, Record<string, Outcome>>
+type JestAssertion = { fullName?: string; status?: string }
+type JestReport = { testResults?: { assertionResults?: JestAssertion[] }[] }
 
 const ENTITY = /&(amp|lt|gt|quot|apos);/gu
 const NUMERIC_ENTITY = /&#(\d+);/gu
@@ -48,9 +52,6 @@ const fromJunit = (text: string): TestCase[] =>
     const suite = attribute(tag, 'classname')
     return [{ name: suite ? `${suite}.${name}` : name, outcome: junitOutcome(body) }]
   })
-
-type JestAssertion = { fullName?: string; status?: string }
-type JestReport = { testResults?: { assertionResults?: JestAssertion[] }[] }
 
 const fromJest = (text: string, words: OutcomeWords): TestCase[] => {
   const report = JSON.parse(text) as JestReport

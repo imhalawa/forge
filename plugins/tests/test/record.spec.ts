@@ -4,11 +4,10 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 import settingsSchema from '../settings.schema.json'
-import { reportLocations, runnerOf } from '../src/commands'
-import { parseResults } from '../src/parse'
-import { casesOf } from '../src/record'
-import { isOutdated, merged } from '../src/results'
-import type { OutcomeWords } from '../src/types'
+import { type OutcomeWords, parseResults } from '../src/domain/result-file'
+import { isOutdated, merged } from '../src/domain/test-results'
+import { reportLocations, runnerOf } from '../src/domain/test-runner'
+import { casesOf } from '../src/store/test-runs'
 
 const words = settingsSchema.properties.outcomes.default as OutcomeWords
 const junit = (name: string, body = '') =>

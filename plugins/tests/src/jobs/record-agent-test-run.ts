@@ -1,7 +1,8 @@
 import type { CoreEvent, PluginContext } from '@imhalawa/forge-sdk'
-import { runnerOf } from './commands'
-import { recordRun } from './record'
-import type { Settings } from './types'
+
+import { runnerOf } from '../domain/test-runner'
+import type { Settings } from '../settings'
+import { recordRun } from '../store/test-runs'
 
 type ToolUse = {
   input?: { command?: string }
@@ -10,7 +11,10 @@ type ToolUse = {
   startedAt?: number
 }
 
-export const onToolUsed = async (event: CoreEvent, { core, settings }: PluginContext<Settings>): Promise<void> => {
+export const recordAgentTestRun = async (
+  event: CoreEvent,
+  { core, settings }: PluginContext<Settings>,
+): Promise<void> => {
   const { input, folder, output, startedAt } = event.data as ToolUse
   const command = input?.command
   if (!folder || !command || !runnerOf(command)) return
