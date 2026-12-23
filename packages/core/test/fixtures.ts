@@ -1,0 +1,63 @@
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
+
+import type { Caller, Core } from '../src/core'
+
+const SDK = resolve(import.meta.dir, '..', '..', 'sdk', 'src')
+const WAIT_STEPS = 100
+const WAIT_MILLISECONDS = 50
+
+export const CLIENT: Caller = { id: 'client-test', isClient: true }
+
+export const CONTRACTS = [
+  {
+    id: 'note.read@1',
+    kind: 'read',
+    about: 'One note.',
+    output: { type: 'object', required: ['text'], properties: { text: { type: 'string' } } },
+    timeoutSeconds: 1,
+  },
+  {
+    id: 'note.write@1',
+    kind: 'action',
+    about: 'Writes one note.',
+    input: { type: 'object', required: ['text'], properties: { text: { type: 'string' } } },
+    timeoutSeconds: 1,
+  },
+  { id: 'note.changed@1', kind: 'event', about: 'A note changed.', output: { type: 'object' } },
+]
+
+export const makeFolder = (): string => mkdtempSync(join(tmpdir(), 'forge-core-'))
+
+export const makePlugin = (folder: string, id: string, body: string, extra: object = {}): string => {
+  const path = join(folder, id)
+  const manifest = {
+    id,
+    name: id,
+    version: '1.0.0',
+    protocol: 1,
+    run: ['bun', 'main.ts'],
+    offers: ['note.read@1', 'note.write@1'],
+    sends: ['note.changed@1'],
+    ...extra,
+  }
+  const source = `import { Plugin, Problem } from '${SDK}'\nconst plugin = new Plugin('${id}', '1.0.0')\n${body}`
+
+  mkdirSync(path, { recursive: true })
+  writeFileSync(join(path, 'forge.json'), JSON.stringify(manifest))
+  writeFileSync(join(path, 'contracts.json'), JSON.stringify(CONTRACTS))
+  writeFileSync(join(path, 'main.ts'), source)
+  return path
+}
+
+export const waitUntil = async (isTrue: () => boolean): Promise<void> => {
+  for (let step = 0; step < WAIT_STEPS; step += 1) {
+    if (isTrue()) return
+    await Bun.sleep(WAIT_MILLISECONDS)
+  }
+  throw new Error('It did not happen in time.')
+}
+
+export const waitForPlugins = (core: Core): Promise<void> =>
+  waitUntil(() => core.plugins.all().every(({ state }) => state === 'running'))

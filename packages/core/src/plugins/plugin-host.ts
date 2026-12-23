@@ -1,0 +1,183 @@
+import { mkdirSync, rmSync } from 'node:fs'
+import { join } from 'node:path'
+
+import type { Parameters } from '../../../sdk/src/message'
+import { Problem, toProblem } from '../../../sdk/src/problem'
+import type { ContractBook } from '../contract-book'
+import type { Store } from '../store/store'
+import { readPlugin, type Manifest, type PluginPackage } from './manifest'
+import { unpackPlugin } from './plugin-installer'
+import { PluginProcess, type ProcessState } from './plugin-process'
+
+export type PluginOverview = {
+  id: string
+  name: string
+  version: string
+  isOn: boolean
+  state: ProcessState
+  problem?: string
+  manifest?: Manifest
+}
+
+type Options = {
+  folder: string
+  environment: Record<string, string>
+  store: Store
+  contracts: ContractBook
+  handle: (plugin: string, method: string, parameters: Parameters) => Promise<unknown>
+  changed: (plugin: string, state: ProcessState) => void
+}
+
+type Running = { plugin: PluginPackage; process: PluginProcess }
+
+export class PluginHost {
+  private readonly loaded = new Map<string, Running>()
+
+  constructor(private readonly options: Options) {}
+
+  startInstalled(): void {
+    const installed = this.options.store.plugins.all().filter(plugin => plugin.isOn)
+    for (const { id, folder } of installed) {
+      try {
+        this.start(readPlugin(folder))
+      } catch (error) {
+        this.noteProblem(id, toProblem(error).message)
+      }
+    }
+  }
+
+  addFolder(folder: string): void {
+    const { manifest } = readPlugin(folder)
+    const known = this.options.store.plugins.get(manifest.id)
+    const isOn = known?.isOn ?? true
+    this.options.store.plugins.save({ id: manifest.id, version: manifest.version, folder, isOn })
+  }
+
+  async install(zipPath: string): Promise<PluginOverview> {
+    const plugin = await unpackPlugin(zipPath, this.unpackedFolder)
+    const { id, version } = plugin.manifest
+    const before = this.options.store.plugins.get(id)
+
+    try {
+      this.options.contracts.add(id, plugin.contracts)
+    } catch (error) {
+      rmSync(plugin.folder, { recursive: true, force: true })
+      throw error
+    }
+
+    await this.stop(id)
+    this.options.store.plugins.save({ id, version, folder: plugin.folder, isOn: true })
+    this.start(plugin)
+    if (before) this.deleteUnpacked(before.folder)
+    return this.overview(id)
+  }
+
+  async remove(id: string, isDataDeleted: boolean): Promise<void> {
+    const installed = this.installed(id)
+    await this.stop(id)
+    this.options.store.plugins.remove(id)
+    this.deleteUnpacked(installed.folder)
+    if (!isDataDeleted) return
+
+    this.options.store.forgetPlugin(id)
+    rmSync(this.dataFolder(id), { recursive: true, force: true })
+  }
+
+  async switch(id: string, isOn: boolean): Promise<PluginOverview> {
+    const installed = this.installed(id)
+    await this.stop(id)
+    this.options.store.plugins.save({ ...installed, isOn, problem: undefined })
+    if (isOn) this.start(readPlugin(installed.folder))
+    return this.overview(id)
+  }
+
+  all(): PluginOverview[] {
+    return this.options.store.plugins.all().map(({ id }) => this.overview(id))
+  }
+
+  offering(contract: string): string[] {
+    const running = [...this.loaded.entries()]
+    return running.filter(([, { plugin }]) => plugin.manifest.offers.includes(contract)).map(([id]) => id)
+  }
+
+  bridging(contract: string, owner: string): string | undefined {
+    const bridges = ({ plugin }: Running) => plugin.manifest.bridges?.[contract]?.includes(owner)
+    return [...this.loaded.entries()].find(([, running]) => bridges(running))?.[0]
+  }
+
+  manifest(id: string): Manifest {
+    const loaded = this.loaded.get(id)
+    return loaded?.plugin.manifest ?? readPlugin(this.installed(id).folder).manifest
+  }
+
+  process(id: string): PluginProcess {
+    const loaded = this.loaded.get(id)
+    if (!loaded) throw new Problem('unavailable', `${id} is not running.`)
+    return loaded.process
+  }
+
+  dataFolder(id: string): string {
+    return join(this.options.folder, 'data', id)
+  }
+
+  async stopAll(): Promise<void> {
+    const ids = [...this.loaded.keys()]
+    await Promise.all(ids.map(id => this.stop(id)))
+  }
+
+  private get unpackedFolder(): string {
+    return join(this.options.folder, 'core', 'plugins')
+  }
+
+  private start(plugin: PluginPackage): void {
+    const { id } = plugin.manifest
+    const { contracts, environment, folder, handle, changed } = this.options
+    contracts.add(id, plugin.contracts)
+    mkdirSync(this.dataFolder(id), { recursive: true })
+
+    const process = new PluginProcess({
+      plugin,
+      environment,
+      logPath: join(folder, 'core', 'logs', `${id}.log`),
+      handle: (method, parameters) => handle(id, method, parameters),
+      changed: (state, problem) => {
+        this.noteProblem(id, problem)
+        changed(id, state)
+      },
+    })
+    this.loaded.set(id, { plugin, process })
+    process.start()
+  }
+
+  private async stop(id: string): Promise<void> {
+    const loaded = this.loaded.get(id)
+    if (!loaded) return
+
+    await loaded.process.stop()
+    this.loaded.delete(id)
+    this.options.contracts.remove(id)
+  }
+
+  private overview(id: string): PluginOverview {
+    const { version, isOn, problem } = this.installed(id)
+    const loaded = this.loaded.get(id)
+    const manifest = loaded?.plugin.manifest
+    const state = loaded?.process.state ?? 'stopped'
+    return { id, name: manifest?.name ?? id, version, isOn, state, problem, manifest }
+  }
+
+  private installed(id: string) {
+    const installed = this.options.store.plugins.get(id)
+    if (!installed) throw new Problem('invalid-input', `There is no plugin "${id}".`)
+    return installed
+  }
+
+  private noteProblem(id: string, problem?: string): void {
+    const installed = this.options.store.plugins.get(id)
+    if (installed && installed.problem !== problem) this.options.store.plugins.save({ ...installed, problem })
+  }
+
+  private deleteUnpacked(folder: string): void {
+    if (folder.startsWith(`${this.unpackedFolder}/`)) rmSync(folder, { recursive: true, force: true })
+  }
+}

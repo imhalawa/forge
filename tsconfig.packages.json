@@ -1,0 +1,22 @@
+{
+  "compilerOptions": {
+    "target": "ESNext",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "allowImportingTsExtensions": true,
+    "types": ["bun"]
+  },
+  "include": [
+    "packages",
+    "plugins",
+    "tools/build-plugins.ts",
+    "tools/start-forge.ts",
+    "tools/check-packages.ts",
+    "tools/check-style.ts"
+  ],
+  "exclude": ["plugins/claude-mod", "plugins/claude/session", "plugins/web/page", "**/node_modules"]
+}

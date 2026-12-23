@@ -1,0 +1,81 @@
+# Forge core and plugins
+
+Forge is a small core that connects plugins. The core knows addresses, links, contracts, requests and events. It names no tool, and it never reads what a plugin means.
+
+This runs beside the Forge in `src/`, which stays the active one. It has its own database (`~/.forge/core.db`) and socket (`~/.forge/core.sock`), and only reads the old store.
+
+| Folder | Holds |
+|---|---|
+| `packages/core` | the core |
+| `packages/sdk` | what a plugin or client imports |
+| `packages/contracts` | the named agreements between plugins |
+| `plugins/<id>` | one plugin each |
+
+```
+bun tools/start-forge.ts                     builds every plugin, starts the core, prints the web address
+bun tools/build-plugins.ts [id...]           builds into dist/plugins
+bun tools/check-packages.ts [folder...]      types, style and tests
+```
+
+## The words
+
+- **Address:** `<plugin id>:<anything>`, such as `notes:42`. The part before the first `:` is the plugin that answers for it.
+- **Link:** `{ from, name, to }` between two addresses. Names look like `work.contains`.
+- **Contract:** `area.name@1`. A `read` is safe to repeat, an `action` changes something, an `event` is sent.
+- **Action:** needs an `actionId` made by the asker. The same id is never done twice. `unknown-outcome` means it stopped midway: look at the real state first.
+- **Event:** stored, then delivered. A listener may see one twice.
+
+Links in use: `work.contains` (story to sub-task), `work.waits-on`, `work.delivers` (ticket to pull request), `change.built-in` (pull request to working folder), `change.built-on` (pull request to its base), `deploy.runs` (pull request to deploy), `agent.works-on` (session to working folder), `agent.follows` (session to ticket), `delivery.has-part` (run to part).
+
+## A plugin
+
+`plugins/<id>/forge.json`:
+
+```json
+{
+  "id": "notes",
+  "name": "Notes",
+  "version": "1.0.0",
+  "protocol": 1,
+  "run": ["bun", "main.js"],
+  "offers": ["tree.node@1"],
+  "asks": [],
+  "sends": ["work.changed@1"],
+  "settings": {
+    "type": "object",
+    "properties": {
+      "folder": { "type": "string", "default": "notes" },
+      "token": { "secret": true, "default": { "env": "NOTES_TOKEN" } }
+    }
+  }
+}
+```
+
+`plugins/<id>/src/main.ts`:
+
+```ts
+import { Plugin } from '../../../packages/sdk/src'
+import { toNode } from './node'
+import type { Note, Settings } from './types'
+
+const plugin = new Plugin<Settings>('notes', '1.0.0')
+
+plugin
+  .offer('tree.node@1', async ({ address, core }) => {
+    const note = await core.get<Note>('notes', address)
+    return note ? toNode(note.value) : undefined
+  })
+  .every(30, ({ core, settings }) => refresh(core, settings))
+  .start()
+```
+
+- An answer gets `{ address, input, actionId, core, settings, dataFolder }`. It returns the value. `undefined` means "I know nothing about this". An action with nothing to say returns `{}`.
+- To say no, throw `new Problem('refused', 'why, in plain words', { fix, url })`.
+- `core` has `request`, `requestMany`, `requestEveryone`, `publish`, `link`, `unlink`, `links`, `commit`, `get`, `list`, `put`, `delete`. The types are in `packages/sdk/src/core-calls.ts` and `core-types.ts`.
+- A secret setting arrives as its value, or `undefined` when it was not found.
+- Settings the plugin has no use for are not added.
+- Standard output belongs to the core. Write to standard error, with `logProblem`.
+- `readOldStore` and `readOldConfig` read the old Forge's database and settings. Nothing writes them.
+- Extra files go in `assets/` or `skills/`, and are copied into the build. `build.ts`, exporting `build(outputFolder)`, does anything more.
+
+A plugin imports `packages/sdk`, and never the core or another plugin.

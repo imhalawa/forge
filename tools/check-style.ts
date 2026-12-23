@@ -1,0 +1,50 @@
+import { readFileSync } from 'node:fs'
+import { join, resolve } from 'node:path'
+
+const FORGE = resolve(import.meta.dir, '..')
+const LINE_LIMIT = 120
+const FILE_LIMIT = 200
+const SHORT_NAME = /\b(?:const|let|function)\s+[a-z]\b|[(,]\s*[a-z]\s*(?:[,)]\s*=>|\s=>)/u
+const NESTED_CHOICE = /\?[^?:.]+:[^?]+\s\?\s[^?:]+:/u
+const INLINE_FIELDS = /\{[^{}]*\}/gu
+const QUOTED = /'[^']*'|`[^`]*`|"[^"]*"/gu
+const COPIED_UNCHANGED = ['packages/core/src/json-schema.ts']
+
+const hasTwoStatements = (line: string): boolean => {
+  if (line.includes('for (')) return false
+  const code = line.replace(QUOTED, '').replace(INLINE_FIELDS, '')
+  return code.includes('; ')
+}
+
+const lineProblems = (line: string): string[] => {
+  const problems: string[] = []
+  if (line.length > LINE_LIMIT) problems.push(`longer than ${LINE_LIMIT} characters`)
+  if (line.trimStart().startsWith('//')) problems.push('has a comment')
+  if (SHORT_NAME.test(line)) problems.push('has a single-letter name')
+  if (NESTED_CHOICE.test(line)) problems.push('nests one choice in another')
+  if (hasTwoStatements(line)) problems.push('has two statements')
+  return problems
+}
+
+export const styleProblems = (path: string): string[] => {
+  const lines = readFileSync(join(FORGE, path), 'utf8').split('\n')
+  const tooLong = lines.length > FILE_LIMIT ? [`${path}: longer than ${FILE_LIMIT} lines`] : []
+  const inLines = lines.flatMap((line, index) =>
+    lineProblems(line).map(problem => `${path}:${index + 1}: ${problem}`),
+  )
+  return [...tooLong, ...inLines]
+}
+
+const checkedFiles = (folders: readonly string[]): string[] => {
+  const glob = new Bun.Glob('**/*.{ts,tsx}')
+  return folders
+    .flatMap(folder => [...glob.scanSync({ cwd: join(FORGE, folder) })].map(file => join(folder, file)))
+    .filter(path => !path.includes('node_modules') && !COPIED_UNCHANGED.includes(path))
+}
+
+if (import.meta.main) {
+  const folders = process.argv.length > 2 ? process.argv.slice(2) : ['packages', 'plugins']
+  const problems = checkedFiles(folders).flatMap(styleProblems)
+  console.log(problems.length ? problems.join('\n') : 'pass')
+  process.exit(problems.length ? 1 : 0)
+}
