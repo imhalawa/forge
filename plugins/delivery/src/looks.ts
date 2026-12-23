@@ -21,7 +21,7 @@ const LOOKS: Record<string, Look> = {
   changes: { state: 'Changes asked', icon: 'fail', tone: 'bad' },
   fixed: { state: 'Fixed', icon: 'progress', tone: 'active' },
   approved: { state: 'Approved', icon: 'done', tone: 'good' },
-  merged: { state: 'Merged', icon: 'merged', tone: 'good' },
+  merged: { state: 'Merged', icon: 'merged', tone: 'active' },
   rebased: { state: 'Rebased', icon: 'progress', tone: 'active' },
   done: { state: 'Done', icon: 'done', tone: 'good' },
   confirmed: { state: 'Confirmed', icon: 'done', tone: 'good' },

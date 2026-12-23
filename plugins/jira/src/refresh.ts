@@ -4,16 +4,16 @@ import { keyOf } from './keys'
 import { deliveryLinks, familyLinks, type Found } from './links'
 import { stageOf } from './stage'
 import { readTickets } from './tickets'
+import { Turns } from './turns'
 import type { Settings, WorkItem } from './types'
 
 const PLUGIN_ID = 'jira'
 const KEYS_PER_READ = 50
 const KEYS_PER_SEARCH = 20
-const DELIVERY_INTERVAL_MS = 5 * 60 * 1000
 
 type Context = PluginContext<Settings>
 
-let deliveriesReadAt = 0
+const searchTurns = new Turns(KEYS_PER_SEARCH)
 
 const inGroups = <Item>(items: Item[], size: number): Item[][] => {
   const count = Math.ceil(items.length / size)
@@ -25,7 +25,7 @@ const knownKeys = async ({ core }: Context): Promise<string[]> => {
   const links = await core.links()
   const linked = links.flatMap(link => [keyOf(link.from), keyOf(link.to)])
 
-  const keys = [...documents.map(document => document.key), ...linked]
+  const keys = [...linked, ...documents.map(document => document.key)]
   return [...new Set(keys.filter(key => key !== undefined))]
 }
 
@@ -55,16 +55,14 @@ const ownLinks = async ({ core }: Context) => {
 
 const readDeliveries = async (context: Context, items: WorkItem[]): Promise<void> => {
   const open = items.filter(item => stageOf(item, context.settings) !== 'done')
-  const keys = open.map(item => item.key)
+  const keys = searchTurns.next(open.map(item => item.key))
+  if (keys.length === 0) return
 
-  for (const group of inGroups(keys, KEYS_PER_SEARCH)) {
-    await runSafely(async () => {
-      const options = { input: { keys: group } }
-      const { found } = await context.core.request<{ found: Found[] }>('change.find@1', options)
-      const own = await ownLinks(context)
-      await context.core.commit(deliveryLinks(group, found, own))
-    })
-  }
+  await runSafely(async () => {
+    const { found } = await context.core.request<{ found: Found[] }>('change.find@1', { input: { keys } })
+    const own = await ownLinks(context)
+    await context.core.commit(deliveryLinks(keys, found, own))
+  })
 }
 
 export const refresh = async (context: Context): Promise<void> => {
@@ -82,7 +80,5 @@ export const refresh = async (context: Context): Promise<void> => {
   const own = await ownLinks(context)
   await context.core.commit(familyLinks(items, own))
 
-  if (Date.now() - deliveriesReadAt < DELIVERY_INTERVAL_MS) return
-  deliveriesReadAt = Date.now()
   await readDeliveries(context, items)
 }

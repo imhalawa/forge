@@ -1,3 +1,6 @@
+import { existsSync } from 'node:fs'
+
+import { changeAddress, folderAddress } from './addresses'
 import { lookOf, type Look } from './looks'
 import { isEveryLive, isLive, nameOf, partsOf, stateOf, subTasksOf } from './parts'
 import type { Criterion, Part, Run, Settings } from './types'
@@ -7,10 +10,24 @@ type Row = Partial<Look> & {
   url?: string
   note?: string
   counts?: { text: string }[]
+  actions?: { label: string; icon: string; contract: string; address: string }[]
   rows?: Row[]
 }
 
-const laneRow = (part: Part, parts: Part[], key: string): Row => {
+const REVIEW_CONTRACT = 'review.read@1'
+
+const isShownAsChange = (part: Part, settings: Settings): boolean => {
+  const needsAnswer = part.lane?.state === 'stopped'
+  return !needsAnswer && changeAddress(settings, part.lane?.prUrl) !== undefined
+}
+
+const reviewActions = ({ lane }: Part, settings: Settings): Row['actions'] => {
+  if (lane?.state !== 'review' || !lane.worktree || !existsSync(lane.worktree)) return undefined
+  const address = folderAddress(settings, lane.worktree)
+  return [{ label: 'Review', icon: 'review', contract: REVIEW_CONTRACT, address }]
+}
+
+const laneRow = (part: Part, parts: Part[], key: string, settings: Settings): Row => {
   const look = lookOf(stateOf(part, parts))
   const url = part.lane?.prUrl
   const note = part.lane?.finding?.summary ?? part.row?.hold
@@ -18,12 +35,15 @@ const laneRow = (part: Part, parts: Part[], key: string): Row => {
   const isBuilding = part.lane?.state === 'building' && rules.length > 0
   const counts = isBuilding ? [{ text: `${part.lane?.rules?.done.length ?? 0} of ${rules.length} rules` }] : undefined
 
+  const actions = reviewActions(part, settings)
+
   return {
     label: nameOf(part, key),
     ...look,
     ...(url ? { url } : {}),
     ...(note ? { note } : {}),
     ...(counts ? { counts } : {}),
+    ...(actions ? { actions } : {}),
   }
 }
 
@@ -61,7 +81,8 @@ export const rowsOf = (run: Run, ticket: string, settings: Settings): Row[] => {
   const { key, record } = run
   const isParent = key === ticket
   const parts = partsOf(record)
-  const laneRows = parts.filter(part => part.subTask === ticket).map(part => laneRow(part, parts, key))
+  const shownParts = parts.filter(part => part.subTask === ticket && !isShownAsChange(part, settings))
+  const laneRows = shownParts.map(part => laneRow(part, parts, key, settings))
 
   const gaps = isParent ? Object.values(record.gaps ?? {}).filter(gap => gap.state === 'planning') : []
   const gapRows = gaps.map(gap => ({ label: 'Planning a missing piece', icon: 'progress', note: gap.gap }))

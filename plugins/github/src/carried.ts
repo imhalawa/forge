@@ -2,7 +2,7 @@ import type { Core } from '../../../packages/sdk/src'
 import type { Gh } from './gh'
 
 const COLLECTION = 'carried'
-const COMPARED_AT_ONCE = 8
+const COMPARED_AT_ONCE = 2
 const CONTAINING = ['ahead', 'identical']
 const UNKNOWN_COMMIT = 'HTTP 404'
 

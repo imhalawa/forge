@@ -1,22 +1,33 @@
 import { existsSync, mkdirSync, openSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
-import { join, resolve } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 
-import { connectClient, forgeFolder } from '../packages/sdk/src'
+import { connectClient, forgeFolder, readOldConfig } from '../packages/sdk/src'
 import { buildAllPlugins } from './build-plugins'
+
+type OldSettings = { teamcityTokens?: Record<string, string> }
 
 const FORGE = resolve(import.meta.dir, '..')
 const WAIT_STEPS = 60
 const WAIT_MILLISECONDS = 250
 
-const writeFirstSettings = (folder: string): void => {
-  const path = join(folder, 'config', 'core.json')
+const writeOnce = (path: string, settings: object): void => {
   if (existsSync(path)) return
-
-  const claudeSettings = join(homedir(), '.claude', 'settings.json')
-  const settings = { secretSources: [claudeSettings], providers: {} }
-  mkdirSync(join(folder, 'config'), { recursive: true })
+  mkdirSync(dirname(path), { recursive: true })
   writeFileSync(path, `${JSON.stringify(settings, undefined, 2)}\n`)
+}
+
+const writeFirstSettings = (folder: string): void => {
+  const config = join(folder, 'config')
+  const claudeSettings = join(homedir(), '.claude', 'settings.json')
+  writeOnce(join(config, 'core.json'), { secretSources: [claudeSettings], providers: {} })
+
+  const old = readOldConfig('settings.json') as OldSettings | undefined
+  const tokens = Object.entries(old?.teamcityTokens ?? {})
+  if (tokens.length === 0) return
+
+  const servers = Object.fromEntries(tokens.map(([server, env]) => [server, { token: { env } }]))
+  writeOnce(join(config, 'plugins', 'teamcity.json'), { servers })
 }
 
 const startCore = (folder: string, plugins: string): void => {

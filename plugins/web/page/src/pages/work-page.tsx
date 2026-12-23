@@ -1,0 +1,79 @@
+import { Input } from '@fluentui/react-components'
+import { ArrowLeftRegular, FilterRegular } from '@fluentui/react-icons'
+import { useState } from 'react'
+
+import { Empty } from '../atoms/empty'
+import { Tool } from '../atoms/tool'
+import { act, type Failure, toFailure } from '../library/api'
+import { filterTree } from '../library/filter-tree'
+import { useAsked } from '../library/live'
+import { REVIEW_CONTRACT, reviewSources } from '../library/plugin-needs'
+import type { DrawnNode, NodeAction, PluginOverview } from '../library/types'
+import { Confirm, type Question } from '../molecules/confirm'
+import { ProblemNotice } from '../molecules/problem-notice'
+import { WorkRow } from '../organisms/work-row'
+
+export const WorkPage = ({ about }: { about?: string }) => {
+  const asked = { contract: 'tree.view@1', address: about }
+  const tree = useAsked<{ roots: DrawnNode[] }>('request', asked)
+  const plugins = useAsked<PluginOverview[]>('plugins.list')
+  const [filter, setFilter] = useState('')
+  const [isBusy, setIsBusy] = useState(false)
+  const [failure, setFailure] = useState<Failure>()
+  const [question, setQuestion] = useState<Question>()
+
+  const perform = async (action: NodeAction, address: string) => {
+    setIsBusy(true)
+    setFailure(undefined)
+    try {
+      await act(action.contract, address, action.input)
+      await tree.reload()
+    } catch (error) {
+      setFailure(toFailure(error))
+    } finally {
+      setIsBusy(false)
+    }
+  }
+
+  const press = (action: NodeAction, address: string) => {
+    if (action.contract === REVIEW_CONTRACT) {
+      location.hash = `#/review/${encodeURIComponent(address)}`
+      return
+    }
+    const run = () => void perform(action, address)
+    if (!action.confirm) return run()
+    setQuestion({ title: action.label, text: action.confirm, yes: action.label, run })
+  }
+
+  const sources = reviewSources(plugins.value ?? [])
+  const rowActions = { press, isBusy, isFiltering: filter !== '', reviewSources: sources }
+  const roots = filterTree(tree.value?.roots ?? [], filter)
+
+  return (
+    <main className="page">
+      <div className="page-head">
+        {about && <Tool icon={<ArrowLeftRegular />} label="All work" onPress={() => { location.hash = '#/work' }} />}
+        <h1>Work</h1>
+        <span className="push" />
+        <Input
+          className="filter"
+          contentBefore={<FilterRegular aria-hidden="true" />}
+          aria-label="Filter the work"
+          placeholder="Filter"
+          value={filter}
+          onChange={(_event, data) => setFilter(data.value)}
+        />
+      </div>
+      <ProblemNotice problem={tree.problem} />
+      <ProblemNotice problem={failure} />
+      {!tree.value && !tree.problem && <Empty title="Reading the work" />}
+      {tree.value && roots.length === 0 && <Empty title={filter ? 'Nothing matches the filter' : 'No work yet'} />}
+      {roots.length > 0 && (
+        <ul className="run-tree card">
+          {roots.map(root => <WorkRow key={root.address} {...root} actions={rowActions} />)}
+        </ul>
+      )}
+      <Confirm question={question} onClose={() => setQuestion(undefined)} />
+    </main>
+  )
+}

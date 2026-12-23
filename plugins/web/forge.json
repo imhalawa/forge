@@ -1,0 +1,39 @@
+{
+  "id": "web",
+  "name": "Web",
+  "version": "1.0.0",
+  "protocol": 1,
+  "run": ["bun", "main.js"],
+  "offers": ["web.link@1"],
+  "asks": [
+    "tree.view@1",
+    "review.read@1",
+    "review.comment@1",
+    "review.send@1",
+    "review.approve@1",
+    "code.diff@1",
+    "code.stage@1",
+    "code.open@1",
+    "change.changed@1",
+    "deploy.changed@1",
+    "work.changed@1",
+    "delivery.changed@1",
+    "delivery.asked@1",
+    "test.finished@1",
+    "agent.changed@1",
+    "review.sent@1",
+    "review.approved@1",
+    "notice@1"
+  ],
+  "settings": {
+    "type": "object",
+    "properties": {
+      "port": {
+        "type": "integer",
+        "title": "Port",
+        "description": "Used after a restart. A free port is taken when this one is busy.",
+        "default": 4823
+      }
+    }
+  }
+}

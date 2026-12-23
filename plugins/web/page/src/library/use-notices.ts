@@ -1,0 +1,26 @@
+import { useContext, useEffect, useState } from 'react'
+
+import { call } from './api'
+import { Tick } from './live'
+import type { CoreEvent } from './types'
+
+const NAMES = ['notice@1', 'delivery.asked@1']
+
+export const useNotices = (): CoreEvent[] => {
+  const tick = useContext(Tick)
+  const [first, setFirst] = useState<number>()
+  const [notices, setNotices] = useState<CoreEvent[]>([])
+
+  useEffect(() => {
+    if (first !== undefined) return
+    call<number>('events.last').then(setFirst, () => undefined)
+  }, [first, tick])
+
+  useEffect(() => {
+    if (first === undefined) return
+    const newestFirst = (events: CoreEvent[]) => setNotices(events.toReversed())
+    call<CoreEvent[]>('events', { names: NAMES, after: first }).then(newestFirst, () => undefined)
+  }, [first, tick])
+
+  return notices
+}

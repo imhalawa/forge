@@ -17,6 +17,21 @@ bun tools/build-plugins.ts [id...]           builds into dist/plugins
 bun tools/check-packages.ts [folder...]      types, style and tests
 ```
 
+## Where it stands
+
+Every plugin runs and is connected. The Forge in `src/` stays the active one, so two things are read-only until you switch:
+
+| Plugin | Now | To let it write |
+|---|---|---|
+| `delivery` | mirrors the runs of the old store | set `source` to `own` |
+| `jira` | mirrors the tickets of the old store | set `source` to `token` or `agent` |
+
+Not done yet: starting a real Claude session from the `claude` plugin has never been tried, the mod has no cards, tracker or terminal review, and the workflow skills still belong to the old Forge.
+
+The Claude parts are not installed by the start command. `bun plugins/claude/build-session.ts` and `bun plugins/claude-mod/build-mod.ts` make the installable folders in `dist/`.
+
+To stop the core: `kill $(cat ~/.forge/core.lock)`.
+
 ## The words
 
 - **Address:** `<plugin id>:<anything>`, such as `notes:42`. The part before the first `:` is the plugin that answers for it.
