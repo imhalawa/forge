@@ -20,8 +20,11 @@ const deployActions = (record: RunRecord, parts: Part[], settings: Settings): Ne
     const environments = Object.entries(record.deploy?.[subTask] ?? {})
     const failed = environments.find(([, state]) => state === 'failed')
     const waiting = environments.find(([, state]) => state === 'waiting')
-    if (failed) return [{ who: 'agent', skill: 'deploy', about: `The deploy of ${subTask} to ${failed[0]} failed.` }]
-    if (waiting) return [{ who: 'you', skill: 'deploy', about: `Start the deploy of ${subTask} to ${waiting[0]}.` }]
+    if (failed) {
+      const about = `The deploy of ${subTask} to ${failed[0]} failed: find out why.`
+      return [{ who: 'agent', skill: 'ship', about }]
+    }
+    if (waiting) return [{ who: 'you', about: `Start the deploy of ${subTask} to ${waiting[0]}.` }]
     return [{ who: 'forge', about: `Follow the deploy of ${subTask}.` }]
   })
 
@@ -63,14 +66,19 @@ const closeActions = (record: RunRecord, settings: Settings): NextAction[] => {
   return [{ who: 'forge', about: 'The ticket is done.' }]
 }
 
-export const nextActions = (run: Run, facts: Map<string, ChangeFacts>, settings: Settings): NextAction[] => {
+export const nextActions = (
+  run: Run,
+  facts: Map<string, ChangeFacts>,
+  settings: Settings,
+  goneBuilds = new Set<string>(),
+): NextAction[] => {
   const { record } = run
   const parts = partsOf(record)
   if (subTasksOf(record).length === 0) return [{ who: 'agent', skill: 'plan', about: 'Plan the ticket.' }]
 
   const work = [
     ...gapActions(record),
-    ...partActions(run, parts, facts),
+    ...partActions(run, parts, facts, settings, goneBuilds),
     ...deployActions(record, parts, settings),
     ...handTaskActions(record, parts, settings),
   ]

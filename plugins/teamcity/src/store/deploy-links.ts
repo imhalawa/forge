@@ -25,6 +25,10 @@ export const linkDeploys = async (
   const name = repositoryNameOf(repository)
   const mapped = context.settings.pipelines[name]
   if (!mapped) return noticeOnce(context, name)
+  if ('none' in mapped) {
+    await context.core.link({ from: change, name: 'deploy.not-needed', to: change })
+    return
+  }
 
   for (const { server, track = '' } of entriesOf(mapped)) {
     const address = addressOf({ server, track, repository, commit: mergeCommit })

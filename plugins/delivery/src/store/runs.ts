@@ -1,8 +1,10 @@
-import type { Core } from '@imhalawa/forge-sdk'
+import { type Core, toProblem } from '@imhalawa/forge-sdk'
 
 import { parseRunAddress, runAddress } from '../domain/addresses'
 import { openQuestions } from '../domain/question'
 import type { Run, RunRecord } from '../domain/run'
+
+const TRIES = 5
 
 export const findRun = async (core: Core, address: string): Promise<Run | undefined> => {
   const { key } = parseRunAddress(address)
@@ -30,3 +32,22 @@ export const saveRun = async (
     events: [changedEvent, ...askedEvents],
   })
 }
+
+export const saveAgainWhenChanged = async <Result>(save: () => Promise<Result>, tries = TRIES): Promise<Result> => {
+  try {
+    return await save()
+  } catch (error) {
+    if (toProblem(error).code !== 'changed' || tries <= 1) throw error
+    return saveAgainWhenChanged(save, tries - 1)
+  }
+}
+
+export const updateRun = (core: Core, key: string, change: (current: RunRecord) => RunRecord): Promise<void> =>
+  saveAgainWhenChanged(async () => {
+    const document = await core.get<RunRecord>('runs', key)
+    if (!document) return
+
+    const record = change(document.value)
+    if (Bun.deepEquals(record, document.value)) return
+    await saveRun(core, key, record, document.value, document.version)
+  })

@@ -56,7 +56,7 @@ export const subTasksOf = (record: RunRecord): string[] => {
   return [...new Set([...fromParts, ...fromTasks])]
 }
 
-const environmentsOf = (record: RunRecord, settings: Settings): string[] => {
+export const environmentsOf = (record: RunRecord, settings: Settings): string[] => {
   const planned = record.plan?.environments
   return planned?.length ? planned : settings.environments
 }

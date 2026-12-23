@@ -10,6 +10,7 @@ import type { Settings } from '../settings'
 export const about = 'Rebases, and undoes itself at the first conflict.'
 export const input = fields({ onto: text }, { from: text })
 export const output = fields({ isDone: flag }, { commit: text, conflicts: list(text) })
+export const forAgents = true
 
 type Input = ValueOf<typeof input>
 

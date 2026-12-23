@@ -1,0 +1,15 @@
+{
+  "id": "teamcity",
+  "name": "Made-up TeamCity",
+  "version": "1.0.0",
+  "description": "Deploys that are done at once.",
+  "icon": "progress",
+  "author": {
+    "name": "Mohamed Halawa",
+    "url": "https://github.com/imhalawa"
+  },
+  "uses": {
+    "programs": [],
+    "websites": []
+  }
+}

@@ -9,6 +9,7 @@ import type { Settings } from '../settings'
 export const about = 'Opens a pull request for a pushed branch.'
 export const input = fields({ repository: text, title: text, text, head: text, base: text }, { draft: flag })
 export const output = opened
+export const forAgents = true
 
 type Input = ValueOf<typeof input>
 

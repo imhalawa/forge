@@ -12,6 +12,7 @@ import type { Settings } from '../settings'
 export const about = 'Makes a worktree on a new branch.'
 export const input = fields({ branch: text, base: text })
 export const output = fields({ address: text, folder: text, baseCommit: text })
+export const forAgents = true
 
 type Input = ValueOf<typeof input>
 

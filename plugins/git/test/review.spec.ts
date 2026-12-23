@@ -5,6 +5,7 @@ import { join } from 'node:path'
 
 import { approve } from '../src/commands/approve-review'
 import { changeComment, NOT_FREE } from '../src/commands/change-review-comment'
+import { checkApproved } from '../src/commands/commit-staged-files'
 import { reviewOf } from '../src/queries/read-review'
 import { NO_SESSION, sendComments } from '../src/commands/send-review'
 import { CHANGED_SINCE, COMMENTS_LEFT } from '../src/domain/approval'
@@ -88,4 +89,16 @@ test('a comment on a range quotes every line and the selected part, after add an
   expect((sent.input as { text: string }).text).toContain(
     '1. widget.txt, lines 1-2\n   > keep\n   > new\n   On this part: ne\n   Why new?',
   )
+})
+
+test('only files you approved can be committed', async () => {
+  const staged: ChangedFile = { ...widget, isStaged: true }
+  const { reviewed } = madeUpReview({ files: [staged] })
+  await expect(checkApproved(reviewed)).rejects.toThrow('did not approve')
+
+  await approve(reviewed, { 'widget.txt': 'v1' })
+  await checkApproved(reviewed)
+
+  const changed = { ...reviewed, readFiles: async () => [{ ...staged, version: 'v2' }] }
+  await expect(checkApproved(changed)).rejects.toThrow('did not approve')
 })

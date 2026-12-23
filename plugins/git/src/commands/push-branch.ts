@@ -10,6 +10,7 @@ import type { Settings } from '../settings'
 export const about = 'Pushes the branch to origin.'
 export const input = fields({}, { isRebased: flag })
 export const output = commit
+export const forAgents = true
 
 type Input = ValueOf<typeof input>
 

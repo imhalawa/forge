@@ -2,6 +2,7 @@ import type { Asked } from '@imhalawa/forge-sdk'
 import { fields, list, oneOf, text } from '@imhalawa/forge-sdk/shapes'
 
 import { readFacts } from '../adapters/change-facts'
+import { readGoneBuilds } from '../adapters/gone-sessions'
 import { withTrackerTickets } from '../adapters/tracker-tickets'
 import { nextActions } from '../domain/next-actions'
 import type { Settings } from '../settings'
@@ -19,5 +20,6 @@ export default async ({ core, settings, address }: Asked<Settings>) => {
 
   const record = await withTrackerTickets(core, run.record, settings)
   const facts = await readFacts(core, record, settings)
-  return { steps: nextActions({ ...run, record }, facts, settings) }
+  const goneBuilds = await readGoneBuilds(core, record)
+  return { steps: nextActions({ ...run, record }, facts, settings, goneBuilds) }
 }

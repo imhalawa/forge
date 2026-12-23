@@ -32,6 +32,12 @@
       "type": "array",
       "items": { "type": "string" },
       "default": ["Done", "Resolved", "Closed"]
+    },
+    "startsBuilding": {
+      "title": "Start building by itself",
+      "description": "Starts an agent session for every part that is ready to build. Sessions use tokens.",
+      "type": "boolean",
+      "default": false
     }
   }
 }

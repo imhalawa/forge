@@ -12,6 +12,7 @@ import { readSession, saveSession } from '../store/sessions'
 export const about = 'Sends a message to a session, now or when it is back.'
 export const input = fields({ text })
 export const output = fields({ isDelivered: { type: 'boolean' } })
+export const forAgents = true
 
 type Input = ValueOf<typeof input>
 

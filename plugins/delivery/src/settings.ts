@@ -4,4 +4,5 @@ export type Settings = {
   folderAddress: string
   environments: string[]
   doneStatuses: string[]
+  startsBuilding: boolean
 }

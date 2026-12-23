@@ -14,8 +14,8 @@ let triesLeft = CATCH_UP_TRIES
 
 const catchUp = async (context: Context): Promise<void> => {
   const { core } = context
-  const links = await core.links({ names: ['work.delivers', 'deploy.runs'] })
-  const linked = new Set(links.filter(link => link.name === 'deploy.runs').map(link => link.from))
+  const links = await core.links({ names: ['work.delivers', 'deploy.runs', 'deploy.not-needed'] })
+  const linked = new Set(links.filter(link => link.name !== 'work.delivers').map(link => link.from))
   const delivered = links.filter(link => link.name === 'work.delivers').map(link => link.to)
   const changes = [...new Set(delivered)].filter(change => !linked.has(change))
 

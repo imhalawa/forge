@@ -1,20 +1,17 @@
 import {
-  asList,
   formatList,
   isObject,
   isText,
   isTruthy,
   type JsonObject,
-  type JsonValue,
   RegistryError,
 } from './json'
 
 type Lane = JsonObject
 export type Registry = JsonObject & { lanes: Lane[]; maxLanes: number }
-type RestackStep = { id: JsonValue; branch: JsonValue; newBase: JsonValue }
 
 const SLOTLESS_STATES: readonly string[] = ['merged', 'pending', 'dropped']
-const MERGEABLE: readonly string[] = ['deploy', 'verify', 'cleanup', 'gaps', 'watchers']
+const MERGEABLE: readonly string[] = ['deploy', 'verify', 'cleanup', 'gaps']
 
 export const emptyRegistry = (): Registry => ({ parent: null, maxLanes: 4, lanes: [] })
 
@@ -61,13 +58,3 @@ const holdsSlot = (lane: Lane): boolean => {
 }
 
 export const freeSlots = (registry: Registry): number => registry.maxLanes - registry.lanes.filter(holdsSlot).length
-
-export const restackOrder = (registry: Registry, mergedId: string): RestackStep[] => {
-  const merged = registry.lanes.find(lane => lane.id === mergedId)
-  if (!merged) throw new RegistryError(`unknown lane ${mergedId}`)
-
-  return registry.lanes
-    .filter(lane => asList(lane.dependsOn).includes(mergedId))
-    .sort((left, right) => (String(left.id) < String(right.id) ? -1 : 1))
-    .map(lane => ({ id: lane.id ?? null, branch: lane.branch ?? null, newBase: merged.base ?? null }))
-}

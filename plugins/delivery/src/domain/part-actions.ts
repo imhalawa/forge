@@ -1,9 +1,11 @@
+import type { Settings } from '../settings'
 import { partAddress } from './addresses'
-import type { ChangeFacts } from './change'
+import { buildStartOf, slotsOf } from './build-start'
+import { type ChangeFacts, commentCounts } from './change'
+import { holdOf } from './hold'
 import { nameOf, type Part, stateOf } from './part'
 import { answeredParts } from './question'
 import type { Run } from './run'
-import { freeSlots, type Registry } from './run-commands/lanes'
 
 export type NextAction = {
   who: 'forge' | 'agent' | 'you'
@@ -21,28 +23,25 @@ const isReadyToMerge = (state: string, facts: ChangeFacts | undefined): boolean 
   return facts?.mergeable === true && !facts.missing?.length
 }
 
-const holdOf = ({ row }: Part, { record }: Run): string | undefined => {
-  if (row?.hold) return row.hold
+const hasMergedBase = ({ lane }: Part, { record }: Run): boolean =>
+  !!lane?.prUrl && record.lanes.some(other => lane.dependsOn?.includes(other.id) && other.state === 'merged')
 
-  const after = row?.mergeAfter
-  if (!after) return undefined
-
-  const base = record.plan?.prs.find(other => other.pr === after.pr)
-  const isDeployed = record.deploy?.[base?.subTask ?? '']?.[after.deployedTo] === 'done'
-  return isDeployed ? undefined : `it merges after ${base?.name ?? after.pr} is in ${after.deployedTo}`
+const hasNewComments = ({ lane }: Part, facts: ChangeFacts): boolean => {
+  const { reviews, reviewComments } = commentCounts(facts)
+  return reviews > (lane?.seen?.reviews ?? 0) || reviewComments > (lane?.seen?.reviewComments ?? 0)
 }
 
-const startAction = (name: string, state: string, hasSlot: boolean): NextAction | undefined => {
-  if (state !== 'queue') return undefined
+const startAction = (name: string, hasSlot: boolean, startsByItself: boolean): NextAction => {
   if (!hasSlot) return { who: 'forge', about: `${name} waits until another change leaves room to build.` }
-  return { who: 'forge', about: `Start building ${name}.` }
+  const about = `Start building ${name}.`
+  return startsByItself ? { who: 'forge', about } : { who: 'agent', skill: 'implement', about }
 }
 
 const actionFor = (part: Part, run: Run, state: string, facts: ChangeFacts | undefined): NextAction | undefined => {
   const name = nameOf(part, run.key)
   if (state === 'merged') return undefined
   if (facts?.state === 'merged' || facts?.state === 'closed') {
-    return { who: 'agent', skill: 'ship', about: `${name} was ${facts.state} outside Forge: record it.` }
+    return { who: 'forge', about: `Record that ${name} was ${facts.state}.` }
   }
   if (answeredParts(run).has(part.pr)) {
     const skill = part.lane?.prUrl ? 'ship' : 'implement'
@@ -52,33 +51,51 @@ const actionFor = (part: Part, run: Run, state: string, facts: ChangeFacts | und
     const why = part.lane?.finding?.summary ?? 'it needs your answer.'
     return { who: 'you', about: `${name} stopped: ${why}` }
   }
+  if (hasMergedBase(part, run)) {
+    return { who: 'agent', skill: 'ship', about: `Move ${name} off the change it was built on, which has merged.` }
+  }
+  if (facts && hasNewComments(part, facts)) {
+    return { who: 'agent', skill: 'ship', about: `Judge the review comments on ${name}.` }
+  }
   if (isReadyToMerge(state, facts)) {
     const hold = holdOf(part, run)
     if (hold) return { who: 'forge', about: `${name} is held: ${hold}` }
     return { who: 'you', skill: 'ship', about: `${name} meets every merge rule: decide whether to merge it.` }
   }
+  if (state === 'approved' && !part.lane?.prUrl) {
+    return { who: 'agent', skill: 'ship', about: `You approved ${name}: commit it and open its pull request.` }
+  }
   if (state === 'review') return { who: 'you', skill: 'ship', about: `${name} waits for your review.` }
 
   const hasFailed = JUDGED.includes(state) || facts?.checks?.some(check => check.state === 'failed')
   if (hasFailed) {
-    return { who: 'agent', skill: 'ship', about: `Judge the failed checks or review comments on ${name}.` }
+    return { who: 'agent', skill: 'ship', about: `Judge the failed checks on ${name}.` }
   }
   if (FOLLOWED.includes(state)) return { who: 'forge', about: `Follow the checks and reviews of ${name}.` }
   if (state === BEING_BUILT) return { who: 'forge', about: `${name} is being built.` }
   return undefined
 }
 
-export const partActions = (run: Run, parts: Part[], facts: Map<string, ChangeFacts>): NextAction[] => {
-  const registry = { ...run.record, maxLanes: run.record.maxLanes ?? 4 } as unknown as Registry
-  let slots = freeSlots(registry)
+export const partActions = (
+  run: Run,
+  parts: Part[],
+  facts: Map<string, ChangeFacts>,
+  settings: Settings,
+  goneBuilds: Set<string>,
+): NextAction[] => {
+  let slots = slotsOf(run)
   const steps: NextAction[] = []
 
   for (const part of parts) {
     const state = stateOf(part, parts)
+    const name = nameOf(part, run.key)
     const isStart = state === 'queue'
-    const step = isStart
-      ? startAction(nameOf(part, run.key), state, slots > 0)
-      : actionFor(part, run, state, facts.get(part.pr))
+    const startsByItself = settings.startsBuilding && !!buildStartOf(part, parts, run)
+
+    let step = isStart ? startAction(name, slots > 0, startsByItself) : actionFor(part, run, state, facts.get(part.pr))
+    if (goneBuilds.has(part.pr)) {
+      step = { who: 'agent', skill: 'implement', about: `The session that built ${name} is gone: continue its work.` }
+    }
     if (isStart) slots -= 1
     if (step) steps.push({ ...step, part: partAddress(run.key, part.pr) })
   }

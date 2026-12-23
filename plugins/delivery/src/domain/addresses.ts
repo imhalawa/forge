@@ -35,5 +35,7 @@ export const changeAddress = (settings: Settings, url: string | null | undefined
   return fill(settings.changeAddress, { owner, repo, number })
 }
 
+export const sessionRunner = (address: string) => ({ kind: 'session', id: address })
+
 export const folderAddress = (settings: Settings, folder: string): string =>
   fill(settings.folderAddress, { folder })

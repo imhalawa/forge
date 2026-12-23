@@ -11,6 +11,7 @@ import type { Settings } from '../settings'
 
 export const about = 'Removes a worktree that holds nothing unsaved.'
 export const output = fields({ isRemoved: flag }, { reason: text })
+export const forAgents = true
 
 const reasonToKeep = async (folder: string, main: string): Promise<string | undefined> => {
   if (realpathSync(folder) === realpathSync(main)) return 'This is the main working folder, which is never removed.'

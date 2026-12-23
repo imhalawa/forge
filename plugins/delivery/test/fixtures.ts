@@ -7,6 +7,7 @@ export const SETTINGS: Settings = {
   folderAddress: 'git:{folder}',
   environments: ['testing', 'production'],
   doneStatuses: ['Done'],
+  startsBuilding: true,
 }
 
 export const run = (lane: Partial<Lane>, more: Partial<RunRecord> = {}): Run => ({

@@ -11,6 +11,19 @@ import { check } from '../src/schema-checks'
 
 const PLUGINS = resolve(import.meta.dir, '..', '..', '..', 'plugins')
 const SENT_BY_ADDED_PLUGINS = 'view-updated'
+const AGENT_COMMANDS = [
+  'change-run',
+  'commit-staged-files',
+  'create-ticket',
+  'open-change',
+  'prepare-worktree',
+  'push-branch',
+  'rebase-branch',
+  'remove-worktree',
+  'send-session-message',
+  'start-session',
+  'update-change',
+]
 const paths = [...new Bun.Glob('*/manifest.json').scanSync(PLUGINS)].sort()
 
 const readSettings = (folder: string): Schema | undefined => {
@@ -18,7 +31,7 @@ const readSettings = (folder: string): Schema | undefined => {
   return existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : undefined
 }
 
-test.each(paths)('%s is complete, and lets an agent only read', async path => {
+test.each(paths)('%s is complete, and lets an agent change only what it may', async path => {
   const folder = join(PLUGINS, dirname(path))
   const { manifest: described, definitions } = await describePlugin(folder)
   const { value, problems } = check(described, MANIFEST_SCHEMA)
@@ -27,8 +40,9 @@ test.each(paths)('%s is complete, and lets an agent only read', async path => {
   const manifest = value as Manifest
   expect(problemsOfPlugin({ folder, manifest, settings: readSettings(folder), definitions })).toEqual([])
 
-  const queries = definitions.filter(({ kind }) => kind === 'query').map(({ name }) => name)
-  expect((manifest.agentTools ?? []).filter(name => !queries.includes(name))).toEqual([])
+  const commands = definitions.filter(({ kind }) => kind === 'command').map(({ name }) => name)
+  const allowed = (manifest.agentTools ?? []).filter(name => commands.includes(name))
+  expect(allowed.filter(name => !AGENT_COMMANDS.includes(name))).toEqual([])
 })
 
 test('whatever a plugin asks or listens to, another one offers or sends', async () => {

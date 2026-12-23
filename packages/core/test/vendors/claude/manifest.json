@@ -1,0 +1,15 @@
+{
+  "id": "claude",
+  "name": "Made-up Claude",
+  "version": "1.0.0",
+  "description": "Sessions that only remember their brief.",
+  "icon": "progress",
+  "author": {
+    "name": "Mohamed Halawa",
+    "url": "https://github.com/imhalawa"
+  },
+  "uses": {
+    "programs": [],
+    "websites": []
+  }
+}

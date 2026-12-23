@@ -10,6 +10,7 @@ import { saveSession } from '../store/sessions'
 export const about = 'Starts an agent session in a folder.'
 export const input = fields({ folder: text, title: text, brief: text })
 export const output = fields({ address: text })
+export const forAgents = true
 
 export type Start = ValueOf<typeof input>
 

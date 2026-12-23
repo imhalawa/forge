@@ -12,6 +12,7 @@ import { keepTicket } from '../store/tickets'
 export const about = 'Creates a ticket.'
 export const input = fields({ title: text, project: text }, { text, parent: text, type: text })
 export const output = written
+export const forAgents = true
 
 export default (asked: Asked<Settings, NewTicket>) => {
   const type = asked.input.type || asked.settings.defaultType

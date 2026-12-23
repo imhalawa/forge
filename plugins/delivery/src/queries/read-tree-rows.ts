@@ -1,15 +1,16 @@
 import type { Asked } from '@imhalawa/forge-sdk'
 import { existsSync } from 'node:fs'
-import { fields, list, text } from '@imhalawa/forge-sdk/shapes'
+import { anything, fields, list, text } from '@imhalawa/forge-sdk/shapes'
 
 import { withTrackerTickets } from '../adapters/tracker-tickets'
-import { changeAddress, folderAddress, keyOfTicketAddress } from '../domain/addresses'
+import { changeAddress, folderAddress, keyOfTicketAddress, runAddress } from '../domain/addresses'
 import { isEveryLive, isLive, nameOf, type Part, partsOf, stateOf, subTasksOf } from '../domain/part'
 import { type Look, lookOf } from '../domain/part-look'
+import { MERGE, openQuestions } from '../domain/question'
 import type { Criterion, Run, RunRecord } from '../domain/run'
 import type { Settings } from '../settings'
 
-const action = fields({ label: text, icon: text, request: text, address: text })
+const action = fields({ label: text, request: text, address: text }, { icon: text, input: anything, confirm: text })
 const look = { state: text, icon: text, tone: text, note: text, counts: list(fields({ text })) }
 const criterion = fields({ label: text }, look)
 const row = fields({ label: text }, { ...look, url: text, actions: list(action), rows: list(criterion) })
@@ -17,12 +18,21 @@ const row = fields({ label: text }, { ...look, url: text, actions: list(action),
 export const about = 'The parts of a ticket without a pull request, and its acceptance criteria.'
 export const output = fields({ rows: list(row) })
 
+type Action = {
+  label: string
+  request: string
+  address: string
+  icon?: string
+  input?: unknown
+  confirm?: string
+}
+
 type Row = Partial<Look> & {
   label: string
   url?: string
   note?: string
   counts?: { text: string }[]
-  actions?: { label: string; icon: string; request: string; address: string }[]
+  actions?: Action[]
   rows?: Row[]
 }
 
@@ -41,18 +51,32 @@ export default async ({ core, settings, address }: Asked<Settings>) => {
   return { rows: rowsOf({ ...run, record }, ticket, settings) }
 }
 
-const isShownAsChange = (part: Part, settings: Settings): boolean => {
-  const needsAnswer = part.lane?.state === 'stopped'
+const isShownAsChange = (part: Part, run: Run, settings: Settings): boolean => {
+  const isAsking = openQuestions(run).some(question => question.part === part.pr)
+  const needsAnswer = isAsking || part.lane?.state === 'stopped'
   return !needsAnswer && changeAddress(settings, part.lane?.prUrl) !== undefined
 }
 
-const reviewActions = ({ lane }: Part, settings: Settings): Row['actions'] => {
-  if (lane?.state !== 'review' || !lane.worktree || !existsSync(lane.worktree)) return undefined
+const answerActions = (part: Part, run: Run): Action[] => {
+  const question = openQuestions(run).find(candidate => candidate.part === part.pr)
+  if (!question) return []
+
+  return question.choices.map(({ label }) => ({
+    label,
+    request: 'answer-question',
+    address: runAddress(run.key),
+    input: { question: question.id, answer: label },
+    ...(label === MERGE ? { confirm: question.text } : {}),
+  }))
+}
+
+const reviewActions = ({ lane }: Part, settings: Settings): Action[] => {
+  if (lane?.state !== 'review' || !lane.worktree || !existsSync(lane.worktree)) return []
   const address = folderAddress(settings, lane.worktree)
   return [{ label: 'Review', icon: 'review', request: REVIEW_QUERY, address }]
 }
 
-const laneRow = (part: Part, parts: Part[], key: string, settings: Settings): Row => {
+const laneRow = (part: Part, parts: Part[], run: Run, settings: Settings): Row => {
   const look = lookOf(stateOf(part, parts))
   const url = part.lane?.prUrl
   const note = part.lane?.finding?.summary ?? part.row?.hold
@@ -60,15 +84,15 @@ const laneRow = (part: Part, parts: Part[], key: string, settings: Settings): Ro
   const isBuilding = part.lane?.state === 'building' && rules.length > 0
   const counts = isBuilding ? [{ text: `${part.lane?.rules?.done.length ?? 0} of ${rules.length} rules` }] : undefined
 
-  const actions = reviewActions(part, settings)
+  const actions = [...reviewActions(part, settings), ...answerActions(part, run)]
 
   return {
-    label: nameOf(part, key),
+    label: nameOf(part, run.key),
     ...look,
     ...(url ? { url } : {}),
     ...(note ? { note } : {}),
     ...(counts ? { counts } : {}),
-    ...(actions ? { actions } : {}),
+    ...(actions.length > 0 ? { actions } : {}),
   }
 }
 
@@ -106,8 +130,8 @@ export const rowsOf = (run: Run, ticket: string, settings: Settings): Row[] => {
   const { key, record } = run
   const isParent = key === ticket
   const parts = partsOf(record)
-  const shownParts = parts.filter(part => part.subTask === ticket && !isShownAsChange(part, settings))
-  const laneRows = shownParts.map(part => laneRow(part, parts, key, settings))
+  const shownParts = parts.filter(part => part.subTask === ticket && !isShownAsChange(part, run, settings))
+  const laneRows = shownParts.map(part => laneRow(part, parts, run, settings))
 
   const gaps = isParent ? Object.values(record.gaps ?? {}).filter(gap => gap.state === 'planning') : []
   const gapRows = gaps.map(gap => ({ label: 'Planning a missing piece', icon: 'progress', note: gap.gap }))

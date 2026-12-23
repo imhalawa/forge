@@ -14,6 +14,11 @@ export type Lane = {
   finding?: { summary: string; options?: string[] } | null
   notes?: Note[]
   rules?: { done: number[]; now: number | null }
+  seen?: { reviews?: number; reviewComments?: number }
+  runner?: { kind: string; id: string } | null
+  repo?: string
+  base?: string
+  baseSha?: string
 }
 
 export type PlanRow = {
@@ -26,6 +31,9 @@ export type PlanRow = {
   rules?: string[]
   criteria?: string[]
   dependsOn?: string[]
+  repo?: string
+  base?: string
+  slug?: string
 }
 
 export type Criterion = {

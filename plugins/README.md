@@ -111,6 +111,8 @@ The build adds what the plugin offers, asks, sends and hears to the manifest in 
 
 A tool has one adapter. An agent never does the plugin's work for it: the plugin reads the tool itself, and `forAgents` lets the agent ask the plugin.
 
+A command gets `forAgents` when it is an agent's own work: saving progress, preparing a worktree, committing what you approved. Merging, starting a deploy, approving a review and moving a ticket stay buttons that only you press. `packages/core/test/shipped-plugins.spec.ts` lists the commands an agent may use.
+
 `bun tools/check-style.ts` refuses an import this table does not allow, and a file called `types`, `utils` or `helpers`. The web page has `pages`, `organisms`, `molecules` and `atoms`, each using only the ones after it, with `hooks`, `core-client` and `domain` below them.
 
 A page is asked with `read-view` at `<plugin>:<view id>`, and answers `{ roots: [{ address, node, children }] }`. Send `view-updated` when its rows change, and open pages read it again.

@@ -9,6 +9,7 @@ import type { Settings } from '../settings'
 export const about = 'Changes the title, text or base branch.'
 export const input = fields({}, { title: text, text, base: text })
 export const output = opened
+export const forAgents = true
 
 type Input = ValueOf<typeof input>
 

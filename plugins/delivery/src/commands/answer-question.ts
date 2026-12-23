@@ -1,11 +1,13 @@
 import { type Asked, Problem } from '@imhalawa/forge-sdk'
 import { anything, fields, text, type ValueOf } from '@imhalawa/forge-sdk/shapes'
 
+import { mergeChange } from '../adapters/merge-change'
 import { parseRunAddress } from '../domain/addresses'
 import { answerNote, openQuestions } from '../domain/question'
-import type { RunRecord } from '../domain/run'
+import { settledLane } from '../domain/settled-lane'
+import type { Lane, RunRecord } from '../domain/run'
 import type { Settings } from '../settings'
-import { saveRun } from '../store/runs'
+import { updateRun } from '../store/runs'
 
 export const about = 'The answer of the user to an open question.'
 export const input = fields({ question: text, answer: text })
@@ -13,7 +15,7 @@ export const output = anything
 
 export type Answer = ValueOf<typeof input>
 
-export default async ({ core, address, input }: Asked<Settings, Answer>) => {
+export default async ({ core, settings, address, input }: Asked<Settings, Answer>) => {
   const { question, answer } = input
   const { key } = parseRunAddress(address)
   const document = await core.get<RunRecord>('runs', key)
@@ -21,12 +23,17 @@ export default async ({ core, address, input }: Asked<Settings, Answer>) => {
   const asked = open.find(candidate => candidate.id === question)
   if (!document || !asked) throw new Problem('refused', 'This question is not open any more.')
 
-  const record = structuredClone(document.value)
-  const lane = record.lanes.find(candidate => candidate.pr === asked.part && candidate.state !== 'dropped')
+  const lane = document.value.lanes.find(candidate => candidate.pr === asked.part && candidate.state !== 'dropped')
   if (!lane) throw new Problem('refused', 'The change this question is about is gone.')
 
+  const settled = settledLane(lane, answer)
+  if (settled?.state === 'merged') await mergeChange(core, settings, lane.prUrl)
+
   const note = { kind: 'question', text: answerNote(question, answer), at: new Date().toISOString() }
-  lane.notes = [...(lane.notes ?? []), note]
-  await saveRun(core, key, record, document.value, document.version)
+  const answered = (current: Lane): Lane => ({ ...current, ...settled, notes: [...(current.notes ?? []), note] })
+  await updateRun(core, key, record => ({
+    ...record,
+    lanes: record.lanes.map(current => (current.id === lane.id ? answered(current) : current)),
+  }))
   return {}
 }

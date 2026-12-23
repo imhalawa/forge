@@ -1,0 +1,15 @@
+{
+  "id": "github",
+  "name": "Made-up GitHub",
+  "version": "1.0.0",
+  "description": "One pull request that lives in the core.",
+  "icon": "progress",
+  "author": {
+    "name": "Mohamed Halawa",
+    "url": "https://github.com/imhalawa"
+  },
+  "uses": {
+    "programs": [],
+    "websites": []
+  }
+}
