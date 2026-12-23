@@ -30,6 +30,8 @@ type Options = {
 
 type Running = { plugin: PluginPackage; process: PluginProcess }
 
+const ANY_OWNER = '*'
+
 export class PluginHost {
   private readonly loaded = new Map<string, Running>()
 
@@ -101,8 +103,11 @@ export class PluginHost {
   }
 
   bridging(contract: string, owner: string): string | undefined {
-    const bridges = ({ plugin }: Running) => plugin.manifest.bridges?.[contract]?.includes(owner)
-    return [...this.loaded.entries()].find(([, running]) => bridges(running))?.[0]
+    const running = [...this.loaded.entries()]
+    const isBridge = (plugin: PluginPackage, name: string) => plugin.manifest.bridges?.[contract]?.includes(name)
+    const forOwner = running.find(([, { plugin }]) => isBridge(plugin, owner))
+    const forAnyone = running.find(([, { plugin }]) => isBridge(plugin, ANY_OWNER))
+    return (forOwner ?? forAnyone)?.[0]
   }
 
   manifest(id: string): Manifest {

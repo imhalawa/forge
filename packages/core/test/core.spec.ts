@@ -39,6 +39,8 @@ const TOKEN_SETTINGS = {
   properties: { token: { secret: true, default: { env: 'FORGE_TEST_TOKEN' } } },
 }
 
+const OTHER_MANIFEST = { settings: TOKEN_SETTINGS, bridges: { 'note.read@1': ['books'] } }
+
 const folder = makeFolder()
 let core: Core
 
@@ -49,7 +51,7 @@ beforeAll(async () => {
   process.env.FORGE_TEST_TOKEN = 'secret-word'
   core = new Core(folder, join(folder, 'core.sock'))
   core.plugins.addFolder(makePlugin(folder, 'notes', NOTES))
-  core.plugins.addFolder(makePlugin(folder, 'other', LISTENER, { settings: TOKEN_SETTINGS }))
+  core.plugins.addFolder(makePlugin(folder, 'other', LISTENER, OTHER_MANIFEST))
   core.plugins.startInstalled()
   await waitForPlugins(core)
 })
@@ -66,6 +68,10 @@ test('many addresses are answered in order, each with its own problem', async ()
   const answers = (await ask({ contract: 'note.read@1', addresses })) as { problem?: { code: string } }[]
   const codes = answers.map(({ problem }) => problem?.code)
   expect(codes).toEqual(['no-answer', undefined, 'no-answer', 'invalid-answer', undefined])
+})
+
+test('a bridge answers for the addresses of another plugin', async () => {
+  expect(await ask({ contract: 'note.read@1', address: 'books:1' })).toEqual({ text: 'secret-word' })
 })
 
 test('without an address the user has to choose between two plugins', async () => {

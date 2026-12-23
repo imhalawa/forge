@@ -73,6 +73,7 @@ plugin
 - To say no, throw `new Problem('refused', 'why, in plain words', { fix, url })`.
 - `core` has `request`, `requestMany`, `requestEveryone`, `publish`, `link`, `unlink`, `links`, `commit`, `get`, `list`, `put`, `delete`. The types are in `packages/sdk/src/core-calls.ts` and `core-types.ts`.
 - A secret setting arrives as its value, or `undefined` when it was not found.
+- `"bridges": { "tree.node@1": ["books"] }` answers for another plugin's addresses, when that plugin does not. `["*"]` answers for any address.
 - Settings the plugin has no use for are not added.
 - Standard output belongs to the core. Write to standard error, with `logProblem`.
 - `readOldStore` and `readOldConfig` read the old Forge's database and settings. Nothing writes them.
