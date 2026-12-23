@@ -1,7 +1,7 @@
 import { AlertUrgentRegular, InfoRegular, QuestionCircleRegular } from '@fluentui/react-icons'
 
 import { Empty } from '../atoms/empty'
-import type { CoreEvent } from '../library/types'
+import type { CoreEvent } from '../domain/core-event'
 
 const MILLISECONDS_PER_SECOND = 1_000
 const SECONDS_LIMIT = 100_000_000_000

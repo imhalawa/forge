@@ -1,4 +1,4 @@
-import type { PluginPreview } from './types'
+import type { PluginPreview } from '../domain/plugin'
 
 export type Failure = { code: string; message: string; fix?: string; url?: string }
 

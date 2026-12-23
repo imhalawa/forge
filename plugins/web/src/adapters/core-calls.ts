@@ -1,16 +1,16 @@
+import { Problem } from '@imhalawa/forge-sdk'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { Problem } from '@imhalawa/forge-sdk'
 import { answerWith, problemResponse } from './responses'
 
 export type Call = (method: string, parameters: Record<string, unknown>) => Promise<unknown>
 
-export const CALL_LIMIT = 2_000_000
+const CALL_LIMIT = 2_000_000
 export const ZIP_LIMIT = 30_000_000
-
 const TOO_LARGE_STATUS = 413
+
 const ALLOWED_METHODS = new Set([
   'request',
   'links',

@@ -1,6 +1,6 @@
 import { Dropdown, Field, Input, Option, Switch, Textarea } from '@fluentui/react-components'
 
-import { type FieldSchema, kindOf } from '../library/settings-fields'
+import { type FieldSchema, kindOf } from '../domain/settings-fields'
 
 type Props = {
   name: string

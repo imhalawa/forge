@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 import { Problem } from '@imhalawa/forge-sdk'
-import { startServer } from '../src/server'
+import { startServer } from '../src/adapters/web-server'
 
 const dataFolder = mkdtempSync(join(tmpdir(), 'forge-web-test-'))
 const calls: string[] = []

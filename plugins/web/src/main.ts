@@ -1,8 +1,8 @@
 import { connectClient, Plugin, Problem } from '@imhalawa/forge-sdk'
 import { join } from 'node:path'
-import { startServer, type WebServer } from './server'
 
-type Settings = { port: number }
+import { startServer, type WebServer } from './adapters/web-server'
+import type { Settings } from './settings'
 
 const EVENT_NAMES = [
   'change-updated',
@@ -22,6 +22,7 @@ const EVENT_NAMES = [
 ]
 
 const plugin = new Plugin<Settings>()
+
 let server: WebServer | undefined
 
 for (const name of EVENT_NAMES) plugin.on(name, () => server?.tell(name))

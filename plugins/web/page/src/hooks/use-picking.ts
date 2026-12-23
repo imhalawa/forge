@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 
-import { type Picked, pickedText, type Rows } from './selection'
+import { type Picked, pickedText, type Rows } from '../domain/picked-text'
 
 export const useDrag = (onPick: (rows: Rows) => void) => {
   const [picking, setPicking] = useState<Rows>()

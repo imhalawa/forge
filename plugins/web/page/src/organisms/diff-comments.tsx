@@ -5,17 +5,7 @@ import {
 import { useState } from 'react'
 
 import { Tool } from '../atoms/tool'
-import type { ReviewComment, Side } from '../library/types'
-
-export type Writing = {
-  path: string
-  line: number
-  endLine?: number
-  code?: string
-  side: Side
-  id?: string
-  text: string
-}
+import type { ReviewComment, Side, Writing } from '../domain/review'
 
 type Range = { line?: number; endLine?: number; side?: Side }
 

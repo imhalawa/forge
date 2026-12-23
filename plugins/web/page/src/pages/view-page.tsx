@@ -1,5 +1,5 @@
 import { Empty } from '../atoms/empty'
-import type { ViewTab } from '../library/manifest-facts'
+import type { ViewTab } from '../domain/manifest-facts'
 import { WorkPage } from './work-page'
 
 type Props = {

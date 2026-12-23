@@ -1,9 +1,9 @@
+import { Problem } from '@imhalawa/forge-sdk'
 import { join } from 'node:path'
 
-import { Problem } from '@imhalawa/forge-sdk'
-import { callCore, inspectPlugin, installPlugin, ZIP_LIMIT, type Call } from './api'
+import { readKey } from './access-key'
+import { type Call, callCore, inspectPlugin, installPlugin, ZIP_LIMIT } from './core-calls'
 import { eventStream } from './event-stream'
-import { readKey } from './key'
 import { notFound, problemResponse, SAFE_HEADERS } from './responses'
 
 type Options = {
@@ -18,6 +18,7 @@ export type WebServer = ReturnType<typeof startServer>
 const HOST = '127.0.0.1'
 const KEY_HEADER = 'x-forge-key'
 const FORBIDDEN_STATUS = 403
+
 const PAGE_FILES: Record<string, { file: string; type: string }> = {
   '/': { file: 'index.html', type: 'text/html; charset=utf-8' },
   '/app.js': { file: 'app.js', type: 'text/javascript; charset=utf-8' },

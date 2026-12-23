@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 
-import type { Writing } from '../organisms/diff-comments'
+import type { Writing } from '../domain/review'
 
 export const useDraft = () => {
   const [writing, setWriting] = useState<Writing>()

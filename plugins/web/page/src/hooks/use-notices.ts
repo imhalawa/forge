@@ -1,8 +1,8 @@
 import { useContext, useEffect, useState } from 'react'
 
-import { call } from './api'
-import { Tick } from './live'
-import type { CoreEvent } from './types'
+import { call } from '../core-client/core-client'
+import { Tick } from './use-asked'
+import type { CoreEvent } from '../domain/core-event'
 
 const NAMES = ['notice-raised', 'question-asked']
 

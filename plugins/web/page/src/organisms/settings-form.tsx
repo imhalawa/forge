@@ -2,9 +2,9 @@ import { Button } from '@fluentui/react-components'
 import { SaveRegular } from '@fluentui/react-icons'
 import { useState } from 'react'
 
-import { call, type Failure, toFailure } from '../library/api'
-import { useAsked } from '../library/live'
-import { type Draft, type Fields, toDraft, toValues } from '../library/settings-fields'
+import { call, type Failure, toFailure } from '../core-client/core-client'
+import { useAsked } from '../hooks/use-asked'
+import { type Draft, type Fields, toDraft, toValues } from '../domain/settings-fields'
 import { ProblemNotice } from '../molecules/problem-notice'
 import { SettingField } from './setting-field'
 

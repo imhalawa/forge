@@ -1,9 +1,9 @@
 import { useState } from 'react'
 
-import { act, type Failure, toFailure } from './api'
-import { useAsked } from './live'
-import { DIFF_CONTRACT, REVIEW_CONTRACT } from './plugin-needs'
-import type { Diff, Review } from './types'
+import { act, type Failure, toFailure } from '../core-client/core-client'
+import { useAsked } from './use-asked'
+import { DIFF_CONTRACT, REVIEW_CONTRACT } from '../domain/plugin-needs'
+import type { Diff, Review } from '../domain/review'
 
 export const useReview = (address: string) => {
   const review = useAsked<Review>('request', { contract: REVIEW_CONTRACT, address })

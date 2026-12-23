@@ -1,4 +1,4 @@
-import type { PluginOverview } from './types'
+import type { PluginOverview } from './plugin'
 
 export const REVIEW_CONTRACT = 'read-review'
 

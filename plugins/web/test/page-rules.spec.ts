@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test'
 
-import { filterTree } from '../page/src/library/filter-tree'
-import { isReviewable, reviewerIn, unansweredAsks } from '../page/src/library/plugin-needs'
-import { toDraft, toValues, type Fields } from '../page/src/library/settings-fields'
-import type { Manifest, PluginOverview } from '../page/src/library/types'
+import { filterTree } from '../page/src/domain/filtered-tree'
+import { isReviewable, reviewerIn, unansweredAsks } from '../page/src/domain/plugin-needs'
+import { toDraft, toValues, type Fields } from '../page/src/domain/settings-fields'
+import type { Manifest, PluginOverview } from '../page/src/domain/plugin'
 
 const plugin = (id: string, manifest: Partial<Manifest>, state: PluginOverview['state'] = 'running') =>
   ({ id, name: id, version: '1.0.0', isOn: true, state, manifest }) as PluginOverview

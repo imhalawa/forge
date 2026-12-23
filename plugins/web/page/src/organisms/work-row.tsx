@@ -5,9 +5,9 @@ import { useState } from 'react'
 import { iconOf, NodeIcon } from '../atoms/node-icon'
 import { Tool } from '../atoms/tool'
 import { Words } from '../atoms/words'
-import { isReviewable, REVIEW_CONTRACT } from '../library/plugin-needs'
-import { startsOpen } from '../library/starts-open'
-import type { DrawnNode, NodeAction, Person, RowNode } from '../library/types'
+import { isReviewable, REVIEW_CONTRACT } from '../domain/plugin-needs'
+import { startsOpen } from '../domain/open-nodes'
+import type { DrawnNode, NodeAction, Person, RowNode } from '../domain/tree-node'
 
 export type RowActions = {
   press: (action: NodeAction, address: string) => void

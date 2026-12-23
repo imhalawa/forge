@@ -1,7 +1,7 @@
 import { Link } from '@fluentui/react-components'
 
-import { usesOf } from '../library/manifest-facts'
-import type { Manifest, SettingSchema } from '../library/types'
+import { usesOf } from '../domain/manifest-facts'
+import type { Manifest, SettingSchema } from '../domain/plugin'
 
 type Props = { manifest: Manifest; settings?: SettingSchema }
 

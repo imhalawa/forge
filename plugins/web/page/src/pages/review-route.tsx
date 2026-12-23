@@ -1,7 +1,7 @@
 import { Empty } from '../atoms/empty'
-import { useAsked } from '../library/live'
-import { reviewerIn } from '../library/plugin-needs'
-import type { PluginOverview } from '../library/types'
+import { useAsked } from '../hooks/use-asked'
+import { reviewerIn } from '../domain/plugin-needs'
+import type { PluginOverview } from '../domain/plugin'
 import { ProblemNotice } from '../molecules/problem-notice'
 import { ReviewPage } from './review-page'
 

@@ -1,4 +1,4 @@
-import type { DrawnNode, RowNode } from './types'
+import type { DrawnNode, RowNode } from './tree-node'
 
 const needsLook = ({ tone, rows = [] }: RowNode): boolean =>
   tone === 'attention' || tone === 'bad' || rows.some(needsLook)

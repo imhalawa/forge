@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test'
 
-import { startsOpen } from '../page/src/library/starts-open'
+import { startsOpen } from '../page/src/domain/open-nodes'
 
 const finished = { label: 'ACME-1', tone: 'good' as const }
 const part = (tone: 'good' | 'bad' | 'attention') => ({ address: 'acme:1', node: { label: 'Widget', tone } })

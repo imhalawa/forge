@@ -1,4 +1,4 @@
-import type { DrawnNode, RowNode } from './types'
+import type { DrawnNode, RowNode } from './tree-node'
 
 const wordsOfRow = ({ label, state, note, people, counts, rows }: RowNode): string[] => [
   label,

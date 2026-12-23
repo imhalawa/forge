@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test'
 
-import { homeFirst, usesOf, viewTabs } from '../page/src/library/manifest-facts'
-import type { Manifest, PluginOverview } from '../page/src/library/types'
+import { homeFirst, usesOf, viewTabs } from '../page/src/domain/manifest-facts'
+import type { Manifest, PluginOverview } from '../page/src/domain/plugin'
 
 const settings = {
   properties: {

@@ -1,9 +1,9 @@
 import { useEffect } from 'react'
 
 import { Empty } from '../atoms/empty'
-import { call, request } from '../library/api'
-import { isReviewable, REVIEW_CONTRACT, reviewerIn } from '../library/plugin-needs'
-import type { PluginOverview } from '../library/types'
+import { call, request } from '../core-client/core-client'
+import { isReviewable, REVIEW_CONTRACT, reviewerIn } from '../domain/plugin-needs'
+import type { PluginOverview } from '../domain/plugin'
 
 const pageFor = async (address: string): Promise<string> => {
   const plugins = await call<PluginOverview[]>('plugins.list')

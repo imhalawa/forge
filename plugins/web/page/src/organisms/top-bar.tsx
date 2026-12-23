@@ -3,7 +3,7 @@ import { AlertRegular, PlugConnectedRegular } from '@fluentui/react-icons'
 import type { ReactNode } from 'react'
 
 import { pluginIcon } from '../atoms/node-icon'
-import type { ViewTab } from '../library/manifest-facts'
+import type { ViewTab } from '../domain/manifest-facts'
 
 type Props = {
   current: string

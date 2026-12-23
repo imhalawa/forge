@@ -1,4 +1,4 @@
-import type { Manifest, PluginOverview, SettingSchema } from './types'
+import type { Manifest, PluginOverview, SettingSchema } from './plugin'
 
 export type ViewTab = { address: string; title: string; icon: string }
 

@@ -1,7 +1,7 @@
 import type { DiffLine } from '@imhalawa/veneer/shared/diff-lines'
-import { piecesOf } from '../library/highlight'
-import type { useDrag } from '../library/use-picking'
-import type { Side } from '../library/types'
+import { piecesOf } from '../domain/highlighted-code'
+import type { useDrag } from '../hooks/use-picking'
+import type { Side } from '../domain/review'
 
 type Props = {
   line?: DiffLine

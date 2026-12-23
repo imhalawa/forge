@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
 
-import { authorized, call, type Failure, toFailure } from './api'
+import { authorized, call, type Failure, toFailure } from '../core-client/core-client'
 
 const SETTLE_MILLISECONDS = 300
 const RETRY_MILLISECONDS = 3_000

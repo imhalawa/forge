@@ -1,6 +1,6 @@
 import { Link, MessageBar, MessageBarBody } from '@fluentui/react-components'
 
-import type { Failure } from '../library/api'
+import type { Failure } from '../core-client/core-client'
 
 export const ProblemNotice = ({ problem }: { problem?: Failure }) => {
   if (!problem) return null

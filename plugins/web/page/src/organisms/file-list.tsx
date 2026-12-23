@@ -4,7 +4,7 @@ import {
 
 import { Counts } from '../atoms/counts'
 import { PathName } from '../atoms/path-name'
-import type { ReviewComment, ReviewFile } from '../library/types'
+import type { ReviewComment, ReviewFile } from '../domain/review'
 
 const STATE_ICONS: Record<string, typeof DocumentEditRegular> = {
   added: DocumentAddRegular,

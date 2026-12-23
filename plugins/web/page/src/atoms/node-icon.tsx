@@ -8,7 +8,7 @@ import {
   TicketDiagonalRegular, WrenchRegular,
 } from '@fluentui/react-icons'
 
-import type { Tone } from '../library/types'
+import type { Tone } from '../domain/tree-node'
 
 const ICONS: Record<string, FluentIcon> = {
   done: CheckmarkCircleFilled, approved: CheckmarkCircleRegular, fixed: CheckmarkCircleRegular,

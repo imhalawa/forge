@@ -7,11 +7,12 @@ import { type DiffLine, diffLines, diffRows, lineAt } from '@imhalawa/veneer/sha
 import { Counts } from '../atoms/counts'
 import { PathName } from '../atoms/path-name'
 import { Tool } from '../atoms/tool'
-import { highlight } from '../library/highlight'
-import type { Rows } from '../library/selection'
-import { useDrag } from '../library/use-picking'
-import type { ReviewComment, ReviewFile, Side } from '../library/types'
-import { Comment, CommentBox, type Writing } from './diff-comments'
+import { highlight } from '../domain/highlighted-code'
+import type { Rows } from '../domain/picked-text'
+import { useDrag } from '../hooks/use-picking'
+import type { ReviewComment, ReviewFile, Side } from '../domain/review'
+import { Comment, CommentBox } from './diff-comments'
+import type { Writing } from '../domain/review'
 import { DiffCell } from './diff-cell'
 
 export type FileActions = {
