@@ -1,0 +1,25 @@
+import type { EngineInterface } from 'claude-code'
+
+import { act, addressOf } from './core'
+
+export type State = 'working' | 'waiting' | 'idle'
+
+let current: { state: State; note?: string } = { state: 'idle' }
+let reporting: Promise<unknown> = Promise.resolve()
+
+export const stateNow = (): State => current.state
+
+export function report($: EngineInterface, state: State, note?: string): void {
+  current = { state, note }
+  reporting = reporting
+    .then(async () => {
+      const session = await $.session.id()
+      const folder = await $.session.cwd()
+      await act($, 'agent.report@1', addressOf(session), { session, state, folder, ...(note ? { note } : {}) })
+    })
+    .catch(() => undefined)
+}
+
+export function reportAgain($: EngineInterface): void {
+  return report($, current.state, current.note)
+}

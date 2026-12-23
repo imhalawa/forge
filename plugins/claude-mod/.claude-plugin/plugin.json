@@ -1,0 +1,6 @@
+{
+  "name": "forge-mod",
+  "version": "1.0.0",
+  "description": "The Forge tree in a pane beside the chat, with the actions of each row. It draws what the Forge core says and keeps nothing.",
+  "author": { "name": "Mohamed Halawa" }
+}

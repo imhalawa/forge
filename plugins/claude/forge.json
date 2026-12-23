@@ -1,0 +1,29 @@
+{
+  "id": "claude",
+  "name": "Claude Code",
+  "version": "1.0.0",
+  "protocol": 1,
+  "run": ["bun", "main.js"],
+  "offers": [
+    "tree.node@1",
+    "agent.state@1",
+    "agent.messages@1",
+    "agent.start@1",
+    "agent.send@1",
+    "agent.stop@1",
+    "agent.tool@1",
+    "agent.report@1",
+    "agent.handled@1"
+  ],
+  "asks": [],
+  "sends": ["agent.changed@1", "agent.message-waiting@1", "agent.tool-used@1"],
+  "settings": {
+    "type": "object",
+    "properties": {
+      "model": { "type": "string", "default": "" },
+      "permissionMode": { "type": "string", "default": "" },
+      "program": { "type": "string", "default": "claude" },
+      "folderAddress": { "type": "string", "default": "git:{folder}" }
+    }
+  }
+}

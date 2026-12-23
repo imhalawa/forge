@@ -1,0 +1,50 @@
+import type { EngineInterface } from 'claude-code'
+
+import { callCore } from './core'
+import { readTree } from './refresh'
+import { isWebUrl, type NodeAction } from './tree'
+
+const YES = 'Yes'
+const NO = 'No'
+
+async function openUrl($: EngineInterface, url: string): Promise<void> {
+  const { exitCode } = await $.process.run(['open', url])
+  if (exitCode !== 0) $.ui.toast(`The browser did not open: ${url}`)
+}
+
+async function toastProblem($: EngineInterface, work: () => Promise<void>): Promise<void> {
+  try {
+    await work()
+  } catch (error) {
+    $.ui.toast(error instanceof Error ? error.message : String(error))
+  }
+}
+
+export function openWeb($: EngineInterface, about?: string): Promise<void> {
+  return toastProblem($, async () => {
+    const input = about ? { about } : {}
+    const { url } = await callCore<{ url: string }>($, 'request', { contract: 'web.link@1', input })
+    if (isWebUrl(url)) await openUrl($, url)
+  })
+}
+
+export function openLink($: EngineInterface, url: string): Promise<void> {
+  return toastProblem($, async () => {
+    if (isWebUrl(url)) await openUrl($, url)
+  })
+}
+
+export function runAction($: EngineInterface, address: string, action: NodeAction): Promise<void> {
+  return toastProblem($, async () => {
+    if (action.confirm && (await $.ui.ask(action.confirm, [YES, NO])) !== YES) return
+
+    const answer = await callCore<{ url?: string } | undefined>($, 'request', {
+      contract: action.contract,
+      address: action.address ?? address,
+      input: action.input,
+      actionId: crypto.randomUUID(),
+    })
+    if (isWebUrl(answer?.url)) await openUrl($, answer.url)
+    await readTree($)
+  })
+}
