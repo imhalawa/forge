@@ -1,4 +1,4 @@
-import { ArrowLeftRegular, BranchRegular, DatabaseRegular, OptionsRegular, TextDescriptionRegular } from '@fluentui/react-icons'
+import { AlertRegular, ArrowLeftRegular, BranchRegular, DatabaseRegular, OptionsRegular, TextDescriptionRegular } from '@fluentui/react-icons'
 
 import type { AppConfig } from '../../../types'
 import { Tool } from '../atoms/tool'
@@ -6,6 +6,7 @@ import { useLive } from '../library/use-live'
 import { ListRow } from '../molecules/list-row'
 import { Notice } from '../molecules/notice'
 import { GeneralForm } from '../organisms/general-form'
+import { NotificationForm } from '../organisms/notification-form'
 import { Pipelines } from '../organisms/pipelines'
 import { StateWords } from '../organisms/state-words'
 import { StoredData } from '../organisms/stored-data'
@@ -13,6 +14,7 @@ import { Columns } from './columns'
 
 const SECTIONS = {
   general: { label: 'General', icon: OptionsRegular, organism: GeneralForm },
+  notifications: { label: 'Notifications', icon: AlertRegular, organism: NotificationForm },
   pipelines: { label: 'Pipelines', icon: BranchRegular, organism: Pipelines },
   states: { label: 'State words', icon: TextDescriptionRegular, organism: StateWords },
   data: { label: 'Stored data', icon: DatabaseRegular, organism: StoredData },

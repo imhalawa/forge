@@ -14,8 +14,9 @@ export async function loadStates($: EngineInterface): Promise<States> {
   try { return JSON.parse(await $.fs.read(await statesPath($))) as States } catch { return {} }
 }
 
-export async function loadEditor($: EngineInterface): Promise<string | undefined> {
-  try { return (JSON.parse(await $.fs.read(`${await $.env.get('HOME').catch(() => '')}/${SETTINGS_FILE}`)) as Settings).editor } catch { return undefined }
+export async function loadSettings($: EngineInterface): Promise<Settings> {
+  const home = await $.env.get('HOME').catch(() => '')
+  try { return JSON.parse(await $.fs.read(`${home}/${SETTINGS_FILE}`)) as Settings } catch { return {} }
 }
 
 const unseen: Found[] = []

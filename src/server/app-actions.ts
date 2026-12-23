@@ -10,7 +10,7 @@ import { NEEDS_YOU, parseRegistry, prsOf, signalsOf } from '../state/registry'
 import { EMPTY } from '../state/report'
 import { groupReviews, ticketTree } from '../views/nodes'
 import { messagesOf, sessionsWithChats } from './chats'
-import { readPipelines, readSettings, readStates, savePipeline, saveSettings, saveState } from './config-files'
+import { readPipelines, readSettings, readStates, saveNotification, savePipeline, saveSettings, saveState } from './config-files'
 import { TOOLS } from './mcp'
 import { Refusal } from './refusal'
 import { promptsFor, queueText } from './review-drafts'
@@ -82,6 +82,7 @@ const readOverview = (database: Database, config: string): AppOverview => {
     }),
     sessions,
     events: database.query<AppOverview['events'][number], [number]>('select id, run, ts, kind, text from events order by id desc limit ?').all(EVENTS_SHOWN),
+    muted: readSettings(config).muted,
   }
 }
 
@@ -164,6 +165,10 @@ export const appActions = (database: Database, options: AppOptions) => {
     'save-pipeline': body => { savePipeline(config, body.repository, body.pipeline); return readConfig(database, options) },
     'save-state': body => { saveState(config, body.vendor, body.field, body.raw, body.meaning); return readConfig(database, options) },
     'save-settings': body => { saveSettings(config, body.editor); return readConfig(database, options) },
+    'save-notification': body => {
+      saveNotification(config, body.place, body.topic, body.isOn)
+      return readConfig(database, options)
+    },
     ...Object.fromEntries(WEB_TOOLS.map(name => [`store/${name}`, (body: JsonObject): JsonValue => TOOLS[name]!.run(database, body)])),
   }
   return {

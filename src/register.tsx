@@ -1,7 +1,7 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 
-import type { ChatReport, Draft, ForgeReport, LensState, Registries, Review } from '../types'
+import type { ChatReport, Draft, ForgeReport, LensState, Registries, Review, Settings } from '../types'
 import { unreadTickets } from './views/presentation'
 import { card } from './views/card'
 import { pane, PANE } from './views/pane'
@@ -20,7 +20,8 @@ import { byUser, confirm, mention, type Mentions, NO_MENTIONS, onBranch, promote
 import { childrenOf, fetchItems, fetchPullRequests, jiraSourceOf, NO_TRACKING, siteOf, type Tracking, workItemsOf } from './adapters/tracking'
 import { trackedRoots } from './views/pane'
 import { type Found, githubValues, type States } from './state/vendor-states'
-import { loadEditor, readerOf, writeStates } from './state/states-file'
+import { isMuted } from './state/notifications'
+import { loadSettings, readerOf, writeStates } from './state/states-file'
 import { FIELDS, forgeReportSchema } from './forge-report-schema'
 import { readDiff, readFiles, type RunGit, toggleStaged } from './adapters/git/worktree-diff'
 import { changeAt, draftsOf, messageOf, reviewPrompt, withDraftedFiles } from './state/review'
@@ -120,7 +121,7 @@ const watchReview = ($: EngineInterface) => {
 }
 
 const outcomes = new Map<string, 'asked' | 'accepted' | 'refused'>()
-let editor: string | undefined
+let settings: Settings = {}
 let promptTimer: { cancel: () => void } | undefined
 
 const WAITS_ON_YOU: readonly string[] = ['permission_prompt', 'elicitation_dialog']
@@ -353,7 +354,7 @@ const watch = async ($: EngineInterface) => {
         const after = await load(before)
         if (!changed(before, after)) return
         await keep(after)
-        if (!inLane(after)) {
+        if (!inLane(after) && !isMuted(settings.muted, 'terminal', 'progress')) {
           for (const { key, text } of transitions(before, after)) {
             await $.ui.notify(text, { title: `Forge · ${key}` }).catch(() => undefined)
           }
@@ -375,8 +376,9 @@ const watch = async ($: EngineInterface) => {
       await seen().catch(() => undefined)
       reportChat($, chat)
       await deliverReviews($).catch(() => undefined)
-      editor = await loadEditor($)
+      settings = await loadSettings($)
       for (const storeEvent of await store.eventsTake().catch(() => [])) {
+        if (isMuted(settings.muted, 'terminal', storeEvent.kind)) continue
         await $.ui.notify(storeEvent.text, { title: `Forge · ${storeEvent.run}` }).catch(() => undefined)
       }
       const shared = await store.jiraGet().catch(() => undefined)
@@ -610,7 +612,7 @@ export const register: Register = on => {
         const opening = event.surface === 'terminal' ? openReview($, worktree) : openWeb($, { worktree }).catch(() => $.process.run(editor, { env: { PATH: TOOL_PATH } }))
         void opening.catch(error => $.ui.toast(`Forge could not open the review: ${problemOf(error)}`))
       },
-      ...(editor ? { editor } : {}),
+      ...(settings.editor ? { editor: settings.editor } : {}),
       openApp: (run: string) => { void openWeb($, { run }).catch(error => $.ui.toast(`Forge could not open the browser: ${problemOf(error)}`)) },
       folds: await read($, folds),
       comments: {

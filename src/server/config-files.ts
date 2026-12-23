@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import type { Settings, States } from '../../types'
 import type { PipelineEntry, Pipelines } from '../adapters/adapter'
 import { isObject, isText } from '../scripts/json'
+import { NOTIFICATIONS } from '../state/notifications'
 import { Refusal } from './refusal'
 
 const FILES = { pipelines: 'pipelines.json', states: 'states.json', settings: 'settings.json' } as const
@@ -56,4 +57,14 @@ export const saveState = (folder: string, vendor: unknown, field: unknown, raw: 
 export const saveSettings = (folder: string, editor: unknown) => {
   if (!isText(editor) || !editor.trim()) throw new Refusal('Choose an editor.', 400)
   writeFile(folder, 'settings', { ...readSettings(folder), editor: editor.trim() })
+}
+
+export const saveNotification = (folder: string, place: unknown, topic: unknown, isOn: unknown) => {
+  const known = NOTIFICATIONS.find(notification => notification.topic === topic)
+  const chosen = known?.places.find(name => name === place)
+  if (!known || !chosen || typeof isOn !== 'boolean') throw new Refusal('Forge does not send this notification.', 400)
+  const settings = readSettings(folder)
+  const others = (settings.muted?.[chosen] ?? []).filter(name => name !== known.topic)
+  const muted = { ...settings.muted, [chosen]: isOn ? others : [...others, known.topic] }
+  writeFile(folder, 'settings', { ...settings, muted })
 }

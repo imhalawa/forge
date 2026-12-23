@@ -12,4 +12,7 @@ const short = (seconds: number): string => {
 
 export const fullTime = (seconds: number) => new Date(seconds * 1000).toLocaleString([], { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
 
-export const Time = ({ at }: { at: number }) => <time className="time" dateTime={new Date(at * 1000).toISOString()} title={fullTime(at)}>{short(at)}</time>
+const stamp = (seconds: number) =>
+  new Date(seconds * 1000).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+
+export const Time = ({ at, isExact }: { at: number; isExact?: boolean }) => <time className="time" dateTime={new Date(at * 1000).toISOString()} title={fullTime(at)}>{isExact ? stamp(at) : short(at)}</time>
