@@ -1,12 +1,14 @@
-import { Problem, type Core } from '@imhalawa/forge-sdk'
-import type { Settings, Window } from './types'
+import { type Core, Problem } from '@imhalawa/forge-sdk'
+
+import type { Window } from '../domain/metric-check'
+import type { Settings } from '../settings'
+
+type Block = { text?: string }
+type Series = { values?: string }
 
 const DATA_START = '<JSON_DATA>'
 const DATA_END = '</JSON_DATA>'
 const SHOWN_LENGTH = 200
-
-type Block = { text?: string }
-type Series = { values?: string }
 
 const textOf = (result: unknown): string => {
   if (typeof result === 'string') return result

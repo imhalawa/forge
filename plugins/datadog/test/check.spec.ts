@@ -1,12 +1,12 @@
 import { expect, test } from 'bun:test'
 
 import type { PluginContext } from '@imhalawa/forge-sdk'
-import { judge } from '../src/judge'
-import { valuesIn } from '../src/query-agent'
-import { runCheck } from '../src/run-check'
-import type { Check, Settings } from '../src/types'
+import { valuesIn } from '../src/adapters/datadog-by-agent'
+import { runCheck } from '../src/contracts/run-metric-check'
+import { judge, type MetricCheck } from '../src/domain/metric-check'
+import type { Settings } from '../src/settings'
 
-const check: Check = { name: 'Errors', query: 'sum:acme.errors{*}', limit: 5, compare: 'below' }
+const check: MetricCheck = { name: 'Errors', query: 'sum:acme.errors{*}', limit: 5, compare: 'below' }
 
 const context = {
   settings: { site: 'datadoghq.eu', source: 'token', apiKey: 'first', applicationKey: 'second' },

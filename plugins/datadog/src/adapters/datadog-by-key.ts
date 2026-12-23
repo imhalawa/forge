@@ -1,13 +1,14 @@
 import { Problem } from '@imhalawa/forge-sdk'
-import type { Settings, Window } from './types'
+
+import type { Window } from '../domain/metric-check'
+import type { Settings } from '../settings'
+
+export type Fetcher = (url: string, options: RequestInit) => Promise<Response>
+type Series = { pointlist?: [number, number | null][] }
+type Answer = { status?: string; error?: string; series?: Series[] }
 
 const SHOWN_LENGTH = 200
 const MISSING = 'Datadog needs the settings "apiKey" and "applicationKey".'
-
-export type Fetcher = (url: string, options: RequestInit) => Promise<Response>
-
-type Series = { pointlist?: [number, number | null][] }
-type Answer = { status?: string; error?: string; series?: Series[] }
 
 export const queryWithToken = async (
   settings: Settings,

@@ -1,8 +1,8 @@
-import type { Window } from './types'
+import type { Window } from '../domain/metric-check'
 
 const SITE_PARTS = 2
 
-export const appUrl = (site: string): string => {
+const appUrl = (site: string): string => {
   const isBareSite = site.split('.').length === SITE_PARTS
   return isBareSite ? `https://app.${site}` : `https://${site}`
 }
