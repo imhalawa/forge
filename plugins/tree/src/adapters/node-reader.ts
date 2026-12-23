@@ -1,5 +1,6 @@
 import type { Answered, Core } from '@imhalawa/forge-sdk'
-import type { Row, ShownNode } from './types'
+
+import type { Row, ShownNode } from '../domain/drawn-tree'
 
 const BATCH_SIZE = 200
 const COLLECTION = 'nodes'

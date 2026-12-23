@@ -1,5 +1,20 @@
 import type { Forest } from './forest'
-import type { DrawnNode, ShownNode } from './types'
+
+export type Row = {
+  label: string
+  rows?: Row[]
+  [field: string]: unknown
+}
+
+export type DrawnNode = {
+  address: string
+  node: Row
+  isOld?: boolean
+  isReference?: boolean
+  children?: DrawnNode[]
+}
+
+export type ShownNode = Pick<DrawnNode, 'node' | 'isOld'>
 
 export const drawTree = (
   forest: Forest,

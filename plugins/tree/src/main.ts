@@ -1,15 +1,12 @@
 import { Plugin } from '@imhalawa/forge-sdk'
-import type { Settings } from './types'
-import { viewTree } from './view'
 
-const WORK_VIEW = 'tree:work'
+import { readTree } from './contracts/read-tree'
+import { readView } from './contracts/read-view'
+import type { Settings } from './settings'
 
 const plugin = new Plugin<Settings>()
 
 plugin
-  .offer('read-tree', ({ address, core, settings }) => viewTree(core, settings, address))
-  .offer('read-view', ({ address, core, settings }) => {
-    if (address !== WORK_VIEW) return undefined
-    return viewTree(core, settings)
-  })
+  .offer('read-tree', readTree)
+  .offer('read-view', readView)
   .start()

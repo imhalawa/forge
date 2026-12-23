@@ -1,8 +1,9 @@
-import type { Core } from '@imhalawa/forge-sdk'
-import { drawTree } from './draw'
-import { addressesWithin, buildForest } from './forest'
-import { readNodes } from './nodes'
-import type { DrawnNode, Settings } from './types'
+import type { Asked, Core } from '@imhalawa/forge-sdk'
+
+import { readNodes } from '../adapters/node-reader'
+import { type DrawnNode, drawTree } from '../domain/drawn-tree'
+import { addressesWithin, buildForest } from '../domain/forest'
+import type { Settings } from '../settings'
 
 export const viewTree = async (core: Core, settings: Settings, address?: string): Promise<{ roots: DrawnNode[] }> => {
   const { under, depth } = settings
@@ -15,3 +16,5 @@ export const viewTree = async (core: Core, settings: Settings, address?: string)
 
   return { roots: drawTree(forest, roots, shownNodes, depth) }
 }
+
+export const readTree = ({ address, core, settings }: Asked<Settings>) => viewTree(core, settings, address)
