@@ -1,11 +1,13 @@
 import { Button, Popover, PopoverSurface, PopoverTrigger } from '@fluentui/react-components'
-import { AlertBadgeRegular, AlertOnRegular, AlertRegular, CheckmarkCircleRegular, DismissRegular, InfoRegular, PersonAlertRegular } from '@fluentui/react-icons'
+import { AlertBadgeRegular, AlertOnRegular, AlertRegular, BroomRegular, CheckmarkCircleRegular, DismissRegular, InfoRegular, PersonAlertRegular, SettingsRegular } from '@fluentui/react-icons'
 import { useEffect, useMemo, useRef, useState } from 'react'
 
+import { isMuted } from '../../../src/state/notifications'
 import type { AppOverview } from '../../../types'
 import { Time } from '../atoms/time'
 import { Tool } from '../atoms/tool'
-import { isOnScreen, markRead, type News, newsOf, readUntil } from '../library/news'
+import { desktopPermission } from '../library/desktop'
+import { clearedUntil, isOnScreen, markCleared, markRead, type News, newsOf, readUntil } from '../library/news'
 
 const MOST_TOASTS = 3
 const LOOKS = {
@@ -17,8 +19,7 @@ const NewsLink = ({ news, onOpen }: { news: News; onOpen: () => void }) => {
   return (
     <a className="list-row" href={news.href} onClick={onOpen}>
       <Icon className={`node-icon ${tone}`} fontSize={20} aria-label={label} />
-      <span className="list-text"><strong className="one-line">{news.title}</strong><span className="two-lines">{news.text}</span></span>
-      <Time at={news.at} />
+      <span className="list-text"><span className="news-head"><strong className="one-line">{news.title}</strong><Time at={news.at} isExact /></span><span className="two-lines">{news.text}</span></span>
     </a>
   )
 }
@@ -28,39 +29,50 @@ export const NotificationCenter = ({ overview }: { overview?: AppOverview }) => 
   const [seen, setSeen] = useState<ReadonlySet<string>>(new Set())
   const [isOpen, setIsOpen] = useState(false)
   const [toasts, setToasts] = useState<News[]>([])
-  const [permission, setPermission] = useState(() => ('Notification' in window ? Notification.permission : 'denied'))
+  const [cleared, setCleared] = useState(clearedUntil)
+  const [permission, setPermission] = useState(desktopPermission)
   const told = useRef<Set<string>>(undefined)
-  const all = useMemo(() => (overview ? newsOf(overview) : []), [overview])
+  const every = useMemo(() => (overview ? newsOf(overview) : []), [overview])
+  const all = useMemo(
+    () => every.filter(news => news.at > cleared && !isMuted(overview?.muted, 'app', news.topic)),
+    [every, overview, cleared],
+  )
   const unread = all.filter(news => news.at > read && !seen.has(news.id))
 
   useEffect(() => {
     if (!overview) return
-    if (!told.current) { told.current = new Set(all.map(news => news.id)); return }
-    const fresh = all.filter(news => !told.current!.has(news.id))
+    if (!told.current) { told.current = new Set(every.map(news => news.id)); return }
+    const fresh = every.filter(news => !told.current!.has(news.id))
     for (const news of fresh) told.current.add(news.id)
     const isAway = document.hidden || !document.hasFocus()
     const unseen = fresh.filter(news => isAway || !isOnScreen(news))
     if (fresh.length > unseen.length) setSeen(before => new Set([...before, ...fresh.filter(news => !unseen.includes(news)).map(news => news.id)]))
     setToasts(before => {
       const current = new Set(all.map(news => news.id))
-      const kept = [...unseen, ...before.filter(news => current.has(news.id))]
-      return kept.length === before.length && unseen.length === 0 ? before : kept.slice(0, MOST_TOASTS)
+      const added = unseen.filter(news => current.has(news.id))
+      const kept = [...added, ...before.filter(news => current.has(news.id))]
+      return kept.length === before.length && added.length === 0 ? before : kept.slice(0, MOST_TOASTS)
     })
-    if (isAway && permission === 'granted') {
-      for (const news of unseen) {
+    if (isAway && desktopPermission() === 'granted') {
+      for (const news of unseen.filter(({ topic }) => !isMuted(overview.muted, 'desktop', topic))) {
         const notification = new Notification(news.title, { body: news.text, tag: news.id })
         notification.onclick = () => { focus(); location.hash = news.href; notification.close() }
       }
     }
-  }, [overview, all, permission])
+  }, [overview, every, all])
 
   const close = (id: string) => { setSeen(before => new Set([...before, id])); setToasts(before => before.filter(news => news.id !== id)) }
   const open = (isOpened: boolean) => {
     setIsOpen(isOpened)
-    if (isOpened) { setToasts([]); return }
+    if (isOpened) { setToasts([]); setPermission(desktopPermission()); return }
     const newest = all[0]?.at ?? read
     markRead(newest)
     setRead(newest)
+  }
+  const clear = () => {
+    const newest = all[0]?.at ?? cleared
+    markCleared(newest)
+    setCleared(newest)
   }
   return (
     <>
@@ -71,6 +83,8 @@ export const NotificationCenter = ({ overview }: { overview?: AppOverview }) => 
         <PopoverSurface className="news-list" aria-label="Notifications">
           <div className="bar"><h2>Notifications</h2><span className="push" />
             {permission === 'default' && <Tool icon={<AlertOnRegular />} label="Also show them on my desktop while this page is in the background" text="Desktop" onPress={() => { void Notification.requestPermission().then(setPermission) }} />}
+            {all.length > 0 && <Tool icon={<BroomRegular />} label="Clear all notifications" text="Clear" onPress={clear} />}
+            <Tool icon={<SettingsRegular />} label="Choose your notifications" onPress={() => { open(false); location.hash = '#/settings/notifications' }} />
           </div>
           {all.length === 0 ? <p className="muted">Nothing yet.</p> : <div className="news-rows">{all.map(news => <div key={news.id} className={unread.includes(news) ? 'unread' : undefined}><NewsLink news={news} onOpen={() => open(false)} /></div>)}</div>}
         </PopoverSurface>

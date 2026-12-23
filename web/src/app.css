@@ -83,6 +83,8 @@ kbd { min-width: 24px; padding: 0 6px; border: 1px solid var(--colorNeutralStrok
 .news-list h2, .chat h2, .form h2 { font-size: 14px; }
 .news-rows { display: grid; max-height: min(560px, calc(100vh - 160px)); overflow-y: auto; }
 .news-rows .list-row { align-items: flex-start; padding: 8px; }
+.news-head { display: flex; align-items: baseline; gap: 12px; }
+.news-head > strong { flex: 1; }
 .unread { border-radius: 6px; background: var(--colorBrandBackground2); }
 .toasts { position: fixed; z-index: 5; top: calc(var(--top) + 8px); right: var(--edge); display: grid; gap: 8px; width: min(400px, calc(100vw - 32px)); }
 .toast { display: flex; align-items: flex-start; gap: 8px; padding: 8px; box-shadow: var(--shadow16); }
@@ -161,6 +163,14 @@ kbd { min-width: 24px; padding: 0 6px; border: 1px solid var(--colorNeutralStrok
 .field { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-height: 24px; }
 .field > :first-child { flex: 0 0 200px; font-size: 13px; overflow-wrap: anywhere; }
 .field > .fui-Input { flex: 0 1 420px; }
+.switches { width: 100%; max-width: 640px; border-collapse: separate; border-spacing: 0; }
+.switches th { text-align: left; }
+.switches :is(td, thead th:not(:first-child)) { width: 104px; text-align: center; }
+.switches thead span { display: inline-flex; vertical-align: middle; align-items: center; gap: 8px; white-space: nowrap; }
+.switches :is(td, th) { height: 40px; padding: 8px 8px 8px 0; vertical-align: middle; }
+.switches .fui-Switch { vertical-align: middle; }
+.switches .fui-Switch__indicator { margin: 0; text-align: left; }
+.switches tbody > tr > * { border-top: 1px solid var(--colorNeutralStroke2); }
 .track { display: grid; gap: 8px; padding: 12px 0; border-top: 1px solid var(--colorNeutralStroke2); }
 .rows > * + *, details > section { border-top: 1px solid var(--colorNeutralStroke2); }
 .setting-row { display: flex; align-items: center; gap: 8px; padding: 4px 12px; }
@@ -251,6 +261,8 @@ summary::before { width: 8px; height: 8px; border: solid currentColor; border-wi
   .review-head, .file > header { position: static; }
   .file > header { flex-wrap: wrap; }
   .field > :first-child { flex-basis: 100%; }
+  .switches :is(td, thead th:not(:first-child)) { width: 80px; }
+  .switches thead span { flex-direction: column; gap: 0; }
   .stored dl { padding-left: 0; }
   .stored dl > div { grid-template-columns: minmax(0, 1fr); }
 }

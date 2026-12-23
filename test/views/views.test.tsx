@@ -820,7 +820,7 @@ type Row = { key: string; mtimeMs: number; registry: unknown; facts: Record<stri
 const row = (registry: unknown, facts: Record<string, unknown> = {}): Row => ({ key: 'PROJ-1', mtimeMs: 1, registry, facts, live: [], refreshAt: null })
 const withUrl = { ...REGISTRY, lanes: REGISTRY.lanes.map(lane => (lane.id === 'wt-1' ? { ...lane, prUrl: URL, repo: '/w/payments-api' } : lane)) }
 
-const store = (on: On, rows: Row[], options: { events?: unknown[]; gh?: string } = {}) => {
+const store = (on: On, rows: Row[], options: { events?: unknown[]; gh?: string; settings?: string } = {}) => {
   const calls: [string, Record<string, unknown> | undefined][] = []
   let told = false
   on('mcp.call', (_, event) => {
@@ -834,7 +834,10 @@ const store = (on: On, rows: Row[], options: { events?: unknown[]; gh?: string }
     return { value: { exitCode: event.argv[0] === 'gh' && !options.gh ? 1 : 0, stdout, stderr: '', isStdoutTruncated: false, isStderrTruncated: false } }
   })
   on('session.repo', () => ({ value: { root: '/w', remote: 'git@github.com:o/r.git', internal: false, name: 'o/r', id: 'o/r' } }))
-  on('fs.read', () => { throw new Error('no such file') })
+  on('fs.read', (_, event) => {
+    if (options.settings && event.path.endsWith('settings.json')) return { value: options.settings }
+    throw new Error('no such file')
+  })
   on('fs.list', () => ({ value: [] }))
   return calls
 }
@@ -893,6 +896,18 @@ test('an event the shared server holds is one OS notification, taken so no other
   await clock.advance(30_000)
   expect(notified).toEqual(['Remove the config is live in production.'])
   expect(calls.filter(([tool]) => tool === 'events_take').length).toBeGreaterThan(1)
+})
+
+test('an event turned off for the terminal is not told, and the others still are', async ($, on) => {
+  const notified: string[] = []
+  watch(on)
+  engineStart(on)
+  on('ui.notify', (_, event) => { notified.push(event.text); return { value: { isSent: true, channel: 'terminal_bell' } } })
+  const clock = mock.clock(on)
+  store(on, [row(withUrl)], { settings: '{"muted":{"terminal":["deploy"]}}', events: [{ id: 3, run: 'PROJ-1', kind: 'deploy', text: 'Live in production.' }, { id: 4, run: 'PROJ-1', kind: 'comment', text: '1 new review comment.' }] })
+  await $.session.start({ cwd: '/w', surface: 'desktop', isInteractive: true })
+  await clock.advance(30_000)
+  expect(notified).toEqual(['1 new review comment.'])
 })
 
 test('forge_pane opens at once and asks the shared server to read now, in any session', async ($, on) => {

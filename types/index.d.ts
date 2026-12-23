@@ -142,7 +142,7 @@ export type WebComment = Draft & { isOutdated: boolean; isSending: boolean }
 export type WebFile = ChangedFile & { diff: string; note: string; version: string; comments: WebComment[] }
 export type WebReview = Change & { state: string; isChatOpen: boolean; files: WebFile[] }
 
-export type Settings = { editor?: string; teamcityTokens?: Record<string, string> }
+export type Settings = { editor?: string; teamcityTokens?: Record<string, string>; muted?: Partial<Record<'app' | 'desktop' | 'terminal', string[]>> }
 export type TreeIcon = string
 export type TreeNode = {
   key: string; icon: TreeIcon; role?: string; kind?: TreeIcon; type?: TreeIcon; title: string; tone?: 'you' | 'dim'; strong?: boolean; count?: string; note?: string
@@ -168,6 +168,7 @@ export type AppOverview = {
   runs: { key: string; title: string; at: number; isDone: boolean; needsYou: number; failed: number; states: string[]; count?: string; reviews: string[] }[]
   sessions: LiveSession[]
   events: { id: number; run: string; ts: number; kind: string; text: string }[]
+  muted?: Settings['muted']
 }
 export type AppRun = { key: string; stamp: number; tree: TreeNode; breaks: string[]; registry: object; sessions: LiveSession[]; refreshAt: number | null }
 export type AppTable = { tables: { name: string; count: number }[]; name: string; columns: string[]; rows: Record<string, string | number | null>[]; count: number; offset: number; pageSize: number }

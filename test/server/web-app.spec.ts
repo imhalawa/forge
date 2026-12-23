@@ -124,6 +124,20 @@ test('gives a word a meaning, stores the editor, and never answers with a token'
   expect(body.servers).toEqual([{ server: 'teamcity.example.com', token: 'TEAMCITY_TOKEN', isSet: true }])
 })
 
+test('keeps which notifications are off, and nothing forge does not send', async () => {
+  const save = (place: string, topic: string, isOn: unknown) => post<AppConfig>('save-notification', { place, topic, isOn })
+  await post('save-settings', { editor: 'zed' })
+  await save('app', 'done', false)
+  await save('app', 'done', false)
+  await save('terminal', 'deploy', false)
+  expect(readConfig('settings.json')).toEqual({ editor: 'zed', muted: { app: ['done'], terminal: ['deploy'] } })
+  expect((await post<AppOverview>('overview')).body.muted).toEqual({ app: ['done'], terminal: ['deploy'] })
+  expect((await save('app', 'done', true)).body.settings.muted).toEqual({ app: [], terminal: ['deploy'] })
+  for (const [place, topic, isOn] of [['terminal', 'done', false], ['app', 'nothing', false], ['app', 'done', 'no']] as const) {
+    expect((await save(place, topic, isOn)).status).toBe(400)
+  }
+})
+
 test('sends a message to a chat, shows its answer, and keeps a message the chat did not take', async () => {
   expect((await post('chat-send', { chat: 'builder', text: 'Go on' })).status).toBe(404)
   sessionSeen(database, { id: 'builder', cwd: folder })
