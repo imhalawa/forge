@@ -17,7 +17,8 @@
     "tools/start-forge.ts",
     "tools/check-packages.ts",
     "tools/check-style.ts",
-    "tools/install-packages.ts"
+    "tools/install-packages.ts",
+    "tools/plugin-layout.ts"
   ],
   "exclude": ["plugins/claude-mod", "plugins/claude/session", "plugins/web/page", "packages/veneer", "**/node_modules"]
 }

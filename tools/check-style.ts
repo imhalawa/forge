@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 
+import { layoutProblems } from './plugin-layout'
+
 const FORGE = resolve(import.meta.dir, '..')
 const LINE_LIMIT = 120
 const FILE_LIMIT = 200
@@ -27,19 +29,20 @@ const lineProblems = (line: string): string[] => {
 }
 
 export const styleProblems = (path: string): string[] => {
-  const lines = readFileSync(join(FORGE, path), 'utf8').split('\n')
+  const text = readFileSync(join(FORGE, path), 'utf8')
+  const lines = text.split('\n')
   const tooLong = lines.length > FILE_LIMIT ? [`${path}: longer than ${FILE_LIMIT} lines`] : []
   const inLines = lines.flatMap((line, index) =>
     lineProblems(line).map(problem => `${path}:${index + 1}: ${problem}`),
   )
-  return [...tooLong, ...inLines]
+  return [...tooLong, ...inLines, ...layoutProblems(path, text)]
 }
 
 const checkedFiles = (folders: readonly string[]): string[] => {
   const glob = new Bun.Glob('**/*.{ts,tsx}')
   return folders
     .flatMap(folder => [...glob.scanSync({ cwd: join(FORGE, folder) })].map(file => join(folder, file)))
-    .filter(path => !path.includes('node_modules') && !path.startsWith(VENEER))
+    .filter(path => !path.includes('node_modules') && !path.includes('/dist/') && !path.startsWith(VENEER))
 }
 
 if (import.meta.main) {
