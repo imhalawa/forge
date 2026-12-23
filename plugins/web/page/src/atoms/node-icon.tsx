@@ -1,8 +1,9 @@
 import {
   ArrowSyncRegular, BeakerRegular, BookRegular, BotRegular,
   BranchForkRegular, BranchRequestRegular, BugRegular, CheckmarkCircleFilled,
-  CheckmarkCircleRegular, CircleHalfFillRegular, CircleRegular, ClockRegular, CommentRegular, DismissCircleFilled,
-  EyeRegular, FlagRegular, type FluentIcon, MergeRegular, MoreCircleRegular, OpenRegular, PersonAlertRegular,
+  CheckmarkCircleRegular, CircleHalfFillRegular, CircleRegular, ClockRegular, CodeRegular, CommentRegular,
+  DataTrendingRegular, DismissCircleFilled, EyeRegular, FlagRegular, type FluentIcon, GlobeRegular, MergeRegular,
+  MoreCircleRegular, OpenRegular, PersonAlertRegular, PlugConnectedRegular, WindowRegular,
   PlayCircleRegular, ProhibitedRegular, QuestionCircleRegular, RocketRegular, StopRegular, TaskListSquareLtrRegular,
   TicketDiagonalRegular, WrenchRegular,
 } from '@fluentui/react-icons'
@@ -18,10 +19,13 @@ const ICONS: Record<string, FluentIcon> = {
   waits: ClockRegular, waiting: ClockRegular, pending: CircleRegular, cancelled: ProhibitedRegular,
   story: BookRegular, bug: BugRegular, task: TaskListSquareLtrRegular, ticket: TicketDiagonalRegular,
   open: OpenRegular, comment: CommentRegular, agent: BotRegular, branch: BranchForkRegular, tests: BeakerRegular,
+  chart: DataTrendingRegular, code: CodeRegular, globe: GlobeRegular, window: WindowRegular,
   'pr-draft': BranchRequestRegular,
 }
 
 export const iconOf = (name: string | undefined): FluentIcon | undefined => ICONS[name ?? '']
+
+export const pluginIcon = (name: string | undefined): FluentIcon => iconOf(name) ?? PlugConnectedRegular
 
 type Props = { name?: string; tone?: Tone; label: string }
 

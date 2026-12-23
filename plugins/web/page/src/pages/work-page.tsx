@@ -13,8 +13,17 @@ import { Confirm, type Question } from '../molecules/confirm'
 import { ProblemNotice } from '../molecules/problem-notice'
 import { WorkRow } from '../organisms/work-row'
 
-export const WorkPage = ({ about }: { about?: string }) => {
-  const asked = { contract: 'tree.view@1', address: about }
+type Props = {
+  title?: string
+  contract?: string
+  address?: string
+}
+
+const UNDER_ONE_THING = 'tree.view@1'
+
+export const WorkPage = ({ title = 'Work', contract = UNDER_ONE_THING, address }: Props) => {
+  const asked = { contract, address }
+  const isPart = contract === UNDER_ONE_THING
   const tree = useAsked<{ roots: DrawnNode[] }>('request', asked)
   const plugins = useAsked<PluginOverview[]>('plugins.list')
   const [filter, setFilter] = useState('')
@@ -52,13 +61,13 @@ export const WorkPage = ({ about }: { about?: string }) => {
   return (
     <main className="page">
       <div className="page-head">
-        {about && <Tool icon={<ArrowLeftRegular />} label="All work" onPress={() => { location.hash = '#/work' }} />}
-        <h1>Work</h1>
+        {isPart && <Tool icon={<ArrowLeftRegular />} label="All work" onPress={() => { location.hash = '#/work' }} />}
+        <h1>{title}</h1>
         <span className="push" />
         <Input
           className="filter"
           contentBefore={<FilterRegular aria-hidden="true" />}
-          aria-label="Filter the work"
+          aria-label={`Filter ${title}`}
           placeholder="Filter"
           value={filter}
           onChange={(_event, data) => setFilter(data.value)}
@@ -66,8 +75,8 @@ export const WorkPage = ({ about }: { about?: string }) => {
       </div>
       <ProblemNotice problem={tree.problem} />
       <ProblemNotice problem={failure} />
-      {!tree.value && !tree.problem && <Empty title="Reading the work" />}
-      {tree.value && roots.length === 0 && <Empty title={filter ? 'Nothing matches the filter' : 'No work yet'} />}
+      {!tree.value && !tree.problem && <Empty title="Reading" />}
+      {tree.value && roots.length === 0 && <Empty title={filter ? 'Nothing matches the filter' : 'Nothing here yet'} />}
       {roots.length > 0 && (
         <ul className="run-tree card">
           {roots.map(root => <WorkRow key={root.address} {...root} actions={rowActions} />)}

@@ -3,12 +3,15 @@ import { AddRegular } from '@fluentui/react-icons'
 import { useRef, useState } from 'react'
 
 import { Empty } from '../atoms/empty'
-import { call, type Failure, install, toFailure } from '../library/api'
+import { call, type Failure, inspect, install, toFailure } from '../library/api'
 import { useAsked } from '../library/live'
 import type { PluginOverview } from '../library/types'
 import { Confirm, type Question } from '../molecules/confirm'
+import { PluginFacts } from '../molecules/plugin-facts'
 import { ProblemNotice } from '../molecules/problem-notice'
 import { PluginCard } from '../organisms/plugin-card'
+
+const STARTS_AT_ONCE = 'It starts at once, and can do anything a program on this computer can.'
 
 export const PluginsPage = () => {
   const plugins = useAsked<PluginOverview[]>('plugins.list')
@@ -27,18 +30,27 @@ export const PluginsPage = () => {
     await plugins.reload()
   }
 
-  const add = (file: File) => {
+  const add = async (file: File) => {
     const run = async () => {
       setIsAdding(true)
       await attempt(() => install(file))
       setIsAdding(false)
     }
-    setQuestion({
-      title: 'Add a plugin',
-      text: `${file.name} is installed and started. It runs programs on this computer.`,
-      yes: 'Add it',
-      run: () => void run(),
-    })
+    setFailure(undefined)
+    try {
+      const { manifest, replaces } = await inspect(file)
+      const { name, version, runsIn } = manifest
+      const start = runsIn ? `It runs in ${runsIn}.` : STARTS_AT_ONCE
+      setQuestion({
+        title: `Add ${name} ${version}`,
+        about: <PluginFacts manifest={manifest} />,
+        text: replaces ? `It replaces ${name} ${replaces}. ${start}` : start,
+        yes: 'Add it',
+        run: () => void run(),
+      })
+    } catch (error) {
+      setFailure(toFailure(error))
+    }
   }
 
   const switchPlugin = ({ id, name }: PluginOverview, isOn: boolean) => {
@@ -69,7 +81,7 @@ export const PluginsPage = () => {
           onChange={event => {
             const [file] = event.target.files ?? []
             event.target.value = ''
-            if (file) add(file)
+            if (file) void add(file)
           }} />
       </div>
       <ProblemNotice problem={plugins.problem} />

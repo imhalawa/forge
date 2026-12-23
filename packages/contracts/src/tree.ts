@@ -1,4 +1,4 @@
-import { anything, fields, flag, list, oneOf, read, text } from './shapes'
+import { anything, event, fields, flag, list, oneOf, read, text } from './shapes'
 import type { Schema } from '../../core/src/schema-checks'
 
 const count = fields({ text }, { icon: text, label: text })
@@ -59,6 +59,7 @@ export const treeContracts = [
     output: drawnTree,
     timeoutSeconds: 20,
   }),
+  event('view.changed@1', 'A page that a plugin adds has different rows.', fields({})),
   read('tree.view@1', 'The nested rows under one address, or under every root when no address is given.', {
     output: drawnTree,
     timeoutSeconds: 20,

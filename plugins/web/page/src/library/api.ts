@@ -1,3 +1,5 @@
+import type { PluginPreview } from './types'
+
 export type Failure = { code: string; message: string; fix?: string; url?: string }
 
 type Answer<Value> = { value?: Value; problem?: Failure }
@@ -41,6 +43,8 @@ export const request = <Value>(contract: string, address?: string, input?: unkno
 
 export const act = <Value>(contract: string, address?: string, input?: unknown): Promise<Value> =>
   call<Value>('request', { contract, address, input, actionId: crypto.randomUUID() })
+
+export const inspect = (file: File): Promise<PluginPreview> => send('/api/plugins/inspect', file)
 
 export const install = (file: File): Promise<unknown> => send('/api/plugins', file)
 

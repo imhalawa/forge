@@ -52,18 +52,52 @@ Links in use: `work.contains` (story to sub-task), `work.waits-on`, `work.delive
   "name": "Notes",
   "version": "1.0.0",
   "protocol": 1,
+  "description": "Keeps your notes, and shows them on a page.",
+  "author": { "name": "Acme", "url": "https://example.com" },
+  "icon": "story",
+  "minForgeVersion": "1.1.0",
+  "uses": { "programs": [], "websites": ["notes.example.com"] },
   "run": ["bun", "main.js"],
-  "offers": ["tree.node@1"],
-  "asks": [],
-  "sends": ["work.changed@1"],
+  "views": [{ "id": "all", "title": "Notes", "icon": "story" }],
+  "offers": ["tree.node@1", "view.read@1"],
+  "sends": ["view.changed@1"],
+  "agentTools": ["view.read@1"],
   "settings": {
     "type": "object",
     "properties": {
-      "folder": { "type": "string", "default": "notes" },
-      "token": { "secret": true, "default": { "env": "NOTES_TOKEN" } }
+      "folder": { "title": "Folder", "description": "Where the notes are.", "type": "string", "default": "notes" },
+      "token": {
+        "title": "Token",
+        "description": "Reads the notes.",
+        "secret": true,
+        "default": { "env": "NOTES_TOKEN" }
+      }
     }
   }
 }
+```
+
+| Field | Says |
+|---|---|
+| `description`, `author`, `icon` | what it is and who made it. `author.url` may be left out. An icon is a name from `plugins/web/page/src/atoms/node-icon.tsx` |
+| `minForgeVersion` | the oldest Forge it works with |
+| `uses` | the programs it starts and the websites it reaches. People see this before they add it. It is what the plugin says, Forge does not enforce it |
+| `run` or `runsIn` | the command that starts it, or the app that runs it, such as `"Claude"`. A plugin with `runsIn` is listed and never started |
+| `offers`, `asks`, `sends`, `bridges` | the contracts it answers, asks, and tells |
+| `views` | the pages it adds. Every interface draws them itself |
+| `agentTools` | what an agent may ask, out of its own `offers`. Forge's own plugins list only reads |
+| `settings` | what the user can set. Each needs a `title` and a `description`. Mark a secret with `"secret": true` |
+
+A field Forge does not know is refused, so a spelling mistake shows at once.
+
+A page is asked with `view.read@1` at `<plugin>:<view id>`, and answers `{ roots: [{ address, node, children }] }`. Send `view.changed@1` when its rows change, and open pages read it again:
+
+```ts
+plugin.offer('view.read@1', async ({ address, core }) => {
+  if (address !== 'notes:all') return undefined
+  const notes = await core.list<Note>('notes')
+  return { roots: notes.map(note => ({ address: note.key, node: toNode(note.value) })) }
+})
 ```
 
 `plugins/<id>/src/main.ts`:

@@ -23,7 +23,7 @@
         "default": {},
         "additionalProperties": {
           "type": "object",
-          "properties": { "url": { "type": "string" }, "token": { "secret": true } }
+          "properties": { "url": { "type": "string" }, "token": { "title": "TeamCity token", "secret": true } }
         }
       },
       "pipelines": {

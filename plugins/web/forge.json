@@ -28,7 +28,9 @@
     "agent.changed@1",
     "review.sent@1",
     "review.approved@1",
-    "notice@1"
+    "notice@1",
+    "view.read@1",
+    "view.changed@1"
   ],
   "settings": {
     "type": "object",

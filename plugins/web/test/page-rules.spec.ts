@@ -3,9 +3,9 @@ import { expect, test } from 'bun:test'
 import { filterTree } from '../page/src/library/filter-tree'
 import { addressFor, isReviewable, reviewSources, unansweredAsks } from '../page/src/library/plugin-needs'
 import { toDraft, toValues, type Fields } from '../page/src/library/settings-fields'
-import type { PluginOverview } from '../page/src/library/types'
+import type { Manifest, PluginOverview } from '../page/src/library/types'
 
-const plugin = (id: string, manifest: PluginOverview['manifest'], state: PluginOverview['state'] = 'running') =>
+const plugin = (id: string, manifest: Partial<Manifest>, state: PluginOverview['state'] = 'running') =>
   ({ id, name: id, version: '1.0.0', isOn: true, state, manifest }) as PluginOverview
 
 test('names what a plugin asks that nobody running offers', () => {

@@ -15,6 +15,7 @@ const EVENT_NAMES = [
   'review.sent@1',
   'review.approved@1',
   'notice@1',
+  'view.changed@1',
   'core.link-added@1',
   'core.link-removed@1',
   'core.plugin-changed@1',

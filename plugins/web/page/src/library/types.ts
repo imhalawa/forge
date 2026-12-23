@@ -71,10 +71,20 @@ export type Diff = {
 }
 
 export type Manifest = {
+  id: string
+  name: string
+  version: string
+  description: string
+  author: { name: string; url?: string }
+  icon: string
+  uses: { programs: string[]; websites: string[] }
+  runsIn?: string
+  views?: { id: string; title: string; icon: string }[]
   offers: string[]
   asks?: string[]
   sends?: string[]
   settings?: unknown
+  agentTools?: string[]
 }
 
 export type PluginOverview = {
@@ -82,9 +92,14 @@ export type PluginOverview = {
   name: string
   version: string
   isOn: boolean
-  state: 'starting' | 'running' | 'restarting' | 'stopped' | 'failed'
+  state: 'starting' | 'running' | 'restarting' | 'stopped' | 'failed' | 'elsewhere'
   problem?: string
   manifest?: Manifest
+}
+
+export type PluginPreview = {
+  manifest: Manifest
+  replaces?: string
 }
 
 export type CoreEvent = {

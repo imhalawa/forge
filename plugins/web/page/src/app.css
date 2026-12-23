@@ -112,6 +112,12 @@ a:focus-visible, summary:focus-visible, .list-row:focus-visible, .numbers:focus-
 .plugin, .notice { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 12px 16px; }
 .notice { grid-template-columns: 20px minmax(0, 1fr); }
 .plugin h2 { font-size: 14px; overflow-wrap: anywhere; }
+.plugin header > svg, .count > svg { flex: none; }
+.facts, .question { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.question { gap: 16px; padding-bottom: 8px; }
+.plugin header { min-height: 36px; }
+.uses, .uses dl { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 0; }
+.uses dd { margin: 0; }
 .names { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .names code { padding: 0 8px; border-radius: 4px; background: var(--colorNeutralBackground3); color: var(--colorNeutralForeground1); }
 summary { min-height: 32px; padding: 6px 0; cursor: pointer; }

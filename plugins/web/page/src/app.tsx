@@ -4,15 +4,18 @@ import { createRoot } from 'react-dom/client'
 
 import { Empty } from './atoms/empty'
 import { key } from './library/api'
-import { Tick, useEventTick } from './library/live'
+import { Tick, useAsked, useEventTick } from './library/live'
 import { THEMES } from './library/theme'
 import { useMedia } from './library/use-media'
 import { useNotices } from './library/use-notices'
+import { homeFirst, viewTabs } from './library/manifest-facts'
+import type { PluginOverview } from './library/types'
 import { TopBar } from './organisms/top-bar'
 import { NoticesPage } from './pages/notices-page'
 import { OpenPage } from './pages/open-page'
 import { PluginsPage } from './pages/plugins-page'
 import { ReviewRoute } from './pages/review-route'
+import { ViewPage } from './pages/view-page'
 import { WorkPage } from './pages/work-page'
 import './app.css'
 
@@ -35,18 +38,24 @@ const useRoute = () => {
 const Shell = () => {
   const { page, name } = useRoute()
   const notices = useNotices()
+  const plugins = useAsked<PluginOverview[]>('plugins.list')
+  const views = plugins.value && homeFirst(viewTabs(plugins.value))
+  const home = views?.[0]?.address
+  const view = page === 'view' ? name : home
+  const current = page === 'plugins' || page === 'notices' ? page : view
   useEffect(() => {
     document.title = notices.length > 0 ? `(${notices.length}) Forge` : 'Forge'
   }, [notices.length])
 
   return (
     <>
-      <TopBar page={page === 'review' || page === 'open' ? 'work' : page} amount={notices.length} />
+      <TopBar current={current ?? ''} views={views ?? []} amount={notices.length} />
       {page === 'review' && name ? <ReviewRoute key={name} address={name} />
         : page === 'open' && name ? <OpenPage address={name} />
           : page === 'plugins' ? <PluginsPage />
             : page === 'notices' ? <NoticesPage notices={notices} />
-              : <WorkPage key={name ?? ''} about={name} />}
+              : page === 'work' && name ? <WorkPage key={name} address={name} />
+                : <ViewPage views={views} address={view} />}
     </>
   )
 }
