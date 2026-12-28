@@ -2,6 +2,7 @@ import type { Asked } from '@imhalawa/forge-sdk'
 import { fields, text, type ValueOf } from '@imhalawa/forge-sdk/shapes'
 
 import { ghOf } from '../adapters/gh-program'
+import { checkDescription } from '../domain/description'
 import { placeOf } from '../domain/pull-request-address'
 import { opened } from '../domain/shapes'
 import type { Settings } from '../settings'
@@ -16,6 +17,7 @@ type Input = ValueOf<typeof input>
 export default async ({ address, input, settings }: Asked<Settings, Input>) => {
   const { url } = placeOf(address, settings.host)
   const { title, text, base } = input
+  checkDescription(title, text)
   const changes = [
     ...(title === undefined ? [] : ['--title', title]),
     ...(text === undefined ? [] : ['--body', text]),

@@ -1,3 +1,4 @@
+export { creditsAi } from './ai-credit'
 export { connectClient, forgeFolder, socketPath } from './client'
 export { coreCalls, type Core } from './core-calls'
 export type * from './core-types'

@@ -43,12 +43,16 @@ It installs, builds every plugin, starts the core and prints the address of the 
 | `bun run build-claude` | builds the two Claude Code parts into `dist/` |
 | `bun run check` | types, style, layout and tests |
 
-To see the pane and let sessions talk to forge, build the Claude parts and start Claude Code with them:
+To see the pane and let sessions talk to forge, build the Claude parts and install them once:
 
 ```bash
 bun run build-claude
-claude --plugin-dir dist/claude-session --plugin-dir dist/claude-mod
+claude plugin marketplace add "$PWD"
+claude plugin install forge-session@forge
+claude plugin install forge-mod@forge
 ```
+
+Run `bun run build-claude` again after an update, and start a new session.
 
 ## First settings
 

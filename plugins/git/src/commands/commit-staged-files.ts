@@ -29,7 +29,9 @@ export const commitStaged = async (folder: string, message: string, key?: string
 }
 
 export const checkApproved = async (reviewed: ReviewedFolder): Promise<void> => {
-  if (await isApproved(reviewed, await reviewed.readFiles())) return
+  const files = await reviewed.readFiles()
+  const isAnyStaged = files.some(file => file.isStaged !== false)
+  if (!isAnyStaged || (await isApproved(reviewed, files))) return
   throw new Problem('refused', 'The user did not approve these files. Ask for a review first.')
 }
 

@@ -101,4 +101,7 @@ test('only files you approved can be committed', async () => {
 
   const changed = { ...reviewed, readFiles: async () => [{ ...staged, version: 'v2' }] }
   await expect(checkApproved(changed)).rejects.toThrow('did not approve')
+
+  const committed = { ...reviewed, readFiles: async () => [] }
+  await checkApproved(committed)
 })

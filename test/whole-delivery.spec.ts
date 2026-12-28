@@ -63,7 +63,7 @@ test('a ticket goes from its plan to done, and only you approve and merge', asyn
 
   const message = 'ACME-1 list the widgets'
   const commit = () => callTool(core, 'commit-staged-files', { address: `git:${worktree}`, message })
-  await expect(commit()).rejects.toThrow('did not approve')
+  await expect(commit()).rejects.toThrow('Nothing is staged')
 
   const { files } = await core.request<{ files: { path: string; version: string }[] }>(
     'read-review', { address: `git:${worktree}` },

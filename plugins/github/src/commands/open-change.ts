@@ -2,6 +2,7 @@ import type { Asked } from '@imhalawa/forge-sdk'
 import { fields, flag, text, type ValueOf } from '@imhalawa/forge-sdk/shapes'
 
 import { ghOf } from '../adapters/gh-program'
+import { checkDescription } from '../domain/description'
 import { addressOfUrl, repositoryName } from '../domain/pull-request-address'
 import { opened } from '../domain/shapes'
 import type { Settings } from '../settings'
@@ -15,6 +16,7 @@ type Input = ValueOf<typeof input>
 
 export default async ({ input, settings }: Asked<Settings, Input>) => {
   const { repository, title, text, head, base, draft } = input
+  checkDescription(title, text)
   const output = await ghOf(settings)([
     'pr', 'create',
     '--repo', repositoryName(repository),
