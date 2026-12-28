@@ -2,6 +2,7 @@ import type { Register } from 'claude-code'
 
 import { deliver } from './jobs/deliver-messages'
 import { newRules } from './jobs/add-coding-rules'
+import { nestStarted } from './jobs/nest-started-session'
 import { report, reportAgain, stateNow } from './jobs/report-state'
 import { publishToolUsed, reporterFor } from './jobs/report-tool-use'
 
@@ -70,6 +71,7 @@ export const register: Register = on => {
     if (result.deny === undefined) {
       const used = { call: command ? { ...call, command } : call, output: result.text, startedAt }
       void publishToolUsed($, used).catch(() => undefined)
+      void nestStarted($, tool, result.text).catch(() => undefined)
     }
 
     if (!rules || result.deny !== undefined) return result

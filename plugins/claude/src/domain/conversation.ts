@@ -60,15 +60,17 @@ const aboutOf = (input: Record<string, unknown> = {}): string => {
   return name ? String(input[name]).slice(0, LONGEST_ABOUT) : ''
 }
 
-const isPartOfChat = ({ isMeta, isSidechain, isCompactSummary }: Entry): boolean =>
-  !isMeta && !isSidechain && !isCompactSummary
+export type Teller = 'session' | 'sub-agent'
 
-export const conversationIn = (lines: string[]): Conversation => {
+const isPartOfChat = ({ isMeta, isSidechain = false, isCompactSummary }: Entry, teller: Teller): boolean =>
+  !isMeta && !isCompactSummary && isSidechain === (teller === 'sub-agent')
+
+export const conversationIn = (lines: string[], teller: Teller = 'session'): Conversation => {
   const conversation: Conversation = { messages: [], steps: [] }
 
   for (const line of lines) {
     const entry = entryOf(line)
-    if (!entry || !isPartOfChat(entry)) continue
+    if (!entry || !isPartOfChat(entry, teller)) continue
     if (entry.type !== 'user' && entry.type !== 'assistant') continue
 
     const blocks = blocksOf(entry)

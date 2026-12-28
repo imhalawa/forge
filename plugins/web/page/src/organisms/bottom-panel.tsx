@@ -3,6 +3,7 @@ import { ChevronDownRegular, ChevronUpRegular } from '@fluentui/react-icons'
 import { IconButton } from '../atoms/press-button'
 import { type ChatStep, clockOrDay } from '../domain/chat'
 import type { Told } from '../domain/history'
+import type { Nested } from '../domain/nesting'
 import { pluginOf } from '../domain/plugin-needs'
 import type { PluginOverview } from '../domain/plugin'
 import type { Session } from '../domain/session'
@@ -13,7 +14,7 @@ export type BottomTab = 'Agents' | 'Steps' | 'Activity'
 type Props = {
   tab: BottomTab
   isShown: boolean
-  sessions: Session[]
+  agents: Nested[]
   chat?: Session
   steps: ChatStep[]
   told: Told[]
@@ -53,7 +54,7 @@ const Activity = ({ told, plugins }: { told: Told[]; plugins: PluginOverview[] }
 )
 
 export const BottomPanel = (props: Props) => {
-  const { tab, isShown, sessions, chat, steps, told, plugins, onTab, onFlip, onChat } = props
+  const { tab, isShown, agents, chat, steps, told, plugins, onTab, onFlip, onChat } = props
   const flipLabel = isShown ? 'Hide this panel' : 'Show this panel'
 
   return (
@@ -71,10 +72,10 @@ export const BottomPanel = (props: Props) => {
       </header>
       {isShown && (
         <div className="bottom-body">
-          {tab === 'Agents' && sessions.length > 0 && (
-            <SessionRows sessions={sessions} chosen={chat?.address} onPick={onChat} />
+          {tab === 'Agents' && agents.length > 0 && (
+            <SessionRows agents={agents} chosen={chat?.address} onPick={onChat} />
           )}
-          {tab === 'Agents' && sessions.length === 0 && <p className="muted panel-words">No agent works on this.</p>}
+          {tab === 'Agents' && agents.length === 0 && <p className="muted panel-words">No agent works on this.</p>}
           {tab === 'Steps' && <Steps chat={chat} steps={steps} />}
           {tab === 'Activity' && <Activity told={told} plugins={plugins} />}
         </div>

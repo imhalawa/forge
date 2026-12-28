@@ -4,10 +4,11 @@ import { withAskingAgents } from '../page/src/domain/asking-agents'
 import type { CoreEvent } from '../page/src/domain/core-event'
 import { mergedEachWeek } from '../page/src/domain/history'
 import { needsOfTask } from '../page/src/domain/needs'
+import { hostsFor, isOver, nestedUnder, subAgentsFrom } from '../page/src/domain/nesting'
 import { missingIn, newWorkFrom } from '../page/src/domain/new-work'
 import { pageAfterClosing, withPage } from '../page/src/domain/open-pages'
 import type { PluginOverview } from '../page/src/domain/plugin'
-import { type Link, sessionsFor, sessionsFrom } from '../page/src/domain/session'
+import { type Link, type Session, sessionsFor, sessionsFrom } from '../page/src/domain/session'
 import type { DrawnNode, RowNode } from '../page/src/domain/tree-node'
 import { finishedParts, itemOf, needsYouIn, taskWith, toldBy, wholeStanding } from '../page/src/domain/work-item'
 
@@ -105,4 +106,22 @@ test('a question of an agent shows at the part it works on, with a way to answer
   expect(`${need?.title}, ${need?.why}`).toBe('List widgets, Which one? In “jira:3”')
   expect(need?.part.address).toBe('jira:3')
   expect(need?.item.node.actions?.map(({ label }) => label)).toEqual(['Answer'])
+})
+
+test('nests sessions and sub-agents under the one they are part of, also when that is a loop', () => {
+  const session = (address: string, partOf?: string): Session =>
+    ({ address, partOf, node: { label: address }, standing: 'working', isGone: false })
+  const facts = { title: 'Look', state: 'finished' as const, since: 1 }
+  const [subAgent] = subAgentsFrom([{ value: { agents: [{ ...facts, address: 'b/1', partOf: 'b' }] } }])
+  const everyone = [session('a'), session('b', 'a'), session('c'), subAgent!]
+  const told = (roots: Session[], all: Session[]) =>
+    nestedUnder(roots, all).map(({ session: { address }, level }) => `${level} ${address}`)
+
+  expect(told([everyone[1]!, everyone[0]!], everyone)).toEqual(['0 a', '1 b', '2 b/1'])
+  expect(told([everyone[1]!], everyone)).toEqual(['0 b', '1 b/1'])
+  expect(hostsFor(everyone[0]!, everyone).map(({ address }) => address)).toEqual(['c'])
+  expect(isOver({ session: subAgent!, level: 2 })).toBe(true)
+
+  const loop = [session('a', 'b'), session('b', 'a')]
+  expect(told([loop[0]!], loop)).toEqual(['0 a', '1 b'])
 })

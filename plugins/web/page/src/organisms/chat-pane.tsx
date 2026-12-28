@@ -1,6 +1,6 @@
 import { Dropdown, Option } from '@fluentui/react-components'
 import { DismissRegular } from '@fluentui/react-icons'
-import { type KeyboardEvent, useEffect, useRef } from 'react'
+import { type KeyboardEvent, type RefObject, useEffect, useRef } from 'react'
 
 import { IconButton, PressButton } from '../atoms/press-button'
 import { Standing } from '../atoms/standing'
@@ -10,10 +10,12 @@ import type { Session } from '../domain/session'
 import type { Press } from '../hooks/use-actions'
 import type { OpenChat } from '../hooks/use-chat'
 import { ActionButtons } from '../molecules/action-buttons'
+import { ChatPlace } from '../molecules/chat-place'
 import { ProblemNotice } from '../molecules/problem-notice'
 
 type Props = {
   sessions: Session[]
+  everyone: Session[]
   session?: Session
   chat: OpenChat
   isBusy: boolean
@@ -33,7 +35,30 @@ const Message = ({ who, at, text }: { who: string; at?: string; text: string }) 
   </li>
 )
 
-export const ChatPane = ({ asked, sessions, session, chat, isBusy, press, onPick, onStart, onClose }: Props) => {
+type FormProps = { session: Session; chat: OpenChat; field: RefObject<HTMLTextAreaElement | null> }
+
+const MessageForm = ({ session, chat, field }: FormProps) => {
+  const sendOnKeys = (event: KeyboardEvent) => {
+    if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) void chat.send()
+  }
+  return (
+    <form className="chat-form" onSubmit={event => event.preventDefault()}>
+      <ProblemNotice problem={chat.problem} />
+      <label htmlFor="message">Your message</label>
+      <textarea id="message" ref={field} className="field" rows={3} value={chat.draft} onKeyDown={sendOnKeys}
+        onChange={event => chat.write(event.target.value)} />
+      <div className="chat-send">
+        {session.isGone && <span className="muted">Sending wakes this agent up</span>}
+        <PressButton isMain isDisabled={chat.isSending || !chat.draft.trim()} onPress={() => void chat.send()}>
+          {chat.isSending ? 'Sending' : 'Send'}
+        </PressButton>
+      </div>
+    </form>
+  )
+}
+
+export const ChatPane = (props: Props) => {
+  const { asked, sessions, everyone, session, chat, isBusy, press, onPick, onStart, onClose } = props
   const field = useRef<HTMLTextAreaElement>(null)
   const list = useRef<HTMLUListElement>(null)
   const amount = chat.messages.length + chat.waiting.length
@@ -45,9 +70,6 @@ export const ChatPane = ({ asked, sessions, session, chat, isBusy, press, onPick
     if (asked > 0) field.current?.focus()
   }, [asked])
 
-  const sendOnKeys = (event: KeyboardEvent) => {
-    if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) void chat.send()
-  }
   const close = <IconButton icon={<DismissRegular fontSize={16} />} label="Close the chat" onPress={onClose} />
 
   if (!session) {
@@ -62,6 +84,7 @@ export const ChatPane = ({ asked, sessions, session, chat, isBusy, press, onPick
     )
   }
 
+  const asker = session.isSubAgent ? 'Its agent' : 'You'
   return (
     <aside className="chat" aria-label="Chat">
       <header className="chat-head">
@@ -76,11 +99,12 @@ export const ChatPane = ({ asked, sessions, session, chat, isBusy, press, onPick
           <Standing standing={session.standing} words={session.node.state} />
           <ActionButtons actions={session.node.actions} address={session.address} isBusy={isBusy} press={press} />
         </div>
+        <ChatPlace session={session} everyone={everyone} press={press} onPick={onPick} />
         {session.folder && <p className="muted code-text wrap">{session.folder}</p>}
       </header>
       <ul className="messages" ref={list} tabIndex={0} aria-label="Messages">
         {chat.messages.map(({ from, text, at }, index) => (
-          <Message key={index} who={from === 'you' ? 'You' : 'Agent'} at={at} text={text} />
+          <Message key={index} who={from === 'you' ? asker : 'Agent'} at={at} text={text} />
         ))}
         {chat.isRead && amount === 0 && <li className="muted">No messages yet.</li>}
         {chat.waiting.map(({ id, text }) => (
@@ -90,18 +114,9 @@ export const ChatPane = ({ asked, sessions, session, chat, isBusy, press, onPick
           </li>
         ))}
       </ul>
-      <form className="chat-form" onSubmit={event => event.preventDefault()}>
-        <ProblemNotice problem={chat.problem} />
-        <label htmlFor="message">Your message</label>
-        <textarea id="message" ref={field} className="field" rows={3} value={chat.draft} onKeyDown={sendOnKeys}
-          onChange={event => chat.write(event.target.value)} />
-        <div className="chat-send">
-          {session.isGone && <span className="muted">Sending wakes this agent up</span>}
-          <PressButton isMain isDisabled={chat.isSending || !chat.draft.trim()} onPress={() => void chat.send()}>
-            {chat.isSending ? 'Sending' : 'Send'}
-          </PressButton>
-        </div>
-      </form>
+      {session.isSubAgent
+        ? <p className="chat-form muted">A sub-agent takes no messages. Write to the agent it is part of.</p>
+        : <MessageForm session={session} chat={chat} field={field} />}
     </aside>
   )
 }

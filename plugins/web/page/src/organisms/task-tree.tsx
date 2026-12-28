@@ -7,13 +7,13 @@ import { IconButton } from '../atoms/press-button'
 import { StandingIcon } from '../atoms/standing'
 import { titleIn } from '../domain/item-name'
 import { isFinished } from '../domain/needs'
+import type { Nested } from '../domain/nesting'
 import { taskHash } from '../domain/open-pages'
 import { addressesIn, type Standing, wholeStanding, type WorkItem } from '../domain/work-item'
-import type { Session } from '../domain/session'
 
 type Props = {
   tasks: WorkItem[]
-  sessionsOf: (addresses: string[]) => Session[]
+  agentsOf: (addresses: string[]) => Nested[]
   task?: string
   part?: string
   onChat: (address: string) => void
@@ -47,14 +47,14 @@ const TreeRow = ({ level, icon, name, standing, isCurrent, isOpen, onFold, onPic
   </li>
 )
 
-export const TaskTree = ({ tasks, sessionsOf, task, part, onChat, onHide }: Props) => {
+export const TaskTree = ({ tasks, agentsOf, task, part, onChat, onHide }: Props) => {
   const [folded, setFolded] = useState<Record<string, boolean>>({})
   const isFolded = (item: WorkItem) => folded[item.id] ?? (isFinished(item) && item.address !== task)
   const flip = (item: WorkItem) => setFolded(before => ({ ...before, [item.id]: !isFolded(item) }))
   const go = (item: WorkItem, of: WorkItem) => () => { location.hash = taskHash(of.address, item.id) }
 
   const partRows = (of: WorkItem) => of.items.flatMap(item => {
-    const agents = sessionsOf(addressesIn(item)).filter(session => !session.isGone)
+    const agents = agentsOf(addressesIn(item)).filter(({ session }) => !session.isGone)
     const isOpen = !isFolded(item)
     const name = titleIn(item.node.label)
     const row = (
@@ -63,8 +63,9 @@ export const TaskTree = ({ tasks, sessionsOf, task, part, onChat, onHide }: Prop
         isCurrent={of.address === task && item.id === part} isOpen={isOpen}
         onFold={agents.length > 0 ? () => flip(item) : undefined} onPick={go(item, of)} />
     )
-    const agentRows = isOpen ? agents.map(session => (
-      <TreeRow key={`${item.id} ${session.address}`} level={2} name={session.node.label} standing={session.standing}
+    const agentRows = isOpen ? agents.map(({ session, level }) => (
+      <TreeRow key={`${item.id} ${session.address}`} level={2 + level} name={session.node.label}
+        standing={session.standing}
         icon={<BotRegular className="muted" fontSize={16} aria-hidden="true" />}
         onPick={() => {
           go(item, of)()

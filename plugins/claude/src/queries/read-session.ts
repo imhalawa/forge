@@ -8,11 +8,11 @@ import type { Settings } from '../settings'
 import { readSession as readStoredSession } from '../store/sessions'
 
 export const about = 'What one agent session is doing.'
-export const output = fields({ state }, { since: number, note: text, title: text, folder: text })
+export const output = fields({ state }, { since: number, note: text, title: text, folder: text, partOf: text })
 
 export default async ({ address, core }: Asked<Settings>) => {
   const stored = await readStoredSession(core, sessionIdOf(address))
   if (!stored) return undefined
-  const { since, note, title, folder } = stored.value
-  return { state: stateOf(stored.value), since, note, title, folder }
+  const { since, note, title, folder, partOf } = stored.value
+  return { state: stateOf(stored.value), since, note, title, folder, partOf }
 }

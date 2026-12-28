@@ -16,6 +16,14 @@ _Avoid_: Dead, closed
 A session that tells Forge itself how it is doing.
 _Avoid_: Connected
 
+**Sub-agent**:
+An agent a session starts inside itself. It takes no messages from outside.
+_Avoid_: Worker, child
+
+**Part of**:
+Said of a session that belongs under another one: that session started it, or you put it there.
+_Avoid_: Child, parent
+
 **Message**:
 Text for a session, kept until the session has handled it.
 _Avoid_: Prompt, task

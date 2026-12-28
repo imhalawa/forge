@@ -88,6 +88,9 @@
 .chat-facts { justify-content: space-between; min-height: 28px; }
 .chat-names { flex: 1; min-width: 0; }
 .chat-names button { overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.chat-place { display: flex; align-items: center; gap: 8px; }
+.chat-place > .muted { flex: none; }
+.chat-place .tool-button { color: var(--link); }
 .chat-close, .chat-dock { display: none; }
 .chat-empty { display: grid; justify-items: start; gap: 12px; padding: 12px; }
 .messages { display: grid; flex: 1; align-content: start; gap: 12px; overflow: auto; padding: 12px; }

@@ -1,4 +1,4 @@
-import type { Core, StoredDocument } from '@imhalawa/forge-sdk'
+import { type Core, type NewEvent, type StoredDocument, toProblem } from '@imhalawa/forge-sdk'
 
 import { mergeSession, nowInSeconds, type Session, type SessionChanges } from '../domain/session'
 import { addressOf } from '../domain/session-address'
@@ -7,33 +7,59 @@ import type { Settings } from '../settings'
 
 export const SESSIONS = 'sessions'
 
+const MOST_TRIES = 5
+
+type Change = (before: Session | undefined) => { session: Session; events: NewEvent[] }
+
 export const readSession = (core: Core, sessionId: string): Promise<StoredDocument<Session> | undefined> =>
   core.get<Session>(SESSIONS, sessionId)
 
-export const saveSession = async (
-  core: Core,
-  settings: Settings,
-  sessionId: string,
-  changes: SessionChanges,
-): Promise<Session> => {
+const changeOnce = async (core: Core, settings: Settings, sessionId: string, change: Change): Promise<Session> => {
   const stored = await readSession(core, sessionId)
   const before = stored?.value
-  const session = mergeSession(before, changes, nowInSeconds())
+  const { session, events } = change(before)
 
   const oldLinks = linksOf(settings, sessionId, before)
   const links = linksOf(settings, sessionId, session)
   const unlinks = oldLinks.filter(old => !links.some(link => isSameLink(old, link)))
 
-  const address = addressOf(sessionId)
-  const data = { state: session.state, title: session.title }
-  const hasChanged = before?.state !== session.state
-  const events = hasChanged ? [{ name: 'session-updated', address, data }] : []
-
-  await core.commit({
-    writes: [{ collection: SESSIONS, key: sessionId, value: session }],
-    links,
-    unlinks,
-    events,
-  })
+  const write = { collection: SESSIONS, key: sessionId, value: session, expects: stored?.version ?? 0 }
+  await core.commit({ writes: [write], links, unlinks, events })
   return session
 }
+
+const changeSession = async (core: Core, settings: Settings, sessionId: string, change: Change): Promise<Session> => {
+  for (let tries = 1; ; tries += 1) {
+    try {
+      return await changeOnce(core, settings, sessionId, change)
+    } catch (error) {
+      if (toProblem(error).code !== 'changed' || tries === MOST_TRIES) throw error
+    }
+  }
+}
+
+export const saveSession = (
+  core: Core,
+  settings: Settings,
+  sessionId: string,
+  changes: SessionChanges,
+): Promise<Session> =>
+  changeSession(core, settings, sessionId, before => {
+    const session = mergeSession(before, changes, nowInSeconds())
+    const data = { state: session.state, title: session.title }
+    const hasChanged = before?.state !== session.state
+    const events = hasChanged ? [{ name: 'session-updated', address: addressOf(sessionId), data }] : []
+    return { session, events }
+  })
+
+export const nestSession = (
+  core: Core,
+  settings: Settings,
+  sessionId: string,
+  partOf: string | undefined,
+): Promise<Session> =>
+  changeSession(core, settings, sessionId, before => {
+    const session = { ...before!, partOf }
+    const data = partOf ? { partOf } : {}
+    return { session, events: [{ name: 'session-nested', address: addressOf(sessionId), data }] }
+  })

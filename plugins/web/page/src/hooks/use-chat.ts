@@ -7,10 +7,11 @@ import { useAsked } from './use-asked'
 
 const WAITING_QUERY = 'read-session-messages'
 
-export const useChat = (address: string | undefined) => {
+export const useChat = (address: string | undefined, isSubAgent = false) => {
   const method = address ? 'request' : undefined
   const chat = useAsked<Chat | null>(method, { name: CHAT_QUERY, address })
-  const waiting = useAsked<{ messages: WaitingMessage[] }>(method, { name: WAITING_QUERY, address })
+  const waitingMethod = isSubAgent ? undefined : method
+  const waiting = useAsked<{ messages: WaitingMessage[] }>(waitingMethod, { name: WAITING_QUERY, address })
   const [drafts, setDrafts] = useState<Record<string, string>>({})
   const [isSending, setIsSending] = useState(false)
   const [failure, setFailure] = useState<{ address: string; problem: Failure }>()

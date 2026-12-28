@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { mergedEachWeek, toldOf, worthTelling } from '../domain/history'
 import { homeFirst, HOME_VIEW, viewTabs } from '../domain/manifest-facts'
 import { titleIn } from '../domain/item-name'
+import { nestedUnder } from '../domain/nesting'
 import { type NewWork, newWorkFrom } from '../domain/new-work'
 import { placeAt } from '../domain/place'
 import type { PluginOverview } from '../domain/plugin'
@@ -46,7 +47,7 @@ export const Workbench = () => {
   const views = useMemo(() => homeFirst(viewTabs(plugins)), [plugins])
   const hasView = asked.value === undefined || views.some(view => view.address === HOME_VIEW)
 
-  const { links, sessions } = useSessions()
+  const { links, sessions, everyone } = useSessions()
   const work = useWork(asked.value && hasView ? HOME_VIEW : undefined, sessions, links)
   const { tasks } = work
   const place = placeAt(route, tasks, views)
@@ -63,11 +64,12 @@ export const Workbench = () => {
   const [picked, setPicked] = useState<{ on?: string; address: string }>()
 
   const sessionsOf = (addresses: string[]) => sessionsFor(sessions, links, addresses)
+  const agentsOf = (addresses: string[]) => nestedUnder(sessionsOf(addresses), everyone)
   const ofTask = task ? sessionsOf(addressesIn(task)) : sessions.filter(session => !session.isGone)
   const ofPart = part ? sessionsOf(addressesIn(part)) : []
   const chosen = picked && picked.on === part?.id ? picked.address : undefined
-  const session = sessions.find(({ address }) => address === chosen) ?? ofPart[0] ?? ofTask[0] ?? sessions[0]
-  const chat = useChat(session?.address)
+  const session = everyone.find(({ address }) => address === chosen) ?? ofPart[0] ?? ofTask[0] ?? sessions[0]
+  const chat = useChat(session?.address, session?.isSubAgent)
 
   const talk = (address: string, on = part?.id) => {
     setPicked({ on, address })
@@ -111,7 +113,7 @@ export const Workbench = () => {
       <PlacesBar current={place.current} views={views.filter(view => view.address !== HOME_VIEW)}
         workHash={lastWork} newsAmount={notices.length} />
       {isTreeShown && (
-        <TaskTree tasks={tasks} sessionsOf={sessionsOf} task={task?.address} part={part?.id}
+        <TaskTree tasks={tasks} agentsOf={agentsOf} task={task?.address} part={part?.id}
           onChat={talk} onHide={() => setIsTreeShown(false)} />
       )}
       <div className="editor">
@@ -132,10 +134,11 @@ export const Workbench = () => {
         </div>
       </div>
       <BottomPanel tab={tab ?? (task ? 'Agents' : 'Activity')} isShown={isBottomOpen}
-        sessions={ofTask} chat={session} steps={chat.steps} told={told} plugins={plugins} onTab={showTab}
-        onFlip={() => showBottom(!isBottomOpen)} onChat={talk} />
-      <ChatPane asked={answers} sessions={sessions} session={session} chat={chat} isBusy={actions.isBusy}
-        press={actions.press} onPick={talk} onStart={start} onClose={() => setIsChatOpen(false)} />
+        agents={nestedUnder(ofTask, everyone)} chat={session} steps={chat.steps} told={told} plugins={plugins}
+        onTab={showTab} onFlip={() => showBottom(!isBottomOpen)} onChat={talk} />
+      <ChatPane asked={answers} sessions={sessions} everyone={everyone} session={session} chat={chat}
+        isBusy={actions.isBusy} press={actions.press} onPick={talk} onStart={start}
+        onClose={() => setIsChatOpen(false)} />
       <StatusBar plugins={plugins} problem={asked.problem} />
       <div className="chat-dock">
         <button type="button" className="button" onClick={() => setIsChatOpen(true)}>

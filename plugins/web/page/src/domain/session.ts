@@ -5,13 +5,22 @@ export type Link = { from: string; name: string; to: string; at: number }
 
 export type Answered<Value> = { address?: string; value?: Value }
 
-export type SessionFacts = { state: string; since?: number; note?: string; title?: string; folder?: string }
+export type SessionFacts = {
+  state: string
+  since?: number
+  note?: string
+  title?: string
+  folder?: string
+  partOf?: string
+}
 
 export type Session = {
   address: string
   node: RowNode
   standing: Standing
   isGone: boolean
+  isSubAgent?: boolean
+  partOf?: string
   since?: number
   folder?: string
 }
@@ -51,6 +60,7 @@ export const sessionsFrom = (nodes: Answered<RowNode>[], facts: Answered<Session
       isGone,
       since: own?.since,
       folder: own?.folder,
+      partOf: own?.partOf,
     }]
   })
   return sessions.toSorted((one, two) => rankOf(one) - rankOf(two) || (two.since ?? 0) - (one.since ?? 0))

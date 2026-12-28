@@ -43,7 +43,7 @@ test('finds the file of a session in any project', async () => {
   mkdirSync(join(folder, 'projects', 'acme'), { recursive: true })
   writeFileSync(join(folder, 'projects', 'acme', 'one.jsonl'), 'first\nsecond')
 
-  expect(await newestLines('one', folder)).toEqual(['first', 'second'])
-  expect(await newestLines('two', folder)).toBeUndefined()
-  expect(await newestLines('one', join(folder, 'nowhere'))).toBeUndefined()
+  expect(await newestLines({ sessionId: 'one' }, folder)).toEqual(['first', 'second'])
+  expect(await newestLines({ sessionId: 'two' }, folder)).toBeUndefined()
+  expect(await newestLines({ sessionId: 'one' }, join(folder, 'nowhere'))).toBeUndefined()
 })

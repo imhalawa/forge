@@ -5,6 +5,7 @@ export type Session = {
   since: number
   seenAt: number
   follows: string[]
+  partOf?: string
   note?: string
   title?: string
   folder?: string
