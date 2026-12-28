@@ -9,6 +9,7 @@ type Question = {
   dataFolder: string
   base?: string
   path?: string
+  isWhole?: boolean
 }
 
 type Counts = {
@@ -22,7 +23,9 @@ const FILE_START = /(?<=\n)(?=diff --git )/u
 const BINARY_COUNT = '-'
 const NO_COUNTS: Counts = { additions: 0, deletions: 0, isBinary: false }
 
-const diffOptions = (base: string): string[] => [
+const WHOLE_FILE = '-U1000000'
+
+const diffOptions = (base: string, isWhole: boolean): string[] => [
   '--literal-pathspecs',
   'diff',
   base,
@@ -30,6 +33,7 @@ const diffOptions = (base: string): string[] => [
   '--no-ext-diff',
   '--no-textconv',
   '--no-color',
+  ...(isWhole ? [WHOLE_FILE] : []),
 ]
 
 const readCounts = (output: string): Map<string, Counts> => {
@@ -89,10 +93,10 @@ const toFile = (
   }
 }
 
-export const readChanges = ({ folder, dataFolder, base, path }: Question): Promise<ChangedFile[]> =>
+export const readChanges = ({ folder, dataFolder, base, path, isWhole = false }: Question): Promise<ChangedFile[]> =>
   withIndexCopy(folder, dataFolder, async copy => {
     const paths = path ? [path] : []
-    const options = diffOptions(base ?? 'HEAD')
+    const options = diffOptions(base ?? 'HEAD', isWhole)
 
     const status = await readStatus(folder, paths)
     const numbers = await git(folder, [...options, '--numstat', '-z', '--', ...paths], copy)

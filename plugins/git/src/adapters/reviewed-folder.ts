@@ -16,6 +16,7 @@ export type ReviewedFolder = {
   core: Core
   folder: string
   readFiles: () => Promise<ChangedFile[]>
+  readWhole: (path: string) => Promise<ChangedFile | undefined>
   readBranch: () => Promise<Branch>
   stage: (path: string, version: string) => Promise<void>
 }
@@ -29,6 +30,10 @@ export const reviewedFolder = async (asked: Asked<Settings>): Promise<ReviewedFo
     readFiles: async () => {
       const { files } = await readDiff({ folder, dataFolder })
       return files
+    },
+    readWhole: async path => {
+      const { files } = await readDiff({ folder, dataFolder, path, isWhole: true })
+      return files.find(file => file.path === path)
     },
     readBranch: () => readWorkingFolder(folder, settings),
     stage: (path, version) => stageFile({ folder, dataFolder, path, version, isStaged: true }),

@@ -8,6 +8,7 @@
   "uses": { "programs": [], "websites": [] },
   "asks": [
     "approve-review",
+    "ask-agent-review",
     "change-review-comment",
     "create-ticket",
     "open-in-editor",

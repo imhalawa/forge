@@ -4,6 +4,13 @@ Forge in the browser. It owns no data: every page shows what plugins answer.
 
 ## Language
 
+**Full page**:
+A review without the rest of Forge around it.
+
+**Zen mode**:
+A full page with only the changed code.
+_Avoid_: Focus mode
+
 **Page**:
 One screen with its own address.
 _Avoid_: Route

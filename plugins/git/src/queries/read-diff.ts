@@ -11,7 +11,7 @@ const file = fields(
 )
 
 export const about = 'The changed files of a working folder.'
-export const input = fields({}, { path: text, base: text })
+export const input = fields({}, { path: text, base: text, isWhole: flag })
 export const output = fields({ files: list(file) }, { base: text, isCut: flag })
 export const timeoutSeconds = 30
 export const forAgents = true
@@ -20,5 +20,5 @@ type Input = ValueOf<typeof input>
 
 export default async ({ address, input, dataFolder }: Asked<Settings, Input>) => {
   const folder = await folderOf(address)
-  return readFolderDiff({ folder, dataFolder, base: input.base, path: input.path })
+  return readFolderDiff({ folder, dataFolder, base: input.base, path: input.path, isWhole: input.isWhole })
 }

@@ -16,7 +16,7 @@ import {
 
 export const about = 'Adds, changes or deletes a comment that is not sent yet.'
 export const input = fields(
-  { change: oneOf('add', 'edit', 'delete') },
+  { change: oneOf('add', 'edit', 'keep', 'delete') },
   {
     id: text,
     path: text,
@@ -35,7 +35,11 @@ type CommentChange = ValueOf<typeof input>
 const FILE_CHANGED = 'This file changed since you looked. Read it again, then comment.'
 export const NOT_FREE = 'This comment is on its way or already sent.'
 
-const addComment = async (reviewed: ReviewedFolder, request: CommentChange): Promise<void> => {
+export const addComment = async (
+  reviewed: ReviewedFolder,
+  request: CommentChange,
+  isSuggested?: boolean,
+): Promise<void> => {
   const { core, folder } = reviewed
   const { path, line, endLine, code, side = 'new', version, text } = request
   if (!path || !text?.trim()) throw new Problem('invalid-input', 'A comment needs a file and a text.')
@@ -45,10 +49,12 @@ const addComment = async (reviewed: ReviewedFolder, request: CommentChange): Pro
   if (!file) throw new Problem('refused', `${path} has no changes.`)
   if (version && version !== file.version) throw new Problem('changed', FILE_CHANGED)
 
-  const comment: KeptComment = { id: crypto.randomUUID(), path, text, version: file.version }
+  const own = { id: crypto.randomUUID(), path, text, version: file.version }
+  const comment: KeptComment = isSuggested ? { ...own, isSuggested } : own
   if (line === undefined) return saveComment(core, folder, comment)
 
-  await saveComment(core, folder, anchored({ ...comment, line, side }, file, endLine, code))
+  const whole = (await reviewed.readWhole(path)) ?? file
+  await saveComment(core, folder, anchored({ ...comment, line, side }, whole, endLine, code))
 }
 
 const unsentComment = async (reviewed: ReviewedFolder, id?: string): Promise<KeptComment> => {
@@ -74,7 +80,8 @@ const editComment = async (reviewed: ReviewedFolder, comment: KeptComment, reque
   const files = await reviewed.readFiles()
   const file = files.find(candidate => candidate.path === comment.path)
   if (!file || file.version !== comment.version) throw new Problem('changed', FILE_CHANGED)
-  await saveComment(core, folder, anchored(edited, file, endLine ?? comment.endLine, code ?? comment.selected))
+  const whole = (await reviewed.readWhole(comment.path)) ?? file
+  await saveComment(core, folder, anchored(edited, whole, endLine ?? comment.endLine, code ?? comment.selected))
 }
 
 export const changeComment = async (reviewed: ReviewedFolder, request: CommentChange) => {
@@ -85,6 +92,8 @@ export const changeComment = async (reviewed: ReviewedFolder, request: CommentCh
     const comment = await unsentComment(reviewed, request.id)
     if (request.change === 'delete') {
       await dropComment(core, folder, comment.id)
+    } else if (request.change === 'keep') {
+      await saveComment(core, folder, { ...comment, isSuggested: undefined })
     } else {
       await editComment(reviewed, comment, request)
     }

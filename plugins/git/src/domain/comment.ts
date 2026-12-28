@@ -11,7 +11,10 @@ export type Comment = {
   version?: string
   isSent?: boolean
   isOutdated?: boolean
+  isSuggested?: boolean
 }
+
+export const isToSend = ({ isSent, isSuggested }: Comment): boolean => !isSent && !isSuggested
 
 export type KeptComment = Comment & {
   selected?: string

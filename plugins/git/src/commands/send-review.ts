@@ -3,8 +3,10 @@ import { fields, number, text, type ValueOf } from '@imhalawa/forge-sdk/shapes'
 
 import { addressOf } from '../adapters/folder-address'
 import { type ReviewedFolder, reviewedFolder } from '../adapters/reviewed-folder'
+import { isToSend } from '../domain/comment'
 import { reviewPrompt } from '../domain/review-prompt'
 import type { Settings } from '../settings'
+import { readReviewers } from '../store/reviewers'
 import { readComments, saveComment, sendingFolders } from '../store/comments'
 
 export const about = 'Sends every unsent comment to the agent that built it.'
@@ -25,7 +27,9 @@ const WORKS_ON = 'agent.works-on'
 
 const agentFor = async (core: Core, folder: string): Promise<string> => {
   const links = await core.links({ to: addressOf(folder), names: [WORKS_ON] })
-  const [newest] = links.toSorted((first, second) => second.at - first.at)
+  const reviewers = await readReviewers(core, folder)
+  const builders = links.filter(({ from }) => !reviewers.includes(from))
+  const [newest] = builders.toSorted((first, second) => second.at - first.at)
   if (newest) return newest.from
   throw new Problem('refused', NO_SESSION)
 }
@@ -33,7 +37,7 @@ const agentFor = async (core: Core, folder: string): Promise<string> => {
 const deliver = async ({ reviewed, commandId, agent }: Request) => {
   const { core, folder } = reviewed
   const comments = await readComments(core, folder)
-  const unsent = comments.filter(comment => !comment.isSent)
+  const unsent = comments.filter(isToSend)
   if (unsent.length === 0) throw new Problem('refused', NO_COMMENTS)
 
   const address = agent ?? (await agentFor(core, folder))

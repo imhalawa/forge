@@ -22,6 +22,7 @@ const AGENT_COMMANDS = [
   'remove-worktree',
   'send-session-message',
   'start-session',
+  'suggest-review-comment',
   'update-change',
 ]
 const paths = [...new Bun.Glob('*/manifest.json').scanSync(PLUGINS)].sort()

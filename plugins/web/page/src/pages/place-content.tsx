@@ -5,6 +5,7 @@ import type { ViewTab } from '../domain/manifest-facts'
 import type { Place, Route } from '../domain/place'
 import type { PluginOverview } from '../domain/plugin'
 import type { Press } from '../hooks/use-actions'
+import type { ReviewLayout } from '../hooks/use-review-layout'
 import { NoticesPage } from './notices-page'
 import { OpenPage } from './open-page'
 import { OutlinePage } from './outline-page'
@@ -23,17 +24,22 @@ type Props = {
   isBusy: boolean
   press: Press
   onStart: () => void
+  layout: ReviewLayout
+  onLayout: (next: ReviewLayout) => void
 }
 
 const NoTask = ({ onStart }: { onStart: () => void }) => (
   <Empty title="No task yet"><PressButton onPress={onStart}>Start new work</PressButton></Empty>
 )
 
-export const PlaceContent = ({ route, place, views, plugins, notices, isWorkRead, onStart, ...doing }: Props) => {
+export const PlaceContent = (props: Props) => {
+  const { route, place, views, plugins, notices, isWorkRead, onStart, layout, onLayout, ...doing } = props
   const { page, name } = route
   const { task, part } = place
 
-  if (page === 'review' && name) return <ReviewRoute key={name} address={name} />
+  if (page === 'review' && name) {
+    return <ReviewRoute address={name} layout={layout} onLayout={onLayout} key={name} />
+  }
   if (page === 'open' && name) return <OpenPage address={name} />
   if (page === 'plugins') return <PluginsPage />
   if (page === 'notices') return <NoticesPage notices={notices} />

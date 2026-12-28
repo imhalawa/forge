@@ -26,7 +26,7 @@ export const madeUpReview = ({ files, links = [], sendFails }: Made) => {
     request: async (name: string, { address, input }: Sent) => {
       asked.push({ name, address, input })
       if (name === 'send-session-message' && sendFails) throw new Error('the session is gone')
-      return {}
+      return name === 'start-session' ? { address: 'claude:reviewer' } : {}
     },
     links: async () => links,
     get: async (collection: string, key: string) => {
@@ -45,6 +45,7 @@ export const madeUpReview = ({ files, links = [], sendFails }: Made) => {
     core: core as unknown as Core,
     folder: FOLDER,
     readFiles: async () => files,
+    readWhole: async path => files.find(file => file.path === path),
     readBranch: async () => ({ branch: 'ACME-1-widget' }),
     stage: async path => void staged.push(path),
   }

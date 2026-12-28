@@ -33,13 +33,22 @@ const withCommented = (files: ChangedFile[], comments: KeptComment[]): ReviewedF
   return [...files, ...unchanged]
 }
 
+const wholeFiles = (reviewed: ReviewedFolder, files: ChangedFile[], comments: KeptComment[]) => {
+  const commented = new Set(comments.map(comment => comment.path))
+  return Promise.all(files.map(async file => {
+    const whole = commented.has(file.path) ? await reviewed.readWhole(file.path) : undefined
+    return whole ? { ...file, patch: whole.patch } : file
+  }))
+}
+
 export const reviewOf = async (reviewed: ReviewedFolder) => {
   const found = await reviewed.readFiles()
   const { branch, base } = await reviewed.readBranch()
   const comments = await readComments(reviewed.core, reviewed.folder)
 
   const files = withCommented(found, comments).map(({ patch, ...file }) => file)
-  const shown = comments.map(comment => toShown({ ...comment, isOutdated: isOutdated(comment, found) }))
+  const wholes = await wholeFiles(reviewed, found, comments)
+  const shown = comments.map(comment => toShown({ ...comment, isOutdated: isOutdated(comment, wholes) }))
 
   return { files, comments: shown, isApproved: await isApproved(reviewed, found), base, branch }
 }

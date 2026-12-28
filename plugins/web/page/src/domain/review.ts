@@ -1,3 +1,5 @@
+import type { Rows } from './picked-text'
+
 export type ReviewFile = {
   path: string
   state: string
@@ -20,6 +22,7 @@ export type ReviewComment = {
   version?: string
   isSent?: boolean
   isOutdated?: boolean
+  isSuggested?: boolean
 }
 
 export type Review = {
@@ -37,10 +40,21 @@ export type Diff = {
 
 export type Writing = {
   path: string
-  line: number
+  line?: number
   endLine?: number
   code?: string
   side: Side
   id?: string
   text: string
+}
+
+export type FileActions = {
+  write: (writing?: Writing) => void
+  type: (text: string) => void
+  pick: (rows: Rows) => void
+  save: (writing: Writing, text: string) => void
+  remove: (comment: ReviewComment) => void
+  keep: (comment: ReviewComment) => void
+  stage: (file: ReviewFile) => void
+  open: (file: ReviewFile) => void
 }

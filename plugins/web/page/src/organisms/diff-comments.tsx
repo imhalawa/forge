@@ -1,6 +1,7 @@
 import { Textarea } from '@fluentui/react-components'
 import {
-  CheckmarkRegular, CommentRegular, DeleteRegular, DismissRegular, EditRegular, HistoryRegular, SendRegular,
+  BotSparkleRegular, CheckmarkRegular,
+  CommentRegular, DeleteRegular, DismissRegular, EditRegular, HistoryRegular, SendRegular,
 } from '@fluentui/react-icons'
 import { useState } from 'react'
 
@@ -9,7 +10,7 @@ import type { ReviewComment, Side, Writing } from '../domain/review'
 
 type Range = { line?: number; endLine?: number; side?: Side }
 
-const placeOf = ({ line, endLine = line, side }: Range): string => {
+export const placeOf = ({ line, endLine = line, side }: Range): string => {
   if (line === undefined) return 'The whole file'
   const numbers = line === endLine ? ` ${line}` : `s ${line} to ${endLine}`
   return side === 'old' ? `Removed line${numbers}` : `Line${numbers}`
@@ -59,27 +60,38 @@ export const CommentBox = ({ writing, onType, onSave, onCancel }: BoxProps) => {
   )
 }
 
-type CommentProps = { comment: ReviewComment; onEdit: () => void; onDelete: () => void }
+type CommentProps = { comment: ReviewComment; onEdit: () => void; onDelete: () => void; onKeep: () => void }
 
-const markOf = ({ isSent, isOutdated }: ReviewComment) => {
+const markOf = ({ isSent, isOutdated, isSuggested }: ReviewComment) => {
+  if (isSuggested) return { Icon: BotSparkleRegular, words: 'Suggested by an agent' }
   if (isSent) return { Icon: SendRegular, words: 'Sent' }
   if (isOutdated) return { Icon: HistoryRegular, words: 'The code changed since' }
   return { Icon: CommentRegular, words: 'Not sent yet' }
 }
 
-export const Comment = ({ comment, onEdit, onDelete }: CommentProps) => {
+const quotes = ({ code, isOutdated, line, endLine = line }: ReviewComment): boolean =>
+  code !== undefined && (isOutdated === true || line !== endLine)
+
+export const Comment = ({ comment, onEdit, onDelete, onKeep }: CommentProps) => {
   const { Icon, words } = markOf(comment)
+  const removal = comment.isSuggested ? 'Dismiss the comment' : 'Delete the comment'
+  const looks = [comment.isOutdated && 'outdated', comment.isSuggested && 'suggested'].filter(Boolean)
   return (
-    <div className={`comment ${comment.isOutdated ? 'outdated' : ''}`}>
+    <div className={['comment', ...looks].join(' ')}>
       <div className="comment-head">
         <Icon fontSize={16} aria-hidden="true" />
         <strong>{placeOf(comment)}</strong>
         <span className="muted">{words}</span>
         <span className="push" />
+        {comment.isSuggested && (
+          <Tool icon={<CheckmarkRegular />} label="Keep this comment" isMain onPress={onKeep} />
+        )}
         {!comment.isSent && <Tool icon={<EditRegular />} label="Edit the comment" onPress={onEdit} />}
-        {!comment.isSent && <Tool icon={<DeleteRegular />} label="Delete the comment" onPress={onDelete} />}
+        {!comment.isSent && (
+          <Tool icon={<DeleteRegular />} label={removal} onPress={onDelete} />
+        )}
       </div>
-      {comment.code && <code className="quote">{comment.code}</code>}
+      {quotes(comment) && <code className="quote">{comment.code}</code>}
       <p className="lines-kept">{comment.text}</p>
     </div>
   )

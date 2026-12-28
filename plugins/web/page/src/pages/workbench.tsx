@@ -1,3 +1,4 @@
+import { ChatRegular } from '@fluentui/react-icons'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
 import { mergedEachWeek, toldOf, worthTelling } from '../domain/history'
@@ -16,6 +17,7 @@ import { useHistory } from '../hooks/use-history'
 import { useKept } from '../hooks/use-kept'
 import { useNotices } from '../hooks/use-notices'
 import { useOpenPages } from '../hooks/use-open-pages'
+import { useReviewLayout } from '../hooks/use-review-layout'
 import { useRoute } from '../hooks/use-route'
 import { useSessions } from '../hooks/use-sessions'
 import { useSwitchKeys } from '../hooks/use-switch-keys'
@@ -65,13 +67,19 @@ export const Workbench = () => {
 
   const sessionsOf = (addresses: string[]) => sessionsFor(sessions, links, addresses)
   const agentsOf = (addresses: string[]) => nestedUnder(sessionsOf(addresses), everyone)
-  const ofTask = task ? sessionsOf(addressesIn(task)) : sessions.filter(session => !session.isGone)
+  const isReviewing = place.current === 'review'
+  const { layout, toggle } = useReviewLayout(isReviewing)
+  const builders = isReviewing ? sessionsOf([route.name ?? '']) : []
+  const inScope = task ? sessionsOf(addressesIn(task)) : sessions.filter(session => !session.isGone)
+  const ofTask = isReviewing ? builders : inScope
+  const scope = isReviewing ? route.name : part?.id
   const ofPart = part ? sessionsOf(addressesIn(part)) : []
-  const chosen = picked && picked.on === part?.id ? picked.address : undefined
-  const session = everyone.find(({ address }) => address === chosen) ?? ofPart[0] ?? ofTask[0] ?? sessions[0]
+  const chosen = picked && picked.on === scope ? picked.address : undefined
+  const usual = isReviewing ? builders[0] : ofPart[0] ?? ofTask[0] ?? sessions[0]
+  const session = everyone.find(({ address }) => address === chosen) ?? usual
   const chat = useChat(session?.address, session?.isSubAgent)
 
-  const talk = (address: string, on = part?.id) => {
+  const talk = (address: string, on = scope) => {
     setPicked({ on, address })
     setSwitching(undefined)
     setIsChatOpen(true)
@@ -81,7 +89,6 @@ export const Workbench = () => {
     setAnswers(count => count + 1)
   }
   const actions = useActions(work.reload, address => answer(address))
-  const isReviewing = place.current === 'review'
   const isBottomOpen = isReviewing ? isReviewBottomShown : isBottomShown
   const showBottom = isReviewing ? setIsReviewBottomShown : setIsBottomShown
   const showTab = (next: BottomTab) => {
@@ -107,12 +114,13 @@ export const Workbench = () => {
   const lastWork = pages.findLast(page => page.icon === 'work')?.hash ?? '#/work'
 
   return (
-    <div className="bench" data-tree={isTreeShown} data-chat={isChatOpen}>
+    <div className="bench" data-tree={isTreeShown && !isReviewing} data-chat={isChatOpen}
+      data-review={isReviewing || undefined} data-layout={layout === 'page' ? undefined : layout}>
       <Toolbar title={taskTitle} sessions={sessions} onSwitch={find} onStart={start}
         onAgents={() => showTab('Agents')} />
       <PlacesBar current={place.current} views={views.filter(view => view.address !== HOME_VIEW)}
         workHash={lastWork} newsAmount={notices.length} />
-      {isTreeShown && (
+      {isTreeShown && !isReviewing && (
         <TaskTree tasks={tasks} agentsOf={agentsOf} task={task?.address} part={part?.id}
           onChat={talk} onHide={() => setIsTreeShown(false)} />
       )}
@@ -130,18 +138,20 @@ export const Workbench = () => {
                 onChat={answer} onStart={start} />
             : <PlaceContent route={route} place={place} views={asked.value && views} plugins={plugins}
                 notices={notices} isWorkRead={work.isRead} isBusy={actions.isBusy} press={actions.press}
-                onStart={start} />}
+                onStart={start} layout={layout} onLayout={next => { setIsChatOpen(false); toggle(next) }} />}
         </div>
       </div>
       <BottomPanel tab={tab ?? (task ? 'Agents' : 'Activity')} isShown={isBottomOpen}
         agents={nestedUnder(ofTask, everyone)} chat={session} steps={chat.steps} told={told} plugins={plugins}
         onTab={showTab} onFlip={() => showBottom(!isBottomOpen)} onChat={talk} />
       <ChatPane asked={answers} sessions={sessions} everyone={everyone} session={session} chat={chat}
-        isBusy={actions.isBusy} press={actions.press} onPick={talk} onStart={start}
+        isBusy={actions.isBusy} press={actions.press} onPick={talk} onStart={start} isReviewing={isReviewing}
         onClose={() => setIsChatOpen(false)} />
       <StatusBar plugins={plugins} problem={asked.problem} />
       <div className="chat-dock">
-        <button type="button" className="button" onClick={() => setIsChatOpen(true)}>
+        <button type="button" className="button" onClick={() => setIsChatOpen(true)}
+          aria-label={session ? `Open chat: ${session.node.label}` : 'Open chat'}>
+          <ChatRegular className="chat-bubble" fontSize={24} aria-hidden="true" />
           <span className="cut">{session ? `Open chat: ${session.node.label}` : 'Open chat'}</span>
         </button>
       </div>

@@ -35,6 +35,13 @@ _Avoid_: Pull request review
 A comment you wrote but have not sent yet.
 _Avoid_: Pending, unsaved
 
+**Suggested comment**:
+A comment an agent wrote on your request. It is sent only after you keep it.
+_Avoid_: Finding, AI comment
+
+**Reviewing agent**:
+An agent you asked to review a change. It writes suggested comments and changes no file.
+
 **Outdated comment**:
 A comment about a version that has changed since.
 _Avoid_: Stale

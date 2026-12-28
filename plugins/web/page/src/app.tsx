@@ -10,6 +10,7 @@ import { Workbench } from './pages/workbench'
 import './app.css'
 import './workbench.css'
 import './grids.css'
+import './review.css'
 
 const DARK_QUERY = '(prefers-color-scheme: dark)'
 

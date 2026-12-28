@@ -12,5 +12,6 @@ export const comment = fields(
     version: text,
     isSent: flag,
     isOutdated: flag,
+    isSuggested: flag,
   },
 )

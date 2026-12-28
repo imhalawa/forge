@@ -60,7 +60,6 @@ a:focus-visible, summary:focus-visible, .list-row:focus-visible, .numbers:focus-
 .old, .count, .person { display: inline-flex; align-items: center; gap: 4px; }
 .person { gap: 8px; }
 
-.columns { display: grid; grid-template-columns: minmax(220px, 300px) minmax(0, 1fr); align-items: start; gap: 16px; }
 .file-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
 .list-row { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 32px; padding: 6px 8px; border: 0; border-radius: 6px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .list-row > svg { flex: none; }
@@ -125,6 +124,5 @@ summary { min-height: 32px; padding: 6px 0; cursor: pointer; }
 .fui-Field__hint { font-size: 13px; line-height: 18px; }
 
 @container (max-width: 800px) {
-  .columns { grid-template-columns: minmax(0, 1fr); }
   .filter { flex-basis: 100%; }
 }

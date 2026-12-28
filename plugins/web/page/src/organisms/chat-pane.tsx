@@ -23,8 +23,11 @@ type Props = {
   asked: number
   onPick: (address: string) => void
   onStart: () => void
+  isReviewing: boolean
   onClose: () => void
 }
+
+const shortFolder = (folder: string): string => folder.split('/').filter(Boolean).slice(-2).join('/')
 
 const nameOf = ({ node, isGone }: Session): string => (isGone ? `${node.label} (stopped)` : node.label)
 
@@ -58,7 +61,7 @@ const MessageForm = ({ session, chat, field }: FormProps) => {
 }
 
 export const ChatPane = (props: Props) => {
-  const { asked, sessions, everyone, session, chat, isBusy, press, onPick, onStart, onClose } = props
+  const { asked, sessions, everyone, session, chat, isBusy, press, onPick, onStart, onClose, isReviewing } = props
   const field = useRef<HTMLTextAreaElement>(null)
   const list = useRef<HTMLUListElement>(null)
   const amount = chat.messages.length + chat.waiting.length
@@ -77,7 +80,9 @@ export const ChatPane = (props: Props) => {
       <aside className="chat" aria-label="Chat">
         <header className="panel-head"><h2>Chat</h2><span className="chat-close">{close}</span></header>
         <div className="chat-empty">
-          <p className="muted">There is no agent to talk to yet.</p>
+          <p className="muted">
+            {isReviewing ? 'No agent works in this folder.' : 'There is no agent to talk to yet.'}
+          </p>
           <PressButton onPress={onStart}>Start an agent</PressButton>
         </div>
       </aside>
@@ -100,7 +105,9 @@ export const ChatPane = (props: Props) => {
           <ActionButtons actions={session.node.actions} address={session.address} isBusy={isBusy} press={press} />
         </div>
         <ChatPlace session={session} everyone={everyone} press={press} onPick={onPick} />
-        {session.folder && <p className="muted code-text wrap">{session.folder}</p>}
+        {session.folder && (
+          <p className="muted code-text cut" title={session.folder}>{shortFolder(session.folder)}</p>
+        )}
       </header>
       <ul className="messages" ref={list} tabIndex={0} aria-label="Messages">
         {chat.messages.map(({ from, text, at }, index) => (
