@@ -111,7 +111,8 @@ export const FileDiff = (props: Props) => {
           {!isBinary && !whole.value && <div style={{ height: waitingRows * ROW }} />}
           {sides && patch !== '' && (
             <CodeDiff path={path} only={file.state} sides={sides} isWhole={isWhole}
-              isSplit={isSplit && file.state === 'changed'} zones={placed!.zones} onComment={range => onComment({ ...range, path })}
+              isSplit={isSplit && file.state === 'changed'}
+              zones={placed!.zones} onComment={range => onComment({ ...range, path })}
               onPick={picked => onPick(picked && { ...picked, path })} />
           )}
         </div>
