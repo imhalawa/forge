@@ -1,4 +1,3 @@
-import type { Conversation } from './conversation'
 import { addressOf, subAgentAddressOf } from './session-address'
 
 export type SubAgentState = 'working' | 'finished' | 'stopped'
@@ -35,12 +34,6 @@ export const stateOfSubAgent = ({ facts, changedAt }: SubAgentFile, isSessionGon
   if (facts.stoppedByUser) return 'stopped'
   if (facts.finished) return 'finished'
   return isSessionGone || changedAt < now - QUIET_SECONDS ? 'stopped' : 'working'
-}
-
-export const latestDoing = ({ messages, steps }: Conversation): string | undefined => {
-  const step = steps.at(-1)
-  if (step) return step.about ? `${step.tool}: ${step.about}` : step.tool
-  return messages.findLast(message => message.from === 'agent')?.text
 }
 
 export const toSubAgent = (sessionId: string, file: SubAgentFile, state: SubAgentState, note?: string): SubAgent => {

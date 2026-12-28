@@ -33,6 +33,9 @@ type Entry = {
 
 const REMINDER = /<system-reminder>[\s\S]*?<\/system-reminder>/gu
 const MADE_BY_CLAUDE_CODE = /^<[a-z-]+[ >]/u
+const COMMAND_NAME = /<command-name>(.*?)<\/command-name>/u
+const COMMAND_ARGUMENTS = /<command-args>([\s\S]*?)<\/command-args>/u
+const QUESTION_TOOL = 'AskUserQuestion'
 const LONGEST_ABOUT = 200
 const TELLING_INPUTS = ['file_path', 'notebook_path', 'description', 'command', 'pattern', 'query', 'url', 'skill']
 
@@ -60,6 +63,18 @@ const aboutOf = (input: Record<string, unknown> = {}): string => {
   return name ? String(input[name]).slice(0, LONGEST_ABOUT) : ''
 }
 
+const typedIn = (text: string): string => {
+  const command = text.match(COMMAND_NAME)?.[1]
+  if (command) return [command, text.match(COMMAND_ARGUMENTS)?.[1]?.trim()].filter(Boolean).join(' ')
+  return MADE_BY_CLAUDE_CODE.test(text) ? '' : text
+}
+
+const askedIn = (blocks: Block[]): string => {
+  const asked = blocks.filter(({ type, name }) => type === 'tool_use' && name === QUESTION_TOOL)
+  const questions = asked.flatMap(({ input }) => (input?.questions ?? []) as { question?: string }[])
+  return questions.map(({ question }) => question ?? '').join('\n')
+}
+
 export type Teller = 'session' | 'sub-agent'
 
 const isPartOfChat = ({ isMeta, isSidechain = false, isCompactSummary }: Entry, teller: Teller): boolean =>
@@ -75,10 +90,10 @@ export const conversationIn = (lines: string[], teller: Teller = 'session'): Con
 
     const blocks = blocksOf(entry)
     const at = entry.timestamp
-    const text = textOf(blocks)
+    const written = textOf(blocks)
     const from = entry.type === 'user' ? 'you' : 'agent'
-    const isWritten = from === 'agent' || !MADE_BY_CLAUDE_CODE.test(text)
-    if (text && isWritten) conversation.messages.push({ from, text, at })
+    const text = from === 'you' ? typedIn(written) : [written, askedIn(blocks)].filter(Boolean).join('\n')
+    if (text) conversation.messages.push({ from, text, at })
 
     for (const { type, name, input } of blocks) {
       if (type === 'tool_use' && name) conversation.steps.push({ tool: name, about: aboutOf(input), at })

@@ -25,7 +25,7 @@ const AgentRow = ({ session, level, isChosen, onPick }: Nested & { isChosen: boo
         <span className="cut" title={node.label}>{node.label}</span>
       </span>
       <span className="muted">{isSubAgent ? 'Sub-agent' : 'Session'}</span>
-      <span className="muted wrap two-lines-at-most">{node.note ?? 'It did not say'}</span>
+      <span className="muted wrap two-lines-at-most">{node.note ?? 'Nothing yet'}</span>
       <Standing standing={standing} words={node.state} />
       <span className="muted">{timeSince(since)}</span>
     </button>

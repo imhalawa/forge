@@ -3,11 +3,11 @@ import { join } from 'node:path'
 
 import type { ChatAddress } from '../domain/session-address'
 
-const NEWEST_BYTES = 2_000_000
+const READ_BYTES = [500_000, 4_000_000, 32_000_000]
 
 export const claudeFolder = (folder: string): string => folder || join(homedir(), '.claude')
 
-const pathOf = async ({ sessionId, subAgentId }: ChatAddress, folder: string): Promise<string | undefined> => {
+export const pathOf = async ({ sessionId, subAgentId }: ChatAddress, folder: string): Promise<string | undefined> => {
   const name = subAgentId ? `${sessionId}/subagents/agent-${subAgentId}` : sessionId
   const files = new Bun.Glob(`projects/*/${name}.jsonl`)
   try {
@@ -18,14 +18,19 @@ const pathOf = async ({ sessionId, subAgentId }: ChatAddress, folder: string): P
   return undefined
 }
 
-export const lastLines = async (path: string, bytes = NEWEST_BYTES): Promise<string[]> => {
+export const lastLines = async (path: string, bytes: number): Promise<string[]> => {
   const file = Bun.file(path)
   const start = Math.max(0, file.size - bytes)
   const lines = (await file.slice(start).text()).split('\n')
   return start > 0 ? lines.slice(1) : lines
 }
 
-export const newestLines = async (chat: ChatAddress, folder: string): Promise<string[] | undefined> => {
-  const path = await pathOf(chat, folder)
-  return path ? lastLines(path) : undefined
+export const linesUntil = async (path: string, isEnough: (lines: string[]) => boolean): Promise<string[]> => {
+  const { size } = Bun.file(path)
+  let lines: string[] = []
+  for (const bytes of READ_BYTES) {
+    lines = await lastLines(path, bytes)
+    if (bytes >= size || isEnough(lines)) break
+  }
+  return lines
 }

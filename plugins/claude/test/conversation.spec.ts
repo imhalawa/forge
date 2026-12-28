@@ -3,8 +3,11 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { newestLines } from '../src/adapters/session-file'
+import { linesUntil, pathOf } from '../src/adapters/session-file'
+import { glimpseOf } from '../src/adapters/session-glimpses'
 import { conversationIn } from '../src/domain/conversation'
+import type { Session } from '../src/domain/session'
+import { toNode } from '../src/queries/read-tree-node'
 
 const said = (type: string, content: unknown, more: object = {}) =>
   JSON.stringify({ type, message: { content }, timestamp: '2026-12-28T10:00:00Z', ...more })
@@ -25,9 +28,17 @@ test('shows what you and the agent wrote, and what the agent did', () => {
   expect(steps.map(({ tool, about }) => `${tool} ${about}`)).toEqual(['Read /acme-api/widget.ts'])
 })
 
+test('shows a command you typed, and a question the agent asks you', () => {
+  const command = '<command-name>/acme:plan</command-name><command-args>ACME-41</command-args>'
+  const asks = { type: 'tool_use', name: 'AskUserQuestion', input: { questions: [{ question: 'Which widget?' }] } }
+  const { messages } = conversationIn([said('user', command), said('assistant', [asks])])
+
+  expect(messages.map(({ text }) => text)).toEqual(['/acme:plan ACME-41', 'Which widget?'])
+})
+
 test('leaves out what nobody wrote', () => {
   const { messages } = conversationIn([
-    said('user', '<command-name>/clear</command-name>'),
+    said('user', '<local-command-stdout>Cleared</local-command-stdout>'),
     said('user', 'Extra', { isMeta: true }),
     said('user', 'Summary', { isCompactSummary: true }),
     said('assistant', [{ type: 'text', text: 'From a sub-agent' }], { isSidechain: true }),
@@ -38,12 +49,33 @@ test('leaves out what nobody wrote', () => {
   expect(messages).toEqual([])
 })
 
-test('finds the file of a session in any project', async () => {
+test('finds the file of a session in any project, and reads back until it has enough', async () => {
   const folder = mkdtempSync(join(tmpdir(), 'forge-claude-'))
+  const path = join(folder, 'projects', 'acme', 'one.jsonl')
   mkdirSync(join(folder, 'projects', 'acme'), { recursive: true })
-  writeFileSync(join(folder, 'projects', 'acme', 'one.jsonl'), 'first\nsecond')
+  writeFileSync(path, `first\n${'x'.repeat(600_000)}\nlast`)
 
-  expect(await newestLines({ sessionId: 'one' }, folder)).toEqual(['first', 'second'])
-  expect(await newestLines({ sessionId: 'two' }, folder)).toBeUndefined()
-  expect(await newestLines({ sessionId: 'one' }, join(folder, 'nowhere'))).toBeUndefined()
+  expect(await pathOf({ sessionId: 'one' }, folder)).toBe(path)
+  expect(await pathOf({ sessionId: 'two' }, folder)).toBeUndefined()
+  expect(await pathOf({ sessionId: 'one' }, join(folder, 'nowhere'))).toBeUndefined()
+  expect(await linesUntil(path, () => true)).toEqual(['last'])
+  expect((await linesUntil(path, lines => lines.includes('first')))[0]).toBe('first')
+})
+
+test('a session is named by what it is about, and tells what it does or said last', async () => {
+  const folder = mkdtempSync(join(tmpdir(), 'forge-claude-'))
+  const path = join(folder, 'projects', 'acme', 'one.jsonl')
+  const title = JSON.stringify({ type: 'ai-title', aiTitle: 'Count the widgets' })
+  const reads = said('assistant', [{ type: 'tool_use', name: 'Read', input: { file_path: 'widget.ts' } }])
+  const answers = said('assistant', [{ type: 'text', text: 'There are two.\nMore' }])
+  mkdirSync(join(folder, 'projects', 'acme'), { recursive: true })
+  writeFileSync(path, [title, answers, reads].join('\n'))
+
+  const session: Session = { state: 'working', since: 1, seenAt: 1, follows: [], folder: '/acme-api' }
+  const node = toNode('one', session, await glimpseOf('one', folder), 1)
+  expect([node.label, node.note]).toEqual(['Count the widgets', 'Read: widget.ts'])
+
+  const idle = toNode('one', { ...session, state: 'idle' }, await glimpseOf('one', folder), 1)
+  expect(idle.note).toBe('There are two.')
+  expect(toNode('one', { ...session, title: 'Mine' }, { title: 'Theirs' }, 1).label).toBe('Mine')
 })
