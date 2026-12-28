@@ -40,12 +40,12 @@ Object.assign(globalThis, {
 })
 
 monaco.editor.defineTheme('forge-light', themeOf('vs', {
-  'editor.background': '#ffffff', 'editorLineNumber.foreground': '#5a5d6b',
+  'editor.background': '#ffffff', 'diffEditor.diagonalFill': '#00000000', 'editorLineNumber.foreground': '#5a5d6b',
   'diffEditor.insertedLineBackground': '#e4f4e6', 'diffEditor.removedLineBackground': '#fbe6e8',
   'diffEditor.insertedTextBackground': '#b9e6c3aa', 'diffEditor.removedTextBackground': '#f8c9cdaa',
 }))
 monaco.editor.defineTheme('forge-dark', themeOf('vs-dark', {
-  'editor.background': '#1e1f22', 'editorLineNumber.foreground': '#a8abb3',
+  'editor.background': '#1e1f22', 'diffEditor.diagonalFill': '#00000000', 'editorLineNumber.foreground': '#a8abb3',
   'diffEditor.insertedLineBackground': '#253a2a', 'diffEditor.removedLineBackground': '#45292d',
   'diffEditor.insertedTextBackground': '#1f5130aa', 'diffEditor.removedTextBackground': '#6b2a30aa',
 }))

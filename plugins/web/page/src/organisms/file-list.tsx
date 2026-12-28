@@ -5,10 +5,10 @@ import {
 import { useState } from 'react'
 
 import { Counts } from '../atoms/counts'
-import { PathName } from '../atoms/path-name'
 import { Tool } from '../atoms/tool'
 import type { ReviewComment, ReviewFile } from '../domain/review'
 
+const NAME_END = 14
 const STATE_ICONS: Record<string, typeof DocumentEditRegular> = {
   added: DocumentAddRegular,
   deleted: DocumentDismissRegular,
@@ -28,13 +28,14 @@ const FileRow = ({ file, comments, isShown, onPick }: RowProps) => {
   const Icon = file.isStaged ? CheckmarkSquareFilled : STATE_ICONS[file.state] ?? DocumentEditRegular
   const Mark = comments.some(comment => comment.isSuggested) ? BotSparkleRegular : CommentRegular
   const cut = file.path.lastIndexOf('/')
+  const name = file.path.slice(cut + 1)
   return (
     <button type="button" className="list-row" aria-current={isShown} title={file.path} onClick={onPick}>
       <Icon className={file.isStaged ? 'staged' : undefined} fontSize={16}
         aria-label={file.isStaged ? 'Staged' : file.state} />
-      <span className="file-name cut">
-        <span className="cut">{file.path.slice(cut + 1)}</span>
-        {cut > 0 && <span className="muted"><PathName text={file.path.slice(0, cut)} /></span>}
+      <span className="file-name">
+        <span className="cut">{name.slice(0, -NAME_END)}</span>
+        <span>{name.slice(-NAME_END)}</span>
       </span>
       {comments.length > 0 && (
         <span className="count" aria-label={`${comments.length} comments`}>
@@ -42,6 +43,7 @@ const FileRow = ({ file, comments, isShown, onPick }: RowProps) => {
         </span>
       )}
       <Counts additions={file.additions ?? 0} deletions={file.deletions ?? 0} />
+      {cut > 0 && <span className="file-folder muted cut">{file.path.slice(0, cut)}</span>}
     </button>
   )
 }

@@ -30,8 +30,10 @@ type Props = {
   onApprove: () => void
 }
 
-const describe = (branch: string, base?: string): string =>
-  !base || base === branch ? `Uncommitted changes on ${branch}` : `${branch}, compared with ${base}`
+const describe = (name: string, branch: string, base?: string): string => {
+  if (!base || base === branch) return `Uncommitted changes on ${branch}`
+  return branch === name ? `Compared with ${base}` : `${branch}, compared with ${base}`
+}
 
 export const ReviewHead = (props: Props) => {
   const { name, folder, branch, base, staged, amount, unsent, suggested, isApproved, columns, layout } = props
@@ -46,7 +48,7 @@ export const ReviewHead = (props: Props) => {
       {!isZen && (
         <div className="review-title" title={folder}>
           <h1 className="cut">{name}</h1>
-          {branch && <span className="muted cut">{describe(branch, base)}</span>}
+          {branch && <span className="muted cut">{describe(name, branch, base)}</span>}
         </div>
       )}
       {amount > 0 && (

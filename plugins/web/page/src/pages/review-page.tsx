@@ -20,7 +20,7 @@ import { FileList } from '../organisms/file-list'
 import { FileDiff } from '../organisms/file-diff'
 import { ReviewHead } from '../organisms/review-head'
 
-const ROOM_FOR_TWO = 900
+const ROOM_FOR_TWO = 1400
 const LEAST_FOR_TWO = 640
 const NARROW = '(max-width: 759px)'
 const PICKED_WIDTH = 130

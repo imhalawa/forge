@@ -13,7 +13,7 @@ const OPTIONS: monaco.editor.IStandaloneDiffEditorConstructionOptions = {
   renderMarginRevertIcon: false, renderGutterMenu: false, scrollBeyondLastLine: false,
   scrollbar: { vertical: 'hidden', horizontal: 'hidden', alwaysConsumeMouseWheel: false },
   minimap: { enabled: false }, stickyScroll: { enabled: false }, folding: false, glyphMargin: false,
-  wordWrap: 'on', diffWordWrap: 'on', wordWrapOverride2: 'on', lineHeight: 24,
+  wordWrap: 'on', diffWordWrap: 'on', wordWrapOverride2: 'on', wrappingIndent: 'indent', lineHeight: 24,
   fontFamily: "'JetBrains Mono', monospace", fontSize: 13,
   renderLineHighlight: 'none', cursorBlinking: 'solid', contextmenu: false, tabFocusMode: true,
   occurrencesHighlight: 'off', lineNumbersMinChars: 3,
@@ -59,7 +59,10 @@ export const useDiffEditor = ({ path, sides, isSplit, isWhole, isDark }: Given) 
     }
   }, [path, id, sides.original, sides.modified])
 
-  useEffect(() => editor?.updateOptions({ renderSideBySide: isSplit }), [editor, isSplit])
+  useEffect(() => {
+    editor?.updateOptions({ renderSideBySide: isSplit })
+    editor?.getOriginalEditor().updateOptions({ wordWrapOverride2: 'on' })
+  }, [editor, isSplit])
   useEffect(() => editor?.updateOptions({
     hideUnchangedRegions: { enabled: !isWhole, contextLineCount: 3, minimumLineCount: 3 },
   }), [editor, isWhole])
