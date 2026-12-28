@@ -6,7 +6,13 @@ import type { Settings } from '../src/settings'
 import { saveSession } from '../src/store/sessions'
 import { fakeCore } from './fake-core'
 
-const SETTINGS: Settings = { model: '', permissionMode: '', program: 'claude', folderAddress: 'git:{folder}' }
+const SETTINGS: Settings = {
+  model: '',
+  permissionMode: '',
+  program: 'claude',
+  claudeFolder: '',
+  folderAddress: 'git:{folder}',
+}
 
 const session: Session = { state: 'waiting', note: 'a question', since: 1, seenAt: 100, follows: [] }
 

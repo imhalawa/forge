@@ -19,8 +19,8 @@ const timeOf = (at: number): string => {
 
 export const NoticesPage = ({ notices }: { notices: CoreEvent[] }) => (
   <main className="page">
-    <div className="page-head"><h1>Notices</h1></div>
-    {notices.length === 0 && <Empty title="Nothing new">Notices since you opened this page show here.</Empty>}
+    <div className="page-head"><h1>News</h1></div>
+    {notices.length === 0 && <Empty title="Nothing new">News since you opened this page show here.</Empty>}
     {notices.map(notice => {
       const { Icon, words } = markOf(notice)
       const choices = notice.data.choices?.map(choice => choice.label).join(', ')

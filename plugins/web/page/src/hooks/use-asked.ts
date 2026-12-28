@@ -47,7 +47,7 @@ export const useEventTick = (): number => {
   return tick
 }
 
-export const useAsked = <Value>(method: string, params: object = {}) => {
+export const useAsked = <Value>(method: string | undefined, params: object = {}) => {
   const tick = useContext(Tick)
   const asked = JSON.stringify([method, params])
   const latest = useRef(0)
@@ -55,7 +55,8 @@ export const useAsked = <Value>(method: string, params: object = {}) => {
 
   const reload = useCallback(async () => {
     const turn = ++latest.current
-    const [name, input] = JSON.parse(asked) as [string, object]
+    const [name, input] = JSON.parse(asked) as [string | null, object]
+    if (!name) return
     try {
       const value = await call<Value>(name, input)
       if (turn === latest.current) setAnswer({ asked, value })

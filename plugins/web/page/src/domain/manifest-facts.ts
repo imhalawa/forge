@@ -31,7 +31,7 @@ export const viewTabs = (plugins: PluginOverview[]): ViewTab[] => {
   })
 }
 
-const HOME_VIEW = 'tree:work'
+export const HOME_VIEW = 'tree:work'
 
 export const homeFirst = (tabs: ViewTab[]): ViewTab[] => {
   const isHome = ({ address }: ViewTab) => address === HOME_VIEW

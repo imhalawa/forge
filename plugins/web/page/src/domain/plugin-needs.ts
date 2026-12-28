@@ -1,6 +1,7 @@
 import { FORGE_EVENTS } from '@imhalawa/forge-sdk/version'
 
 import type { PluginOverview } from './plugin'
+import type { NodeAction, RowNode } from './tree-node'
 
 export const REVIEW_QUERY = 'read-review'
 
@@ -25,3 +26,14 @@ export const reviewerIn = (plugins: PluginOverview[]): string | undefined => off
 export const isReviewable = (address: string, reviewer?: string): boolean => address.startsWith(`${reviewer}:`)
 
 export const folderOf = (address: string): string => address.slice(address.indexOf(':') + 1)
+
+export const reviewActionOf = (node: RowNode, address: string, reviewer?: string): NodeAction | undefined => {
+  const hasOwn = node.actions?.some(action => action.request === REVIEW_QUERY)
+  if (hasOwn || !isReviewable(address, reviewer)) return undefined
+  return { label: 'Review', request: REVIEW_QUERY }
+}
+
+export const pluginOf = (address: string, plugins: PluginOverview[]): string => {
+  const [id = ''] = address.split(':')
+  return plugins.find(plugin => plugin.id === id)?.name ?? id
+}

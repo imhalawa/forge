@@ -16,9 +16,18 @@ test('links come from the addresses in the record', () => {
   expect(links).toEqual([
     'jira:ACME-1 work.contains jira:ACME-2',
     'delivery:ACME-1 delivery.has-part delivery:ACME-1/S1·1',
+    'jira:ACME-2 work.built-in git:/work/widget',
     'jira:ACME-2 work.delivers github:acme/acme-api/7',
     'github:acme/acme-api/7 change.built-in git:/work/widget',
   ])
+})
+
+test('a part without a pull request already says where it is built', () => {
+  const links = linksOf(run({ state: 'building', worktree: '/work/widget' }), SETTINGS)
+
+  expect(links.map(({ from, name, to }) => `${from} ${name} ${to}`)).toContain(
+    'jira:ACME-2 work.built-in git:/work/widget',
+  )
 })
 
 test('a ticket address gives back its key, another address does not', () => {

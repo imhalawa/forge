@@ -1,0 +1,45 @@
+import { Empty } from '../atoms/empty'
+import { PressButton } from '../atoms/press-button'
+import type { CoreEvent } from '../domain/core-event'
+import type { ViewTab } from '../domain/manifest-facts'
+import type { Place, Route } from '../domain/place'
+import type { PluginOverview } from '../domain/plugin'
+import type { Press } from '../hooks/use-actions'
+import { NoticesPage } from './notices-page'
+import { OpenPage } from './open-page'
+import { OutlinePage } from './outline-page'
+import { PluginsPage } from './plugins-page'
+import { ReviewRoute } from './review-route'
+import { TaskPage } from './task-page'
+import { ViewPage } from './view-page'
+
+type Props = {
+  route: Route
+  place: Place
+  views?: ViewTab[]
+  plugins: PluginOverview[]
+  notices: CoreEvent[]
+  isWorkRead: boolean
+  isBusy: boolean
+  press: Press
+  onStart: () => void
+}
+
+const NoTask = ({ onStart }: { onStart: () => void }) => (
+  <Empty title="No task yet"><PressButton onPress={onStart}>Start new work</PressButton></Empty>
+)
+
+export const PlaceContent = ({ route, place, views, plugins, notices, isWorkRead, onStart, ...doing }: Props) => {
+  const { page, name } = route
+  const { task, part } = place
+
+  if (page === 'review' && name) return <ReviewRoute key={name} address={name} />
+  if (page === 'open' && name) return <OpenPage address={name} />
+  if (page === 'plugins') return <PluginsPage />
+  if (page === 'notices') return <NoticesPage notices={notices} />
+  if (page === 'view') return <ViewPage views={views} address={name} />
+
+  if (task && part) return <TaskPage task={task} part={part} plugins={plugins} {...doing} />
+  if (name) return <OutlinePage key={name} address={name} />
+  return isWorkRead ? <NoTask onStart={onStart} /> : <Empty title="Reading your work" />
+}

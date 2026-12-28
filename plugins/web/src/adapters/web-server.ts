@@ -23,8 +23,8 @@ const PAGE_FILES: Record<string, { file: string; type: string }> = {
   '/': { file: 'index.html', type: 'text/html; charset=utf-8' },
   '/app.js': { file: 'app.js', type: 'text/javascript; charset=utf-8' },
   '/app.css': { file: 'app.css', type: 'text/css; charset=utf-8' },
-  '/geist.woff2': { file: 'geist.woff2', type: 'font/woff2' },
-  '/geist-mono.woff2': { file: 'geist-mono.woff2', type: 'font/woff2' },
+  '/inter.woff2': { file: 'inter.woff2', type: 'font/woff2' },
+  '/jetbrains-mono.woff2': { file: 'jetbrains-mono.woff2', type: 'font/woff2' },
 }
 
 export const startServer = ({ port, dataFolder, pageFolder, call }: Options) => {

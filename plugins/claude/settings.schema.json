@@ -19,6 +19,12 @@
       "type": "string",
       "default": "claude"
     },
+    "claudeFolder": {
+      "title": "Claude folder",
+      "description": "Where Claude Code keeps its sessions. Empty uses .claude in your home folder.",
+      "type": "string",
+      "default": ""
+    },
     "folderAddress": {
       "title": "Folder address",
       "description": "How a working folder becomes an address.",

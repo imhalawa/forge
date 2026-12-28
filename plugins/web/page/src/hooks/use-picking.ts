@@ -46,13 +46,16 @@ export const usePickedText = () => {
     const onKeyUp = (event: KeyboardEvent) => {
       if (event.shiftKey || event.key === 'Shift') setPicked(pickedText())
     }
+    const onScroll = () => setPicked(undefined)
     document.addEventListener('pointerdown', onDown, true)
     document.addEventListener('pointerup', onUp)
     document.addEventListener('keyup', onKeyUp)
+    document.addEventListener('scroll', onScroll, true)
     return () => {
       document.removeEventListener('pointerdown', onDown, true)
       document.removeEventListener('pointerup', onUp)
       document.removeEventListener('keyup', onKeyUp)
+      document.removeEventListener('scroll', onScroll, true)
     }
   }, [])
 

@@ -4,7 +4,13 @@ import { type ListedSession, resumeSession, startSession } from '../src/adapters
 import type { Run } from '../src/adapters/claude-program'
 import type { Settings } from '../src/settings'
 
-const SETTINGS: Settings = { model: '', permissionMode: '', program: 'claude', folderAddress: 'git:{folder}' }
+const SETTINGS: Settings = {
+  model: '',
+  permissionMode: '',
+  program: 'claude',
+  claudeFolder: '',
+  folderAddress: 'git:{folder}',
+}
 
 const fakeClaude = (listed: ListedSession[], startedByBackground: ListedSession[] = []) => {
   const calls: string[][] = []

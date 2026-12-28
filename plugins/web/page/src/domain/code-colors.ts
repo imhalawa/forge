@@ -1,40 +1,49 @@
 import { type BrandVariants, createDarkTheme, createLightTheme } from '@fluentui/react-components'
 
 const READABLE = {
-  fontFamilyBase: 'Geist, system-ui, sans-serif',
-  fontFamilyMonospace: "'Geist Mono', ui-monospace, monospace",
+  fontFamilyBase: 'Inter, system-ui, sans-serif',
+  fontFamilyMonospace: "'JetBrains Mono', ui-monospace, monospace",
   fontSizeBase100: '13px',
   fontSizeBase200: '13px',
   lineHeightBase100: '16px',
   lineHeightBase200: '18px',
   fontWeightMedium: 400,
-  fontWeightSemibold: 400,
-  fontWeightBold: 400,
+  fontWeightSemibold: 600,
+  fontWeightBold: 600,
 }
-const VIOLET: BrandVariants = {
-  10: '#0d0620', 20: '#1a0f3c', 30: '#291660', 40: '#361d80', 50: '#43259c', 60: '#512fb5', 70: '#5f3bc9',
-  80: '#6844d4', 90: '#7c5ce3', 100: '#8b6eea', 110: '#9a81ef', 120: '#a994f3', 130: '#b8a7f6', 140: '#c7baf9',
-  150: '#d7cdfb', 160: '#eeeafd',
+const BLUE: BrandVariants = {
+  10: '#061224', 20: '#0c1f3f', 30: '#112c5c', 40: '#163a7a', 50: '#1c4794', 60: '#2453ad', 70: '#2b5fc9',
+  80: '#2f68db', 90: '#4a7fe6', 100: '#6394ee', 110: '#7fb0ff', 120: '#92bbff', 130: '#a6c7ff', 140: '#bbd4ff',
+  150: '#d0e1ff', 160: '#e1eafe',
 }
 const LIGHT = {
-  colorNeutralBackground2: '#faf9fc',
-  colorNeutralBackground1Hover: '#f6f4fb',
-  colorNeutralBackground3: '#f2f0f7',
-  colorNeutralStroke2: '#e3e0eb',
+  colorNeutralForeground1: '#1e1f22',
+  colorNeutralForeground2: '#5a5d6b',
+  colorNeutralBackground2: '#f2f3f6',
+  colorNeutralBackground1Hover: '#e1eafe',
+  colorNeutralBackground3: '#f2f3f6',
+  colorNeutralStroke1: '#7a7e8d',
+  colorNeutralStroke2: '#dcdee5',
+  colorBrandForeground1: BLUE[70],
+  colorBrandForegroundLink: BLUE[70],
+  colorBrandBackground2: '#e1eafe',
 }
 const DARK = {
-  colorNeutralBackground1: '#1a1821',
-  colorNeutralBackground2: '#121017',
-  colorNeutralBackground1Hover: '#24212e',
-  colorNeutralBackground3: '#282433',
-  colorNeutralStroke2: '#35303f',
-  colorNeutralStroke1: '#625b70',
-  colorBrandForeground1: VIOLET[120],
-  colorBrandForegroundLink: VIOLET[120],
-  colorBrandBackground2: '#2a2147',
+  colorNeutralForeground1: '#dfe1e5',
+  colorNeutralForeground2: '#a8abb3',
+  colorNeutralBackground1: '#1e1f22',
+  colorNeutralBackground2: '#2b2d30',
+  colorNeutralBackground1Hover: '#27395d',
+  colorNeutralBackground3: '#2b2d30',
+  colorNeutralStroke1: '#8f939c',
+  colorNeutralStroke2: '#43454a',
+  colorBrandBackground: BLUE[80],
+  colorBrandForeground1: BLUE[110],
+  colorBrandForegroundLink: BLUE[110],
+  colorBrandBackground2: '#27395d',
 }
 
 export const THEMES = {
-  light: { ...createLightTheme(VIOLET), ...READABLE, ...LIGHT },
-  dark: { ...createDarkTheme(VIOLET), ...READABLE, ...DARK },
+  light: { ...createLightTheme(BLUE), ...READABLE, ...LIGHT },
+  dark: { ...createDarkTheme(BLUE), ...READABLE, ...DARK },
 }

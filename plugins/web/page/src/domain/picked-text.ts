@@ -72,7 +72,7 @@ export const pickedText = (pointer?: { x: number; y: number }): Picked | undefin
     from: Number(first.dataset.row),
     to: Number(last.dataset.row),
     selected,
-    x: x + scrollX,
-    y: y + scrollY,
+    x,
+    y,
   }
 }

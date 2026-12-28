@@ -9,12 +9,19 @@
   "asks": [
     "approve-review",
     "change-review-comment",
+    "create-ticket",
     "open-in-editor",
     "read-diff",
     "read-review",
+    "read-session",
+    "read-session-chat",
+    "read-session-messages",
     "read-tree",
+    "read-tree-node",
     "read-view",
     "send-review",
-    "stage-file"
+    "send-session-message",
+    "stage-file",
+    "start-session"
   ]
 }

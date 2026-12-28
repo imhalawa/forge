@@ -1,0 +1,51 @@
+import { useState } from 'react'
+
+import { act, type Failure, toFailure } from '../core-client/core-client'
+import { CHAT_QUERY } from '../domain/asking-agents'
+import type { Chat, WaitingMessage } from '../domain/chat'
+import { useAsked } from './use-asked'
+
+const WAITING_QUERY = 'read-session-messages'
+
+export const useChat = (address: string | undefined) => {
+  const method = address ? 'request' : undefined
+  const chat = useAsked<Chat | null>(method, { name: CHAT_QUERY, address })
+  const waiting = useAsked<{ messages: WaitingMessage[] }>(method, { name: WAITING_QUERY, address })
+  const [drafts, setDrafts] = useState<Record<string, string>>({})
+  const [isSending, setIsSending] = useState(false)
+  const [failure, setFailure] = useState<{ address: string; problem: Failure }>()
+
+  const draft = address ? drafts[address] ?? '' : ''
+  const write = (text: string) => {
+    if (address) setDrafts(before => ({ ...before, [address]: text }))
+  }
+
+  const send = async () => {
+    if (!address || !draft.trim() || isSending) return
+    setIsSending(true)
+    setFailure(undefined)
+    try {
+      await act('send-session-message', address, { text: draft.trim() })
+      setDrafts(before => ({ ...before, [address]: '' }))
+      await Promise.all([chat.reload(), waiting.reload()])
+    } catch (error) {
+      setFailure({ address, problem: toFailure(error) })
+    } finally {
+      setIsSending(false)
+    }
+  }
+
+  return {
+    isRead: chat.value !== undefined,
+    messages: chat.value?.messages ?? [],
+    steps: chat.value?.steps ?? [],
+    waiting: waiting.value?.messages ?? [],
+    problem: failure?.address === address ? failure?.problem : chat.problem,
+    draft,
+    write,
+    send,
+    isSending,
+  }
+}
+
+export type OpenChat = ReturnType<typeof useChat>

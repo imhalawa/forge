@@ -138,4 +138,4 @@ A plugin imports `@imhalawa/forge-sdk`, and never the core or another plugin.
 - **Event:** something that happened. Stored, then delivered. A listener may see one twice.
 - A breaking change to a query, command or event gets a new name.
 
-Links in use: `work.contains` (story to sub-task), `work.waits-on`, `work.delivers` (ticket to pull request), `change.built-in` (pull request to working folder), `change.built-on` (pull request to its base), `deploy.runs` (pull request to deploy), `agent.works-on` (session to working folder), `agent.follows` (session to ticket), `delivery.has-part` (run to part).
+Links in use: `work.contains` (story to sub-task), `work.waits-on`, `work.delivers` (ticket to pull request), `work.built-in` (ticket to working folder), `change.built-in` (pull request to working folder), `change.built-on` (pull request to its base), `deploy.runs` (pull request to deploy), `agent.works-on` (session to working folder), `agent.follows` (session to ticket), `delivery.has-part` (run to part).

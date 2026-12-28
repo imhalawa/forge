@@ -7,7 +7,13 @@ import { readMessage, waitingMessages } from '../src/store/messages'
 import { saveSession } from '../src/store/sessions'
 import { fakeCore } from './fake-core'
 
-const SETTINGS: Settings = { model: '', permissionMode: '', program: 'claude', folderAddress: 'git:{folder}' }
+const SETTINGS: Settings = {
+  model: '',
+  permissionMode: '',
+  program: 'claude',
+  claudeFolder: '',
+  folderAddress: 'git:{folder}',
+}
 
 const never = async () => {
   throw new Error('Claude must not be run')

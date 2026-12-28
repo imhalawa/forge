@@ -3,10 +3,12 @@ import { join } from 'node:path'
 
 const PAGE = join(import.meta.dir, 'page')
 const SOURCE = join(PAGE, 'src')
+const FONTS = '@fontsource-variable'
 const FONT_FILES = [
-  { from: '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2', to: 'geist.woff2' },
-  { from: '@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2', to: 'geist-mono.woff2' },
-  { from: '@fontsource-variable/geist/LICENSE', to: 'geist-license.txt' },
+  { from: `${FONTS}/inter/files/inter-latin-wght-normal.woff2`, to: 'inter.woff2' },
+  { from: `${FONTS}/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2`, to: 'jetbrains-mono.woff2' },
+  { from: `${FONTS}/inter/LICENSE`, to: 'inter-license.txt' },
+  { from: `${FONTS}/jetbrains-mono/LICENSE`, to: 'jetbrains-mono-license.txt' },
 ]
 
 export const build = async (outputFolder: string): Promise<void> => {

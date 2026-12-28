@@ -13,6 +13,7 @@ import type { ReviewFile } from '../domain/review'
 import { usePickedText } from '../hooks/use-picking'
 import { useReview } from '../hooks/use-review'
 import { useMedia } from '../hooks/use-media'
+import { toTop } from '../hooks/use-route'
 import { useShortcuts } from '../hooks/use-shortcuts'
 import { Confirm, type Question } from '../molecules/confirm'
 import { ProblemNotice } from '../molecules/problem-notice'
@@ -48,7 +49,7 @@ export const ReviewPage = ({ address }: { address: string }) => {
     if (!next) return
     setPath(next)
     draft.keep()
-    scrollTo(0, 0)
+    toTop()
   }
   const begin = (rows: Rows | Picked, selected?: string) => {
     const place = placeOf(rows, patch?.patch ?? '', view, selected)
@@ -120,7 +121,7 @@ export const ReviewPage = ({ address }: { address: string }) => {
   return (
     <main className="page">
       <header className="page-head">
-        <Tool icon={<ArrowLeftRegular />} label="Back to the work" onPress={() => { location.hash = '#/work' }} />
+        <Tool icon={<ArrowLeftRegular />} label="Back to Home" onPress={() => { location.hash = '#/home' }} />
         <h1>{review?.branch ?? 'Review'}</h1>
         {review?.isApproved && (
           <Badge size="large" appearance="tint" color="success" icon={<CheckmarkRegular />}>Approved</Badge>
@@ -164,8 +165,8 @@ export const ReviewPage = ({ address }: { address: string }) => {
       )}
       {picked && (
         <div className="picked" style={{
-          left: Math.min(picked.x + 8, scrollX + document.documentElement.clientWidth - PICKED_WIDTH),
-          top: Math.min(picked.y + 12, scrollY + innerHeight - PICKED_HEIGHT),
+          left: Math.min(picked.x + 8, document.documentElement.clientWidth - PICKED_WIDTH),
+          top: Math.min(picked.y + 12, innerHeight - PICKED_HEIGHT),
         }}>
           <Tool icon={<CommentRegular />} label="Comment on the selected text" keys="c" text="Comment" isMain
             onPress={() => begin(picked, picked.selected)} />

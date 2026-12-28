@@ -18,7 +18,7 @@ const readKey = (): string | undefined => {
 
   localStorage.setItem(ACCESS, key)
   const about = given.get('about')
-  history.replaceState(null, '', about ? `/#/open/${encodeURIComponent(about)}` : '/#/work')
+  history.replaceState(null, '', about ? `/#/open/${encodeURIComponent(about)}` : '/#/home')
   return key
 }
 

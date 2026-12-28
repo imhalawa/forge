@@ -1,0 +1,154 @@
+import { useCallback, useEffect, useMemo, useState } from 'react'
+
+import { mergedEachWeek, toldOf, worthTelling } from '../domain/history'
+import { homeFirst, HOME_VIEW, viewTabs } from '../domain/manifest-facts'
+import { titleIn } from '../domain/item-name'
+import { type NewWork, newWorkFrom } from '../domain/new-work'
+import { placeAt } from '../domain/place'
+import type { PluginOverview } from '../domain/plugin'
+import { sessionsFor } from '../domain/session'
+import { addressesIn, everyItem } from '../domain/work-item'
+import { useActions } from '../hooks/use-actions'
+import { useAsked } from '../hooks/use-asked'
+import { useChat } from '../hooks/use-chat'
+import { useHistory } from '../hooks/use-history'
+import { useKept } from '../hooks/use-kept'
+import { useNotices } from '../hooks/use-notices'
+import { useOpenPages } from '../hooks/use-open-pages'
+import { useRoute } from '../hooks/use-route'
+import { useSessions } from '../hooks/use-sessions'
+import { useSwitchKeys } from '../hooks/use-switch-keys'
+import { useWork } from '../hooks/use-work'
+import { Confirm } from '../molecules/confirm'
+import { ProblemNotice } from '../molecules/problem-notice'
+import { BottomPanel, type BottomTab } from '../organisms/bottom-panel'
+import { ChatPane } from '../organisms/chat-pane'
+import { PageTabs } from '../organisms/page-tabs'
+import { PlacesBar } from '../organisms/places-bar'
+import { StatusBar } from '../organisms/status-bar'
+import { Switcher, type SwitcherMode } from '../organisms/switcher'
+import { TaskTree } from '../organisms/task-tree'
+import { Toolbar } from '../organisms/toolbar'
+import { HomePage } from './home-page'
+import { PlaceContent } from './place-content'
+
+const NO_PLUGINS: PluginOverview[] = []
+const MOST_TOLD = 60
+
+type Switching = { mode: SwitcherMode; kind?: NewWork }
+
+export const Workbench = () => {
+  const route = useRoute()
+  const notices = useNotices()
+  const events = useHistory()
+  const asked = useAsked<PluginOverview[]>('plugins.list')
+  const plugins = asked.value ?? NO_PLUGINS
+  const views = useMemo(() => homeFirst(viewTabs(plugins)), [plugins])
+  const hasView = asked.value === undefined || views.some(view => view.address === HOME_VIEW)
+
+  const { links, sessions } = useSessions()
+  const work = useWork(asked.value && hasView ? HOME_VIEW : undefined, sessions, links)
+  const { tasks } = work
+  const place = placeAt(route, tasks, views)
+  const { task, part } = place
+  const { pages, close } = useOpenPages(place.page)
+
+  const [isTreeShown, setIsTreeShown] = useKept('tree-shown', true)
+  const [isBottomShown, setIsBottomShown] = useKept('bottom-shown', true)
+  const [isReviewBottomShown, setIsReviewBottomShown] = useState(false)
+  const [tab, setTab] = useState<BottomTab>()
+  const [switching, setSwitching] = useState<Switching>()
+  const [isChatOpen, setIsChatOpen] = useState(false)
+  const [answers, setAnswers] = useState(0)
+  const [picked, setPicked] = useState<{ on?: string; address: string }>()
+
+  const sessionsOf = (addresses: string[]) => sessionsFor(sessions, links, addresses)
+  const ofTask = task ? sessionsOf(addressesIn(task)) : sessions.filter(session => !session.isGone)
+  const ofPart = part ? sessionsOf(addressesIn(part)) : []
+  const chosen = picked && picked.on === part?.id ? picked.address : undefined
+  const session = sessions.find(({ address }) => address === chosen) ?? ofPart[0] ?? ofTask[0] ?? sessions[0]
+  const chat = useChat(session?.address)
+
+  const talk = (address: string, on = part?.id) => {
+    setPicked({ on, address })
+    setSwitching(undefined)
+    setIsChatOpen(true)
+  }
+  const answer = (address: string) => {
+    talk(address)
+    setAnswers(count => count + 1)
+  }
+  const actions = useActions(work.reload, address => answer(address))
+  const isReviewing = place.current === 'review'
+  const isBottomOpen = isReviewing ? isReviewBottomShown : isBottomShown
+  const showBottom = isReviewing ? setIsReviewBottomShown : setIsBottomShown
+  const showTab = (next: BottomTab) => {
+    setTab(next)
+    showBottom(true)
+  }
+  const find = useCallback(() => setSwitching({ mode: 'Everything' }), [])
+  const start = () => setSwitching({ mode: 'Start new work' })
+  useSwitchKeys(find)
+
+  const told = useMemo(() => {
+    const items = tasks.flatMap(everyItem).filter(item => item.id === item.address)
+    const named = [...items, ...sessions].map(({ address, node }) => [address, titleIn(node.label)] as const)
+    const labels = new Map(named)
+    return events.filter(worthTelling).slice(-MOST_TOLD).toReversed().map(event => toldOf(event, labels))
+  }, [events, tasks, sessions])
+
+  useEffect(() => {
+    document.title = notices.length > 0 ? `(${notices.length}) Forge` : 'Forge'
+  }, [notices.length])
+
+  const taskTitle = task ? titleIn(task.node.label) : 'Go to a task'
+  const lastWork = pages.findLast(page => page.icon === 'work')?.hash ?? '#/work'
+
+  return (
+    <div className="bench" data-tree={isTreeShown} data-chat={isChatOpen}>
+      <Toolbar title={taskTitle} sessions={sessions} onSwitch={find} onStart={start}
+        onAgents={() => showTab('Agents')} />
+      <PlacesBar current={place.current} views={views.filter(view => view.address !== HOME_VIEW)}
+        workHash={lastWork} newsAmount={notices.length} />
+      {isTreeShown && (
+        <TaskTree tasks={tasks} sessionsOf={sessionsOf} task={task?.address} part={part?.id}
+          onChat={talk} onHide={() => setIsTreeShown(false)} />
+      )}
+      <div className="editor">
+        <PageTabs pages={pages} current={place.page?.hash} isTreeShown={isTreeShown}
+          onShowTree={() => setIsTreeShown(true)} onClose={close} />
+        <div className="pane">
+          <div className="problems">
+            <ProblemNotice problem={asked.problem ?? work.problem} />
+            <ProblemNotice problem={actions.failure} />
+          </div>
+          {place.current === 'home'
+            ? <HomePage tasks={tasks} isRead={work.isRead || work.problem !== undefined} hasView={hasView}
+                sessions={sessions} weeks={mergedEachWeek(events)} isBusy={actions.isBusy} press={actions.press}
+                onChat={answer} onStart={start} />
+            : <PlaceContent route={route} place={place} views={asked.value && views} plugins={plugins}
+                notices={notices} isWorkRead={work.isRead} isBusy={actions.isBusy} press={actions.press}
+                onStart={start} />}
+        </div>
+      </div>
+      <BottomPanel tab={tab ?? (task ? 'Agents' : 'Activity')} isShown={isBottomOpen}
+        sessions={ofTask} chat={session} steps={chat.steps} told={told} plugins={plugins} onTab={showTab}
+        onFlip={() => showBottom(!isBottomOpen)} onChat={talk} />
+      <ChatPane asked={answers} sessions={sessions} session={session} chat={chat} isBusy={actions.isBusy}
+        press={actions.press} onPick={talk} onStart={start} onClose={() => setIsChatOpen(false)} />
+      <StatusBar plugins={plugins} problem={asked.problem} />
+      <div className="chat-dock">
+        <button type="button" className="button" onClick={() => setIsChatOpen(true)}>
+          <span className="cut">{session ? `Open chat: ${session.node.label}` : 'Open chat'}</span>
+        </button>
+      </div>
+      {switching && (
+        <Switcher {...switching} tasks={tasks} sessions={sessions} kinds={newWorkFrom(plugins)}
+          onMode={mode => setSwitching({ mode })} onKind={kind => setSwitching({ ...switching, kind })}
+          onChat={talk} onClose={() => setSwitching(undefined)}
+          onMade={address => (address ? talk(address) : setSwitching(undefined))} />
+      )}
+      <Confirm question={actions.question} onClose={actions.close} />
+    </div>
+  )
+}

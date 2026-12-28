@@ -1,0 +1,111 @@
+import { Empty } from '../atoms/empty'
+import { PressButton } from '../atoms/press-button'
+import { Standing, StandingIcon } from '../atoms/standing'
+import type { Week } from '../domain/history'
+import { nameIn } from '../domain/item-name'
+import { isFinished, needsOfTask } from '../domain/needs'
+import { taskHash } from '../domain/open-pages'
+import type { Session } from '../domain/session'
+import { type Standing as StandingName, finishedParts, toldBy, wholeStanding, type WorkItem } from '../domain/work-item'
+import type { Press } from '../hooks/use-actions'
+import { ActionButtons } from '../molecules/action-buttons'
+import { StandingChart, WeekChart } from '../molecules/bar-charts'
+
+type Props = {
+  tasks: WorkItem[]
+  isRead: boolean
+  hasView: boolean
+  sessions: Session[]
+  weeks: Week[]
+  isBusy: boolean
+  press: Press
+  onChat: (address: string) => void
+  onStart: () => void
+}
+
+const STANDINGS: StandingName[] = ['needsYou', 'failed', 'working', 'waiting']
+
+const ActiveRow = ({ task }: { task: WorkItem }) => {
+  const { code, title } = nameIn(task.node.label)
+  return (
+    <div className="row active-grid">
+      <span className="code-text muted">{code}</span>
+      <a href={taskHash(task.address)}>{title}</a>
+      <Standing standing={wholeStanding(task)} words={toldBy(task)} />
+      <span className="muted">{finishedParts(task)} of {task.items.length}</span>
+    </div>
+  )
+}
+
+export const HomePage = (props: Props) => {
+  const { tasks, isRead, hasView, sessions, weeks, isBusy, press, onChat, onStart } = props
+  const needs = tasks.flatMap(needsOfTask)
+  const shown = new Set(needs.map(({ item }) => item.address))
+  const asking = sessions.filter(({ address, standing }) => standing === 'needsYou' && !shown.has(address))
+  const active = tasks.filter(task => !isFinished(task))
+  const parts = active.flatMap(task => task.items)
+  const amounts = STANDINGS.map(standing => ({
+    standing,
+    amount: parts.filter(part => wholeStanding(part) === standing).length,
+  }))
+  const hasMerged = weeks.some(week => week.amount > 0)
+  const amount = needs.length + asking.length
+
+  if (!isRead && hasView) return <Empty title="Reading your work" />
+
+  return (
+    <main className="sheet">
+      <header className="section first"><h1>Needs you</h1><span className="muted">{amount}</span></header>
+      <div className="grid-body">
+        {asking.map(({ address, node }) => (
+          <div key={address} className="row needs-grid">
+            <StandingIcon standing="needsYou" />
+            <span className="two-lines">
+              <span>Answer “{node.label}”</span><span className="muted">{node.note ?? 'The agent waits for you'}</span>
+            </span>
+            <PressButton onPress={() => onChat(address)}>Answer</PressButton>
+          </div>
+        ))}
+        {needs.map(({ task, part, item, title, why }) => (
+          <div key={item.id} className="row needs-grid">
+            <StandingIcon standing="needsYou" />
+            <span className="two-lines">
+              <a href={taskHash(task.address, part.id)}>{title}</a><span className="muted">{why}</span>
+            </span>
+            <ActionButtons actions={item.node.actions} address={item.address} isBusy={isBusy} press={press} />
+          </div>
+        ))}
+        {amount === 0 && <p className="row muted">Nothing waits for you.</p>}
+      </div>
+
+      <header className="section"><h2>Active work</h2></header>
+      <div className="grid-body">
+        {active.length > 0 && (
+          <div className="row active-grid row-head">
+            <span>Ticket</span><span>Task</span><span>Status</span><span>Done</span>
+          </div>
+        )}
+        {active.map(task => <ActiveRow key={task.id} task={task} />)}
+        {active.length === 0 && (
+          <div className="row nothing-active">
+            <span className="muted">
+              {hasView ? 'No work is going on.' : 'No plugin shows your work. Switch on Tree on the Plugins page.'}
+            </span>
+            <PressButton onPress={onStart}>Start new work</PressButton>
+          </div>
+        )}
+      </div>
+
+      <div className="two-columns">
+        <section>
+          <h2>Parts of the active work</h2>
+          {parts.length > 0 ? <StandingChart amounts={amounts} /> : <p className="muted">No parts yet.</p>}
+        </section>
+        <section>
+          <h2>Pull requests merged each week</h2>
+          {hasMerged ? <WeekChart weeks={weeks} /> : <p className="muted">Forge saw no merge in the last 4 weeks.</p>}
+        </section>
+      </div>
+    </main>
+  )
+}

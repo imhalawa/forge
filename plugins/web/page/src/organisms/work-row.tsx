@@ -1,13 +1,15 @@
-import { Avatar, Button, Link } from '@fluentui/react-components'
+import { Button, Link } from '@fluentui/react-components'
 import { ChevronDownRegular, ChevronRightRegular, EyeRegular, HistoryRegular } from '@fluentui/react-icons'
 import { useState } from 'react'
 
+import { CountList } from '../atoms/count-list'
 import { iconOf, NodeIcon } from '../atoms/node-icon'
 import { Tool } from '../atoms/tool'
 import { Words } from '../atoms/words'
-import { isReviewable, REVIEW_QUERY } from '../domain/plugin-needs'
+import { REVIEW_QUERY, reviewActionOf } from '../domain/plugin-needs'
+import { PersonChip } from '../atoms/person-chip'
 import { startsOpen } from '../domain/open-nodes'
-import type { DrawnNode, NodeAction, Person, RowNode } from '../domain/tree-node'
+import type { DrawnNode, NodeAction, RowNode } from '../domain/tree-node'
 
 export type RowActions = {
   press: (action: NodeAction, address: string) => void
@@ -24,20 +26,6 @@ type Props = {
   isExtra?: boolean
   children?: DrawnNode[]
   actions: RowActions
-}
-
-const PersonChip = ({ name, url, state }: Person) => (
-  <span className="person">
-    <Avatar size={24} name={name} aria-hidden="true" />
-    {url ? <Link href={url} target="_blank" rel="noreferrer">{name}</Link> : <span>{name}</span>}
-    {state && <span className="muted">{state}</span>}
-  </span>
-)
-
-const reviewActionOf = (node: RowNode, address: string, reviewer?: string): NodeAction | undefined => {
-  const hasOwn = node.actions?.some(action => action.request === REVIEW_QUERY)
-  if (hasOwn || !isReviewable(address, reviewer)) return undefined
-  return { label: 'Review', request: REVIEW_QUERY }
 }
 
 export const WorkRow = (props: Props) => {
@@ -70,16 +58,7 @@ export const WorkRow = (props: Props) => {
             {node.state && <span className={`state ${node.tone ?? 'neutral'}`}>{node.state}</span>}
             {isOld && <span className="old"><HistoryRegular fontSize={16} aria-hidden="true" />Old, last known</span>}
             {isReference && <span className="muted">Shown above</span>}
-            {node.counts?.map((count, index) => {
-              const Icon = iconOf(count.icon)
-              return (
-                <span key={index} className="count" title={count.label}>
-                  {Icon && <Icon fontSize={16} aria-label={count.label} />}
-                  {count.text}
-                  {!Icon && count.label && ` ${count.label}`}
-                </span>
-              )
-            })}
+            <CountList counts={node.counts} />
           </span>
           {node.note && <span className="muted"><Words text={node.note} /></span>}
           {node.people && (

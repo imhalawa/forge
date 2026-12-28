@@ -7,14 +7,16 @@ import type { Run } from './run'
 
 const partLinks = ({ pr, subTask, lane }: Part, key: string, settings: Settings): NewLink[] => {
   const hasPart = { from: runAddress(key), name: 'delivery.has-part', to: partAddress(key, pr) }
+  const ticket = ticketAddress(settings, subTask)
   const change = changeAddress(settings, lane?.prUrl)
-  if (!change) return [hasPart]
+  const folder = lane?.worktree ? folderAddress(settings, lane.worktree) : undefined
 
-  const delivers = { from: ticketAddress(settings, subTask), name: 'work.delivers', to: change }
-  if (!lane?.worktree) return [hasPart, delivers]
-
-  const folder = folderAddress(settings, lane.worktree)
-  return [hasPart, delivers, { from: change, name: 'change.built-in', to: folder }]
+  return [
+    hasPart,
+    ...(folder ? [{ from: ticket, name: 'work.built-in', to: folder }] : []),
+    ...(change ? [{ from: ticket, name: 'work.delivers', to: change }] : []),
+    ...(change && folder ? [{ from: change, name: 'change.built-in', to: folder }] : []),
+  ]
 }
 
 const parentOf = ({ key, record }: Run): string => record.parent ?? record.plan?.parent?.key ?? key

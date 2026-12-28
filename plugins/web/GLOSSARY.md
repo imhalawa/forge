@@ -8,12 +8,28 @@ Forge in the browser. It owns no data: every page shows what plugins answer.
 One screen with its own address.
 _Avoid_: Route
 
+**Task**:
+A row at the top of the Tree, with everything under it.
+_Avoid_: Work item, root
+
+**Part**:
+A row right under a task.
+_Avoid_: Child, sub-item
+
+**Needs you**:
+Something that goes on only after you decide.
+_Avoid_: Blocked, pending
+
 **View**:
 A page that another plugin adds.
 _Avoid_: Tab, extension
 
+**Chat**:
+What you and one agent session wrote to each other.
+_Avoid_: Thread, conversation
+
 **Notice**:
-Something a plugin wants you to know.
+Something a plugin wants you to know. The News page lists them.
 _Avoid_: Alert, toast
 
 **Access key**:

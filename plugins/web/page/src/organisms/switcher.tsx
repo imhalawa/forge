@@ -1,0 +1,133 @@
+import { Dialog, DialogSurface } from '@fluentui/react-components'
+import { DismissRegular } from '@fluentui/react-icons'
+import { type KeyboardEvent, type ReactNode, useEffect, useRef, useState } from 'react'
+
+import { IconButton } from '../atoms/press-button'
+import { Standing } from '../atoms/standing'
+import { partMatching, sessionsMatching, tasksMatching, titlesMatching } from '../domain/find'
+import { nameIn, titleIn } from '../domain/item-name'
+import type { newWorkFrom, NewWork } from '../domain/new-work'
+import { taskHash } from '../domain/open-pages'
+import type { Session } from '../domain/session'
+import { toldBy, wholeStanding, type WorkItem } from '../domain/work-item'
+import { NewWorkForm } from './new-work-form'
+
+export type SwitcherMode = 'Everything' | 'Tasks' | 'Chats' | 'Start new work'
+
+type Props = {
+  mode: SwitcherMode
+  kind?: NewWork
+  tasks: WorkItem[]
+  sessions: Session[]
+  kinds: ReturnType<typeof newWorkFrom>
+  onMode: (mode: SwitcherMode) => void
+  onKind: (kind: NewWork | undefined) => void
+  onChat: (address: string) => void
+  onMade: (address: string | undefined) => void
+  onClose: () => void
+}
+
+const MODES: SwitcherMode[] = ['Everything', 'Tasks', 'Chats', 'Start new work']
+
+const NOTHING_YET: Record<SwitcherMode, string> = {
+  'Everything': 'No tasks or chats yet, and no plugin that starts work. Switch one on at the Plugins page.',
+  'Tasks': 'No tasks yet.',
+  'Chats': 'No chats yet.',
+  'Start new work': 'No plugin that starts work is on. Switch on Claude Code or Jira at the Plugins page.',
+}
+
+type GroupProps = { title: string; amount: number; children: ReactNode }
+
+const Group = ({ title, amount, children }: GroupProps) =>
+  amount > 0 && <section className="found"><h2>{title}</h2>{children}</section>
+
+export const Switcher = (props: Props) => {
+  const { mode, kind, tasks, sessions, kinds, onMode, onKind, onChat, onMade, onClose } = props
+  const [text, setText] = useState('')
+  const body = useRef<HTMLDivElement>(null)
+  const search = useRef<HTMLInputElement>(null)
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => search.current?.focus())
+    return () => cancelAnimationFrame(frame)
+  }, [mode, kind])
+
+  const shows = (one: SwitcherMode) => mode === 'Everything' || mode === one
+  const foundTasks = shows('Tasks') ? tasksMatching(tasks, text) : []
+  const foundChats = shows('Chats') ? sessionsMatching(sessions, text) : []
+  const foundKinds = shows('Start new work') ? titlesMatching(kinds, text) : []
+  const isEmpty = foundTasks.length + foundChats.length + foundKinds.length === 0
+
+  const open = (task: WorkItem) => {
+    location.hash = taskHash(task.address, partMatching(task, text)?.id)
+    onClose()
+  }
+  const move = (event: KeyboardEvent) => {
+    const step = { ArrowDown: 1, ArrowUp: -1 }[event.key]
+    const choices = [...(body.current?.querySelectorAll<HTMLElement>('.choice') ?? [])]
+    const isInSearch = event.target instanceof HTMLInputElement
+    if (event.key === 'Enter' && isInSearch) choices[0]?.click()
+    if (!step) return
+
+    event.preventDefault()
+    const at = choices.indexOf(document.activeElement as HTMLElement)
+    choices[Math.max(0, at + step)]?.focus()
+  }
+
+  const lists = (
+    <div ref={body} onKeyDown={move}>
+      <input ref={search} className="field" aria-label="Search" value={text}
+        placeholder="Type a task, a chat or what you want to start" onChange={event => setText(event.target.value)} />
+      <Group title="Tasks" amount={foundTasks.length}>
+        {foundTasks.map(task => {
+          const part = partMatching(task, text)
+          const { code, title } = nameIn(task.node.label)
+          return (
+            <button key={task.id} type="button" className="choice" onClick={() => open(task)}>
+              <span>{title}{code && <span className="code-text muted after">{code}</span>}</span>
+              <Standing standing={wholeStanding(task)} words={toldBy(task)} />
+              {part && <span className="muted choice-more">{titleIn(part.node.label)}</span>}
+            </button>
+          )
+        })}
+      </Group>
+      <Group title="Chats" amount={foundChats.length}>
+        {foundChats.map(({ address, node, standing }) => (
+          <button key={address} type="button" className="choice" onClick={() => onChat(address)}>
+            <span>{node.label}</span><Standing standing={standing} words={node.state} />
+          </button>
+        ))}
+      </Group>
+      <Group title="Start new work" amount={foundKinds.length}>
+        {foundKinds.map(one => (
+          <button key={one.command} type="button" className="choice" onClick={() => onKind(one)}>
+            <span>{one.title}</span><span className="muted">{one.from}</span>
+            <span className="muted choice-more">{one.hint}</span>
+          </button>
+        ))}
+      </Group>
+      {isEmpty && <p className="muted panel-words">{text ? 'Nothing has this name.' : NOTHING_YET[mode]}</p>}
+    </div>
+  )
+
+  return (
+    <Dialog open onOpenChange={(_event, data) => { if (!data.open) onClose() }}>
+      <DialogSurface className="switcher" aria-label="Find or start work">
+        <header className="tabs">
+          {MODES.map(name => (
+            <button key={name} type="button" className="tab" aria-pressed={name === mode} data-current={name === mode}
+              onClick={() => onMode(name)}>
+              {name}
+            </button>
+          ))}
+          <span className="push" />
+          <IconButton icon={<DismissRegular fontSize={16} />} label="Close" onPress={onClose} />
+        </header>
+        <div className="switcher-body">
+          {kind
+            ? <NewWorkForm key={kind.command} kind={kind} onBack={() => onKind(undefined)} onMade={onMade} />
+            : lists}
+        </div>
+      </DialogSurface>
+    </Dialog>
+  )
+}
