@@ -3,7 +3,8 @@ import { useEffect } from 'react'
 export const useShortcuts = (shortcuts: Record<string, () => void>) => {
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      const isTyping = (event.target as Element).closest('textarea, input') !== null
+      const field = (event.target as Element).closest('textarea, input')
+      const isTyping = field !== null && !field.matches('.inputarea, .ime-text-area')
       if (isTyping || event.altKey) return
 
       const isSend = event.key === 'Enter' && (event.metaKey || event.ctrlKey)

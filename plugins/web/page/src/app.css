@@ -31,7 +31,7 @@ code { font: 13px/20px var(--code); overflow-wrap: anywhere; }
 .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .card { min-width: 0; border-radius: 8px; background: var(--colorNeutralBackground1); box-shadow: 0 0 0 1px var(--colorNeutralStroke2); }
 
-a:focus-visible, summary:focus-visible, .list-row:focus-visible, .numbers:focus-visible { outline: 2px solid var(--colorStrokeFocus2); outline-offset: -2px; }
+a:focus-visible, summary:focus-visible, .list-row:focus-visible { outline: 2px solid var(--colorStrokeFocus2); outline-offset: -2px; }
 
 .page { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 16px; max-width: 1600px; margin: 0 auto; padding: 12px 16px 16px; }
 .page-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 32px; }
@@ -68,21 +68,7 @@ a:focus-visible, summary:focus-visible, .list-row:focus-visible, .numbers:focus-
 .file { min-width: 0; border-radius: 8px; background: var(--colorNeutralBackground1); box-shadow: 0 0 0 1px var(--colorNeutralStroke2); }
 .file > header > :not(h2, .push) { flex: none; }
 .file h2 { min-width: 0; font: 600 13px/18px var(--code); }
-.lines { overflow: hidden; border-radius: 0 0 6px 6px; font: 13px/20px var(--code); }
-.pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-.line { display: grid; grid-template-columns: auto 20px minmax(0, 1fr); min-width: 0; }
-.pair .line + .line { border-left: 1px solid var(--colorNeutralStroke2); }
-.line code { padding-right: 8px; font: inherit; tab-size: 2; white-space: pre-wrap; overflow-wrap: anywhere; }
-.line.add { background: var(--add); }
-.line.del { background: var(--del); }
-.line.blank { background: var(--colorNeutralBackground2); }
-.add .changed { border-radius: 2px; background: var(--add-word); }
-.del .changed { border-radius: 2px; background: var(--del-word); }
-.numbers { display: flex; padding: 0 0 0 4px; border: 0; background: none; color: var(--colorNeutralForeground2); font: inherit; cursor: pointer; touch-action: none; user-select: none; }
-.numbers:hover { color: var(--colorNeutralForeground1); text-decoration: underline; }
-.numbers:focus-visible { outline: 2px solid var(--colorStrokeFocus2); outline-offset: -2px; }
-.numbers::before { width: 4ch; text-align: right; content: attr(data-old); }
-.numbers::after { width: 5ch; text-align: right; content: attr(data-new); }
+.lines { overflow: hidden; border-radius: 0 0 6px 6px; }
 .note { display: flex; align-items: center; gap: 8px; padding: 8px 12px; color: var(--colorNeutralForeground2); font: 13px/18px var(--fontFamilyBase); }
 
 .comment { display: grid; gap: 4px; max-width: 720px; margin: 8px; padding: 4px 8px 8px 12px; border: 1px solid var(--colorNeutralStroke1); border-left: 3px solid var(--colorBrandForeground1); border-radius: 6px; background: var(--colorNeutralBackground1); box-shadow: var(--shadow4); font: 13px/18px var(--fontFamilyBase); }
@@ -93,18 +79,9 @@ a:focus-visible, summary:focus-visible, .list-row:focus-visible, .numbers:focus-
 .comment-head > svg { flex: none; color: var(--colorBrandForeground1); }
 .quote { padding: 4px 8px; border-radius: 4px; background: var(--colorNeutralBackground3); font: 13px/18px var(--code); white-space: pre-wrap; overflow-wrap: anywhere; }
 .fui-Tooltip__content { pointer-events: none; }
-.lines, .line code { line-height: 24px; }
-.line { min-height: 24px; }
-.line.marked { box-shadow: inset 3px 0 var(--colorBrandForeground1); }
-[data-selecting='old'] [data-side='new'], [data-selecting='new'] [data-side='old'] { user-select: none; }
 .fui-DialogActions button { white-space: nowrap; }
 .picked { position: fixed; z-index: 4; }
 .file > header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--colorNeutralStroke2); }
-.numbers[data-numbers]::after { display: none; }
-.sign { text-align: center; user-select: none; white-space: pre; }
-.add .sign { color: var(--add-text); }
-.del .sign { color: var(--del-text); }
-.hunk { padding: 4px 12px; background: var(--colorNeutralBackground2); color: var(--colorNeutralForeground2); overflow-wrap: anywhere; }
 
 .plugin, .notice { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 12px 16px; }
 .notice { grid-template-columns: 20px minmax(0, 1fr); }

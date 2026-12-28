@@ -1,0 +1,69 @@
+import { useEffect, useId, useRef, useState } from 'react'
+
+import { changeStops } from '../domain/change-stops'
+import type { Sides } from '../domain/diff-sides'
+import { languageOf, monaco } from './editor-setup'
+
+export type DiffEditor = monaco.editor.IStandaloneDiffEditor
+type Given = { path: string; sides: Sides; isSplit: boolean; isWhole: boolean; isDark: boolean }
+
+const OPTIONS: monaco.editor.IStandaloneDiffEditorConstructionOptions = {
+  readOnly: true, domReadOnly: true, originalEditable: false, automaticLayout: true,
+  useInlineViewWhenSpaceIsLimited: false, renderOverviewRuler: false, overviewRulerLanes: 0,
+  renderMarginRevertIcon: false, renderGutterMenu: false, scrollBeyondLastLine: false,
+  scrollbar: { vertical: 'hidden', horizontal: 'hidden', alwaysConsumeMouseWheel: false },
+  minimap: { enabled: false }, stickyScroll: { enabled: false }, folding: false, glyphMargin: false,
+  wordWrap: 'on', diffWordWrap: 'on', wordWrapOverride2: 'on', lineHeight: 24,
+  fontFamily: "'JetBrains Mono', monospace", fontSize: 13,
+  renderLineHighlight: 'none', cursorBlinking: 'solid', contextmenu: false, tabFocusMode: true,
+  occurrencesHighlight: 'off', lineNumbersMinChars: 3,
+}
+
+const stopsOf = (editor: DiffEditor) => () => {
+  const modified = editor.getModifiedEditor()
+  const top = modified.getDomNode()?.getBoundingClientRect().top ?? 0
+  return (editor.getLineChanges() ?? []).map(change =>
+    top + modified.getTopForLineNumber(Math.max(1, change.modifiedStartLineNumber)))
+}
+
+export const useDiffEditor = ({ path, sides, isSplit, isWhole, isDark }: Given) => {
+  const host = useRef<HTMLDivElement>(null)
+  const id = useId()
+  const [editor, setEditor] = useState<DiffEditor>()
+  const [computed, setComputed] = useState(0)
+
+  useEffect(() => {
+    const element = host.current!
+    const created = monaco.editor.createDiffEditor(element, { ...OPTIONS, ariaLabel: path })
+    const modelOf = (side: string, text: string) =>
+      monaco.editor.createModel(text, languageOf(path), monaco.Uri.from({ scheme: side, path: `/${id}/${path}` }))
+    const models = { original: modelOf('old', sides.original), modified: modelOf('new', sides.modified) }
+    created.setModel(models)
+
+    const fit = () => {
+      const editors = [created.getOriginalEditor(), created.getModifiedEditor()]
+      element.style.height = `${Math.max(...editors.map(one => one.getContentHeight()))}px`
+    }
+    created.getOriginalEditor().onDidContentSizeChange(fit)
+    created.getModifiedEditor().onDidContentSizeChange(fit)
+    created.onDidUpdateDiff(() => setComputed(before => before + 1))
+
+    const section = element.closest('[data-file]')!
+    changeStops.set(section, stopsOf(created))
+    setEditor(created)
+    return () => {
+      changeStops.delete(section)
+      created.dispose()
+      models.original.dispose()
+      models.modified.dispose()
+    }
+  }, [path, id, sides.original, sides.modified])
+
+  useEffect(() => editor?.updateOptions({ renderSideBySide: isSplit }), [editor, isSplit])
+  useEffect(() => editor?.updateOptions({
+    hideUnchangedRegions: { enabled: !isWhole, contextLineCount: 3, minimumLineCount: 3 },
+  }), [editor, isWhole])
+  useEffect(() => monaco.editor.setTheme(isDark ? 'forge-dark' : 'forge-light'), [isDark])
+
+  return { host, editor, computed }
+}

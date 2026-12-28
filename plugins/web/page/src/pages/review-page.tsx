@@ -1,14 +1,13 @@
 import { CommentRegular } from '@fluentui/react-icons'
-import { useCallback, useRef, useState } from 'react'
+import { useState } from 'react'
 
 import { Empty } from '../atoms/empty'
 import { Tool } from '../atoms/tool'
-import { type Picked, placeOf, type Rows } from '../domain/picked-text'
 import { folderOf } from '../domain/plugin-needs'
-import type { ReviewFile } from '../domain/review'
+import type { LineRange, ReviewFile } from '../domain/review'
 import { useDraft } from '../hooks/use-draft'
 import { useMedia } from '../hooks/use-media'
-import { usePickedText } from '../hooks/use-picking'
+import type { Picked } from '../hooks/use-editor-input'
 import { useReview } from '../hooks/use-review'
 import { reviewActions } from '../hooks/use-review-actions'
 import type { ReviewLayout } from '../hooks/use-review-layout'
@@ -18,7 +17,7 @@ import { useWidth } from '../hooks/use-width'
 import { Confirm, type Question } from '../molecules/confirm'
 import { ProblemNotice } from '../molecules/problem-notice'
 import { FileList } from '../organisms/file-list'
-import { ReviewFileDiff } from '../organisms/review-file'
+import { FileDiff } from '../organisms/file-diff'
 import { ReviewHead } from '../organisms/review-head'
 
 const ROOM_FOR_TWO = 900
@@ -36,7 +35,7 @@ const versionsOf = (files: ReviewFile[]) =>
 export const ReviewPage = ({ address, layout, onLayout }: Props) => {
   const used = useReview(address)
   const { review, diff, problem, isBusy, change } = used
-  const { picked, clear } = usePickedText()
+  const [picked, setPicked] = useState<Picked & { path: string }>()
   const draft = useDraft()
   const { writing } = draft
   const scroll = useReviewScroll()
@@ -46,9 +45,6 @@ export const ReviewPage = ({ address, layout, onLayout }: Props) => {
   const [width, measure] = useWidth()
   const isNarrow = useMedia(NARROW)
 
-  const shownPatches = useRef(new Map<string, string>())
-  const onShown = useCallback((path: string, patch = '') => void shownPatches.current.set(path, patch), [])
-
   const files = review?.files ?? []
   const comments = review?.comments ?? []
   const current = files.find(file => file.path === scroll.current) ?? files[0]
@@ -57,7 +53,6 @@ export const ReviewPage = ({ address, layout, onLayout }: Props) => {
   const canSplit = width >= LEAST_FOR_TWO
   const isSplit = canSplit && (isSplitWanted ?? width >= ROOM_FOR_TWO)
   const patchOf = (path: string) => diff?.files.find(file => file.path === path)
-  const viewOf = (file: ReviewFile) => (isSplit && file.state === 'changed' ? 'split' : 'unified')
   const isOpen = (path: string) => folded[path] !== true
 
   const open = (path: string, isNowOpen: boolean) => setFolded(before => ({ ...before, [path]: !isNowOpen }))
@@ -75,19 +70,13 @@ export const ReviewPage = ({ address, layout, onLayout }: Props) => {
     const next = [...files.slice(at + 1), ...files.slice(0, at)].find(one => !one.isStaged)
     if (next && !writing) show(next.path)
   }
-  const begin = (rows: Rows | Picked, selected?: string) => {
-    const file = files.find(one => one.path === rows.path)
-    if (!file) return
-    const shown = document.querySelector<HTMLElement>(`[data-file="${CSS.escape(file.path)}"]`)
-    const view = shown?.querySelector('.pair') ? 'split' : 'unified'
-    const place = placeOf(rows, shownPatches.current.get(file.path) ?? '', view, selected)
-    if (!place) return
-    const { path, side, start, end, code } = place
-    draft.write({ path, side, line: start, endLine: end, code: place.selected ?? code, text: '' })
-    clear()
-    getSelection()?.removeAllRanges()
+  const begin = (range: LineRange & { path: string; selected?: string }) => {
+    const { path, side, line, endLine, code, selected } = range
+    const isPart = selected && code.includes(selected) && selected !== code.trim()
+    draft.write({ path, side, line, endLine, code: isPart ? selected : code, text: '' })
+    setPicked(undefined)
   }
-  const actions = reviewActions({ review: used, draft, pick: rows => begin(rows), onStaged: staging })
+  const actions = reviewActions({ review: used, draft, onStaged: staging })
 
   const staged = files.filter(file => file.isStaged)
   const isDone = review?.isApproved === true
@@ -114,7 +103,7 @@ export const ReviewPage = ({ address, layout, onLayout }: Props) => {
   useShortcuts({
     send,
     a: ask,
-    c: () => { if (picked) begin(picked, picked.selected) },
+    c: () => { if (picked) begin(picked) },
     j: () => scroll.goToChange(1),
     k: () => scroll.goToChange(-1),
     n: () => step(1),
@@ -146,7 +135,10 @@ export const ReviewPage = ({ address, layout, onLayout }: Props) => {
             </nav>
           </details>
         )}
-        <div className="review-code" ref={measure} onScroll={scroll.onScroll}>
+        <div className="review-code" ref={measure} onScroll={event => {
+          setPicked(undefined)
+          scroll.onScroll(event)
+        }}>
           <ProblemNotice problem={problem} />
           {draft.isRefused && (
             <ProblemNotice problem={WRITING_FIRST} />
@@ -157,22 +149,21 @@ export const ReviewPage = ({ address, layout, onLayout }: Props) => {
           {!review && !problem && <Empty title="Reading the change" />}
           {review && files.length === 0 && <Empty title="No changes to review" />}
           {files.map(file => (
-            <ReviewFileDiff key={file.path} address={address} onShown={onShown} file={file}
-              patch={patchOf(file.path)?.patch}
-              isBinary={patchOf(file.path)?.isBinary} view={viewOf(file)} isBusy={isBusy} actions={actions}
+            <FileDiff key={file.path} address={address} file={file} isBinary={patchOf(file.path)?.isBinary}
+              isSplit={isSplit} isBusy={isBusy} actions={actions} onPick={setPicked} onComment={begin}
               comments={comments.filter(comment => comment.path === file.path)}
               writing={writing?.path === file.path ? writing : undefined}
               isOpen={isOpen(file.path)} onFlip={() => open(file.path, !isOpen(file.path))} />
           ))}
         </div>
       </div>
-      {picked && (
+      {picked?.selected && (
         <div className="picked" style={{
           left: Math.min(picked.x + 8, document.documentElement.clientWidth - PICKED_WIDTH),
           top: Math.min(picked.y + 12, innerHeight - PICKED_HEIGHT),
         }}>
           <Tool icon={<CommentRegular />} label="Comment on the selected text" keys="c" text="Comment" isMain
-            onPress={() => begin(picked, picked.selected)} />
+            onPress={() => begin(picked)} />
         </div>
       )}
       <Confirm question={question} onClose={() => setQuestion(undefined)} />

@@ -23,9 +23,15 @@
 .review-code .file { border-radius: 0; box-shadow: none; border-bottom: 1px solid var(--rule); }
 .review-code .file > header { position: sticky; top: 0; z-index: 2; background: var(--sheet); }
 .review-code .lines { border-radius: 0; }
-.review-code .hunk { display: block; width: 100%; min-height: 24px; border: 0; font: inherit; text-align: left; white-space: pre-wrap; cursor: pointer; }
-.review-code .hunk:disabled { cursor: default; }
 .review-code .comment { box-shadow: none; }
+.code-clip { overflow: hidden; }
+.code-clip[data-only='added'] > .code-diff { margin-top: -24px; }
+.code-clip[data-only='deleted'] > .code-diff { margin-bottom: -24px; }
+.zone { z-index: 2; pointer-events: auto; }
+.zone > div { display: flow-root; }
+.code-diff .view-zones { z-index: 1; pointer-events: none; }
+.zone .comment { font-family: var(--colorFontFamilyBase, Inter, system-ui, sans-serif); font-size: 13px; line-height: 18px; white-space: normal; cursor: auto; user-select: text; }
+.code-diff .margin-view-overlays .line-numbers { cursor: pointer; }
 .bench[data-review] { grid-template-rows: 44px minmax(0, 1fr) auto auto; }
 .bench[data-review] > .status-bar { min-height: 28px; }
 .bench[data-review] > .status-bar:not(:has(.bad)), .bench[data-review] > .bottom[data-shown='false'] { display: none; }

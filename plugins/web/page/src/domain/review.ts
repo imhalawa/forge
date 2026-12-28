@@ -1,5 +1,3 @@
-import type { Rows } from './picked-text'
-
 export type ReviewFile = {
   path: string
   state: string
@@ -48,10 +46,11 @@ export type Writing = {
   text: string
 }
 
+export type LineRange = { side: Side; line: number; endLine: number; code: string }
+
 export type FileActions = {
   write: (writing?: Writing) => void
   type: (text: string) => void
-  pick: (rows: Rows) => void
   save: (writing: Writing, text: string) => void
   remove: (comment: ReviewComment) => void
   keep: (comment: ReviewComment) => void

@@ -5,14 +5,12 @@ import type { FileActions, ReviewFile } from '../domain/review'
 type Given = {
   review: ReturnType<typeof useReview>
   draft: ReturnType<typeof useDraft>
-  pick: FileActions['pick']
   onStaged: (file: ReviewFile) => void
 }
 
-export const reviewActions = ({ review: { review, change }, draft, pick, onStaged }: Given): FileActions => ({
+export const reviewActions = ({ review: { review, change }, draft, onStaged }: Given): FileActions => ({
   write: draft.write,
   type: draft.type,
-  pick,
   open: file => void change('open-in-editor', { path: file.path }),
   stage: async file => {
     const input = { path: file.path, version: file.version ?? '', isStaged: !file.isStaged }
