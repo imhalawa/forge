@@ -85,7 +85,19 @@
         "title": "Inspect",
         "icon": "story",
         "module": "page/inspect.js",
+        "route": "inspect",
+        "opens": ["notes:"],
+        "accepts": "list-notes",
+        "tabbed": true,
         "where": "page"
+      },
+      {
+        "id": "facts",
+        "title": "Facts",
+        "icon": "story",
+        "module": "page/facts.js",
+        "in": "side",
+        "pages": ["inspect"]
       },
       {
         "id": "broken",

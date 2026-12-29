@@ -6,11 +6,13 @@ import { type DragEvent, type KeyboardEvent, type RefCallback } from 'react'
 import { PaneDivider } from '../atoms/pane-divider'
 import type { Added, Contributions } from '../domain/contributions'
 import { appliesTo, emptyFor } from '../domain/empty-content'
+import { titleKey } from '../domain/module-views'
 import { useActions } from '../hooks/use-actions'
 import type { PaneSize } from '../hooks/use-pane'
 import { useRows } from '../hooks/use-rows'
 import { useRun } from '../hooks/use-run'
 import type { Sections } from '../hooks/use-section-state'
+import { useToldTitle } from '../hooks/use-told-title'
 import { Confirm } from '../molecules/confirm'
 import { EmptyContent } from '../molecules/empty-content'
 import { ProblemNotice } from '../molecules/problem-notice'
@@ -66,7 +68,8 @@ type Props = RowsProps & {
 }
 
 export const ViewSection = ({ sections, height, edge, keep, ...rows }: Props) => {
-  const { key, title, actions, menu } = rows.view
+  const { key, actions, menu } = rows.view
+  const title = useToldTitle(titleKey(key, rows.address), rows.view.title)
   const headRun = useRun(rows.onChat, rows.address)
   const added = actions?.map((action, index) => ({ ...rows.view, ...action, key: `${key}:${index}` })) ?? []
   const isOpen = sections.isOpen(key)

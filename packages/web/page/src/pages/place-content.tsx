@@ -6,6 +6,7 @@ import type { PluginOverview } from '../domain/plugin'
 import type { Asked } from '../hooks/use-asked'
 import type { Press } from '../hooks/use-actions'
 import type { ReviewLayout } from '../hooks/use-review-layout'
+import { ModulePage } from '../organisms/module-page'
 import { OpenPage } from './open-page'
 import { OutlinePage } from './outline-page'
 import { PluginsPage } from './plugins-page'
@@ -37,6 +38,7 @@ export const PlaceContent = (props: Props) => {
   const { task, part } = place
   const plugins = asked.value
 
+  if (place.view) return <ModulePage key={place.view.key} view={place.view} address={place.address} />
   if (page === 'review' && name) {
     return (
       <ReviewRoute plugins={plugins} address={name} layout={layout} onLayout={onLayout} dock={dock} key={name} />

@@ -17,3 +17,9 @@
   .page-title:has(> h1.sr-only) { position: absolute; }
   .page-bar { gap: 8px; }
 }
+.module-page { display: flex; height: 100%; min-height: 0; }
+.module-page > .module-view { flex: 1; min-width: 0; }
+.module-side { flex: none; overflow: auto; padding: 0 var(--space-tight) var(--space); }
+.module-page > .pane-divider { flex: none; border-right: 1px solid var(--rule); }
+.module-page[data-narrow] { flex-direction: column; height: auto; }
+.module-page[data-narrow] > .module-side { border-bottom: 1px solid var(--rule); }

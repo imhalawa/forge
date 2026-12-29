@@ -1,10 +1,11 @@
-import type { View } from '@imhalawa/forge-sdk/contributes'
 import { useSyncExternalStore } from 'react'
 
-import type { Added } from '../domain/contributions'
-import { pageViews } from '../domain/shell-stores'
+import { type Contributions, contributionsOf } from '../domain/contributions'
+import { shellAdded } from '../domain/shell-stores'
 
-const NONE: Added<View>[] = []
+const NONE = contributionsOf([])
 
-export const usePageViews = (): Added<View>[] =>
-  useSyncExternalStore(pageViews.subscribe, () => (pageViews.get('all') as Added<View>[] | undefined) ?? NONE)
+export const useAdded = (): Contributions =>
+  useSyncExternalStore(shellAdded.subscribe, () => (shellAdded.get('all') as Contributions | undefined) ?? NONE)
+
+export const usePageViews = () => useAdded().views
