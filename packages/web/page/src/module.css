@@ -4,6 +4,8 @@
 .page-bar { container: bar / inline-size; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space); min-height: 40px; padding: var(--space-tight) var(--space); border-bottom: 1px solid var(--rule); }
 @container bar (max-width: 700px) {
   .page-progress > [role="progressbar"] { display: none; }
+}
+@container bar (max-width: 560px) {
   .page-note { flex-basis: 100%; order: 1; text-align: right; }
 }
 .page-title { display: flex; align-items: baseline; gap: var(--space); max-width: 40%; }

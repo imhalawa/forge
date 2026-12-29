@@ -35,6 +35,12 @@ type Facts = {
   onApprove: () => void
 }
 
+const SHORT_BLOCKERS: Record<string, string> = {
+  'Finish your comment first': 'Finish comment',
+  'Send your comments first': 'Send first',
+  'Reload the changed files first': 'Reload first',
+}
+
 const describe = (name: string, branch: string, base?: string): string => {
   if (!base || base === branch) return `Uncommitted changes on ${branch}`
   return branch === name ? `Compared with ${base}` : `${branch}, compared with ${base}`
@@ -69,7 +75,8 @@ const viewMenu = (facts: Facts): HeaderAction => {
 const closing = (facts: Facts): HeaderAction[] => {
   const { unsent, suggested, amount, reviewed, threads, isApproved, blocker } = facts
   const approve: HeaderAction = {
-    id: 'approve', icon: <CheckmarkRegular />, label: 'Approve this change', text: 'Approve',
+    id: 'approve', icon: <CheckmarkRegular />, text: 'Approve',
+    label: blocker ? `Approve this change. ${blocker}` : 'Approve this change',
     isMain: amount > 0 && reviewed === amount && unsent === 0 && suggested === 0,
     isDisabled: !facts.canApprove, press: facts.onApprove,
   }
@@ -93,11 +100,12 @@ const closing = (facts: Facts): HeaderAction[] => {
     },
     {
       id: 'send', icon: <SendRegular />, keys: withCommandKey('Enter'), isMain: unsent > 0,
-      label: unsent > 0 ? `Send ${unsent} comments to the agent that built this` : 'No comments to send',
+      label: unsent === 1 ? 'Send 1 comment to the agent that built this'
+        : unsent > 1 ? `Send ${unsent} comments to the agent that built this` : 'No comments to send',
       text: unsent > 0 ? String(unsent) : undefined,
       isDisabled: !facts.canSend, press: facts.onSend,
     },
-    { ...first!, note: blocker },
+    { ...first!, note: blocker && SHORT_BLOCKERS[blocker] },
     ...rest,
   ]
 }

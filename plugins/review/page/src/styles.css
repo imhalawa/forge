@@ -5,7 +5,8 @@
 .review .file > header > :not(h2, .push) { flex: none; }
 .review .file h2 { display: flex; min-width: 0; font: 600 13px/18px var(--code); white-space: nowrap; }
 .review .file h2 > span { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-.review .file h2 > .path-name { flex-shrink: 0; max-width: 100%; }
+.review .file h2 > .path-folder { min-width: 3ch; }
+.review .file h2 > .path-name { flex-shrink: 0; max-width: calc(100% - 3ch); }
 .review :where(.lines) { overflow: hidden; border-radius: 0 0 6px 6px; }
 .review :where(.note) { display: flex; align-items: center; gap: 8px; padding: var(--space-tight) var(--space); color: var(--colorNeutralForeground2); font: 13px/18px var(--fontFamilyBase); }
 .review :where(.comment) { display: grid; gap: 8px; max-width: 720px; margin: 8px; padding: 4px 8px 8px 12px; border: 1px solid var(--colorNeutralStroke1); border-left: 3px solid var(--colorBrandForeground1); border-radius: var(--radius); background: var(--colorNeutralBackground1); box-shadow: var(--shadow4); font: 13px/18px var(--fontFamilyBase); }
@@ -19,6 +20,8 @@
 .review .file > header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: var(--space-tight) var(--space); border-bottom: 1px solid var(--colorNeutralStroke2); }
 .review-files .file-list .fui-TreeItemLayout__main { flex: 1; min-width: 0; padding: 0; }
 .review-files .file-list .fui-Tree { row-gap: 8px; }
+.review-files .file-list .fui-Tree .fui-Tree { padding-top: 8px; }
+.review-files .file-list .fui-TreeItemLayout { min-height: var(--row); }
 .review-files .file-list .fui-TreeItemLayout__expandIcon { width: 16px; min-width: 16px; height: 24px; padding: 0; }
 .review :where(.counts) { display: inline-flex; flex: none; gap: 8px; font: 13px/20px var(--code); }
 .review .comment .markdown { gap: 8px; overflow-wrap: anywhere; }
@@ -44,6 +47,8 @@
 .review-files .reviewed-files .fui-AccordionPanel { margin: 0; }
 @container files (max-width: 260px) {
   .review-files .list-row > .counts, .review-files .reviewed-files .list-row > .reviewed { display: none; }
+  .review-files > nav .file-tools { flex-wrap: wrap; }
+  .review-files > nav .file-tools > .fui-SearchBox { flex-basis: 100%; }
 }
 .review-files :where(.file-tools) { position: sticky; top: 0; z-index: 1; display: flex; gap: 8px; padding: var(--space-tight) 0 0; background: var(--sheet); }
 .review-files .file-tools > .fui-SearchBox { flex: 1; min-width: 0; }
