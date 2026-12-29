@@ -2,7 +2,7 @@ import { createSlice, type PayloadAction } from '@reduxjs/toolkit'
 
 import { call } from './core-client'
 import type { CoreEvent } from '../domain/core-event'
-import { showsIn } from '../domain/history'
+import { isNotice } from '../domain/history'
 import type { AppDispatch, RootState } from './store'
 
 const MOST_KEPT = 5_000
@@ -69,7 +69,7 @@ export const readNotices = (names: string[]) => async (dispatch: AppDispatch, ge
     if (getState().feed.since === undefined) dispatch(startedAt(await call<number>('events.last')))
     const after = getState().feed.since
     const events = await call<CoreEvent[]>('events', { names, after })
-    dispatch(noticed(events.filter(event => showsIn(event, 'news'))))
+    dispatch(noticed(events.filter(isNotice)))
   } catch {
     return
   }

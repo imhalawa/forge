@@ -97,8 +97,8 @@
 .bench .status-bar .agents:hover { background: var(--chosen); color: var(--text); }
 .bench .status-bar .status-item { min-height: 24px; padding: 0 var(--space-tight); border: 0; border-radius: var(--radius); background: none; color: var(--quiet); cursor: pointer; }
 .bench .status-bar .status-item:hover { background: var(--chosen); color: var(--text); }
-.bench .status-bar .news { justify-content: center; min-width: 24px; padding: 0 var(--space-tight); border-radius: var(--radius); color: var(--quiet); }
-.bench .status-bar .news:hover, .bench .status-bar .news[aria-current] { background: var(--chosen); color: var(--text); text-decoration: none; }
+.bench .status-bar .news { justify-content: center; min-width: 24px; min-height: 24px; padding: 0 var(--space-tight); border: 0; border-radius: var(--radius); background: none; color: var(--quiet); cursor: pointer; }
+.bench .status-bar .news:hover, .bench .status-bar .news[aria-expanded='true'] { background: var(--chosen); color: var(--text); }
 .bench[data-layout] > .status-bar:not(:has(.down)) { display: none; }
 .bench .status-bar .bad { color: var(--del-text); }
 .bench[data-layout] > .status-bar:has(.down) { display: flex; position: fixed; z-index: 5; left: 16px; bottom: 16px; max-width: calc(100vw - 32px); padding: 8px 12px; border: 1px solid var(--rule); background: var(--sheet); white-space: normal; }

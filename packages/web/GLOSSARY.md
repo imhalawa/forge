@@ -52,7 +52,7 @@ What you and one agent session wrote to each other.
 _Avoid_: Thread, conversation
 
 **Notice**:
-Something a plugin wants you to know. The News page lists them.
+Something a plugin wants you to know. The bell in the status bar lists them.
 _Avoid_: Alert, toast
 
 **Access key**:

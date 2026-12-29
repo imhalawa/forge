@@ -1,7 +1,7 @@
 import type { Status } from '@imhalawa/forge-sdk/contributes'
 import { BotRegular, ErrorCircleRegular } from '@fluentui/react-icons'
+import type { ReactNode } from 'react'
 
-import { PAGE_ICONS } from '../atoms/page-icons'
 import type { Failure } from '../core-client/core-client'
 import type { Added } from '../domain/contributions'
 import type { PluginOverview } from '../domain/plugin'
@@ -11,8 +11,7 @@ import { StatusItem } from './status-item'
 type Props = {
   plugins: PluginOverview[]
   problem?: Failure
-  newsAmount: number
-  isNewsShown: boolean
+  bell: ReactNode
   sessions: Session[]
   waiting: number
   onAgents: () => void
@@ -28,9 +27,8 @@ const agentWords = (sessions: Session[], waiting: number): string => {
 }
 
 export const StatusBar = (props: Props) => {
-  const { plugins, problem, newsAmount, isNewsShown, sessions, waiting, onAgents, items, onReveal } = props
+  const { plugins, problem, bell, sessions, waiting, onAgents, items, onReveal } = props
   const broken = plugins.filter(plugin => plugin.state === 'failed')
-  const newsLabel = newsAmount > 0 ? `News, ${newsAmount} unread` : 'News'
 
   return (
     <footer className="status-bar">
@@ -50,11 +48,7 @@ export const StatusBar = (props: Props) => {
           <ErrorCircleRegular fontSize={16} aria-hidden="true" />{name} failed
         </a>
       ))}
-      <a href="#/notices" className="with-icon news" aria-label={newsLabel} title={newsLabel}
-        aria-current={isNewsShown ? 'page' : undefined}>
-        <PAGE_ICONS.notices className={newsAmount > 0 ? 'attention' : undefined} fontSize={16} aria-hidden="true" />
-        {newsAmount > 0 && <span>{newsAmount}</span>}
-      </a>
+      {bell}
     </footer>
   )
 }

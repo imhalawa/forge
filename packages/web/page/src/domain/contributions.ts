@@ -21,7 +21,7 @@ export type Contributions = {
   announce: string[]
 }
 
-export const PAGE_WORDS = ['home', 'work', 'review', 'plugins', 'notices', 'open']
+export const PAGE_WORDS = ['home', 'work', 'review', 'plugins', 'open']
 
 type Owner = { id: string; name: string; offers: string[]; contributes: Contributes }
 

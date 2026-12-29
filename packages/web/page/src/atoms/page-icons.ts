@@ -1,5 +1,5 @@
 import {
-  AlertRegular, EyeRegular, HomeRegular, PlugConnectedRegular, TaskListSquareLtrRegular,
+  EyeRegular, HomeRegular, PlugConnectedRegular, TaskListSquareLtrRegular,
 } from '@fluentui/react-icons'
 
 export const PAGE_ICONS = {
@@ -7,5 +7,4 @@ export const PAGE_ICONS = {
   work: TaskListSquareLtrRegular,
   review: EyeRegular,
   plugins: PlugConnectedRegular,
-  notices: AlertRegular,
 }

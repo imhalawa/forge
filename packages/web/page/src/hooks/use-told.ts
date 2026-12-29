@@ -1,6 +1,5 @@
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 
-import { announcementsOf } from '../domain/announce'
 import type { CoreEvent } from '../domain/core-event'
 import { showsIn, toldOf } from '../domain/history'
 
@@ -11,7 +10,5 @@ export const useTold = (events: CoreEvent[]) => {
     () => events.filter(event => showsIn(event, 'activity')).slice(-MOST_TOLD).toReversed().map(toldOf),
     [events],
   )
-  const [openedAt] = useState(Date.now)
-  const announcements = useMemo(() => announcementsOf(events, openedAt), [events, openedAt])
-  return { told, announcements }
+  return told
 }

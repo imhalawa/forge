@@ -122,7 +122,7 @@ A plugin says what it adds under `contributes` in its manifest, and answers with
 
 What runs is `{ "command": "add-note" }` or `{ "address": "notes:1" }`. `actions` of a view are icon buttons in its header, `menu` entries end its menu, and both say a `title` and what runs.
 
-A bare name such as `side` means one of your own. `jira:side` means another plugin's. `pages` also takes the words `home`, `work`, `review`, `plugins` and `notices`.
+A bare name such as `side` means one of your own. `jira:side` means another plugin's. `pages` also takes the words `home`, `work`, `review` and `plugins`.
 
 | A query | Is asked at | Answers |
 |---|---|---|
@@ -137,7 +137,7 @@ A command that a button runs is asked at the address that is open, so it says `a
 
 Call `core.changed(address)` when what a query answers changes, and open pages ask it again.
 
-An event is shown only when `contributes.announce` names it and its data has `text`. `show` lists `activity`, `toast` and `news`, and is `['activity']` when left out. `kind: 'question'` marks a question in News. Each event declares these fields in its own `output`.
+An event is shown only when `contributes.announce` names it and its data has `text`. `show` lists `activity`, `toast` and `news`, and is `['activity']` when left out. `kind: 'question'` marks a question among the notifications. Each event declares these fields in its own `output`.
 
 An input field with a `title` shows in a new work form, with its `description` under it. `format: 'multiline'` makes it a long field.
 

@@ -30,5 +30,5 @@ export const placeAt = (route: Route, tasks: WorkItem[]): Place => {
     return { current: page, page: { hash, title: `Review ${lastStepOf(folderOf(name))}`, icon: 'review' } }
   }
   if (page === 'view') return { current: name }
-  return { current: ['plugins', 'notices', 'open'].includes(page) ? page : 'home' }
+  return { current: ['plugins', 'open'].includes(page) ? page : 'home' }
 }

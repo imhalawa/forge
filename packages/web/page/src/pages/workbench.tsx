@@ -1,6 +1,6 @@
 import { type CSSProperties, useCallback, useEffect, useState } from 'react'
 
-import { mergedEachWeek, type Told } from '../domain/history'
+import { mergedEachWeek } from '../domain/history'
 import { nestedUnder } from '../domain/nesting'
 import { type NewWork, newWorkOf } from '../domain/new-work'
 import { placeAt } from '../domain/place'
@@ -19,7 +19,8 @@ import { useHistory } from '../hooks/use-history'
 import { useKept, useShared } from '../hooks/use-kept'
 import { useMedia } from '../hooks/use-media'
 import { useNotices } from '../hooks/use-notices'
-import { Toasts } from '../organisms/toasts'
+import { useDesktopNotices } from '../hooks/use-desktop-notices'
+import { NotificationBell } from '../organisms/notification-bell'
 import { useTold } from '../hooks/use-told'
 import { useOpenPages } from '../hooks/use-open-pages'
 import { isOffered, reviewerIn } from '../domain/plugin-needs'
@@ -119,12 +120,11 @@ export const Workbench = () => {
   const find = useCallback(() => setSwitching({ mode: 'Everything' }), [])
   const start = () => setSwitching({ mode: 'Start new work' })
   useSwitchKeys(find)
-  const { told, announcements } = useTold(events)
-  const openAnnounced = ({ address }: Told) => {
-    if (everyone.some(one => one.address === address)) return talk(address!)
-    location.hash = '#/notices'
-  }
-
+  const told = useTold(events)
+  const isAgent = (address: string) => everyone.some(one => one.address === address)
+  useDesktopNotices(notices, address => {
+    if (address && isAgent(address)) talk(address)
+  })
   const { rows, top, reveal, addedNeeds, waiting } = useContributed(added, {
     current: place.current, address: activeAddressOf(route, place), reviewer: reviewerIn(plugins), onChat: answer,
   }, { tasks, sessions, open: { left: left.show, right: openRight, bottom: showTab } })
@@ -139,7 +139,6 @@ export const Workbench = () => {
         '--tree-width': `${leftSize.width}px`,
       } as CSSProperties}
       data-review={isReviewing || undefined} data-layout={layout === 'page' ? undefined : layout}>
-      <Toasts announcements={announcements} onOpen={openAnnounced} />
       <Toolbar onSwitch={find} actions={added.topActions} onRun={top.onRun} panels={{
         left: left.toggle,
         bottom: { isShown: isBottomOpen, flip: showBottom },
@@ -165,7 +164,7 @@ export const Workbench = () => {
                 weeks={mergedEachWeek(events)} isBusy={actions.isBusy} press={actions.press}
                 onChat={answer} onStart={start} />
             : <PlaceContent route={route} place={place} views={added.views} asked={asked}
-                notices={notices} isWorkRead={work.isRead} isBusy={actions.isBusy} press={actions.press}
+                isWorkRead={work.isRead} isBusy={actions.isBusy} press={actions.press}
                 onStart={start} layout={layout} onLayout={next => { setIsChatOpen(false); toggle(next) }}
                 dock={left.dock ? docked : undefined} />}
         </div>
@@ -181,8 +180,8 @@ export const Workbench = () => {
         onClose={isChatOver ? () => showChat(false) : undefined} />
       {layout === 'page' && !chatPane.isHidden && (session || right.container)
         && <PaneDivider pane={chatSize} edge="left" label="Width of the chat" />}
-      <StatusBar plugins={plugins} problem={asked.problem} newsAmount={notices.length}
-        isNewsShown={place.current === 'notices'} sessions={sessions}
+      <StatusBar plugins={plugins} problem={asked.problem} sessions={sessions}
+        bell={<NotificationBell notices={notices} canOpen={isAgent} onOpen={talk} />}
         waiting={waiting} onAgents={() => showTab('Agents')} items={added.status}
         onReveal={reveal} />
       <ChatDock name={session?.node.label} onOpen={() => { right.choose(CHAT); showChat(true) }} />

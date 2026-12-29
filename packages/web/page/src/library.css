@@ -8,3 +8,9 @@
 .switcher .fui-MenuItem { max-width: none; width: 100%; }
 .switcher .fui-MenuItem__content { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
 .found .choice-more { flex-basis: 100%; }
+@container (max-width: 640px) {
+  .sessions-table thead { display: none; }
+  .sessions-table tbody tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; row-gap: 8px; }
+  .sessions-table td:nth-child(2) { grid-column: 1; grid-row: 2; }
+  .sessions-table td:nth-child(4) { grid-column: 2; grid-row: 2; justify-content: flex-end; }
+}
