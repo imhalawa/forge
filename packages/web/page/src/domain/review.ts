@@ -64,6 +64,6 @@ export type FileActions = {
   keep: (comment: ReviewComment) => void
   reply: (comment: ReviewComment, text: string) => Promise<boolean>
   resolve: (comment: ReviewComment) => void
-  stage: (file: ReviewFile) => void
+  mark: (file: ReviewFile) => void
   open: (file: ReviewFile) => void
 }

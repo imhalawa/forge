@@ -5,18 +5,18 @@ import type { FileActions, ReviewFile } from '../domain/review'
 type Given = {
   review: ReturnType<typeof useReview>
   draft: ReturnType<typeof useDraft>
-  onStaged: (file: ReviewFile) => void
+  onMarked: (file: ReviewFile, isReviewed: boolean) => void
 }
 
-export const reviewActions = ({ review: { review, change }, draft, onStaged }: Given): FileActions => ({
+export const reviewActions = ({ review: { review, change }, draft, onMarked }: Given): FileActions => ({
   write: draft.write,
   type: draft.type,
   open: file => void change('open-in-editor', { path: file.path }),
-  stage: async file => {
+  mark: async file => {
     if (file.version === undefined) return
-    const input = { path: file.path, version: file.version ?? '', isStaged: !file.isReviewed }
-    const isDone = await change('stage-file', input)
-    if (isDone && !file.isReviewed) onStaged(file)
+    const isReviewed = !file.isReviewed
+    const isDone = await change('mark-reviewed', { path: file.path, version: file.version, isReviewed })
+    if (isDone) onMarked(file, isReviewed)
   },
   remove: comment => void change('change-review-comment', { change: 'delete', id: comment.id }),
   keep: comment => void change('change-review-comment', { change: 'keep', id: comment.id, send: true }),

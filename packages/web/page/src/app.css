@@ -26,7 +26,7 @@ code { font: 13px/20px var(--code); overflow-wrap: anywhere; }
 .app { min-height: 100vh; background: var(--colorNeutralBackground1); font-size: 13px; line-height: 20px; }
 .push { flex: 1; }
 .muted { color: var(--colorNeutralForeground2); }
-.staged, .added { color: var(--add-text); }
+.reviewed, .added { color: var(--add-text); }
 .removed { color: var(--del-text); }
 .counts { display: inline-flex; flex: none; gap: 8px; font: 13px/20px var(--code); }
 .lines-kept { white-space: pre-wrap; overflow-wrap: anywhere; }

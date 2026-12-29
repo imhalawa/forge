@@ -40,7 +40,7 @@ const FileRow = ({ file, comments, isShown, onPick }: RowProps) => {
         </span>
       )}
       <Counts additions={file.additions ?? 0} deletions={file.deletions ?? 0} />
-      {file.isReviewed && <CheckmarkRegular className="staged" fontSize={16} aria-label="Reviewed" />}
+      {file.isReviewed && <CheckmarkRegular className="reviewed" fontSize={16} aria-label="Reviewed" />}
     </button>
   )
 }

@@ -21,7 +21,7 @@ test('stage takes the version that was looked at, and refuses a file that change
     ['widget.txt', 'changed', false],
   ])
   const [, widget] = files
-  const request = { folder, dataFolder, path: 'widget.txt', version: widget!.version, isStaged: true }
+  const request = { folder, dataFolder, path: 'widget.txt', version: widget!.version }
 
   write(folder, 'widget.txt', 'three\n')
   await expect(stageFile(request)).rejects.toThrow(FILE_CHANGED)

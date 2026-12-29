@@ -28,7 +28,7 @@ Chosen for the next commit.
 _Avoid_: Added, indexed
 
 **Reviewed**:
-A file you marked as looked at, in the version you saw. Forge keeps the mark, so unstaging the file does not remove it.
+A file you marked as looked at, in the version you saw. Forge keeps the mark. Marking stages nothing; approving does.
 _Avoid_: Done, checked
 
 **Review**:

@@ -9,8 +9,9 @@ import { isOpenThread } from '../domain/thread'
 import type { Settings } from '../settings'
 import { APPROVALS } from '../store/approvals'
 import { readComments } from '../store/comments'
+import { markReviewed } from '../store/reviewed-marks'
 
-export const about = 'Approves the staged change, when nothing is unsent or changed since.'
+export const about = 'Approves the change and stages it, when nothing is unsent or changed since.'
 export const input = fields({ versions: mapOf(text) })
 export const output = anything
 
@@ -28,6 +29,7 @@ export const approve = async (reviewed: ReviewedFolder, versions: Versions) => {
 
   for (const [path, version] of Object.entries(versions)) {
     await reviewed.stage(path, version)
+    await markReviewed(core, folder, path, version, true)
   }
   const { branch } = await reviewed.readBranch()
   await core.put(APPROVALS, folder, { versions })

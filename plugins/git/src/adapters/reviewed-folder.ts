@@ -36,6 +36,6 @@ export const reviewedFolder = async (asked: Asked<Settings>): Promise<ReviewedFo
       return files.find(file => file.path === path)
     },
     readBranch: () => readWorkingFolder(folder, settings),
-    stage: (path, version) => stageFile({ folder, dataFolder, path, version, isStaged: true }),
+    stage: (path, version) => stageFile({ folder, dataFolder, path, version }),
   }
 }

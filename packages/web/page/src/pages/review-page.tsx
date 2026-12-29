@@ -71,7 +71,10 @@ export const ReviewPage = ({ address, layout, onLayout, dock }: Props) => {
   const canSplit = width >= LEAST_FOR_TWO
   const isSplit = canSplit && (isSplitWanted ?? width >= ROOM_FOR_TWO)
   const patchOf = (path: string) => diff?.files.find(file => file.path === path)
-  const isOpen = (path: string) => folded[path] !== true
+  const isOpen = (path: string) => {
+    const isFolded = folded[path] ?? files.find(file => file.path === path)?.isReviewed
+    return isFolded !== true
+  }
 
   const open = (path: string, isNowOpen: boolean) => setFolded(before => ({ ...before, [path]: !isNowOpen }))
   const show = (path: string) => {
@@ -82,9 +85,9 @@ export const ReviewPage = ({ address, layout, onLayout, dock }: Props) => {
     const next = files[files.indexOf(current!) + by]
     if (next) show(next.path)
   }
-  const staging = (file: ReviewFile) => {
-    open(file.path, false)
-    if (writing) return
+  const marked = (file: ReviewFile, isReviewed: boolean) => {
+    setFolded(({ [file.path]: _, ...others }) => others)
+    if (!isReviewed || writing) return
     const next = nextToReview(files, file.path)
     if (next) show(next.path)
     else scroll.stayAt(file.path, file.path)
@@ -95,10 +98,10 @@ export const ReviewPage = ({ address, layout, onLayout, dock }: Props) => {
     draft.write({ path, side, line, endLine, code: isPart ? selected : code, text: '' })
     setPicked(undefined)
   }
-  const actions = reviewActions({ review: used, draft, onStaged: staging })
+  const actions = reviewActions({ review: used, draft, onMarked: marked })
 
   const changed = approvable(files)
-  const staged = changed.filter(file => file.isReviewed)
+  const reviewed = changed.filter(file => file.isReviewed)
   const isDone = review?.isApproved === true
   const isBlocked = isDone || isBusy || unsent > 0 || threads > 0 || writing !== undefined || changed.length === 0
     || behind.size > 0
@@ -110,13 +113,13 @@ export const ReviewPage = ({ address, layout, onLayout, dock }: Props) => {
   }
   const approve = () => {
     const approveFiles = (chosen: ReviewFile[]) => void change('approve-review', { versions: versionsOf(chosen) })
-    const isPart = staged.length > 0 && staged.length < changed.length
+    const isPart = reviewed.length > 0 && reviewed.length < changed.length
     const all = { label: `Approve all ${changed.length} files`, run: () => approveFiles(changed) }
     setQuestion({
       title: 'Approve this change',
       text: 'The approved files are staged, as they are shown here.',
-      yes: isPart ? `Approve the ${staged.length} reviewed` : all.label,
-      run: () => approveFiles(isPart ? staged : changed),
+      yes: isPart ? `Approve the ${reviewed.length} reviewed` : all.label,
+      run: () => approveFiles(isPart ? reviewed : changed),
       other: isPart ? all : undefined,
     })
   }
@@ -129,7 +132,7 @@ export const ReviewPage = ({ address, layout, onLayout, dock }: Props) => {
     k: () => scroll.goToChange(-1),
     n: () => step(1),
     p: () => step(-1),
-    s: () => { if (current && !isBusy && !behind.has(current.path)) actions.stage(current) },
+    s: () => { if (current && !isBusy && !behind.has(current.path)) actions.mark(current) },
     v: () => setIsSplitWanted(!isSplit),
     f: () => onLayout('full'),
     z: () => onLayout('zen'),
@@ -142,7 +145,7 @@ export const ReviewPage = ({ address, layout, onLayout, dock }: Props) => {
   return (
     <main className="review" data-layout={layout}>
       <ReviewHead name={folder.split('/').findLast(Boolean) ?? folder} folder={folder} branch={review?.branch}
-        base={review?.base} staged={staged.length} amount={changed.length} unsent={unsent} suggested={suggested}
+        base={review?.base} reviewed={reviewed.length} amount={changed.length} unsent={unsent} suggested={suggested}
         isApproved={isDone} isBusy={isBusy} canSend={unsent > 0 && !isBusy && !writing} canApprove={!isBlocked}
         blocker={isDone ? undefined : writing !== undefined ? 'Finish your comment first'
           : unsent > 0 ? 'Send your comments first'

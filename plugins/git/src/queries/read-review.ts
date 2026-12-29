@@ -55,8 +55,8 @@ export const reviewOf = async (reviewed: ReviewedFolder) => {
 
   const marks = await readMarks(reviewed.core, reviewed.folder)
   const files = withCommented(found, comments).map(({ patch, ...file }) => {
-    const isMarked = file.version !== undefined && marks.get(file.path) === file.version
-    return { ...file, isReviewed: file.isStaged === true || isMarked }
+    const isReviewed = file.version !== undefined && marks.get(file.path) === file.version
+    return { ...file, isReviewed }
   })
   const wholes = await wholeFiles(reviewed, found, comments)
   const shown = comments.map(comment => toShown({ ...comment, isOutdated: isOutdated(comment, wholes) }))

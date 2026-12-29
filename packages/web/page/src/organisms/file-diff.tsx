@@ -108,13 +108,13 @@ export const FileDiff = (props: Props) => {
           onPress={() => actions.write({ path, side: 'new', text: '' })} />
         <Tool icon={<OpenRegular />} label="Open in the editor" onPress={() => actions.open(file)} />
         <Tool
-          icon={file.isReviewed ? <CheckboxCheckedRegular className="staged" /> : <CheckboxUncheckedRegular />}
+          icon={file.isReviewed ? <CheckboxCheckedRegular className="reviewed" /> : <CheckboxUncheckedRegular />}
           keys="s"
           label={shown.isBehind ? 'Reload this file before marking it'
-            : file.isReviewed ? 'Unmark and unstage this file' : 'Mark as reviewed and stage it'}
+            : file.isReviewed ? 'Unmark this file as reviewed' : 'Mark as reviewed'}
           isPressed={file.isReviewed === true}
           isDisabled={isBusy || shown.isBehind || file.version === undefined}
-          onPress={() => actions.stage(file)}
+          onPress={() => actions.mark(file)}
         />
       </header>
       {isOpen && (

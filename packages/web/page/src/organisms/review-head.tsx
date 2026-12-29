@@ -13,7 +13,7 @@ type Props = {
   folder: string
   branch?: string
   base?: string
-  staged: number
+  reviewed: number
   amount: number
   unsent: number
   suggested: number
@@ -43,8 +43,8 @@ const HIDE_LIST = { icon: <ChevronLeftRegular />, label: 'Hide the file list' }
 const SHOW_LIST = { icon: <ChevronRightRegular />, label: 'Show the file list' }
 
 export const ReviewHead = (props: Props) => {
-  const { name, folder, branch, base, staged, amount, unsent, suggested, isApproved, columns, layout } = props
-  const isAllStaged = amount > 0 && staged === amount
+  const { name, folder, branch, base, reviewed, amount, unsent, suggested, isApproved, columns, layout } = props
+  const isAllReviewed = amount > 0 && reviewed === amount
   const isZen = layout === 'zen'
 
   return (
@@ -60,8 +60,8 @@ export const ReviewHead = (props: Props) => {
       )}
       {amount > 0 && (
         <label className="review-progress">
-          <progress value={staged} max={amount} />
-          <span>{isApproved ? 'Approved' : `${amount - staged} of ${amount} left to review`}</span>
+          <progress value={reviewed} max={amount} />
+          <span>{isApproved ? 'Approved' : `${amount - reviewed} of ${amount} left to review`}</span>
         </label>
       )}
       {suggested > 0 && (
@@ -81,8 +81,8 @@ export const ReviewHead = (props: Props) => {
         text={unsent > 0 ? `Send ${unsent}` : undefined} isMain={unsent > 0} isDisabled={!props.canSend}
         onPress={props.onSend} />
       {props.blocker && <span className="muted">{props.blocker}</span>}
-      <Tool icon={<CheckmarkRegular />} label="Approve this change" text="Approve" isMain={isAllStaged && unsent === 0}
-        isDisabled={!props.canApprove} onPress={props.onApprove} />
+      <Tool icon={<CheckmarkRegular />} label="Approve this change" text="Approve"
+        isMain={isAllReviewed && unsent === 0} isDisabled={!props.canApprove} onPress={props.onApprove} />
     </header>
   )
 }
