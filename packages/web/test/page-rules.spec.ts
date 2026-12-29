@@ -42,6 +42,14 @@ test('keeps the parents of a row that matches the filter', () => {
   expect(filterTree(tree, 'gadget').map(row => row.address)).toEqual(['a:1'])
 })
 
+test('a row action runs a command or opens an address', () => {
+  const rootWith = (action: object) => ({ roots: [{ address: 'a:1', node: { label: 'Widget', actions: [action] } }] })
+
+  expect(typeof drawingProblem(rootWith({ label: 'Go' }))).toBe('string')
+  expect(drawingProblem(rootWith({ label: 'Go', open: 'acme:1' }))).toBeUndefined()
+  expect(drawingProblem(rootWith({ label: 'Go', command: 'add-note' }))).toBeUndefined()
+})
+
 test('a page of another plugin is only drawn when its rows can be read', () => {
   const inner = { address: 'a:2', node: { label: 'Gadget', rows: [{ label: 'Part' }] } }
   const good = { roots: [{ address: 'a:1', node: { label: 'Widget' }, children: [inner] }] }

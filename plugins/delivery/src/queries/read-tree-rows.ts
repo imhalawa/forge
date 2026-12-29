@@ -10,7 +10,10 @@ import { MERGE, openQuestions } from '../domain/question'
 import type { Criterion, Run, RunRecord } from '../domain/run'
 import type { Settings } from '../settings'
 
-const action = fields({ label: text, request: text, address: text }, { icon: text, input: anything, confirm: text })
+const action = fields(
+  { label: text },
+  { command: text, open: text, address: text, icon: text, input: anything, confirm: text },
+)
 const look = { state: text, icon: text, tone: text, note: text, counts: list(fields({ text })) }
 const criterion = fields({ label: text }, look)
 const row = fields({ label: text }, { ...look, url: text, actions: list(action), rows: list(criterion) })
@@ -20,8 +23,9 @@ export const output = fields({ rows: list(row) }, { label: text })
 
 type Action = {
   label: string
-  request: string
-  address: string
+  command?: string
+  open?: string
+  address?: string
   icon?: string
   input?: unknown
   confirm?: string
@@ -35,8 +39,6 @@ type Row = Partial<Look> & {
   actions?: Action[]
   rows?: Row[]
 }
-
-const REVIEW_QUERY = 'read-review'
 
 export default async ({ core, settings, address }: Asked<Settings>) => {
   const ticket = keyOfTicketAddress(settings, address)
@@ -72,7 +74,7 @@ const answerActions = (part: Part, run: Run): Action[] => {
 
   return question.choices.map(({ label }) => ({
     label,
-    request: 'answer-question',
+    command: 'answer-question',
     address: runAddress(run.key),
     input: { question: question.id, answer: label },
     ...(label === MERGE ? { confirm: question.text } : {}),
@@ -81,8 +83,7 @@ const answerActions = (part: Part, run: Run): Action[] => {
 
 const reviewActions = ({ lane }: Part, settings: Settings): Action[] => {
   if (lane?.state !== 'review' || !lane.worktree || !existsSync(lane.worktree)) return []
-  const address = folderAddress(settings, lane.worktree)
-  return [{ label: 'Review', icon: 'review', request: REVIEW_QUERY, address }]
+  return [{ label: 'Review', icon: 'review', open: folderAddress(settings, lane.worktree) }]
 }
 
 const laneRow = (part: Part, parts: Part[], run: Run, settings: Settings): Row => {

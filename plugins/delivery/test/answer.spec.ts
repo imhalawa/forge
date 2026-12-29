@@ -22,7 +22,7 @@ const answered = async (lane: Partial<Lane>, answer: string, answers = {}) => {
 
 test('a part that is ready has a button that merges the commit it is at', async () => {
   const [row] = rowsOf(run(READY), 'ACME-2', SETTINGS)
-  expect(row!.actions).toMatchObject([{ label: 'Merge', request: 'answer-question', address: 'delivery:ACME-1' }])
+  expect(row!.actions).toMatchObject([{ label: 'Merge', command: 'answer-question', address: 'delivery:ACME-1' }])
 
   let merged: unknown
   const merge = { 'read-change': () => ({ headCommit: 'abc' }), 'merge-change': (given: object) => { merged = given } }

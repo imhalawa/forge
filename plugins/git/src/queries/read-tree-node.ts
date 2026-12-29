@@ -6,7 +6,7 @@ import { findFolder } from '../adapters/folder-address'
 import { readWorkingFolder } from '../adapters/working-folder'
 import type { Settings } from '../settings'
 
-const action = fields({ label: text, icon: text, request: text, address: text })
+const action = fields({ label: text, icon: text, command: text, address: text })
 
 export const about = 'How a working folder looks in the tree.'
 export const output = fields(
@@ -29,7 +29,7 @@ export const toNode = async (address: string, folder: string, settings: Settings
     icon: 'branch',
     tone: shown.length > 0 ? 'attention' : 'neutral',
     counts: shown.map(({ number, word }) => ({ text: `${number} ${word}` })),
-    actions: [{ label: 'Open in editor', icon: 'open', request: 'open-in-editor', address }],
+    actions: [{ label: 'Open in editor', icon: 'open', command: 'open-in-editor', address }],
   }
 }
 

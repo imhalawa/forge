@@ -1,10 +1,12 @@
-export type NodeAction = {
+export type CommandAction = {
   label: string
-  request: string
+  command: string
   address?: string
   input?: unknown
   confirm?: string
 }
+
+export type NodeAction = CommandAction | { label: string; open: string }
 
 export type NodeRow = {
   label: string

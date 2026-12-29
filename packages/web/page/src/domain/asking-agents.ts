@@ -6,7 +6,7 @@ export const CHAT_QUERY = 'read-session-chat'
 const askingItem = ({ address, node }: Session): WorkItem => ({
   id: address,
   address,
-  node: { ...node, actions: [{ label: 'Answer', request: CHAT_QUERY }] },
+  node: { ...node, actions: [{ label: 'Answer', open: address }] },
   items: [],
 })
 

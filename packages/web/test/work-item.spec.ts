@@ -105,7 +105,7 @@ test('a question of an agent shows at the part it works on, with a way to answer
   expect(others).toEqual([])
   expect(`${need?.title}, ${need?.why}`).toBe('List widgets, Which one? In “3”')
   expect(need?.part.address).toBe('jira:3')
-  expect(need?.item.node.actions?.map(({ label }) => label)).toEqual(['Answer'])
+  expect(need?.item.node.actions).toEqual([{ label: 'Answer', open: 'claude:one' }])
 })
 
 test('nests sessions and sub-agents under the one they are part of, also when that is a loop', () => {

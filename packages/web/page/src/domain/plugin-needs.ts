@@ -32,9 +32,9 @@ export const isReviewable = (address: string, reviewer?: string): boolean => add
 export const folderOf = (address: string): string => address.slice(address.indexOf(':') + 1)
 
 export const reviewActionOf = (node: RowNode, address: string, reviewer?: string): NodeAction | undefined => {
-  const hasOwn = node.actions?.some(action => action.request === REVIEW_QUERY)
+  const hasOwn = node.actions?.some(action => 'open' in action && isReviewable(action.open, reviewer))
   if (hasOwn || !isReviewable(address, reviewer)) return undefined
-  return { label: 'Review', request: REVIEW_QUERY }
+  return { label: 'Review', icon: 'review', open: address }
 }
 
 const ownerOf = (address: string, plugins: PluginOverview[]) => {

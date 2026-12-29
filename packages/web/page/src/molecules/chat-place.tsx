@@ -20,7 +20,7 @@ type Place = { session: Session; everyone: Session[]; onPick: (address: string) 
 
 const moveTo = ({ session, press }: Props, partOf = '') => {
   if (partOf === (session.partOf ?? '')) return
-  press({ label: 'Part of', request: NEST_COMMAND, input: partOf ? { partOf } : {} }, session.address)
+  press({ label: 'Part of', command: NEST_COMMAND, input: partOf ? { partOf } : {} }, session.address)
 }
 
 export const NestButton = (props: Props) => {

@@ -35,11 +35,12 @@ export function openLink($: EngineInterface, url: string): Promise<void> {
 }
 
 export function runAction($: EngineInterface, address: string, action: NodeAction): Promise<void> {
+  if ('open' in action) return openWeb($, action.open)
   return toastProblem($, async () => {
     if (action.confirm && (await $.ui.ask(action.confirm, [YES, NO])) !== YES) return
 
     const answer = await callCore<{ url?: string } | undefined>($, 'request', {
-      name: action.request,
+      name: action.command,
       address: action.address ?? address,
       input: action.input,
       commandId: crypto.randomUUID(),

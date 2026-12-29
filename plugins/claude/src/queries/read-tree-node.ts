@@ -9,7 +9,7 @@ import { sessionIdOf } from '../domain/session-address'
 import type { Settings } from '../settings'
 import { readSession } from '../store/sessions'
 
-const action = fields({ label: text, request: text }, { confirm: text })
+const action = fields({ label: text, command: text }, { confirm: text })
 
 export const about = 'How a session looks in the tree.'
 export const output = fields(
@@ -29,7 +29,7 @@ export const toNode = (sessionId: string, session: Session, glimpse: Glimpse = {
   const state = stateOf(session, now)
   const folderName = session.folder ? basename(session.folder) : undefined
   const label = session.title ?? glimpse.title ?? folderName ?? sessionId.slice(0, SHORT_ID_LENGTH)
-  const stop = { label: 'Stop', request: 'stop-session', confirm: 'Stop this session?' }
+  const stop = { label: 'Stop', command: 'stop-session', confirm: 'Stop this session?' }
 
   return {
     label,

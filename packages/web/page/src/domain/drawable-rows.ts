@@ -1,6 +1,10 @@
 import { problemsOf, type Schema } from '@imhalawa/forge-sdk/json-schema'
 import { fields, list, text } from '@imhalawa/forge-sdk/shapes'
 
+const action: Schema = {
+  anyOf: [fields({ label: text, command: text }), fields({ label: text, open: text })],
+}
+
 const row: Schema = fields(
   { label: text },
   {
@@ -8,7 +12,7 @@ const row: Schema = fields(
     state: text,
     url: text,
     counts: list(fields({ text })),
-    actions: list(fields({ label: text, request: text })),
+    actions: list(action),
     people: list(fields({ name: text })),
     rows: list({ $ref: '#/$defs/row' }),
   },

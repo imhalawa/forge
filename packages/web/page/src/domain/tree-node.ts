@@ -1,13 +1,15 @@
 export type Tone = 'neutral' | 'active' | 'good' | 'bad' | 'attention'
 
-export type NodeAction = {
+export type CommandAction = {
   label: string
-  request: string
+  command: string
   icon?: string
   address?: string
   input?: unknown
   confirm?: string
 }
+
+export type NodeAction = CommandAction | { label: string; open: string; icon?: string }
 
 export type Count = { text: string; icon?: string; label?: string }
 export type Person = { name: string; url?: string; state?: string }

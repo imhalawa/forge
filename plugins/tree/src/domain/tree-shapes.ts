@@ -4,8 +4,8 @@ import { anything, fields, flag, list, oneOf, text } from '@imhalawa/forge-sdk/s
 const count = fields({ text }, { icon: text, label: text })
 const person = fields({ name: text }, { url: text, state: text })
 const action = fields(
-  { label: text, request: text },
-  { icon: text, address: text, input: anything, confirm: text },
+  { label: text },
+  { command: text, open: text, icon: text, address: text, input: anything, confirm: text },
 )
 
 const look = {

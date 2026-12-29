@@ -20,7 +20,7 @@ test('a stopped part stays, because it needs an answer', () => {
 test('a review can be opened only while its folder is there', () => {
   const folder = tmpdir()
   const [row] = rowsFor({ state: 'review', worktree: folder })
-  expect(row?.actions).toMatchObject([{ request: 'read-review', address: `git:${folder}` }])
+  expect(row?.actions).toMatchObject([{ label: 'Review', open: `git:${folder}` }])
 
   const [gone] = rowsFor({ state: 'review', worktree: '/tmp/acme-folder-that-is-gone' })
   expect(gone?.actions).toBeUndefined()

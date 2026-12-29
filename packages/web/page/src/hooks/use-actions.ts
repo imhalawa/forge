@@ -1,9 +1,8 @@
 import { useState } from 'react'
 
 import { act, type Failure, toFailure } from '../core-client/core-client'
-import { CHAT_QUERY } from '../domain/asking-agents'
-import { REVIEW_QUERY } from '../domain/plugin-needs'
-import type { NodeAction } from '../domain/tree-node'
+import type { CommandAction, NodeAction } from '../domain/tree-node'
+import { useOpenAddress } from './use-open-address'
 
 export type Asking = { title: string; text: string; yes: string; run: () => void }
 
@@ -14,11 +13,13 @@ export const useActions = (reload: () => Promise<void>, talk?: (address: string)
   const [failure, setFailure] = useState<Failure>()
   const [question, setQuestion] = useState<Asking>()
 
-  const perform = async (action: NodeAction, address: string) => {
+  const openAddress = useOpenAddress(talk)
+
+  const perform = async (action: CommandAction, address: string) => {
     setIsBusy(true)
     setFailure(undefined)
     try {
-      await act(action.request, address, action.input)
+      await act(action.command, address, action.input)
       await reload()
     } catch (error) {
       setFailure(toFailure(error))
@@ -28,11 +29,7 @@ export const useActions = (reload: () => Promise<void>, talk?: (address: string)
   }
 
   const press: Press = (action, address) => {
-    if (action.request === REVIEW_QUERY) {
-      location.hash = `#/review/${encodeURIComponent(address)}`
-      return
-    }
-    if (action.request === CHAT_QUERY) return talk?.(address)
+    if ('open' in action) return openAddress(action.open)
     const run = () => void perform(action, address)
     if (!action.confirm) return run()
     setQuestion({ title: action.label, text: action.confirm, yes: action.label, run })
