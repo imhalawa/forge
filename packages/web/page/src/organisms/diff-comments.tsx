@@ -1,8 +1,8 @@
 import { Textarea } from '@fluentui/react-components'
 import {
   BotSparkleRegular, CheckmarkRegular,
-  CheckmarkCircleRegular, CommentRegular, DeleteRegular, DismissRegular, EditRegular, HistoryRegular, SendRegular,
-  SpinnerIosRegular,
+  CheckmarkCircleRegular, ChevronDownRegular, ChevronRightRegular, CommentRegular, DeleteRegular, DismissRegular,
+  EditRegular, HistoryRegular, SendRegular, SpinnerIosRegular,
 } from '@fluentui/react-icons'
 import { useState } from 'react'
 
@@ -85,6 +85,7 @@ type CommentProps = {
   onKeep: () => void
   onReply: (text: string) => Promise<boolean>
   onResolve: () => void
+  isGone?: boolean
 }
 
 const ICONS = {
@@ -101,17 +102,36 @@ const ICONS = {
 const quotes = ({ code, isOutdated, line, endLine = line }: ReviewComment): boolean =>
   code !== undefined && (isOutdated === true || line !== endLine)
 
-export const Comment = ({ comment, onEdit, onDelete, onKeep, onReply, onResolve }: CommentProps) => {
+export const Comment = ({ comment, onEdit, onDelete, onKeep, onReply, onResolve, isGone }: CommentProps) => {
+  const [isOpened, setIsOpened] = useState(false)
+  const isResolved = comment.state === 'resolved'
   const words = threadWords(comment)
   const Icon = ICONS[words]
   const removal = comment.isSuggested ? 'Dismiss the comment' : 'Delete the comment'
   const looks = [comment.isOutdated && !comment.state && 'outdated', comment.isSuggested && 'suggested'].filter(Boolean)
+  const where = isGone ? `Was ${placeOf(comment).toLowerCase()}, code gone` : placeOf(comment)
+  if (isResolved && !isOpened) {
+    return (
+      <div className="comment folded" data-state={comment.state}>
+        <button type="button" className="comment-head" aria-expanded={false} onClick={() => setIsOpened(true)}>
+          <ChevronRightRegular fontSize={16} aria-hidden="true" />
+          <Icon className="state" fontSize={16} aria-hidden="true" />
+          <strong>{where}</strong>
+          <span className="said">{words}</span>
+          <span className="muted cut">{comment.text.split('\n')[0]}</span>
+        </button>
+      </div>
+    )
+  }
   return (
-    <div className={['comment', ...looks].join(' ')}>
+    <div className={['comment', ...looks].join(' ')} data-state={comment.state}>
       <div className="comment-head">
-        <Icon fontSize={16} aria-hidden="true" />
-        <strong>{placeOf(comment)}</strong>
-        <span className="muted">{words}</span>
+        {isResolved && (
+          <Tool icon={<ChevronDownRegular />} label="Fold this thread" onPress={() => setIsOpened(false)} />
+        )}
+        <Icon className="state" fontSize={16} aria-hidden="true" />
+        <strong>{where}</strong>
+        <span className="said">{words}</span>
         <span className="push" />
         {comment.isSuggested && (
           <Tool icon={<CheckmarkRegular />} label="Keep this comment" isMain onPress={onKeep} />
@@ -121,7 +141,7 @@ export const Comment = ({ comment, onEdit, onDelete, onKeep, onReply, onResolve 
           <Tool icon={<DeleteRegular />} label={removal} onPress={onDelete} />
         )}
       </div>
-      {quotes(comment) && <code className="quote">{comment.code}</code>}
+      {(quotes(comment) || isGone) && comment.code !== undefined && <code className="quote">{comment.code}</code>}
       <Markdown text={comment.text} />
       {comment.problem && <p className="note">Not sent: {comment.problem}</p>}
       {comment.state && <Thread comment={comment} onReply={onReply} onResolve={onResolve} />}

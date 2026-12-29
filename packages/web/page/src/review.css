@@ -122,3 +122,19 @@
 .reply .markdown p { margin: 0; }
 .thread-foot { display: flex; justify-content: flex-end; margin-top: 8px; }
 .code-clip[data-laid-out='false'] { visibility: hidden; }
+
+.comment[data-state='resolved'] { --tone: var(--add-text); }
+.comment[data-state='waiting'], .comment[data-state='working'] { --tone: var(--you); }
+.comment[data-state] { border-left-color: var(--tone, var(--accent)); }
+.comment[data-state] .comment-head > .state, .comment[data-state] .comment-head > .said { color: var(--tone, var(--accent)); }
+.comment.folded { padding-block: 4px; }
+.comment.folded > button { flex-wrap: nowrap; width: 100%; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.comment.folded strong, .comment.folded .said { flex: none; }
+.comment.folded .cut { min-width: 0; }
+.file-icon { display: inline-flex; flex: none; justify-content: center; width: 20px; color: var(--tone); font: 700 13px/16px var(--fontFamilyMonospace); }
+.file-icon[data-tone='violet'] { --tone: var(--number); }
+.file-icon[data-tone='blue'] { --tone: var(--link); }
+.file-icon[data-tone='amber'] { --tone: var(--you); }
+.file-icon[data-tone='red'] { --tone: var(--del-text); }
+.file-icon[data-tone='green'] { --tone: var(--add-text); }
+.file-icon[data-tone='quiet'] { --tone: var(--quiet); }

@@ -24,6 +24,8 @@ type Props = {
   blocker?: string
   threads: number
   onThread: () => void
+  isResolvedHidden: boolean
+  onResolved: () => void
   columns?: 'one' | 'two'
   layout: ReviewLayout
   onLayout: (next: ReviewLayout) => void
@@ -75,7 +77,8 @@ export const ReviewHead = (props: Props) => {
         <Tool icon={<ArrowDownRegular />} label="Next change" keys="j" onPress={() => props.onChange(1)} />
       </span>
       <span className="tool-group">
-        <ViewMenu columns={columns} layout={layout} onColumns={props.onColumns} onLayout={props.onLayout} />
+        <ViewMenu columns={columns} layout={layout} onColumns={props.onColumns} onLayout={props.onLayout}
+          isResolvedHidden={props.isResolvedHidden} onResolved={props.onResolved} />
       </span>
       <Tool icon={<BotSparkleRegular />} label="Ask an agent to review this change" keys="a"
         isDisabled={props.isBusy || amount === 0} onPress={props.onAsk} />

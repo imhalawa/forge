@@ -1,6 +1,6 @@
 import { Menu, MenuItem, MenuList, MenuPopover, MenuTrigger, Tooltip } from '@fluentui/react-components'
 import {
-  BookOpenRegular, FullScreenMaximizeRegular, FullScreenMinimizeRegular, LayoutColumnTwoRegular,
+  BookOpenRegular, CheckmarkCircleRegular, FullScreenMaximizeRegular, FullScreenMinimizeRegular, LayoutColumnTwoRegular,
   LayoutRowTwoRegular, OptionsRegular,
 } from '@fluentui/react-icons'
 
@@ -10,10 +10,12 @@ type Props = {
   columns?: 'one' | 'two'
   layout: ReviewLayout
   onColumns: () => void
+  isResolvedHidden: boolean
+  onResolved: () => void
   onLayout: (next: ReviewLayout) => void
 }
 
-export const ViewMenu = ({ columns, layout, onColumns, onLayout }: Props) => (
+export const ViewMenu = ({ columns, layout, onColumns, onLayout, isResolvedHidden, onResolved }: Props) => (
   <Menu>
     <MenuTrigger disableButtonEnhancement>
       <Tooltip relationship="label" withArrow content="View">
@@ -28,6 +30,9 @@ export const ViewMenu = ({ columns, layout, onColumns, onLayout }: Props) => (
             {columns === 'two' ? 'Show in one column' : 'Show side by side'}
           </MenuItem>
         )}
+        <MenuItem icon={<CheckmarkCircleRegular />} onClick={onResolved}>
+          {isResolvedHidden ? 'Show resolved comments' : 'Hide resolved comments'}
+        </MenuItem>
         <MenuItem icon={layout === 'full' ? <FullScreenMinimizeRegular /> : <FullScreenMaximizeRegular />}
           secondaryContent="f" onClick={() => onLayout('full')}>
           {layout === 'full' ? 'Leave full page' : 'Full page'}

@@ -13,6 +13,7 @@ import { useMedia } from '../hooks/use-media'
 import { useKept } from '../hooks/use-kept'
 import { useLeftPane } from '../hooks/use-pane'
 import type { Picked } from '../hooks/use-editor-input'
+import { useResolved } from '../hooks/use-resolved'
 import { useReview } from '../hooks/use-review'
 import { reviewActions } from '../hooks/use-review-actions'
 import type { ReviewLayout } from '../hooks/use-review-layout'
@@ -62,6 +63,7 @@ export const ReviewPage = ({ address, layout, onLayout, dock }: Props) => {
 
   const files = sortedByFolder(review?.files ?? [])
   const comments = review?.comments ?? []
+  const resolved = useResolved(comments)
   const current = files.find(file => file.path === scroll.current) ?? files[0]
   const suggested = comments.filter(comment => comment.isSuggested).length
   const unsent = comments.filter(comment => !comment.isSent && !comment.isSuggested).length
@@ -148,7 +150,7 @@ export const ReviewPage = ({ address, layout, onLayout, dock }: Props) => {
     <main className="review" data-layout={layout}>
       <ReviewHead name={folder.split('/').findLast(Boolean) ?? folder} folder={folder} branch={review?.branch}
         base={review?.base} reviewed={reviewed.length} amount={changed.length} unsent={unsent} suggested={suggested}
-        {...toResolve} isApproved={isDone} isBusy={isBusy}
+        {...toResolve} {...resolved.menu} isApproved={isDone} isBusy={isBusy}
         canSend={unsent > 0 && !isBusy && !writing} canApprove={!isBlocked}
         blocker={isDone ? undefined : writing !== undefined ? 'Finish your comment first'
           : unsent > 0 ? 'Send your comments first'
@@ -167,9 +169,7 @@ export const ReviewPage = ({ address, layout, onLayout, dock }: Props) => {
           scroll.onScroll(event)
         }}>
           <ProblemNotice problem={problem} />
-          {draft.isRefused && (
-            <ProblemNotice problem={WRITING_FIRST} />
-          )}
+          {draft.isRefused && <ProblemNotice problem={WRITING_FIRST} />}
           {diff?.isCut && (
             <ProblemNotice problem={{ code: 'cut', message: 'The change is too large to show in full.' }} />
           )}
@@ -178,7 +178,7 @@ export const ReviewPage = ({ address, layout, onLayout, dock }: Props) => {
           {files.map(file => (
             <FileDiff key={file.path} address={address} file={file} isBinary={patchOf(file.path)?.isBinary}
               isSplit={isSplit} isBusy={isBusy} actions={actions} onPick={setPicked} onComment={begin}
-              comments={comments.filter(comment => comment.path === file.path)}
+              comments={resolved.shown.filter(comment => comment.path === file.path)}
               writing={writing?.path === file.path ? writing : undefined} onBehind={markBehind}
               isOpen={isOpen(file.path)} onFlip={() => open(file.path, !isOpen(file.path))} />
           ))}

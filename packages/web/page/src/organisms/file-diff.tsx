@@ -5,9 +5,11 @@ import {
 import { type ReactNode, useEffect, useMemo, useState } from 'react'
 
 import { Counts } from '../atoms/counts'
+import { FileIcon } from '../atoms/file-icon'
 import { PathName } from '../atoms/path-name'
 import { Tool } from '../atoms/tool'
 import { isShownFolded, type Sides, sidesOf } from '../domain/diff-sides'
+import { movedTo } from '../domain/moved-line'
 import { noteOf, placeAbove } from '../domain/review-rules'
 import { DIFF_QUERY } from '../domain/plugin-needs'
 import type { Diff, FileActions, LineRange, ReviewComment, ReviewFile, Writing } from '../domain/review'
@@ -51,9 +53,14 @@ const placedOf = ({ comments, writing, actions }: Props, sides?: Sides) => {
   }
   for (const comment of comments.filter(candidate => candidate.id !== writing?.id)) {
     const edit = () => actions.write({ ...comment, side: comment.side ?? 'new' })
-    place(comment.id, comment, (
+    const isLost = sides !== undefined && comment.isOutdated === true && comment.code !== undefined
+    const text = comment.side === 'old' ? sides?.original : sides?.modified
+    const moved = isLost ? movedTo(text!, comment) : undefined
+    const isGone = isLost && !moved
+    const shown = { ...comment, ...moved }
+    place(comment.id, isGone ? {} : shown, (
       <div data-thread={comment.id}>
-        <Comment comment={comment} onEdit={edit} onDelete={() => actions.remove(comment)}
+        <Comment comment={shown} isGone={isGone} onEdit={edit} onDelete={() => actions.remove(comment)}
           onKeep={() => actions.keep(comment)} onReply={text => actions.reply(comment, text)}
           onResolve={() => actions.resolve(comment)} />
       </div>
@@ -92,6 +99,7 @@ export const FileDiff = (props: Props) => {
       <header>
         <Tool icon={isOpen ? <ChevronDownRegular /> : <ChevronRightRegular />}
           label={isOpen ? 'Fold this file' : 'Open this file'} onPress={onFlip} />
+        <FileIcon path={path} />
         <h2><PathName text={path} /></h2>
         <Tool icon={<CopyRegular />} label="Copy the path" onPress={() => void navigator.clipboard.writeText(path)} />
         <Counts additions={file.additions ?? 0} deletions={file.deletions ?? 0} />

@@ -1,18 +1,19 @@
 import {
   ArrowExpandAllRegular, ArrowCollapseAllRegular, BotSparkleRegular, CheckmarkRegular, ChevronDownRegular,
-  ChevronRightRegular, CommentRegular, DocumentAddRegular, DocumentDismissRegular, DocumentEditRegular,
+  ChevronRightRegular, CommentRegular, DocumentAddRegular, DocumentDismissRegular,
   FolderRegular, TextBulletListTreeRegular,
 } from '@fluentui/react-icons'
 import { type ReactNode, useState } from 'react'
 
 import { Counts } from '../atoms/counts'
+import { FileIcon } from '../atoms/file-icon'
 import { PathName } from '../atoms/path-name'
 import { Summary } from '../atoms/summary'
 import { Tool } from '../atoms/tool'
 import { hintOf, namePartOf, sortedByName, type Tree, treeOf } from '../domain/file-groups'
 import type { ReviewComment, ReviewFile } from '../domain/review'
 
-const STATE_ICONS: Record<string, typeof DocumentEditRegular> = {
+const STATE_ICONS: Record<string, typeof DocumentAddRegular> = {
   added: DocumentAddRegular,
   deleted: DocumentDismissRegular,
 }
@@ -36,16 +37,17 @@ type RowProps = {
 }
 
 const FileRow = ({ file, comments, folder, isShown, onPick }: RowProps) => {
-  const Icon = STATE_ICONS[file.state] ?? DocumentEditRegular
+  const State = STATE_ICONS[file.state]
   const Mark = comments.some(comment => comment.isSuggested) ? BotSparkleRegular : CommentRegular
   return (
     <button type="button" className="list-row" data-reviewed={file.isReviewed} aria-current={isShown} title={file.path}
       onClick={onPick}>
-      <Icon fontSize={16} aria-label={file.state} />
+      <FileIcon path={file.path} />
       <span className="file-name">
         <PathName text={namePartOf(file.path)} />
         {folder && <span className="file-folder">{folder}</span>}
       </span>
+      {State && <State fontSize={16} aria-label={file.state} />}
       {comments.length > 0 && (
         <span className="count" aria-label={`${comments.length} comments`}>
           <Mark fontSize={16} aria-hidden="true" />{comments.length}
