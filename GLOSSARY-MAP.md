@@ -7,16 +7,16 @@ Each plugin has its own terms. The same term can mean different things in differ
 - [Home](./plugins/home/GLOSSARY.md): The first page, made of the widgets of your plugins
 - [Jira](./plugins/jira/GLOSSARY.md): The tickets of your Jira
 - [GitHub](./plugins/github/GLOSSARY.md): Pull requests, with their checks and reviews
-- [TeamCity](./plugins/teamcity/GLOSSARY.md): How far a merged change has come through your environments
+- [TeamCity](./plugins/teamcity/GLOSSARY.md): Which environments a merged change is deployed to
 - [Delivery](./plugins/delivery/GLOSSARY.md): How one ticket is being delivered
-- [Git](./plugins/git/GLOSSARY.md): The folders on your computer where code changes
+- [Git](./plugins/git/GLOSSARY.md): Your Git working folders
 - [Review](./plugins/review/GLOSSARY.md): Your review of a change before it is committed, and the page that shows it
-- [Tests](./plugins/tests/GLOSSARY.md): The last test results of each working folder, whichever test program made them
+- [Tests](./plugins/tests/GLOSSARY.md): The latest test results of each working folder, whichever test program made them
 - [Datadog](./plugins/datadog/GLOSSARY.md): Metric checks against limits you set
 - [Claude](./plugins/claude/GLOSSARY.md): Claude Code sessions that Forge starts and follows
-- [Claude mod](./plugins/claude-mod/GLOSSARY.md): Forge beside the chat in Claude Code
+- [Claude mod](./plugins/claude-mod/GLOSSARY.md): Shows the Forge tree beside the Claude Code chat
 - [Coding rules](./plugins/rules/GLOSSARY.md): Which of your coding rules count for a file
-- [Tree](./plugins/tree/GLOSSARY.md): Everything that is linked, drawn as one tree
+- [Tree](./plugins/tree/GLOSSARY.md): All linked items shown as one tree
 - [Web](./packages/web/GLOSSARY.md): The Forge web app. It is part of Forge, not a plugin.
 
 ## Words every plugin shares
