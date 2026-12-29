@@ -26,7 +26,7 @@ type Props = {
   onPick: (address: string) => void
   onStart: () => void
   isReviewing: boolean
-  onClose: () => void
+  onClose?: () => void
 }
 
 const shortFolder = (folder: string): string => folder.split('/').filter(Boolean).slice(-2).join('/')
@@ -100,7 +100,8 @@ export const ChatPane = (props: Props) => {
     if (asked > 0) field.current?.focus()
   }, [asked])
 
-  const close = <IconButton icon={<DismissRegular fontSize={16} />} label="Close the chat" onPress={onClose} />
+  const close = onClose
+    && <IconButton icon={<DismissRegular fontSize={16} />} label="Close the chat" onPress={onClose} />
 
   if (!session) {
     return (

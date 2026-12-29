@@ -1,20 +1,23 @@
-import { ChevronDownRegular, SearchRegular } from '@fluentui/react-icons'
+import { ArrowLeftRegular, ArrowRightRegular, SearchRegular } from '@fluentui/react-icons'
 
+import { IconButton } from '../atoms/press-button'
 import { withCommandKey } from '../domain/keys'
+import { LayoutToggles, type Panels } from '../molecules/layout-toggles'
 
-type Props = { title: string; onSwitch: () => void }
+type Props = { panels: Panels; onSwitch: () => void }
 
-const SWITCH_KEYS = withCommandKey('K')
+const SEARCH_HINT = `Find, switch or start work (${withCommandKey('K')})`
 
-export const Toolbar = ({ title, onSwitch }: Props) => (
+export const Toolbar = ({ panels, onSwitch }: Props) => (
   <header className="toolbar">
     <span className="brand">Forge</span>
-    <button type="button" className="button find" aria-label={`Find, switch or start work. Now: ${title}`}
-      onClick={onSwitch}>
-      <SearchRegular fontSize={16} aria-hidden="true" />
-      <span className="cut">{title}</span>
-      <ChevronDownRegular fontSize={16} aria-hidden="true" />
-      <kbd className="muted wide-only">{SWITCH_KEYS}</kbd>
-    </button>
+    <div className="command">
+      <IconButton icon={<ArrowLeftRegular fontSize={16} />} label="Go back" onPress={() => history.back()} />
+      <IconButton icon={<ArrowRightRegular fontSize={16} />} label="Go forward" onPress={() => history.forward()} />
+      <button type="button" className="button find" aria-label={SEARCH_HINT} title={SEARCH_HINT} onClick={onSwitch}>
+        <SearchRegular fontSize={16} aria-hidden="true" />Search
+      </button>
+    </div>
+    <LayoutToggles panels={panels} />
   </header>
 )

@@ -2,7 +2,6 @@ import { type CSSProperties, useCallback, useEffect, useMemo, useState } from 'r
 
 import { mergedEachWeek, type Told } from '../domain/history'
 import { homeFirst, HOME_VIEW, viewTabs } from '../domain/manifest-facts'
-import { titleIn } from '../domain/item-name'
 import { waitingOn } from '../domain/needs'
 import { nestedUnder } from '../domain/nesting'
 import { type NewWork, newWorkFrom } from '../domain/new-work'
@@ -86,6 +85,8 @@ export const Workbench = () => {
   const agentsOf = (addresses: string[]) => nestedUnder(sessionsOf(addresses), everyone)
   const isReviewing = place.current === 'review'
   const { layout, toggle } = useReviewLayout(isReviewing)
+  const isChatOver = isStacked || layout !== 'page'
+  const isChatShown = isChatOver ? isChatOpen : !chatPane.isHidden
   const builders = isReviewing ? sessionsOf([route.name ?? '']) : []
   const inScope = task ? sessionsOf(addressesIn(task)) : sessions.filter(session => !session.isGone)
   const ofTask = isReviewing ? builders : inScope
@@ -131,7 +132,6 @@ export const Workbench = () => {
     document.title = notices.length > 0 ? `(${notices.length}) Forge` : 'Forge'
   }, [notices.length])
 
-  const taskTitle = task ? titleIn(task.node.label) : 'Go to a task'
   const lastWork = pages.findLast(page => page.icon === 'work')?.hash ?? '#/work'
 
   return (
@@ -143,17 +143,20 @@ export const Workbench = () => {
       } as CSSProperties}
       data-review={isReviewing || undefined} data-layout={layout === 'page' ? undefined : layout}>
       <Toasts announcements={announcements} onOpen={openAnnounced} />
-      <Toolbar title={taskTitle} onSwitch={find} />
+      <Toolbar onSwitch={find} panels={{
+        left: isReviewing || isStacked ? undefined : { isShown: isTreeShown, flip: setIsTreeShown },
+        bottom: { isShown: isBottomOpen, flip: showBottom },
+        right: { isShown: isChatShown, flip: showChat },
+      }} />
       <PlacesBar current={place.current} views={views.filter(view => view.address !== HOME_VIEW)}
         workHash={lastWork} />
       {isTreeShown && !isReviewing && (
         <TaskTree tasks={tasks} agentsOf={agentsOf} task={task?.address} part={part?.id}
-          onChat={talk} onHide={() => setIsTreeShown(false)} />
+          onChat={talk} />
       )}
       {isTreeShown && !isReviewing && <PaneDivider pane={treePane} edge="right" label="Width of the tasks" />}
       <div className="editor">
-        <PageTabs pages={pages} current={place.page?.hash} isTreeShown={isTreeShown}
-          onShowTree={() => setIsTreeShown(true)} onClose={close} />
+        <PageTabs pages={pages} current={place.page?.hash} onClose={close} />
         <div className="pane">
           <div className="problems">
             <ProblemNotice problem={asked.problem ?? work.problem} />
@@ -172,10 +175,10 @@ export const Workbench = () => {
       <BottomPanel tab={tab ?? (task ? 'Agents' : 'Activity')} isShown={isBottomOpen}
         agents={nestedUnder(ofTask, everyone)} chat={session} steps={chat.steps} told={told}
         isToldRead={work.isRead || !hasView || work.problem !== undefined} onTab={showTab}
-        onFlip={() => showBottom(!isBottomOpen)} onChat={talk} />
+        onChat={talk} />
       <ChatPane asked={answers} sessions={choices} everyone={everyone} session={session} chat={chat}
         isBusy={actions.isBusy} press={actions.press} onPick={talk} onStart={start} isReviewing={isReviewing}
-        onClose={() => showChat(false)} />
+        onClose={isChatOver ? () => showChat(false) : undefined} />
       {layout === 'page' && !chatPane.isHidden && session
         && <PaneDivider pane={chatPane} edge="left" label="Width of the chat" />}
       <StatusBar plugins={plugins} problem={asked.problem} newsAmount={notices.length}

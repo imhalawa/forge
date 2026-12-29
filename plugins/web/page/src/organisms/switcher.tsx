@@ -1,7 +1,10 @@
 import { Dialog, DialogSurface } from '@fluentui/react-components'
-import { DismissRegular } from '@fluentui/react-icons'
+import {
+  BotRegular, DismissRegular, type FluentIcon, TaskListSquareLtrRegular,
+} from '@fluentui/react-icons'
 import { type KeyboardEvent, type ReactNode, useEffect, useRef, useState } from 'react'
 
+import { pluginIcon } from '../atoms/node-icon'
 import { IconButton } from '../atoms/press-button'
 import { Standing } from '../atoms/standing'
 import { partMatching, sessionsMatching, tasksMatching, titlesMatching } from '../domain/find'
@@ -40,6 +43,12 @@ type GroupProps = { title: SwitcherMode; mode: SwitcherMode; amount: number; chi
 
 const Group = ({ title, mode, amount, children }: GroupProps) => amount > 0 && (
   <section className="found"><h2 className={title === mode ? 'sr-only' : undefined}>{title}</h2>{children}</section>
+)
+
+const Named = ({ icon: Icon, name }: { icon: FluentIcon; name: string }) => (
+  <span className="with-icon choice-name">
+    <Icon className="muted" fontSize={16} aria-hidden="true" /><span className="wrap">{name}</span>
+  </span>
 )
 
 export const Switcher = (props: Props) => {
@@ -83,7 +92,7 @@ export const Switcher = (props: Props) => {
           const part = partMatching(task, text)
           return (
             <button key={task.id} type="button" className="choice" onClick={() => open(task)}>
-              <span>{titleIn(task.node.label)}</span>
+              <Named icon={TaskListSquareLtrRegular} name={titleIn(task.node.label)} />
               <Standing standing={wholeStanding(task)} reason={toldBy(task)} />
               {part && <span className="muted choice-more">{titleIn(part.node.label)}</span>}
             </button>
@@ -93,14 +102,14 @@ export const Switcher = (props: Props) => {
       <Group title="Agents" mode={mode} amount={foundAgents.length}>
         {foundAgents.map(({ address, node, standing }) => (
           <button key={address} type="button" className="choice" onClick={() => onChat(address)}>
-            <span>{node.label}</span><Standing standing={standing} words={node.state} />
+            <Named icon={BotRegular} name={node.label} /><Standing standing={standing} words={node.state} />
           </button>
         ))}
       </Group>
       <Group title="Start new work" mode={mode} amount={foundKinds.length}>
         {foundKinds.map(one => (
           <button key={one.command} type="button" className="choice" onClick={() => onKind(one)}>
-            <span>{one.title}</span><span className="muted">{one.from}</span>
+            <Named icon={pluginIcon(one.icon)} name={one.title} /><span className="muted">{one.from}</span>
             <span className="muted choice-more">{one.hint}</span>
           </button>
         ))}

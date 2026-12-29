@@ -1,5 +1,5 @@
 import {
-  BotRegular, ChevronDownRegular, ChevronLeftRegular, ChevronRightRegular, CubeRegular, TaskListSquareLtrRegular,
+  BotRegular, ChevronDownRegular, ChevronRightRegular, CubeRegular, TaskListSquareLtrRegular,
 } from '@fluentui/react-icons'
 import { type CSSProperties, type ReactNode, useState } from 'react'
 
@@ -17,7 +17,6 @@ type Props = {
   task?: string
   part?: string
   onChat: (address: string) => void
-  onHide: () => void
 }
 
 type RowProps = {
@@ -44,7 +43,7 @@ const TreeRow = ({ level, icon, name, standing, isCurrent, isOpen, onFold, onPic
   </li>
 )
 
-export const TaskTree = ({ tasks, agentsOf, task, part, onChat, onHide }: Props) => {
+export const TaskTree = ({ tasks, agentsOf, task, part, onChat }: Props) => {
   const [folded, setFolded] = useState<Record<string, boolean>>({})
   const isFolded = (item: WorkItem) => folded[item.id] ?? (isFinished(item) && item.address !== task)
   const flip = (item: WorkItem) => setFolded(before => ({ ...before, [item.id]: !isFolded(item) }))
@@ -76,7 +75,6 @@ export const TaskTree = ({ tasks, agentsOf, task, part, onChat, onHide }: Props)
     <section className="tree-panel" aria-label="Tasks">
       <header className="panel-head">
         <h2>Tasks</h2>
-        <IconButton icon={<ChevronLeftRegular fontSize={16} />} label="Hide the tasks" onPress={onHide} />
       </header>
       {tasks.length === 0 && <p className="muted panel-words">No tasks yet.</p>}
       <ul>

@@ -36,12 +36,12 @@ const KINDS: NewWork[] = [
   },
 ]
 
-export const newWorkFrom = (plugins: PluginOverview[]): (NewWork & { from: string })[] =>
+export const newWorkFrom = (plugins: PluginOverview[]): (NewWork & { from: string; icon?: string })[] =>
   KINDS.flatMap(kind => {
     const offers = ({ state, manifest }: PluginOverview) =>
       state === 'running' && manifest?.offers.includes(kind.command) === true
     const plugin = plugins.find(offers)
-    return plugin ? [{ ...kind, from: plugin.name }] : []
+    return plugin ? [{ ...kind, from: plugin.name, icon: plugin.manifest?.icon }] : []
   })
 
 export const missingIn = ({ fields }: NewWork, given: Record<string, string>): string[] =>

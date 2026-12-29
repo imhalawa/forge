@@ -42,7 +42,6 @@
 .code-diff .margin-view-overlays .line-numbers { cursor: pointer; }
 .bench[data-review] { grid-template-rows: 44px minmax(0, 1fr) auto auto; }
 .bench[data-review] > .status-bar { min-height: 28px; }
-.bench[data-review] > .bottom[data-shown='false'] { display: none; }
 .review-code .file > header { flex-wrap: nowrap; min-height: 32px; padding: var(--space-tight) var(--space); }
 .review-code .file > header > .push { flex: 1; }
 .review-code .file[data-open='false'] > header { border-bottom: 0; border-radius: 7px; }
@@ -69,7 +68,7 @@
 
 @media (max-width: 759px) {
   .bench[data-review] { grid-template-columns: minmax(0, 1fr); }
-  .bench[data-review]:not([data-layout]) { grid-template-rows: auto auto minmax(0, 1fr) auto auto auto; }
+  .bench[data-review]:not([data-layout]) { grid-template-rows: auto auto minmax(0, 1fr) auto auto; }
 }
 
 @container files (max-width: 280px) {
