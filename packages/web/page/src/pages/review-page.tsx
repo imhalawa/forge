@@ -86,9 +86,11 @@ export const ReviewPage = ({ address, layout, onLayout, dock }: Props) => {
     const next = files[files.indexOf(current!) + by]
     if (next) show(next.path)
   }
-  const marked = (file: ReviewFile, isReviewed: boolean) => {
+  const unfold = (path: string) => setFolded(({ [path]: _, ...others }) => others)
+  const marking = (file: ReviewFile, isReviewed: boolean) => {
     const next = isReviewed && !writing ? nextToReview(files, file.path) : undefined
-    flushSync(() => setFolded(({ [file.path]: _, ...others }) => next ? { ...others, [next.path]: false } : others))
+    const opened = next ? { [next.path]: false } : {}
+    flushSync(() => setFolded(before => ({ ...before, [file.path]: isReviewed, ...opened })))
     if (next) scroll.goTo(next.path)
     else if (isReviewed && !writing) scroll.stayAt(file.path, file.path)
   }
@@ -98,7 +100,7 @@ export const ReviewPage = ({ address, layout, onLayout, dock }: Props) => {
     draft.write({ path, side, line, endLine, code: isPart ? selected : code, text: '' })
     setPicked(undefined)
   }
-  const actions = reviewActions({ review: used, draft, onMarked: marked })
+  const actions = reviewActions({ review: used, draft, onMarking: marking, onSettled: file => unfold(file.path) })
 
   const changed = approvable(files)
   const reviewed = changed.filter(file => file.isReviewed)
