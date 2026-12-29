@@ -32,6 +32,7 @@ const ALIASES: Record<string, string> = {
   json: 'javascript', jsonc: 'javascript', csproj: 'xml', props: 'xml', targets: 'xml', slnx: 'xml', sln: 'ini', zsh: 'shell',
 }
 
+// Line backgrounds stay half transparent: Monaco draws them over the selection.
 const themeOf = (base: 'vs' | 'vs-dark', tokens: Record<string, string>, colors: Record<string, string>) =>
   ({ base, inherit: true, rules: Object.entries(tokens).map(([token, foreground]) => ({ token, foreground })), colors })
 
@@ -42,13 +43,13 @@ Object.assign(globalThis, {
 monaco.editor.defineTheme('forge-light', themeOf('vs', { comment: '0f5c0f', type: '005a5a', number: '05603f' }, {
   'editorBracketHighlight.foreground2': '#1d5e1d',
   'editor.background': '#ffffff', 'diffEditor.diagonalFill': '#00000000', 'editorLineNumber.foreground': '#5a5d6b',
-  'diffEditor.insertedLineBackground': '#e4f4e6', 'diffEditor.removedLineBackground': '#fbe6e8',
+  'diffEditor.insertedLineBackground': '#c9e9cd80', 'diffEditor.removedLineBackground': '#f7cdd180',
   'diffEditor.insertedTextBackground': '#b9e6c3aa', 'diffEditor.removedTextBackground': '#f8c9cdaa',
 }))
 monaco.editor.defineTheme('forge-dark', themeOf('vs-dark', { keyword: '9ccdf5', string: 'e8b49d' }, {
   'editorBracketHighlight.foreground2': '#f0aaee', 'editorBracketHighlight.foreground3': '#8accff',
   'editor.background': '#1e1f22', 'diffEditor.diagonalFill': '#00000000', 'editorLineNumber.foreground': '#a8abb3',
-  'diffEditor.insertedLineBackground': '#253a2a', 'diffEditor.removedLineBackground': '#45292d',
+  'diffEditor.insertedLineBackground': '#2c553280', 'diffEditor.removedLineBackground': '#6c333880',
   'diffEditor.insertedTextBackground': '#1f5130aa', 'diffEditor.removedTextBackground': '#6b2a30aa',
 }))
 
