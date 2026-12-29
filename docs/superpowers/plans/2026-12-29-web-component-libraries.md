@@ -50,8 +50,9 @@ One commit per step, each replaced file deleted in the same commit.
 - Native on purpose: the hidden file pickers, Markdown output, Monaco comment slots.
 - The work item tree is a Fluent Tree, the task page Fluent Tables, view sections a Fluent Accordion.
 - Pane dividers drag and step with `useMove` from `@react-aria/interactions`; the layout stays CSS.
-- Open: pane sizing still has to move to `react-resizable-panels`, after the review move lands in the workbench.
-  A spike with 4.28.2 kept pixel limits, saved width and double-click reset.
-  It steps 5% per arrow key (16px today), and its groups set inline height and overflow the stacked layout must override.
-  Not yet tried: no remount of the diff editor or chat, the overlays, the bottom panel.
+- Decided 2026-12-29: pane sizing stays on `useMove` with CSS layout.
+  `react-resizable-panels` splits a fixed height, so sections and an empty bottom panel could not fit their content,
+  and its arrow keys step 5% instead of 16px.
+- Accepted as they are: the file chooser behind a Fluent button, `react-markdown`'s tags, Monaco's comment nodes,
+  drag to reorder sections, and the `@` file suggestions.
 - Counts stay icon with words: a Fluent Badge draws 12px text, under the 13px floor.
