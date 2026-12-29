@@ -1,13 +1,19 @@
 import { lexer, type Token, type Tokens } from 'marked'
 import { Fragment, type ReactNode } from 'react'
 
+import { attachmentOf } from '../domain/attachments'
+import { Attached } from './attached'
+
 const SAFE_LINK = /^(https?:|mailto:)/iu
 
 const all = (tokens: Token[] = []): ReactNode =>
   tokens.map((token, index) => <Fragment key={index}>{one(token)}</Fragment>)
 
-const linked = (href: string, words: ReactNode): ReactNode =>
-  SAFE_LINK.test(href) ? <a href={href} target="_blank" rel="noreferrer">{words}</a> : words
+const linked = (href: string, words: ReactNode, name: string): ReactNode => {
+  const file = attachmentOf(href)
+  if (file) return <Attached file={file} name={name || file} />
+  return SAFE_LINK.test(href) ? <a href={href} target="_blank" rel="noreferrer">{words}</a> : words
+}
 
 const plain = (tokens: Token[]): string =>
   tokens.map(token => ('tokens' in token && token.tokens ? plain(token.tokens) : (token as Tokens.Text).text)).join('')
@@ -45,8 +51,8 @@ const one = (token: Token): ReactNode => {
     case 'blockquote': return <blockquote>{all(tokens)}</blockquote>
     case 'list': return listOf(token as Tokens.List)
     case 'table': return tableOf(token as Tokens.Table)
-    case 'link': return linked(href, all(tokens))
-    case 'image': return linked(href, text || href)
+    case 'link': return linked(href, all(tokens), text)
+    case 'image': return linked(href, text || href, text)
     case 'checkbox': return (token as Tokens.Checkbox).checked ? '☑ ' : '☐ '
     case 'br': return <br />
     case 'hr': return <hr />

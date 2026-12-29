@@ -6,8 +6,11 @@ import { useState, useSyncExternalStore } from 'react'
 
 import { Markdown } from '../atoms/markdown'
 import { Tool } from '../atoms/tool'
+import { withAdded } from '../domain/attachments'
 import { replyTexts } from '../domain/kept-texts'
 import type { Reply, ReviewComment } from '../domain/review'
+import { useAttach } from '../hooks/use-attach'
+import { AttachButton } from '../molecules/attach-button'
 
 type Props = {
   comment: ReviewComment
@@ -42,7 +45,9 @@ export const Thread = ({ comment, onReply, onResolve }: Props) => {
     replyTexts.keep(id, '')
     setIsReopening(false)
   }
+  const files = useAttach(markdown => replyTexts.keep(id, withAdded(replyTexts.of(id), markdown)))
   const send = () => replyTexts.once(id, async () => {
+    if (files.isAttaching) return
     const sent = text.trim()
     if (!sent || !(await onReply(sent))) return
     replyTexts.sent(id, sent)
@@ -56,7 +61,8 @@ export const Thread = ({ comment, onReply, onResolve }: Props) => {
         </ul>
       )}
       {(!isResolved || isReopening) && (
-        <Textarea autoFocus={isReopening} value={text} rows={1} resize="vertical" aria-label="Reply in this thread"
+        <Textarea {...files.drops} autoFocus={isReopening} value={text} rows={1} resize="vertical"
+          aria-label="Reply in this thread"
           placeholder="Reply, then press Enter" onChange={(_event, data) => replyTexts.keep(id, data.value)}
           onKeyDown={event => {
             if (event.key === 'Escape' && !text.trim()) cancel()
@@ -65,7 +71,11 @@ export const Thread = ({ comment, onReply, onResolve }: Props) => {
             void send()
           }} />
       )}
+      {files.problem && <p className="note">Not attached: {files.problem}</p>}
       <div className="thread-foot">
+        {(!isResolved || isReopening) && (
+          <AttachButton isBusy={files.isAttaching} onFiles={chosen => void files.attach(chosen)} />
+        )}
         {(isReopening || text !== '') && (
           <Tool icon={<DismissRegular />} label="Cancel the reply" text="Cancel" onPress={cancel} />
         )}

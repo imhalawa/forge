@@ -31,6 +31,12 @@
   .markdown td { border: 0; padding: 4px 0; }
   .markdown td:not([data-head=''])::before { content: attr(data-head) ': '; font-weight: 600; }
 }
+.markdown img.attached { max-width: 100%; height: auto; border: 1px solid var(--rule); border-radius: var(--radius); }
+.comment .markdown { gap: 8px; overflow-wrap: anywhere; }
+.comment .markdown p, .comment .markdown h3 { margin: 0; }
+.comment .markdown ul, .comment .markdown ol { display: grid; gap: 8px; margin: 0; padding-left: 20px; }
+.comment .markdown ul { list-style: disc; }
+.comment .markdown ol { list-style: decimal; }
 .markdown hr { width: 100%; margin: 0; border: 0; border-top: 1px solid var(--rule); }
 
 .doing { display: flex; align-items: center; gap: 8px; min-width: 0; color: var(--colorNeutralForeground2); }

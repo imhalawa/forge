@@ -9,7 +9,7 @@ export const SAFE_HEADERS = {
     "script-src 'self'",
     "style-src 'self' 'unsafe-inline'",
     "font-src 'self'",
-    "img-src data:",
+    "img-src data: blob:",
     "worker-src 'self'",
     "connect-src 'self'",
     "base-uri 'none'",

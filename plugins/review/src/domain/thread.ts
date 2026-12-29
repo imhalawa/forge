@@ -7,6 +7,10 @@ export const isOpenThread = ({ state }: Comment): boolean => state !== undefined
 export const newReply = (from: Reply['from'], text: string): Reply =>
   ({ id: crypto.randomUUID(), from, text, at: Date.now() })
 
+export const ATTACHED_NOTE = 'A picture or file in a comment is a path on this machine: read it.'
+
+export const hasAttachment = (text: string): boolean => text.includes('/attachments/')
+
 export const threadInstruction = (folder: string, ids: string[]): string =>
   [
     `Reply in each thread with the forge reply-review-comment tool at the address git:${folder}:`,
@@ -20,6 +24,7 @@ export const replyPrompt = (folder: string, comment: KeptComment, reply: Reply):
   return [
     `My reply in the review thread on ${place}, where I wrote: ${comment.text}`,
     reply.text,
+    ...(hasAttachment(`${comment.text}\n${reply.text}`) ? [ATTACHED_NOTE] : []),
     threadInstruction(folder, [comment.id]),
     `Pass to "${reply.id}" with your answer.`,
   ].join('\n\n')

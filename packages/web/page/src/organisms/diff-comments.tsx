@@ -6,9 +6,13 @@ import {
 } from '@fluentui/react-icons'
 import { useState } from 'react'
 
+import { Markdown } from '../atoms/markdown'
 import { Tool } from '../atoms/tool'
+import { withAdded } from '../domain/attachments'
 import type { ReviewComment, Side, Writing } from '../domain/review'
 import { threadWords } from '../domain/thread-mark'
+import { useAttach } from '../hooks/use-attach'
+import { AttachButton } from '../molecules/attach-button'
 import { Thread } from './thread'
 
 type Range = { line?: number; endLine?: number; side?: Side }
@@ -29,17 +33,23 @@ type BoxProps = {
 export const CommentBox = ({ writing, onType, onSave, onCancel }: BoxProps) => {
   const [text, setText] = useState(writing.text)
   const [isSaving, setIsSaving] = useState(false)
+  const files = useAttach(markdown => setText(before => {
+    const next = withAdded(before, markdown)
+    onType(next)
+    return next
+  }))
   const save = () => {
-    if (!text.trim() || isSaving) return
+    if (!text.trim() || isSaving || files.isAttaching) return
     setIsSaving(true)
     void onSave(text.trim()).finally(() => setIsSaving(false))
   }
   return (
-    <div className="comment">
+    <div className="comment" {...files.drops}>
       <div className="comment-head">
         <EditRegular fontSize={16} aria-hidden="true" />
         <strong>{placeOf(writing)}</strong>
         <span className="push" />
+        <AttachButton isBusy={files.isAttaching} onFiles={chosen => void files.attach(chosen)} />
         <Tool icon={<DismissRegular />} label="Cancel" onPress={onCancel} />
         <Tool icon={<CheckmarkRegular />} label="Save the comment" keys="Enter" isMain onPress={save} />
       </div>
@@ -63,6 +73,7 @@ export const CommentBox = ({ writing, onType, onSave, onCancel }: BoxProps) => {
           save()
         }}
       />
+      {files.problem && <p className="note">Not attached: {files.problem}</p>}
     </div>
   )
 }
@@ -111,7 +122,7 @@ export const Comment = ({ comment, onEdit, onDelete, onKeep, onReply, onResolve 
         )}
       </div>
       {quotes(comment) && <code className="quote">{comment.code}</code>}
-      <p className="lines-kept">{comment.text}</p>
+      <Markdown text={comment.text} />
       {comment.problem && <p className="note">Not sent: {comment.problem}</p>}
       {comment.state && <Thread comment={comment} onReply={onReply} onResolve={onResolve} />}
     </div>

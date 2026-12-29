@@ -12,6 +12,7 @@ export const NOT_RUNNING: Failure = {
 }
 
 const readKey = (): string | undefined => {
+  if (!globalThis.location) return undefined
   const given = new URLSearchParams(location.hash.slice(1))
   const key = given.get('key')
   if (!key) return localStorage.getItem(ACCESS) ?? undefined
@@ -47,6 +48,15 @@ export const act = <Value>(name: string, address?: string, input?: unknown): Pro
 export const inspect = (file: File): Promise<PluginPreview> => send('/api/plugins/inspect', file)
 
 export const install = (file: File): Promise<unknown> => send('/api/plugins', file)
+
+export const upload = (file: File): Promise<{ path: string }> =>
+  send(`/api/attachments?name=${encodeURIComponent(file.name)}`, file)
+
+export const attachedFile = async (name: string): Promise<Blob> => {
+  const response = await fetch(`/api/attachments/${name}`, { headers: authorized() })
+  if (!response.ok) throw new Error('The file is gone.')
+  return response.blob()
+}
 
 export const toFailure = (error: unknown): Failure => {
   const isFailure = typeof error === 'object' && error !== null && 'code' in error
