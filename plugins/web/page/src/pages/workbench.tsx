@@ -92,8 +92,10 @@ export const Workbench = () => {
   const chosen = picked && picked.on === scope ? picked.address : undefined
   const reviewed = useAsked<Review>(isReviewing ? 'request' : undefined, { name: REVIEW_QUERY, address: route.name })
   const attached = everyone.find(({ address }) => address === reviewed.value?.session)
-  const usual = isReviewing ? attached ?? builders[0] : ofPart[0] ?? ofTask[0] ?? sessions[0]
+  const usual = isReviewing ? attached ?? builders[0] : ofPart[0] ?? ofTask[0]
   const session = everyone.find(({ address }) => address === chosen) ?? usual
+  const isListed = ofTask.some(({ address }) => address === session?.address)
+  const choices = session && !isListed ? [session, ...ofTask] : ofTask
   const chat = useChat(session?.address, session?.isSubAgent)
 
   const talk = (address: string, on = scope) => {
@@ -166,7 +168,7 @@ export const Workbench = () => {
       <BottomPanel tab={tab ?? (task ? 'Agents' : 'Activity')} isShown={isBottomOpen}
         agents={nestedUnder(ofTask, everyone)} chat={session} steps={chat.steps} told={told} plugins={plugins}
         onTab={showTab} onFlip={() => showBottom(!isBottomOpen)} onChat={talk} />
-      <ChatPane asked={answers} sessions={sessions} everyone={everyone} session={session} chat={chat}
+      <ChatPane asked={answers} sessions={choices} everyone={everyone} session={session} chat={chat}
         isBusy={actions.isBusy} press={actions.press} onPick={talk} onStart={start} isReviewing={isReviewing}
         onClose={() => showChat(false)} />
       {layout === 'page' && !chatPane.isHidden && session && <PaneDivider pane={chatPane} edge="left" label="Width of the chat" />}
