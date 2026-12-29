@@ -3,8 +3,8 @@ import {
   CheckmarkCircleRegular, CircleHalfFillRegular, CircleRegular, DismissCircleRegular,
 } from '@fluentui/react-icons'
 
-import { type ChatItem, toolName } from '../domain/chat'
-import { type CallState, callStateOf } from '../domain/chat-thread'
+import { toolName } from '../domain/chat'
+import { type CallState, labelOf, type ShownCall } from '../domain/chat-thread'
 
 const LOOKS = {
   done: { Icon: CheckmarkCircleRegular, tone: 'good', words: 'Done' },
@@ -21,8 +21,8 @@ const Patch = ({ lines }: { lines: string[] }) => (
   </pre>
 )
 
-export const ToolCard = ({ call, isWorking }: { call: ChatItem; isWorking: boolean }) => {
-  const state = callStateOf(call, isWorking)
+export const ToolCard = ({ call }: { call: ShownCall }) => {
+  const { state } = call
   const { Icon, tone, words } = LOOKS[state]
   const hasMore = Boolean(call.output || call.patch || call.questions)
   return (
@@ -32,7 +32,7 @@ export const ToolCard = ({ call, isWorking }: { call: ChatItem; isWorking: boole
         <AccordionHeader size="small" expandIconPosition="end">
           <Icon className={`standing-icon ${tone}`} fontSize={16} aria-label={words} title={words} />
           <strong>{toolName(call.tool ?? '')}</strong>
-          <span className="code-text muted cut" title={call.text}>{call.text}</span>
+          <span className="code-text muted cut" title={call.text}>{labelOf(call.text)}</span>
           {state === 'failed' && <span className="bad">Failed</span>}
         </AccordionHeader>
         <AccordionPanel collapseMotion={null}>

@@ -14,6 +14,10 @@
 .tool-card { min-width: 0; border: 1px solid var(--rule); border-radius: var(--radius); font: 13px/20px var(--fontFamilyBase); }
 .tool-card .fui-AccordionHeader__button { gap: 8px; min-width: 0; font-size: 13px; }
 .tool-card strong { flex: none; }
+.tool-card .fui-AccordionHeader__expandIcon { flex: none; margin-inline-start: auto; }
+.tool-group { font: 13px/20px var(--fontFamilyBase); }
+.tool-group .fui-AccordionPanel { display: grid; gap: 8px; margin: 0; }
+.tool-group .bad { margin-inline-start: 8px; }
 .tool-card .cut { flex: 1; min-width: 0; text-align: left; }
 .tool-output, .tool-patch { max-height: 320px; margin: 0 0 8px; padding: 8px; overflow: auto; border-radius: var(--radius); background: var(--colorNeutralBackground3); font: 13px/20px var(--code); white-space: pre-wrap; overflow-wrap: anywhere; }
 .tool-patch > span { display: block; }
@@ -25,9 +29,8 @@
 .chat-send .chat-field { border: 0; background: transparent; }
 .chat-send .chat-field::after { display: none; }
 .chat-send > button { flex: none; }
-.to-latest { position: sticky; bottom: 0; display: flex; justify-content: center; pointer-events: none; }
-.to-latest > button { pointer-events: auto; }
-.to-latest > button:disabled { visibility: hidden; }
+.to-latest { position: sticky; bottom: calc(-1 * var(--space)); display: flex; justify-content: center; padding-block: 8px; background: var(--colorNeutralBackground1); }
+.to-latest:has(> button:disabled) { display: none; }
 
 .markdown { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .markdown h3 { margin: 8px 0 0; font: inherit; font-size: 18px; font-weight: 700; }

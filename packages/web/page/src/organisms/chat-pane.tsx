@@ -5,6 +5,7 @@ import { type KeyboardEvent, type ReactNode, type RefObject, useEffect, useRef }
 import { IconButton, PressButton } from '../atoms/press-button'
 import { Standing } from '../atoms/standing'
 import { doingNow } from '../domain/chat'
+import { shortPath } from '../domain/chat-thread'
 import { chatKey, withCommandKey } from '../domain/keys'
 import type { Session } from '../domain/session'
 import type { Press } from '../hooks/use-actions'
@@ -29,8 +30,6 @@ type Props = {
   tabs?: ReactNode
 }
 
-const shortFolder = (folder: string): string => folder.split('/').filter(Boolean).slice(-2).join('/')
-
 const nameOf = ({ node, isGone }: Session): string => (isGone ? `${node.label} (stopped)` : node.label)
 
 type FormProps = { session: Session; chat: OpenChat; field: RefObject<HTMLTextAreaElement | null> }
@@ -38,6 +37,7 @@ type FormProps = { session: Session; chat: OpenChat; field: RefObject<HTMLTextAr
 const MessageForm = ({ session, chat, field }: FormProps) => {
   const send = () => void chat.send()
   const canSend = !chat.isSending && chat.draft.trim() !== ''
+  const sendWords = chat.isSending ? 'Sending' : 'Send'
   const sendOnKeys = (event: KeyboardEvent<HTMLTextAreaElement>) => {
     const action = chatKey({
       key: event.key, metaKey: event.metaKey, ctrlKey: event.ctrlKey, shiftKey: event.shiftKey,
@@ -62,7 +62,7 @@ const MessageForm = ({ session, chat, field }: FormProps) => {
           placeholder={`Message (${withCommandKey('Enter')} for a new line)`}
           value={chat.draft} onKeyDown={sendOnKeys} onChange={(_event, data) => chat.write(data.value)} />
         <Button appearance="primary" size="small" icon={<SendRegular />} disabledFocusable={!canSend} onClick={send}
-          aria-label={chat.isSending ? 'Sending' : 'Send'} title={chat.isSending ? 'Sending' : 'Send'} />
+          aria-label={sendWords} title={sendWords} />
       </div>
     </form>
   )
@@ -74,7 +74,7 @@ export const ChatPane = (props: Props) => {
   const last = chat.items.at(-1)
   const isWorking = session?.standing === 'working'
   const lastSaid = chat.items.findLast(item => item.kind === 'you' || item.kind === 'agent')
-  const doing = isWorking && last?.kind !== 'tool' ? doingNow(chat.steps, lastSaid?.at) : undefined
+  const doing = isWorking && !(last?.kind === 'tool' && !last.isDone) ? doingNow(chat.steps, lastSaid?.at) : undefined
 
   useEffect(() => {
     if (asked > 0) field.current?.focus()
@@ -115,7 +115,7 @@ export const ChatPane = (props: Props) => {
           <Standing standing={session.standing} words={session.node.state} />
           {session.folder && (
             <span className="muted code-text cut chat-folder" title={session.folder}>
-              {shortFolder(session.folder)}
+              {shortPath(session.folder)}
             </span>
           )}
           <ActionButtons actions={session.node.actions} address={session.address} isBusy={isBusy} press={press} />
@@ -123,6 +123,9 @@ export const ChatPane = (props: Props) => {
         <ChatPlace session={session} everyone={everyone} onPick={onPick} />
       </header>
       <ChatThread key={session.address} chat={chat} isWorking={isWorking} doing={doing} asker={asker} />
+      {session.standing === 'waiting' && (
+        <p className="chat-form bad" role="status">The agent waits on you. Answer it in its own terminal.</p>
+      )}
       {session.isSubAgent
         ? <p className="chat-form muted">A sub-agent takes no messages. Write to the agent it is part of.</p>
         : <MessageForm session={session} chat={chat} field={field} />}

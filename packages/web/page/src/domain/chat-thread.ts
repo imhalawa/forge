@@ -6,10 +6,20 @@ type Part = Exclude<ThreadMessageLike['content'], string>[number]
 
 export type CallState = 'done' | 'failed' | 'running' | 'left'
 
-export const callStateOf = ({ isDone, isError }: ChatItem, isWorking: boolean): CallState => {
-  if (isDone) return isError ? 'failed' : 'done'
-  return isWorking ? 'running' : 'left'
+export type ShownCall = ChatItem & {
+  state: CallState
 }
+
+const SHOWN_PARTS = 2
+
+export const callStateOf = ({ isDone, isError }: ChatItem, isLive: boolean): CallState => {
+  if (isDone) return isError ? 'failed' : 'done'
+  return isLive ? 'running' : 'left'
+}
+
+export const shortPath = (path: string): string => path.split('/').filter(Boolean).slice(-SHOWN_PARTS).join('/')
+
+export const labelOf = (text: string): string => (text.startsWith('/') ? shortPath(text) : text)
 
 export const stillWaiting = (items: ChatItem[], waiting: WaitingMessage[]): WaitingMessage[] => {
   const unread = items.filter(item => item.kind === 'you')
@@ -21,7 +31,7 @@ export const stillWaiting = (items: ChatItem[], waiting: WaitingMessage[]): Wait
   })
 }
 
-const partOf = (item: ChatItem): Part => {
+const partOf = (item: ChatItem, isLive: boolean): Part => {
   if (item.kind === 'thinking') return { type: 'reasoning', text: item.text }
   if (item.kind !== 'tool') return { type: 'text', text: item.text }
   return {
@@ -30,24 +40,24 @@ const partOf = (item: ChatItem): Part => {
     toolName: item.tool ?? '',
     args: {},
     result: item.isDone ? item.output ?? '' : undefined,
-    artifact: item,
+    artifact: { ...item, state: callStateOf(item, isLive) },
   }
 }
 
 const dateOf = (at: string | undefined): Date | undefined => (at ? new Date(at) : undefined)
 
-export const threadOf = (items: ChatItem[], waiting: WaitingMessage[]): ThreadMessageLike[] => {
+export const threadOf = (items: ChatItem[], waiting: WaitingMessage[], isWorking = false): ThreadMessageLike[] => {
   const turns: ChatItem[][] = []
   for (const item of items) {
     const turn = turns.at(-1)
     if (turn && item.kind !== 'you' && turn[0]!.kind !== 'you') turn.push(item)
     else turns.push([item])
   }
-  const read = turns.map((turn): ThreadMessageLike => ({
+  const read = turns.map((turn, index): ThreadMessageLike => ({
     id: turn[0]!.id,
     role: turn[0]!.kind === 'you' ? 'user' : 'assistant',
     createdAt: dateOf(turn[0]!.at),
-    content: turn.map(partOf),
+    content: turn.map(item => partOf(item, isWorking && index === turns.length - 1)),
   }))
   const unread = stillWaiting(items, waiting).map(({ id, text }): ThreadMessageLike => ({
     id: `waiting-${id}`,

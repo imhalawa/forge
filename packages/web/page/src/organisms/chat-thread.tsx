@@ -4,13 +4,13 @@ import {
 } from '@assistant-ui/react'
 import { Accordion, AccordionHeader, AccordionItem, AccordionPanel, Button } from '@fluentui/react-components'
 import { ArrowDownRegular, CopyRegular } from '@fluentui/react-icons'
-import type { ReactNode } from 'react'
+import { type PropsWithChildren, useEffect, useMemo, useRef } from 'react'
 
 import { Markdown } from '../atoms/markdown'
 import { StandingIcon } from '../atoms/standing'
 import { Words } from '../atoms/words'
-import { type ChatItem, clockOrDay } from '../domain/chat'
-import { threadOf } from '../domain/chat-thread'
+import { clockOrDay } from '../domain/chat'
+import { type ShownCall, threadOf } from '../domain/chat-thread'
 import type { OpenChat } from '../hooks/use-chat'
 import { ToolCard } from '../molecules/tool-card'
 
@@ -41,16 +41,40 @@ const YourMessage = ({ asker }: { asker: string }) => {
   )
 }
 
-const AgentMessage = ({ isWorking }: { isWorking: boolean }) => {
+const MOST_LOOSE_CALLS = 3
+
+const Call = ({ artifact }: { artifact?: unknown }) => <ToolCard call={artifact as ShownCall} />
+
+type Grouped = PropsWithChildren<{ startIndex: number; endIndex: number }>
+
+const Calls = ({ startIndex, endIndex, children }: Grouped) => {
+  const amount = endIndex - startIndex + 1
+  const failed = useAuiState(state => state.message.content.slice(startIndex, endIndex + 1)
+    .filter(part => part.type === 'tool-call' && (part.artifact as ShownCall).state === 'failed').length)
+  const isRunning = useAuiState(state => state.message.content.slice(startIndex, endIndex + 1)
+    .some(part => part.type === 'tool-call' && (part.artifact as ShownCall).state === 'running'))
+  if (amount <= MOST_LOOSE_CALLS) return children
+  return (
+    <Accordion className="tool-group" collapsible defaultOpenItems={isRunning ? ['calls'] : []}>
+      <AccordionItem value="calls">
+        <AccordionHeader size="small">
+          {amount} tool calls{failed > 0 && <span className="bad">{failed} failed</span>}
+        </AccordionHeader>
+        <AccordionPanel collapseMotion={null}>{children}</AccordionPanel>
+      </AccordionItem>
+    </Accordion>
+  )
+}
+
+const PARTS = { Text: AgentWords, Reasoning: Thought, ToolGroup: Calls, tools: { Fallback: Call } }
+
+const AgentMessage = () => {
   const at = useAuiState(state => state.message.createdAt)
   const hasWords = useAuiState(state => state.message.content.some(part => part.type === 'text'))
-  const Call = ({ artifact }: { artifact?: unknown }) => (
-    <ToolCard call={artifact as ChatItem} isWorking={isWorking} />
-  )
   return (
     <MessagePrimitive.Root className="message">
       <span className="muted message-head">Agent {clockOrDay(at?.toISOString())}</span>
-      <MessagePrimitive.Parts components={{ Text: AgentWords, Reasoning: Thought, tools: { Fallback: Call } }} />
+      <MessagePrimitive.Parts components={PARTS} />
       {hasWords && (
         <ActionBarPrimitive.Root className="message-actions">
           <ActionBarPrimitive.Copy asChild>
@@ -66,18 +90,21 @@ const AgentMessage = ({ isWorking }: { isWorking: boolean }) => {
 const asIs = (message: ThreadMessageLike): ThreadMessageLike => message
 
 export const ChatThread = ({ chat, isWorking, doing, asker }: Props) => {
+  const view = useRef<HTMLDivElement>(null)
+  const messages = useMemo(() => threadOf(chat.items, chat.waiting, isWorking), [chat.items, chat.waiting, isWorking])
+  useEffect(() => view.current?.scrollTo(0, view.current.scrollHeight), [chat.waiting.length])
   const runtime = useExternalStoreRuntime({
-    messages: threadOf(chat.items, chat.waiting),
+    messages,
     convertMessage: asIs,
     isRunning: isWorking,
     onNew: async () => {},
   })
-  const message = ({ message: { role } }: { message: { role: string } }): ReactNode =>
-    role === 'user' ? <YourMessage asker={asker} /> : <AgentMessage isWorking={isWorking} />
+  const message = ({ message: { role } }: { message: { role: string } }) =>
+    role === 'user' ? <YourMessage asker={asker} /> : <AgentMessage />
   return (
     <AssistantRuntimeProvider runtime={runtime}>
       <ThreadPrimitive.Root className="thread">
-        <ThreadPrimitive.Viewport className="messages" tabIndex={0} aria-label="Messages">
+        <ThreadPrimitive.Viewport ref={view} className="messages" tabIndex={0} aria-label="Messages">
           {chat.isRead && chat.items.length === 0 && chat.waiting.length === 0 && (
             <p className="muted">No messages yet.</p>
           )}
