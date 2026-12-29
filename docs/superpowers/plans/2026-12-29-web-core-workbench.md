@@ -6,7 +6,8 @@
 **Goal:** Forge's page is a core part that owns layout, Home, tokens, navigation, interaction and state. Plugins enrol
 themselves in every place of it, as in VS Code, through a controlled API.
 
-**Architecture:** `plugins/web` becomes `packages/web`, hosted by the core process. Plugins declare what they add in
+**Architecture:** `plugins/web` becomes `packages/web`, a
+process the core starts and restarts, using the core's public API like any other client. Plugins declare what they add in
 their manifest. A view or widget is either rows the shell draws, or a browser module the plugin ships.
 
 **Tech Stack:** Bun, TypeScript, React 19, Fluent UI, Redux Toolkit (`@reduxjs/toolkit`, `react-redux`), Monaco (review
@@ -231,10 +232,6 @@ task page, as today. Saved tabs in `open-pages` keep working.
 - `plugins/web/GLOSSARY.md` (Phase 2): View means any region a plugin fills; add Widget; "pages" for routes; Notice
   stays the word for what News lists.
 
-### Open choices
-1. **Where the server runs.** Inside the core process (recommended: least code, no second protocol) or as a supervised
-   child (a page-server crash then cannot stop agents).
-
 ## Global Constraints
 - Every current behaviour stays, except what "Tasks list: parent tasks only" removes.
 - Each phase deletes what it replaces. Never two live ways.
@@ -250,12 +247,13 @@ task page, as today. Saved tabs in `open-pages` keep working.
 3. A plugin switched off or updated takes its items, views and widgets with it, without losing unsent review text.
 4. A module that throws or fails to load shows a message in its own region only.
 5. `bun run start` while an older Forge runs, or on a `~/.forge` with the old `web` plugin recorded, starts clean.
+6. A web process that dies comes back with the same key; a core that stops leaves none behind.
 
 ## Phases
 | # | What | Done when |
 |---|---|---|
 | 0 | Check passes, centre keeps its width | `bun run check` passes; no pane squeezes the centre under 480px |
-| 1 | Web moves into core, same page | page, links and live updates work; `plugins/web` is gone |
+| 1 | Web becomes a core part, same page | any client can follow events; the page works; `plugins/web` is gone |
 | 2 | `contributes`: ribbon, left pane, quick and top actions, status items, rows, search, new work, needs you, announce | every plugin area except Home and Work comes from a manifest; `views` and `read-view` are gone |
 | 3 | Module views and `Shell`, proven on review | `review` ships the review; no review name or class in `packages/web` |
 | 4 | Home widgets | Home's sections come from manifests and can be dragged and widened |
@@ -313,9 +311,29 @@ gaps.
 - [ ] **Step 3:** Implement; pass each pane the others' widths.
 - [ ] **Step 4:** Tests pass; at 1100px and 1440px drag both panes to the end and measure the centre. Commit.
 
-## Phase 1 task
+## Phase 1 tasks
 
-### Task 1: Move the web into the core and delete the plugin
+The core is headless: its API on the local socket is for every tool, and the web is one user of it, with no private
+path. The page server is a process of its own, so a fault in it never stops the core or what agents call.
+
+### Task 1.1: Any client can follow events
+
+**Files:** Modify `packages/core/src/server.ts`, `subscriptions.ts`, `core.ts`, `packages/sdk/src/client.ts`. Create
+`packages/core/test/follow.spec.ts`.
+
+**Interfaces:** Produces
+- `Core.follow(names: string[], listener: (event: CoreEvent) => void): () => void`: events from now on; no mark is
+  kept; the returned function stops it.
+- `GET /events?names=a,b&client=x` on the socket, `text/event-stream`, one event per `data:` line.
+- `followEvents(client, names, listener, socket?): () => void` in `@imhalawa/forge-sdk/client`; it throws
+  `unavailable` through `onEnd?: (problem) => void` when the core goes away.
+
+- [ ] **Step 1: Failing tests:** an event published after `follow` reaches the listener once; one published before
+  does not; a name not asked for does not; after stopping, nothing arrives; a plugin's subscription and its mark are
+  unchanged.
+- [ ] **Step 2:** `bun test packages/core` fails on them. Implement. Tests pass. Commit: `Let any client follow events`.
+
+### Task 1.2: Move the web into `packages/web` and delete the plugin
 
 One commit: no point between the move and the deletion leaves a working, single way.
 
@@ -323,36 +341,42 @@ One commit: no point between the move and the deletion leaves a working, single 
 - Move: `git mv plugins/web packages/web` as a whole (two packages named `@imhalawa/forge-web` break `bun install`),
   then `bun install`; commit `bun.lock`.
 - Delete from `packages/web`: `src/jobs`, `src/listeners`, `src/queries`, `src/settings.ts`,
-  `src/adapters/open-server.ts`, `manifest.json`, `settings.schema.json`, `tsconfig.json`.
-- Create: `packages/web/src/adapters/told-events.ts` (the list from `listeners/any-change.ts`, unchanged),
-  `packages/core/test/web-link.spec.ts`.
+  `src/adapters/open-server.ts`, `manifest.json`, `settings.schema.json`, `tsconfig.json` (replaced by one without
+  plugin settings).
+- Create: `packages/web/src/main.ts`, `packages/web/src/adapters/told-events.ts` (the list from
+  `listeners/any-change.ts`, unchanged), `packages/core/src/web-process.ts`,
+  `packages/core/test/web-process.spec.ts`.
 - Modify:
 
 | File | Change |
 |---|---|
-| `packages/web/package.json` | drop the `forge-build-plugin` script and builder dependency; `types` checks `page`; add `exports` for `startServer` |
-| `packages/core/package.json` | depend on `@imhalawa/forge-web` |
-| `packages/core/src/core.ts` | member `web?: WebServer`; call `web.tell(name, address)` for told events in both `commit` and `pluginChanged` |
-| `packages/core/src/core-methods.ts` | `web.link` for clients; `unavailable` while `web` is unset; `settings.get` and `settings.save` answer for `core` |
+| `packages/web/package.json` | drop the `forge-build-plugin` script and builder dependency |
+| `packages/core/src/core.ts` | member `web?: WebProcess` |
+| `packages/core/src/core-methods.ts` | `web.link` for clients; `unavailable` until the web process has said its link; `settings.get` and `settings.save` answer for `core` |
 | `packages/core/src/core-settings.ts` | `web: { port }`, default 4823 |
-| `packages/core/src/main.ts` | start the web; second argument is the page folder; `await core.web?.stop()` before `core.stop()`, which closes the database |
+| `packages/core/src/main.ts` | second argument is the web folder, no web without it; start the process; stop it before `core.stop()` |
 | `packages/core/src/plugins/manifest-checks.ts` | refuse the plugin ids `web` and `core` (`data/web` holds the access key) |
 | `packages/web/page/src/pages/plugins-page.tsx` | a "Forge" card with the Port field, so the setting keeps its screen |
-| `tools/build-plugins.ts` | also build the page into `dist/web/page`; `clearBuild` clears `dist/web` |
-| `tools/start-forge.ts` | stop with "An older Forge is running. Run bun run stop." when `plugins.list` answers and `web.link` does not, before clearing `dist`; pass the page folder; `.call('web.link', {})` |
+| `tools/build-plugins.ts` | build `packages/web/src/main.ts` into `dist/web/main.js` and the page into `dist/web/page`; `clearBuild` clears `dist/web` |
+| `tools/start-forge.ts` | stop with "An older Forge is running. Run bun run stop." when `plugins.list` answers and `web.link` does not, before clearing `dist`; pass the web folder; wait for `web.link`, then `.call('web.link', {})` |
 | `plugins/claude-mod/src/pane/node-actions.ts` | `callCore($, 'web.link', input)` |
 | `plugins/claude-mod/manifest.json` | remove `read-web-link` from `asks` |
 | `tools/check.ts`, `tsconfig.json` | page path `packages/web/page` |
 | `tools/plugin-layout.ts`, `packages/core/test/plugin-layout.spec.ts` | layer rules cover `packages/web/page/src` and `packages/web/src` |
-| `test/whole-forge.spec.ts`, `test/running-forge.ts` | build the page, pass its folder, ask `web.link` |
+| `test/whole-forge.spec.ts`, `test/running-forge.ts` | build the web, pass its folder, ask `web.link` |
 | `README.md`, `plugins/README.md`, `GLOSSARY-MAP.md` | web is a package, not a plugin |
 
 **Interfaces:**
-- Uses `startServer({ port, dataFolder, pageFolder, call }): WebServer` as it is today, with
-  `tell(name: string, address?: string)`. `dataFolder` is `~/.forge/data/web`, so the key stays.
-  `call` is `(method, params) => core.call({ id: 'client-web', isClient: true }, method, params)`.
+- Uses `startServer({ port, dataFolder, pageFolder, call })` as it is today.
+- `packages/web/src/main.ts`: `bun main.js <port> <dataFolder>`; the page folder is `page` beside it. `call` is
+  `connectClient('web').call`; `followEvents('web', TOLD_EVENTS, ({ name, address }) => server.tell(name, address))`.
+  It prints `server.link()` as its first line and exits when its stdin closes or `onEnd` runs, so it never outlives
+  the core. `dataFolder` is `~/.forge/data/web`, so the key stays.
+- `class WebProcess { constructor(options: { folder: string; port: number; dataFolder: string; logPath: string });
+  start(): void; stop(): Promise<void>; link(about?: string): string | undefined }`. Restarts on exit with the waits and
+  limit of `plugin-process.ts` (export and share them). A hung server is not detected; `bun run stop` covers it.
 - Produces: core method `web.link`, input `{ about?: string }`, output `{ url: string }`. It replaces
-  `read-web-link`. A busy port still falls back to a free one.
+  `read-web-link`. A busy port still falls back to a free one. `packages/core` does not depend on `packages/web`.
 - Port: when `core.json` has no `web`, copy `port` from `~/.forge/config/plugins/web.json` once into
   `{ "web": { "port": 4823 } }`.
 
@@ -370,12 +394,13 @@ One commit: no point between the move and the deletion leaves a working, single 
     second.stop()
   })
   ```
-- [ ] **Step 3: Failing tests** in `web-link.spec.ts`, with `core.web = startServer({ port: 0, … })`: `web.link`
-  answers a `url` starting `http://127.0.0.1:`; with `{ about: 'work:acme-1' }` it contains `about=work%3Aacme-1`;
-  the port is copied from an old `plugins/web.json`; a built-in record whose folder is gone is dropped
-  (`forgetMissing` already does it).
+- [ ] **Step 3: Failing tests** in `web-process.spec.ts`, with a stand-in `main.js` in a temp folder that prints a
+  link: `web.link` answers it; with `{ about: 'work:acme-1' }` it ends with `&about=work%3Aacme-1`; after the stand-in
+  exits it is started again; `stop()` leaves no process; the port is copied from an old `plugins/web.json`; a built-in
+  record whose folder is gone is dropped (`forgetMissing` already does it).
 - [ ] **Step 4:** Run them: they fail. Make the edits above.
-- [ ] **Step 5:** `bun run check` passes. `git grep -nE "read-web-link|plugins/web" -- ':!docs'` finds nothing.
+- [ ] **Step 5:** `bun run check` passes. `git grep -nE "read-web-link|plugins/web(/|\b[^.])" -- ':!docs'` finds nothing.
 - [ ] **Step 6:** `bun run stop && bun run build-claude && bun run start`. Same key and port as before; open Home, a
-  task, a review and News; change the port and restart; send a chat message and see it arrive live.
-- [ ] **Step 7:** Commit: `Make the web page part of the core`.
+  task, a review and News; change the port and restart; send a chat message and see it arrive live. Kill the web
+  process: the page comes back and the core still answers `plugins.list` meanwhile. Stop Forge: no web process is left.
+- [ ] **Step 7:** Commit: `Make the web page a core part with its own process`.
