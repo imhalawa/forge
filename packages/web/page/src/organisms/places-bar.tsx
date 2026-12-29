@@ -60,7 +60,7 @@ const PluginPlace = ({ item, current, shown, onContainer, views, pages }: Plugin
 export const PlacesBar = ({ current, ribbon, home, ...plugin }: Props) => (
   <nav className="places" aria-label="Pages">
     {home && (
-      <Place href="#/home" name="Home" isCurrent={current === home.key}
+      <Place href="#/home" name={home.title} isCurrent={current === home.key}
         icon={<PAGE_ICONS.home fontSize={20} aria-hidden="true" />} />
     )}
     {ribbon.map(item => <PluginPlace key={item.key} item={item} current={current} {...plugin} />)}

@@ -35,7 +35,7 @@ type Props = {
 const NOTHING_YET: Record<string, string> = {
   'Everything': 'No tasks or agents yet, and no plugin that starts work. Switch one on at the Plugins page.',
   'Agents': 'No agents yet.',
-  'Start new work': 'No plugin that starts work is on. Switch on Claude Code or Jira at the Plugins page.',
+  'Start new work': 'No plugin that starts work is on. Switch one on at the Plugins page.',
 }
 
 type GroupProps = { title: SwitcherMode; mode: SwitcherMode; amount: number; children: ReactNode }
