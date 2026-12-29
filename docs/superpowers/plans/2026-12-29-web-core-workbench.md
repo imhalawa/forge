@@ -26,28 +26,43 @@ this plan replaces the design's "plugin code running in the page" out-of-scope l
 |---|---|---|
 | Top bar | brand, back, forward, Search (⌘K), plugin actions, layout toggles | built in `cf1933a` |
 | Ribbon (left edge) | Home, Work, plugin areas, Plugins pinned at the bottom | current, badge, tooltips |
-| Left pane | the ribbon item's view, quick buttons on top | toggle, resize |
+| Left pane | the ribbon item's view container, quick buttons on top | toggle, resize |
 | Centre | tabs and pages | routes, open and close, five tabs at most |
-| Right pane | plugin views, chat first | toggle, resize, overlay under 1100px |
+| Right pane | plugin view containers, chat first | toggle, resize, overlay under 1100px |
 | Bottom panel | plugin views as tabs | toggle, resize |
 | Status bar | plugin items at the left, News bell at the right | always shown |
 | Toasts, desktop notifications, switcher, confirm | | shell only |
 
 Shell rules, all current behaviour:
 - Work opens the last open task page.
-- The left pane keeps its last view when the current ribbon item has none. A page view may hide it (`hides`).
+- The left pane keeps its last container when the current ribbon item has none. A page view may hide it (`hides`).
 - The top-bar toggles show and hide each pane; the left toggle is absent on a review and under 1100px. A hidden
   bottom panel takes no space.
 - The bottom panel opens on Agents when a task is open, else on Activity. A review keeps its own open state, closed at
   first.
 - The chat pane is 220px wide while there is no session. Under 1100px it overlays the page and has a close button.
 - In a review's full and zen layouts the chat is reached by a round button, and Escape leaves the layout.
-- Several views in one region are tabs, ordered by `order`, then plugin name. The shell keeps the chosen tab.
+- Several containers in the right pane, and several views in the bottom panel, are tabs, ordered by `order`, then
+  plugin name. The shell keeps the chosen tab.
+
+### Side panes hold view containers
+The model is VS Code's Explorer: several plugins share one pane.
+- A side pane (left or right) shows one view container, with a title and a "..." menu.
+- The container stacks sections that any plugin adds, ordered by `order`, then plugin name.
+- Each section has a header, collapses, resizes against its neighbours, and shows its own header actions and "..."
+  menu. The user hides and reorders sections from the menus and by moving a header, by pointer or by keys.
+- Collapsed, size, order and hidden state are kept per container.
+- Every region's content follows the active page and the plugin that owns it. A section may name the pages it applies
+  to; on any other page it shows its empty content.
+- Empty content is text, links and buttons that run a command or open an address, such as "No folder is open yet" with
+  "Open folder" and "Clone repository". Plugins declare it, several may add entries to one section, and the shell
+  draws it.
 
 ### Every island is resizable
 | Island | Limit |
 |---|---|
 | Left pane, right pane | 200px to the smaller of 45% of the window, 1200px, and what leaves the centre 480px |
+| Sections in a side pane | their header to what leaves the other open sections their headers |
 | Bottom panel | 96px to 60% of the window height |
 | Review file list | 200px to what leaves the diff 480px |
 | Home widgets | one or two columns wide; one column only under 1100px |
@@ -89,9 +104,14 @@ type Drawn = { rows: string } | { module: string; style?: string }
 
 contributes?: {
   ribbon?: { id: string; title: string; icon: string; left?: string; page?: string; badge?: string; order?: number }[]
+  containers?: { id: string; title: string; icon: string; where: 'left' | 'right'; order?: number }[]
   views?: (Drawn & {
     id: string; title: string; icon: string
-    where: 'left' | 'right' | 'bottom' | 'page'
+    in?: string
+    where?: 'bottom' | 'page'
+    pages?: string[]
+    actions?: (Run & { title: string; icon: string })[]
+    menu?: (Run & { title: string })[]
     route?: string
     opens?: string[]
     accepts?: string
@@ -99,8 +119,9 @@ contributes?: {
     tabbed?: boolean
     order?: number
   })[]
+  empty?: { view: string; text?: string; actions?: (Run & { title: string; as: 'link' | 'button' })[] }[]
   widgets?: (Drawn & { id: string; title: string; icon: string; size: 1 | 2 })[]
-  quickActions?: (Run & { ribbon: string; title: string; icon: string })[]
+  quickActions?: (Run & { container: string; title: string; icon: string })[]
   topActions?: (Run & { title: string; icon: string })[]
   status?: { id: string; query: string; view?: string }[]
   shortcuts?: (Run & { keys: string; title: string })[]
@@ -111,9 +132,14 @@ contributes?: {
 }
 ```
 - `Run`: a `command` is asked with a fresh `commandId` and the active address; an `address` is opened.
+- A view has exactly one of `in` and `where`: `in` makes it a section of that container, `where` puts it in the bottom
+  panel or the centre. `ribbon.left` names a container.
+- `pages` lists the routes and page view ids a section applies to; without it, every page.
+- `actions` and `menu` are a section's header buttons and "..." entries. `quickActions` are the container's.
+- `empty.view` names a section of any plugin; the shell draws the entries in plugin order.
 - `rows` is an offered query that returns rows the shell draws. `module` is a file in the plugin.
 - `badge` and `status.query` name a query that answers `{ amount, text? }`.
-- `route` keeps an old page hash (`work`, `review`). `opens` lists address prefixes, and works for every `where`:
+- `route` keeps an old page hash (`work`, `review`). `opens` lists address prefixes, and works for every view:
   opening such an address shows the view and its pane. `accepts` names a query that says whether the view takes one
   address; if it says no, the next view is tried, and the shell's row page is last.
 - `newWork`: the shell draws the form from the command's input schema, as the settings form does, and opens the
@@ -265,8 +291,9 @@ Phases 2 to 7 each get their own plan when the one before is done. Those plans m
 
 - **Phase 2:** `manifest-schema.ts`, `manifest.ts`, `manifest-checks.ts`, `manifest.spec.ts`, `domain/plugin.ts`,
   `manifest-facts.ts` and its spec, `plugins/tree/manifest.json`, `plugins/README.md`. The schema cannot say "exactly
-  one of", so `manifest-checks.ts` does, and checks that `ribbon.left`, `ribbon.page` and `quickActions.ribbon` name
-  existing ids and that queries and commands are offered. `use-work.ts` changes to `read-tree` without an address (the
+  one of", so `manifest-checks.ts` does, and checks that `ribbon.left`, `ribbon.page`, `views.in`, `empty.view` and
+  `quickActions.container` name existing ids and that queries and commands are offered. The shell draws view
+  containers with their sections, section state and empty content. `use-work.ts` changes to `read-tree` without an address (the
   same `viewTree`), and `read-view` leaves `live-changes.ts`. `view-updated` stays. Raise `FORGE_VERSION`: an installed
   plugin that uses `views` is refused and must be rebuilt. Home and Work stay hard-coded.
 - **Phase 3:** a view build step in the plugin builder (a plugin may have no `main.ts`), views under
