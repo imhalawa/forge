@@ -94,7 +94,7 @@ export const FileList = ({ files, comments, shown, onPick, onFoldAll }: Props) =
             comments={comments.filter(comment => comment.path === file.path)} />
         )} />
       </div>
-      {found.length === 0 && <p className="muted">No file matches.</p>}
+      {found.length === 0 && files.length > 0 && <p className="muted">No file matches.</p>}
     </div>
   )
 }

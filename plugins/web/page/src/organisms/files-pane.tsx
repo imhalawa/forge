@@ -26,7 +26,7 @@ export const FilesPane = ({ dock, pane, isNarrow, ...list }: Props) => {
   }
   return (
     <>
-      <details className="review-files" open={!isNarrow} style={{ width: isNarrow ? undefined : pane.width }}>
+      <details className="review-files" open={!isNarrow} style={{ width: isNarrow ? undefined : `min(${pane.width}px, 28vw)` }}>
         <Summary>{title}</Summary>
         {files}
       </details>
