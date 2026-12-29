@@ -1,6 +1,8 @@
 import type { EngineInterface } from 'claude-code'
 
 import { act, addressOf, ask } from '../adapters/core-client'
+import { midTurnText } from '../domain/mid-turn'
+import { stateNow } from './report-state'
 
 type Message = {
   id: number
@@ -26,18 +28,37 @@ async function carryOut($: EngineInterface, message: Message): Promise<void> {
   outcomes.set(message.id, outcome)
 }
 
-export async function deliver($: EngineInterface): Promise<void> {
+async function waitingFor($: EngineInterface) {
   const session = await $.session.id()
   const address = addressOf(session)
   const { messages } = await ask<{ messages: Message[] }>($, 'read-session-messages', { address })
+  return { session, address, messages }
+}
+
+async function confirm($: EngineInterface, session: string, id: number, outcome: Outcome) {
+  await act($, 'confirm-message-handled', addressOf(session), { session, message: id, ...outcome })
+  outcomes.delete(id)
+}
+
+// A submitted prompt waits until the session is idle, so a busy one gets it on a tool result instead.
+export async function handOver($: EngineInterface): Promise<string | undefined> {
+  const { session, messages } = await waitingFor($)
+  const fresh = messages.filter(message => !outcomes.has(message.id))
+  for (const message of fresh) outcomes.set(message.id, {})
+  for (const message of fresh) await confirm($, session, message.id, {}).catch(() => undefined)
+  return midTurnText(fresh)
+}
+
+export async function deliver($: EngineInterface): Promise<void> {
+  const { session, messages } = await waitingFor($)
+  const isBusy = stateNow() !== 'idle'
 
   for (const message of messages) {
     const outcome = outcomes.get(message.id)
     if (outcome === undefined) {
-      void carryOut($, message)
+      if (!isBusy) void carryOut($, message)
     } else if (outcome !== 'running') {
-      await act($, 'confirm-message-handled', address, { session, message: message.id, ...outcome })
-      outcomes.delete(message.id)
+      await confirm($, session, message.id, outcome)
     }
   }
 }

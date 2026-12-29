@@ -1,6 +1,6 @@
 import type { Register } from 'claude-code'
 
-import { deliver } from './jobs/deliver-messages'
+import { deliver, handOver } from './jobs/deliver-messages'
 import { newRules } from './jobs/add-coding-rules'
 import { nestStarted } from './jobs/nest-started-session'
 import { report, reportAgain, stateNow } from './jobs/report-state'
@@ -74,7 +74,12 @@ export const register: Register = on => {
       void nestStarted($, tool, result.text).catch(() => undefined)
     }
 
-    if (!rules || result.deny !== undefined) return result
-    return { ...result, context: [...(result.context ?? []), rules] }
+    if (result.deny !== undefined) return result
+
+    const isOwnLoop = event.agentId === undefined
+    const said = isOwnLoop ? await handOver($).catch(() => undefined) : undefined
+    const added = [rules, said].filter(text => text !== undefined)
+    if (added.length === 0) return result
+    return { ...result, context: [...(result.context ?? []), ...added] }
   })
 }
