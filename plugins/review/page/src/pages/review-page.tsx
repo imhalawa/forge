@@ -34,11 +34,11 @@ const ReviewPage = ({ shell, address = '' }: ViewProps) => {
   const { review, diff, problem, isBusy, change } = used
   const [isTestsShown, setIsTestsShown] = useState(false)
   const [picked, setPicked] = useState<Picked & { path: string }>()
-  const draft = useDraft(shell)
+  const draft = useDraft(shell, address)
   const approve = useApprove(shell, change)
   const { writing } = draft
   const scroll = useReviewScroll()
-  const [folded, setFolded] = useState<Record<string, boolean>>({})
+  const [folded, setFolded] = useState<Record<string, boolean>>(writing ? { [writing.path]: false } : {})
   const [behind, setBehind] = useState<ReadonlySet<string>>(new Set())
   const markBehind = useCallback((path: string, isBehind: boolean) => setBehind(before => {
     if (before.has(path) === isBehind) return before
