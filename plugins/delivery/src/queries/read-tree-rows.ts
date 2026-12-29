@@ -15,8 +15,8 @@ const look = { state: text, icon: text, tone: text, note: text, counts: list(fie
 const criterion = fields({ label: text }, look)
 const row = fields({ label: text }, { ...look, url: text, actions: list(action), rows: list(criterion) })
 
-export const about = 'The parts of a ticket without a pull request, and its acceptance criteria.'
-export const output = fields({ rows: list(row) })
+export const about = 'The parts of a ticket without a pull request, its acceptance criteria, and its planned name.'
+export const output = fields({ rows: list(row) }, { label: text })
 
 type Action = {
   label: string
@@ -48,7 +48,17 @@ export default async ({ core, settings, address }: Asked<Settings>) => {
   if (!run) return undefined
 
   const record = await withTrackerTickets(core, run.record, settings)
-  return { rows: rowsOf({ ...run, record }, ticket, settings) }
+  const label = labelOf({ ...run, record }, ticket)
+  return { rows: rowsOf({ ...run, record }, ticket, settings), ...(label ? { label } : {}) }
+}
+
+// The tree shows this name when no tracker can give one.
+export const labelOf = ({ record }: Run, ticket: string): string | undefined => {
+  const { parent, tasks = [], prs = [] } = record.plan ?? {}
+  const title = parent?.key === ticket
+    ? parent.title
+    : tasks.find(task => task.key === ticket)?.title ?? prs.find(row => row.subTask === ticket)?.title
+  return title ? `${ticket} ${title}` : undefined
 }
 
 const isShownAsChange = (part: Part, run: Run, settings: Settings): boolean => {

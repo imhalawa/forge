@@ -67,3 +67,17 @@ test('a slow plugin shows the last good node', async () => {
 
   expect(roots).toEqual([{ address: 'a:1', node: { label: 'Widget' }, isOld: true }])
 })
+
+test('a name another plugin offers is used only for an address without one', async () => {
+  const answers = { 'a:2': { value: { label: 'Gadget' } } }
+  const { core } = fakeCore([link('a:1', 'a:2')], answers)
+  core.requestEveryone = (async () => [
+    { address: 'a:1', value: { rows: [], label: 'ACME-1 Add widgets' } },
+    { address: 'a:2', value: { rows: [], label: 'Other' } },
+  ]) as unknown as Core['requestEveryone']
+
+  const { roots } = await viewTree(core, SETTINGS)
+
+  expect(roots[0]?.node.label).toBe('ACME-1 Add widgets')
+  expect(roots[0]?.children?.[0]?.node.label).toBe('Gadget')
+})

@@ -70,9 +70,8 @@ export const ReviewPage = ({ address, layout, onLayout }: Props) => {
   }
   const staging = (file: ReviewFile) => {
     open(file.path, false)
-    const at = files.findIndex(one => one.path === file.path)
-    const next = [...files.slice(at + 1), ...files.slice(0, at)].find(one => !one.isStaged)
-    if (next && !writing) show(next.path)
+    const next = files[files.findIndex(one => one.path === file.path) + 1]
+    if (!writing) scroll.stayAt(file.path, next && !next.isStaged ? next.path : file.path)
   }
   const begin = (range: LineRange & { path: string; selected?: string }) => {
     const { path, side, line, endLine, code, selected } = range

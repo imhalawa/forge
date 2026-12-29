@@ -24,7 +24,7 @@ const rowWithin = (levels: number): Schema => {
   return fields({ label: text }, { ...look, rows: list(rowWithin(levels - 1)) })
 }
 
-export const extraRows: Schema = fields({ rows: list(rowWithin(2)) })
+export const extraRows: Schema = fields({ rows: list(rowWithin(2)) }, { label: text })
 
 export const treeNode: Schema = rowWithin(3)
 

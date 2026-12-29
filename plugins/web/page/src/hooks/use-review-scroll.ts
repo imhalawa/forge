@@ -37,6 +37,13 @@ export const useReviewScroll = () => {
     const section = sections().find(one => one.dataset.file === path)
     if (section) scrollBy(topOf(section), 0)
   }
+  // Staging folds a file in place: the page only moves when the folded file would end up out of view.
+  const stayAt = (path: string, then: string) => requestAnimationFrame(() => {
+    const section = sections().find(one => one.dataset.file === path)
+    const box = container()
+    if (section && box && topOf(section) < Math.max(topOf(box), 0)) scrollBy(topOf(section), 0)
+    setCurrent(then)
+  })
   const goToChange = (by: 1 | -1) => {
     const box = container()
     if (!box) return
@@ -46,5 +53,5 @@ export const useReviewScroll = () => {
     if (next !== undefined) scrollBy(next, TOP_ROOM)
   }
 
-  return { current, onScroll, goTo, goToChange }
+  return { current, onScroll, goTo, stayAt, goToChange }
 }

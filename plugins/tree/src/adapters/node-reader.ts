@@ -8,6 +8,8 @@ const BATCH_SIZE = 200
 const COLLECTION = 'nodes'
 const SLOW_CODES = ['timeout', 'unavailable']
 
+type Extra = { rows: Row[]; label?: string }
+
 const batchesOf = (addresses: string[]): string[][] => {
   const count = Math.ceil(addresses.length / BATCH_SIZE)
   return Array.from({ length: count }, (_, index) => addresses.slice(index * BATCH_SIZE, (index + 1) * BATCH_SIZE))
@@ -19,10 +21,10 @@ const askNodes = async (core: Core, addresses: string[]): Promise<Answered<Row>[
   return answers.flat()
 }
 
-const askExtraRows = async (core: Core, addresses: string[]): Promise<Answered<{ rows: Row[] }>[]> => {
+const askExtraRows = async (core: Core, addresses: string[]): Promise<Answered<Extra>[]> => {
   const batches = batchesOf(addresses)
   const answers = await Promise.all(
-    batches.map(batch => core.requestEveryone<{ rows: Row[] }>('read-tree-rows', batch).catch(() => [])),
+    batches.map(batch => core.requestEveryone<Extra>('read-tree-rows', batch).catch(() => [])),
   )
   return answers.flat()
 }
@@ -39,7 +41,7 @@ const nodeIn = ({ address = '', value }: Answered<Row>): Row | undefined => {
   return problem ? unreadable(address, problem) : value
 }
 
-const rowsIn = ({ by = '', value }: Answered<{ rows: Row[] }>): Row[] => {
+const rowsIn = ({ by = '', value }: Answered<Extra>): Row[] => {
   if (!value) return []
   const [problem] = problemsOf(value, extraRows)
   return problem ? [unreadable(`Rows of ${by}`, problem)] : value.rows
@@ -69,6 +71,13 @@ export const readNodes = async (core: Core, addresses: string[]): Promise<Map<st
     if (fresh) shownNodes.set(address, { node: fresh })
     else if (old && isSlow) shownNodes.set(address, { node: old, isOld: true })
     else shownNodes.set(address, { node: { label: address } })
+  }
+
+  for (const { address = '', value } of extraAnswers) {
+    const shown = shownNodes.get(address)
+    const isNameless = shown?.node.label === address
+    const isNamed = value && value.label && problemsOf(value, extraRows).length === 0
+    if (shown && isNameless && isNamed) shownNodes.set(address, { ...shown, node: { ...shown.node, label: value.label! } })
   }
 
   for (const answered of extraAnswers) {
