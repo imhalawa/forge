@@ -1,5 +1,5 @@
 import { ChatRegular } from '@fluentui/react-icons'
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { type CSSProperties, useCallback, useEffect, useMemo, useState } from 'react'
 
 import { mergedEachWeek, toldOf, worthTelling } from '../domain/history'
 import { homeFirst, HOME_VIEW, viewTabs } from '../domain/manifest-facts'
@@ -27,6 +27,8 @@ import { ProblemNotice } from '../molecules/problem-notice'
 import { BottomPanel, type BottomTab } from '../organisms/bottom-panel'
 import { ChatPane } from '../organisms/chat-pane'
 import { PageTabs } from '../organisms/page-tabs'
+import { PaneDivider } from '../atoms/pane-divider'
+import { usePane } from '../hooks/use-pane'
 import { PlacesBar } from '../organisms/places-bar'
 import { StatusBar } from '../organisms/status-bar'
 import { Switcher, type SwitcherMode } from '../organisms/switcher'
@@ -35,6 +37,8 @@ import { Toolbar } from '../organisms/toolbar'
 import { HomePage } from './home-page'
 import { PlaceContent } from './place-content'
 
+const CHAT_WIDTH = 320
+const TREE_WIDTH = 320
 const NO_PLUGINS: PluginOverview[] = []
 const MOST_TOLD = 60
 
@@ -62,6 +66,12 @@ export const Workbench = () => {
   const [tab, setTab] = useState<BottomTab>()
   const [switching, setSwitching] = useState<Switching>()
   const [isChatOpen, setIsChatOpen] = useState(false)
+  const chatPane = usePane('chat', CHAT_WIDTH)
+  const treePane = usePane('tree', TREE_WIDTH)
+  const showChat = (isShown: boolean) => {
+    setIsChatOpen(isShown)
+    chatPane.hide(!isShown)
+  }
   const [answers, setAnswers] = useState(0)
   const [picked, setPicked] = useState<{ on?: string; address: string }>()
 
@@ -82,7 +92,7 @@ export const Workbench = () => {
   const talk = (address: string, on = scope) => {
     setPicked({ on, address })
     setSwitching(undefined)
-    setIsChatOpen(true)
+    showChat(true)
   }
   const answer = (address: string) => {
     talk(address)
@@ -115,6 +125,10 @@ export const Workbench = () => {
 
   return (
     <div className="bench" data-tree={isTreeShown && !isReviewing} data-chat={isChatOpen}
+      data-chat-hidden={chatPane.isHidden || undefined}
+      style={{
+        '--chat-width': `min(${chatPane.width}px, 28vw)`, '--tree-width': `min(${treePane.width}px, 28vw)`,
+      } as CSSProperties}
       data-review={isReviewing || undefined} data-layout={layout === 'page' ? undefined : layout}>
       <Toolbar title={taskTitle} sessions={sessions} onSwitch={find} onStart={start}
         onAgents={() => showTab('Agents')} />
@@ -124,6 +138,7 @@ export const Workbench = () => {
         <TaskTree tasks={tasks} agentsOf={agentsOf} task={task?.address} part={part?.id}
           onChat={talk} onHide={() => setIsTreeShown(false)} />
       )}
+      {isTreeShown && !isReviewing && <PaneDivider pane={treePane} edge="right" label="Width of the tasks" />}
       <div className="editor">
         <PageTabs pages={pages} current={place.page?.hash} isTreeShown={isTreeShown}
           onShowTree={() => setIsTreeShown(true)} onClose={close} />
@@ -146,10 +161,11 @@ export const Workbench = () => {
         onTab={showTab} onFlip={() => showBottom(!isBottomOpen)} onChat={talk} />
       <ChatPane asked={answers} sessions={sessions} everyone={everyone} session={session} chat={chat}
         isBusy={actions.isBusy} press={actions.press} onPick={talk} onStart={start} isReviewing={isReviewing}
-        onClose={() => setIsChatOpen(false)} />
+        onClose={() => showChat(false)} />
+      {!chatPane.isHidden && <PaneDivider pane={chatPane} edge="left" label="Width of the chat" />}
       <StatusBar plugins={plugins} problem={asked.problem} />
       <div className="chat-dock">
-        <button type="button" className="button" onClick={() => setIsChatOpen(true)}
+        <button type="button" className="button" onClick={() => showChat(true)}
           aria-label={session ? `Open chat: ${session.node.label}` : 'Open chat'}>
           <ChatRegular className="chat-bubble" fontSize={24} aria-hidden="true" />
           <span className="cut">{session ? `Open chat: ${session.node.label}` : 'Open chat'}</span>

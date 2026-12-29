@@ -1,11 +1,11 @@
 import {
   ArrowDownRegular, ArrowLeftRegular, ArrowUpRegular, BotSparkleRegular, CheckmarkRegular,
-  FullScreenMaximizeRegular, FullScreenMinimizeRegular, LayoutColumnTwoRegular,
-  LayoutRowTwoRegular, LeafOneRegular, SendRegular,
+  PanelLeftRegular, SendRegular,
 } from '@fluentui/react-icons'
 
 import { Tool } from '../atoms/tool'
 import type { ReviewLayout } from '../hooks/use-review-layout'
+import { ViewMenu } from '../molecules/view-menu'
 
 type Props = {
   name: string
@@ -28,6 +28,8 @@ type Props = {
   onAsk: () => void
   onSend: () => void
   onApprove: () => void
+  isListShown: boolean
+  onList: () => void
 }
 
 const describe = (name: string, branch: string, base?: string): string => {
@@ -46,8 +48,12 @@ export const ReviewHead = (props: Props) => {
         <Tool icon={<ArrowLeftRegular />} label="Back to Home" onPress={() => { location.hash = '#/home' }} />
       )}
       {!isZen && (
+        <Tool icon={<PanelLeftRegular />} label={props.isListShown ? 'Hide the file list' : 'Show the file list'}
+          isPressed={props.isListShown} onPress={props.onList} />
+      )}
+      {!isZen && (
         <div className="review-title" title={folder}>
-          <h1 className="cut">{name}</h1>
+          <h1 className={layout === 'page' ? 'sr-only' : 'cut'}>{name}</h1>
           {branch && <span className="muted cut">{describe(name, branch, base)}</span>}
         </div>
       )}
@@ -66,15 +72,7 @@ export const ReviewHead = (props: Props) => {
         <Tool icon={<ArrowDownRegular />} label="Next change" keys="j" onPress={() => props.onChange(1)} />
       </span>
       <span className="tool-group">
-      {columns && (
-        <Tool icon={columns === 'two' ? <LayoutRowTwoRegular /> : <LayoutColumnTwoRegular />} keys="v"
-          label={columns === 'two' ? 'Show in one column' : 'Show side by side'} onPress={props.onColumns} />
-      )}
-      <Tool icon={layout === 'full' ? <FullScreenMinimizeRegular /> : <FullScreenMaximizeRegular />} keys="f"
-        label={layout === 'full' ? 'Leave full page' : 'Full page'} isPressed={layout === 'full'}
-        onPress={() => props.onLayout('full')} />
-      <Tool icon={<LeafOneRegular />} keys="z" label={isZen ? 'Leave zen mode' : 'Zen mode'} isPressed={isZen}
-        onPress={() => props.onLayout('zen')} />
+        <ViewMenu columns={columns} layout={layout} onColumns={props.onColumns} onLayout={props.onLayout} />
       </span>
       <Tool icon={<BotSparkleRegular />} label="Ask an agent to review this change" keys="a"
         isDisabled={props.isBusy || amount === 0} onPress={props.onAsk} />

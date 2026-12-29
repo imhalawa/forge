@@ -3,10 +3,12 @@ import { useState } from 'react'
 
 import { Empty } from '../atoms/empty'
 import { Tool } from '../atoms/tool'
+import { sortedByFolder } from '../domain/file-groups'
 import { folderOf } from '../domain/plugin-needs'
 import type { LineRange, ReviewFile } from '../domain/review'
 import { useDraft } from '../hooks/use-draft'
 import { useMedia } from '../hooks/use-media'
+import { usePane } from '../hooks/use-pane'
 import type { Picked } from '../hooks/use-editor-input'
 import { useReview } from '../hooks/use-review'
 import { reviewActions } from '../hooks/use-review-actions'
@@ -16,11 +18,12 @@ import { useShortcuts } from '../hooks/use-shortcuts'
 import { useWidth } from '../hooks/use-width'
 import { Confirm, type Question } from '../molecules/confirm'
 import { ProblemNotice } from '../molecules/problem-notice'
-import { FileList } from '../organisms/file-list'
 import { FileDiff } from '../organisms/file-diff'
+import { FilesPane } from '../organisms/files-pane'
 import { ReviewHead } from '../organisms/review-head'
 
 const ROOM_FOR_TWO = 1400
+const FILES_WIDTH = 380
 const LEAST_FOR_TWO = 640
 const NARROW = '(max-width: 759px)'
 const PICKED_WIDTH = 130
@@ -44,8 +47,9 @@ export const ReviewPage = ({ address, layout, onLayout }: Props) => {
   const [isSplitWanted, setIsSplitWanted] = useState<boolean>()
   const [width, measure] = useWidth()
   const isNarrow = useMedia(NARROW)
+  const filesPane = usePane('files', FILES_WIDTH)
 
-  const files = review?.files ?? []
+  const files = sortedByFolder(review?.files ?? [])
   const comments = review?.comments ?? []
   const current = files.find(file => file.path === scroll.current) ?? files[0]
   const suggested = comments.filter(comment => comment.isSuggested).length
@@ -125,15 +129,12 @@ export const ReviewPage = ({ address, layout, onLayout }: Props) => {
         isApproved={isDone} isBusy={isBusy} canSend={unsent > 0 && !isBusy && !writing} canApprove={!isBlocked}
         columns={canSplit ? (isSplit ? 'two' : 'one') : undefined} layout={layout} onLayout={onLayout}
         onColumns={() => setIsSplitWanted(!isSplit)} onChange={scroll.goToChange}
-        onAsk={ask} onSend={send} onApprove={approve} />
+        onAsk={ask} onSend={send} onApprove={approve}
+        isListShown={!filesPane.isHidden} onList={() => filesPane.hide(!filesPane.isHidden)} />
       <div className="review-body">
-        {current && layout !== 'zen' && (
-          <details className="review-files" open={!isNarrow}>
-            <summary>Changed files ({files.length})</summary>
-            <nav aria-label="Changed files">
-              <FileList files={files} comments={comments} shown={current.path} onPick={show} onFoldAll={foldAll} />
-            </nav>
-          </details>
+        {current && layout !== 'zen' && (isNarrow || !filesPane.isHidden) && (
+          <FilesPane pane={filesPane} isNarrow={isNarrow} files={files} comments={comments} shown={current.path}
+            onPick={show} onFoldAll={foldAll} />
         )}
         <div className="review-code" ref={measure} onScroll={event => {
           setPicked(undefined)

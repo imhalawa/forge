@@ -1,4 +1,4 @@
-import { AddRegular, BotRegular, ChevronDownRegular, TaskListSquareLtrRegular } from '@fluentui/react-icons'
+import { AddRegular, BotRegular, ChevronDownRegular, SearchRegular } from '@fluentui/react-icons'
 
 import type { Session } from '../domain/session'
 
@@ -25,7 +25,7 @@ export const Toolbar = ({ title, sessions, onSwitch, onStart, onAgents }: Props)
   <header className="toolbar">
     <a className="brand" href="#/home">Forge</a>
     <button type="button" className="tool-button" aria-label={`Find or switch. Now: ${title}`} onClick={onSwitch}>
-      <TaskListSquareLtrRegular fontSize={16} aria-hidden="true" />
+      <SearchRegular fontSize={16} aria-hidden="true" />
       <span className="cut">{title}</span>
       <ChevronDownRegular fontSize={16} aria-hidden="true" />
       <kbd className="muted wide-only">{SWITCH_KEYS}</kbd>

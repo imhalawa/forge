@@ -1,5 +1,5 @@
 import {
-  AlertRegular, ChevronRightRegular, DismissRegular, EyeRegular, HomeRegular, PlugConnectedRegular,
+  AlertRegular, DismissRegular, EyeRegular, HomeRegular, PanelLeftRegular, PlugConnectedRegular,
   TaskListSquareLtrRegular, WindowRegular,
 } from '@fluentui/react-icons'
 
@@ -26,9 +26,7 @@ const ICONS = {
 export const PageTabs = ({ pages, current, isTreeShown, onShowTree, onClose }: Props) => (
   <nav className="tabs page-tabs" aria-label="Open pages">
     {!isTreeShown && (
-      <button type="button" className="tool-button show-tree" onClick={onShowTree}>
-        <ChevronRightRegular fontSize={16} aria-hidden="true" />Tasks
-      </button>
+      <IconButton icon={<PanelLeftRegular fontSize={16} />} label="Show the tasks" onPress={onShowTree} />
     )}
     {[HOME, ...pages].map(({ hash, title, icon }) => {
       const Icon = ICONS[icon]

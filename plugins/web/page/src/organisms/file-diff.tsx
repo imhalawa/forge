@@ -1,5 +1,5 @@
 import {
-  CheckboxCheckedFilled, CheckboxUncheckedRegular, ChevronDownRegular, ChevronRightRegular, CommentAddRegular,
+  CheckboxCheckedRegular, CheckboxUncheckedRegular, ChevronDownRegular, ChevronRightRegular, CommentAddRegular,
   OpenRegular, TextCollapseRegular, TextExpandRegular,
 } from '@fluentui/react-icons'
 import { type ReactNode, useMemo, useState } from 'react'
@@ -94,7 +94,7 @@ export const FileDiff = (props: Props) => {
           onPress={() => actions.write({ path, side: 'new', text: '' })} />
         <Tool icon={<OpenRegular />} label="Open in the editor" onPress={() => actions.open(file)} />
         <Tool
-          icon={file.isStaged ? <CheckboxCheckedFilled className="staged" /> : <CheckboxUncheckedRegular />}
+          icon={file.isStaged ? <CheckboxCheckedRegular className="staged" /> : <CheckboxUncheckedRegular />}
           keys="s"
           label={file.isStaged ? 'Unstage this file' : 'Stage this file'}
           isPressed={file.isStaged === true}

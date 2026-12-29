@@ -16,7 +16,8 @@ const OPTIONS: monaco.editor.IStandaloneDiffEditorConstructionOptions = {
   wordWrap: 'on', diffWordWrap: 'on', wordWrapOverride2: 'on', wrappingIndent: 'indent', lineHeight: 24,
   fontFamily: "'JetBrains Mono', monospace", fontSize: 13,
   renderLineHighlight: 'none', cursorBlinking: 'solid', contextmenu: false, tabFocusMode: true,
-  occurrencesHighlight: 'off', lineNumbersMinChars: 3,
+  occurrencesHighlight: 'off', lineNumbersMinChars: 4, lineDecorationsWidth: 24,
+  guides: { indentation: false, bracketPairs: false, highlightActiveIndentation: false },
 }
 
 const stopsOf = (editor: DiffEditor) => () => {
@@ -26,7 +27,12 @@ const stopsOf = (editor: DiffEditor) => () => {
     top + modified.getTopForLineNumber(Math.max(1, change.modifiedStartLineNumber)))
 }
 
-export const useDiffEditor = ({ path, sides, isSplit, isWhole, isDark }: Given) => {
+const redrawRemovedWhenColoured = (original: monaco.editor.ITextModel, language: string) =>
+  void monaco.editor.colorize(' ', language, {}).then(() => {
+    if (!original.isDisposed()) original.setValue(original.getValue())
+  })
+
+export const useDiffEditor =({ path, sides, isSplit, isWhole, isDark }: Given) => {
   const host = useRef<HTMLDivElement>(null)
   const id = useId()
   const [editor, setEditor] = useState<DiffEditor>()
@@ -39,6 +45,7 @@ export const useDiffEditor = ({ path, sides, isSplit, isWhole, isDark }: Given) 
       monaco.editor.createModel(text, languageOf(path), monaco.Uri.from({ scheme: side, path: `/${id}/${path}` }))
     const models = { original: modelOf('old', sides.original), modified: modelOf('new', sides.modified) }
     created.setModel(models)
+    redrawRemovedWhenColoured(models.original, languageOf(path) ?? 'plaintext')
 
     const fit = () => {
       const editors = [created.getOriginalEditor(), created.getModifiedEditor()]
@@ -61,7 +68,7 @@ export const useDiffEditor = ({ path, sides, isSplit, isWhole, isDark }: Given) 
 
   useEffect(() => {
     editor?.updateOptions({ renderSideBySide: isSplit })
-    editor?.getOriginalEditor().updateOptions({ wordWrapOverride2: 'on' })
+    editor?.getOriginalEditor().updateOptions({ wordWrapOverride2: isSplit ? 'on' : 'off' })
   }, [editor, isSplit])
   useEffect(() => editor?.updateOptions({
     hideUnchangedRegions: { enabled: !isWhole, contextLineCount: 3, minimumLineCount: 3 },
