@@ -6,13 +6,14 @@
   --you: light-dark(#8a5a00, #f2c55c); --fold: light-dark(#dff7ff, #12283d);
   --gutter-add: light-dark(#aceebb, #2b5a37); --fold-removed: light-dark(#fbe5e780, #482b3080);
   --chrome: light-dark(#fbfbfc, #2b2d30); --panel: light-dark(#ffffff, #2b2d30); --sheet: light-dark(#ffffff, #1e1f22);
-  --text: light-dark(#1e1f22, #dfe1e5); --quiet: light-dark(#5a5d6b, #a8abb3); --rule: light-dark(#dcdee5, #43454a);
+  --text: light-dark(#1e1f22, #dfe1e5); --quiet: light-dark(#5a5d6b, #a8abb3); --rule: light-dark(#868a97, #7b7e86);
   --edge: light-dark(#7a7e8d, #8f939c); --link: light-dark(#2b5fc9, #7fb0ff);
   --accent: light-dark(#2f68db, #2f68db); --accent-hover: light-dark(#2453ad, #2453ad);
   --code-keyword: light-dark(#a0111f, #ff9492); --code-string: light-dark(#032563, #addcff);
   --code-constant: light-dark(#023b95, #91cbff); --code-type: light-dark(#512598, #dbb7ff);
   --code-tag: light-dark(#055d20, #72f088); --code-comment: light-dark(#4b535d, #bdc4cc);
   --code-line-number: light-dark(#454c54, #c3c6cd);
+  --code-text: light-dark(#000000, #d4d4d4); --code-regexp: light-dark(#800000, #eaa6d2);
   --diff-add-line: light-dark(#b5f7c380, #2c553280); --diff-add-word: light-dark(#aceebbaa, #1f5130aa);
   --diff-add-gutter: light-dark(#aceebb, #2b5a37); --diff-del-line: light-dark(#ffd7d380, #6c333880);
   --diff-del-word: light-dark(#ffcecbaa, #6b2a30aa); --diff-del-gutter: light-dark(#ffcecb, #73353c);
@@ -69,7 +70,7 @@ a:focus-visible { outline: 2px solid var(--colorStrokeFocus2); outline-offset: -
 .person { gap: 8px; }
 
 button.row:hover { background: var(--hover); }
-.row[aria-current='true'] { background: var(--chosen); box-shadow: inset 3px 0 var(--accent); }
+.row[aria-current='true'] { background: var(--chosen); box-shadow: inset 3px 0 var(--link); }
 
 .fui-Tooltip__content { pointer-events: none; }
 .fui-DialogActions button { white-space: nowrap; }

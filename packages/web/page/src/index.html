@@ -4,7 +4,15 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Forge</title>
+    <meta name="color-scheme" content="light dark">
     <link rel="stylesheet" href="/app.css">
+    <style>html { background: var(--sheet, Canvas); }</style>
+    <script>
+      try {
+        const kept = JSON.parse(localStorage.getItem('forge-web-root-style'))
+        for (const [name, value] of Object.entries(kept ?? {})) document.documentElement.style.setProperty(name, value)
+      } catch {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

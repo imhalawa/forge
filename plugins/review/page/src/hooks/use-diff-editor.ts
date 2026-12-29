@@ -4,7 +4,7 @@ import { CODE_FONT, type Shell } from '@imhalawa/forge-web/ui'
 import { changeStops } from '../domain/change-stops'
 import type { Sides } from '../domain/diff-sides'
 import { editorThemeOf } from '../domain/editor-theme'
-import { languageOf, monaco, setUpEditor } from './editor-setup'
+import { applyEditorTheme, languageOf, monaco, setUpEditor } from './editor-setup'
 
 export type DiffEditor = monaco.editor.IStandaloneDiffEditor
 type Given = {
@@ -99,10 +99,7 @@ export const useDiffEditor = ({ path, sides, isSplit, isWhole, theme, isSpaceHid
   }, [editor, isSplit])
   useEffect(() => editor?.updateOptions({ hideUnchangedRegions: foldedUnless(isWhole) }), [editor, isWhole])
   useEffect(() => editor?.updateOptions({ ignoreTrimWhitespace: isSpaceHidden }), [editor, isSpaceHidden])
-  useEffect(() => {
-    monaco.editor.defineTheme('forge', editorThemeOf(theme.mode, theme.colors))
-    monaco.editor.setTheme('forge')
-  }, [theme.mode, theme.colors])
+  useEffect(() => applyEditorTheme(editorThemeOf(theme.mode, theme.colors)), [theme.mode, theme.colors])
 
   return { host, editor, computed }
 }

@@ -10,6 +10,7 @@ import { THEMES } from './domain/code-colors'
 import { rootStyleOf } from './domain/theme'
 import { useTheme } from './hooks/use-theme'
 import { Workbench } from './pages/workbench'
+import { KEPT_PREFIX } from './core-client/view-slice'
 import { followCore } from './core-client/live-events'
 import { makeStore } from './core-client/store'
 import './app.css'
@@ -30,7 +31,9 @@ const App = () => {
   const { mode, saved, chosen } = useTheme()
   useLayoutEffect(() => {
     const { style } = document.documentElement
-    Object.entries(rootStyleOf(chosen, saved)).forEach(([name, value]) => style.setProperty(name, value))
+    const root = rootStyleOf(chosen, saved)
+    Object.entries(root).forEach(([name, value]) => style.setProperty(name, value))
+    localStorage.setItem(`${KEPT_PREFIX}root-style`, JSON.stringify(root))
   }, [chosen, saved])
   return (
     <MotionBehaviourProvider value="skip">

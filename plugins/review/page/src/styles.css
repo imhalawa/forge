@@ -41,7 +41,7 @@
 .review-files .list-row > .counts { justify-content: flex-end; min-width: 56px; }
 .review-files .list-row[data-reviewed='true'] { color: var(--quiet); }
 .review-files .list-row:hover, .review-files .folder-row:hover { background: var(--hover); }
-.review-files .list-row[aria-current='true'] { background: var(--chosen); box-shadow: inset 3px 0 var(--accent); }
+.review-files .list-row[aria-current='true'] { background: var(--chosen); box-shadow: inset 3px 0 var(--link); }
 .review-files .file-folder { flex: none; font-size: 13px; color: var(--quiet); }
 .review-files :where(.reviewed-files) { border-top: 1px solid var(--rule); }
 .review-files .reviewed-files .fui-AccordionHeader { font-weight: 600; }
@@ -105,8 +105,8 @@
 
 .review .comment[data-state='resolved'] { --tone: var(--add-text); }
 .review .comment[data-state='waiting'], .review .comment[data-state='working'] { --tone: var(--you); }
-.review .comment[data-state] { border-left-color: var(--tone, var(--accent)); }
-.review .comment[data-state] .comment-head > .state, .review .comment[data-state] .comment-head > .said { color: var(--tone, var(--accent)); }
+.review .comment[data-state] { border-left-color: var(--tone, var(--link)); }
+.review .comment[data-state] .comment-head > .state, .review .comment[data-state] .comment-head > .said { color: var(--tone, var(--link)); }
 .review .comment.folded { padding-block: 4px; }
 .review .comment.folded > button { flex-wrap: nowrap; }
 .review .comment.folded strong, .review .comment.folded .said { flex: none; }

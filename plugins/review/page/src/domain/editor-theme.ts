@@ -6,6 +6,8 @@ const syntaxOf = (colors: Colors): Record<string, string> => {
   const string = colors['code-string']
   const constant = colors['code-constant']
   return {
+    '': colors['code-text'], 'delimiter': colors['code-text'], 'delimiter.html': colors['code-text'],
+    'delimiter.xml': colors['code-text'], 'regexp': colors['code-regexp'],
     'keyword': colors['code-keyword'], string, 'type': colors['code-type'], 'tag': colors['code-tag'],
     'number': constant, 'attribute.name': constant, 'attribute.value': string,
     'string.key.json': constant, 'string.value.json': string, 'string.sql': string, 'string.yaml': string,
@@ -19,6 +21,7 @@ export const editorThemeOf = (mode: 'light' | 'dark', colors: Colors) => ({
   rules: Object.entries(syntaxOf(colors)).map(([token, color]) => ({ token, foreground: color.slice(1) })),
   colors: {
     'editor.background': colors.sheet,
+    'editor.foreground': colors['code-text'],
     ...(mode === 'light' ? { 'editorBracketHighlight.foreground2': colors['code-tag'] } : {}),
     'diffEditor.diagonalFill': '#00000000',
     'editorLineNumber.foreground': colors['code-line-number'],

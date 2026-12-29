@@ -45,6 +45,16 @@ export const setUpEditor = (): void => {
   })
 }
 
+let applied = ''
+
+export const applyEditorTheme = (theme: monaco.editor.IStandaloneThemeData): void => {
+  const next = JSON.stringify(theme)
+  if (next === applied) return
+  applied = next
+  monaco.editor.defineTheme('forge', theme)
+  monaco.editor.setTheme('forge')
+}
+
 export const languageOf = (path: string): string | undefined =>
   ALIASES[path.slice(path.lastIndexOf('.') + 1).toLowerCase()]
 

@@ -32,6 +32,14 @@ const TOKENS = {
   colorBrandForeground1: 'var(--link)',
   colorBrandForegroundLink: 'var(--link)',
   colorBrandBackground2: 'var(--chosen)',
+  colorNeutralForeground4: 'var(--quiet)',
+  colorBrandBackgroundHover: 'var(--accent-hover)',
+  colorBrandBackgroundPressed: 'var(--accent-hover)',
+  colorCompoundBrandBackground: 'var(--accent)',
+  colorCompoundBrandBackgroundHover: 'var(--accent-hover)',
+  colorCompoundBrandBackgroundPressed: 'var(--accent-hover)',
+  colorCompoundBrandForeground1: 'var(--link)',
+  colorCompoundBrandStroke: 'var(--link)',
 }
 
 export const THEMES = {

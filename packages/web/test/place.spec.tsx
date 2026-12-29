@@ -28,7 +28,7 @@ test('nothing is said to be missing before the plugins are read', () => {
   const place = placeAt(route)
   const shown = renderToStaticMarkup(<PlaceContent route={route} place={place} views={[]} asked={asked} />)
 
-  expect(shown).toContain('Opening')
+  expect(shown).toContain('Loading')
 })
 
 test('only an empty route or home goes home', () => {

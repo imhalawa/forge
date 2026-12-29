@@ -5,17 +5,37 @@ export type Theme = { id: string; title: string; light?: Colors; dark?: Colors }
 export type Mode = 'light' | 'dark'
 
 const COLOR = /^#(?:[0-9a-f]{6}|[0-9a-f]{8})$/iu
-const TEXT_ON_SHEET: TokenName[] = [
-  'text', 'quiet', 'link', 'add-text', 'del-text', 'you', 'keyword', 'string', 'number',
-  'code-keyword', 'code-string', 'code-constant', 'code-type', 'code-tag', 'code-comment', 'code-line-number',
+type Pair = [front: TokenName | 'white', back: TokenName[], least: number]
+
+const CODE: TokenName[] = [
+  'code-text', 'code-keyword', 'code-string', 'code-constant', 'code-type', 'code-tag', 'code-comment', 'code-regexp',
 ]
-const PAIRS: [TokenName, TokenName, number][] = [
-  ...TEXT_ON_SHEET.map((name): [TokenName, TokenName, number] => [name, 'sheet', 4.5]),
-  ...(['chrome', 'panel', 'chosen', 'hover', 'add', 'del'] as const)
-    .map((back): [TokenName, TokenName, number] => ['text', back, 4.5]),
-  ['quiet', 'chrome', 4.5],
-  ['quiet', 'panel', 4.5],
-  ['edge', 'sheet', 3],
+const TEXT_ON_SHEET: TokenName[] = [
+  'text', 'quiet', 'link', 'add-text', 'del-text', 'you', 'keyword', 'string', 'number', 'code-line-number', ...CODE,
+]
+const DIFF_LINES: TokenName[][] = (['add', 'del'] as const).flatMap(side =>
+  [[`diff-${side}-line`], [`diff-${side}-line`, `diff-${side}-word`]] as TokenName[][])
+const ROWS: TokenName[] = ['chosen', 'hover']
+
+const on = (fronts: TokenName[], backs: TokenName[][], least: number): Pair[] =>
+  backs.flatMap(back => fronts.map((front): Pair => [front, back, least]))
+
+const PAIRS: Pair[] = [
+  ...on(TEXT_ON_SHEET, [['sheet']], 4.5),
+  ...on(CODE, DIFF_LINES, 4.5),
+  ...on(['code-line-number'], [['diff-add-gutter'], ['diff-del-gutter']], 4.5),
+  ...on(['text'], [['chrome'], ['panel'], ['chosen'], ['hover'], ['add'], ['del']], 4.5),
+  ...on(['quiet'], [['chrome'], ['panel'], ...ROWS.map(row => [row])], 4.5),
+  ...on(['add-text', 'del-text', 'link'], ROWS.map(row => [row]), 4.5),
+  ...on(['del-text'], [['chrome'], ['del']], 4.5),
+  ...on(['add-text'], [['chrome'], ['add']], 4.5),
+  ['white', ['accent'], 4.5],
+  ['white', ['accent-hover'], 4.5],
+  ...on(['edge'], [['sheet']], 3),
+  ...on(['rule'], [['sheet'], ['chrome']], 3),
+]
+const SOLID: TokenName[] = [
+  'sheet', 'chrome', 'panel', 'chosen', 'hover', 'add', 'del', 'accent', 'accent-hover',
 ]
 
 export const isColor = (value: unknown): value is string => typeof value === 'string' && COLOR.test(value)
@@ -36,28 +56,38 @@ const lightnessOf = (channels: number[]): number => {
   return 0.2126 * red! + 0.7152 * green! + 0.0722 * blue!
 }
 
-const over = (front: string, back: string): number[] => {
+const over = (front: string, behind: number[]): number[] => {
   const alpha = front.length > 7 ? Number.parseInt(front.slice(7), 16) / 255 : 1
-  const behind = channelsOf(back)
   return channelsOf(front).map((channel, at) => channel * alpha + behind[at]! * (1 - alpha))
 }
 
-export const contrastOf = (front: string, back: string): number => {
-  const [low, high] = [lightnessOf(over(front, back)), lightnessOf(channelsOf(back))].sort((one, other) => one - other)
+const ratioOf = (front: number[], back: number[]): number => {
+  const [low, high] = [lightnessOf(front), lightnessOf(back)].sort((one, other) => one - other)
   return (high! + 0.05) / (low! + 0.05)
 }
+
+export const contrastOf = (front: string, back: string): number =>
+  ratioOf(over(front, channelsOf(back)), channelsOf(back))
+
+const flattened = (colors: Record<string, string>, layers: TokenName[]): number[] =>
+  layers.reduce((behind, layer) => over(colors[layer]!, behind), channelsOf(colors.sheet!))
 
 const valueProblems = ({ id, light = {}, dark = {} }: Theme): string[] =>
   [...Object.entries(light), ...Object.entries(dark)].flatMap(([name, value]) => {
     if (!Object.hasOwn(TOKENS, name)) return [`theme ${id} names no token ${name}`]
-    return isColor(value) ? [] : [`theme ${id} gives ${name} a value that is not a colour`]
+    if (!isColor(value)) return [`theme ${id} gives ${name} a value that is not a colour`]
+    const isSeeThrough = value.length > 7 && SOLID.includes(name as TokenName)
+    return isSeeThrough ? [`theme ${id} gives ${name} a see-through colour`] : []
   })
 
 const contrastProblems = (theme: Theme): string[] => (['light', 'dark'] as const).flatMap(mode => {
   const colors: Record<string, string> = { ...colorsOf(theme, mode), white: '#ffffff' }
-  const onButtons = (['accent', 'accent-hover'] as const).map(back => ['white', back, 4.5] as const)
-  return [...PAIRS, ...onButtons].filter(([front, back, least]) => contrastOf(colors[front]!, colors[back]!) < least)
-    .map(([front, back, least]) => `theme ${theme.id} has ${front} under ${least}:1 on ${back} in ${mode}`)
+  const isLow = ([front, back, least]: Pair): boolean => {
+    const behind = flattened(colors, back)
+    return ratioOf(over(colors[front]!, behind), behind) < least
+  }
+  return PAIRS.filter(isLow).map(([front, back, least]) =>
+    `theme ${theme.id} has ${front} under ${least}:1 on ${back.at(-1)} in ${mode}`)
 })
 
 export const themeProblems = (theme: Theme): string[] => {

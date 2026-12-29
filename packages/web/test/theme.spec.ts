@@ -31,12 +31,38 @@ test('a theme whose plugin is off goes back to Forge', () => {
 })
 
 test('a theme waits while its plugin starts', () => {
-  expect(staleTheme(warm, [], [{ id: 'themes', state: 'starting' }])).toBeUndefined()
+  expect(staleTheme(warm, [], [{ id: 'themes', isOn: true, state: 'starting' }])).toBeUndefined()
 })
 
 test('a theme its plugin changed is taken again', () => {
   const next = { ...warm, title: 'Warmer' }
 
-  expect(staleTheme(warm, [next], [{ id: 'themes', state: 'running' }])).toEqual({ theme: next })
-  expect(staleTheme(warm, [warm], [{ id: 'themes', state: 'running' }])).toBeUndefined()
+  expect(staleTheme(warm, [next], [{ id: 'themes', isOn: true, state: 'running' }])).toEqual({ theme: next })
+  expect(staleTheme(warm, [warm], [{ id: 'themes', isOn: true, state: 'running' }])).toBeUndefined()
+})
+
+test('a saved theme with a mode that is not a set of colours gives the default', () => {
+  expect(savedThemeOf({ ...warm, light: null })).toBeUndefined()
+  expect(savedThemeOf({ ...warm, dark: 'black' })).toBeUndefined()
+})
+
+test('a theme waits while its plugin is on but not running', () => {
+  expect(staleTheme(warm, [], [{ id: 'themes', isOn: true, state: 'failed' }])).toBeUndefined()
+  expect(staleTheme(warm, [], [{ id: 'themes', isOn: false, state: 'stopped' }])).toEqual({ theme: undefined })
+})
+
+test('the kept colours are set before the page code runs', async () => {
+  const html = await Bun.file(new URL('../page/src/index.html', import.meta.url)).text()
+  const script = html.match(/<script>(.*?)<\/script>/su)![1]!
+  const set: [string, string][] = []
+  const run = (kept: string | null) => new Function('localStorage', 'document', script)(
+    { getItem: () => kept },
+    { documentElement: { style: { setProperty: (name: string, value: string) => set.push([name, value]) } } },
+  )
+
+  run('{"color-scheme":"dark"}')
+  run('{')
+  run(null)
+
+  expect(set).toEqual([['color-scheme', 'dark']])
 })

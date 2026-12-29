@@ -41,3 +41,19 @@ test('an accent too light for its white text is refused', () => {
 
   expect(themeProblems(theme)).toContain('theme t has white under 4.5:1 on accent in light')
 })
+
+test.each([
+  ['code on a diff line', { 'diff-add-line': '#000000' }, 'code-keyword under 4.5:1 on diff-add-line'],
+  ['a count on its patch line', { del: '#e8a0a6' }, 'del-text under 4.5:1 on del'],
+  ['quiet text on a chosen row', { chosen: '#c4b0b4' }, 'quiet under 4.5:1 on chosen'],
+  ['a faint rule line', { rule: '#eeeeee' }, 'rule under 3:1 on sheet'],
+  ['plain code', { 'code-text': '#eeeeee' }, 'code-text under 4.5:1 on sheet'],
+])('%s is checked', (_, light, reason) => {
+  expect(themeProblems({ id: 't', title: 'T', light })).toContain(`theme t has ${reason} in light`)
+})
+
+test('a see-through surface is refused', () => {
+  const theme = { id: 't', title: 'T', light: { sheet: '#ffffff00' } }
+
+  expect(themeProblems(theme)).toEqual(['theme t gives sheet a see-through colour'])
+})

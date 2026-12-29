@@ -3,15 +3,19 @@ import { colorsOf, type Theme, themeProblems } from '@imhalawa/forge-sdk/theme-c
 export type Mode = 'system' | 'light' | 'dark'
 export type ChosenTheme = Theme & { key: string; plugin: string }
 
-type Plugin = { id: string; state: string }
+type Plugin = { id: string; isOn: boolean; state: string }
 
-const isStarting = ({ state }: Plugin): boolean => state === 'starting' || state === 'restarting'
+const isAway = ({ isOn, state }: Plugin): boolean => isOn && state !== 'running'
+
+const isColors = (value: unknown): boolean =>
+  value === undefined || (typeof value === 'object' && value !== null && !Array.isArray(value))
 
 export const modeOf = (value: unknown): Mode => (value === 'light' || value === 'dark' ? value : 'system')
 
 export const savedThemeOf = (value: unknown): ChosenTheme | undefined => {
   const theme = value as ChosenTheme | undefined
   if (typeof theme?.key !== 'string' || typeof theme.id !== 'string') return undefined
+  if (!isColors(theme.light) || !isColors(theme.dark)) return undefined
   return themeProblems(theme).length === 0 ? theme : undefined
 }
 
@@ -28,6 +32,6 @@ export const staleTheme = (
 ): { theme: ChosenTheme | undefined } | undefined => {
   if (!chosen) return undefined
   const theme = offered.find(one => one.key === chosen.key)
-  if (!theme && plugins.some(plugin => plugin.id === chosen.plugin && isStarting(plugin))) return undefined
+  if (!theme && plugins.some(plugin => plugin.id === chosen.plugin && isAway(plugin))) return undefined
   return JSON.stringify(theme) === JSON.stringify(chosen) ? undefined : { theme }
 }
