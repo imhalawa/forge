@@ -16,7 +16,8 @@ const namesNo = (kind: string, reference: string | undefined, own: { id: string 
 const checkViewPlace: Check = ({ views = [] }) =>
   views.map(view => (!view.in === !view.where ? `view ${view.id} needs "in" or "where", not both` : undefined))
 
-const PAGE_ONLY = ['route', 'opens', 'accepts', 'hides', 'tabbed'] as const
+const PAGE_ONLY = ['route', 'hides', 'tabbed'] as const
+const OPENING = ['opens', 'accepts'] as const
 
 const drawnBy = ({ views = [], widgets = [] }: Contributes) => [
   ...views.map(view => ({ ...view, kind: 'view' })),
@@ -26,9 +27,15 @@ const drawnBy = ({ views = [], widgets = [] }: Contributes) => [
 const checkContent: Check = contributes => drawnBy(contributes).map(({ kind, id, rows, module }) =>
   (!rows === !module ? `${kind} ${id} needs "rows" or "module", not both` : undefined))
 
+const misplaced = (view: View, fields: readonly (keyof View)[], takers: string): string[] =>
+  fields.filter(field => view[field] !== undefined)
+    .map(field => `view ${view.id} has "${field}", which only ${takers} takes`)
+
 const checkPageFields: Check = ({ views = [] }) =>
-  views.flatMap(view => (view.where === 'page' ? [] : PAGE_ONLY.filter(field => view[field] !== undefined)
-    .map(field => `view ${view.id} has "${field}", which only a page view takes`)))
+  views.flatMap(view => (view.where === 'page' ? [] : [
+    ...misplaced(view, PAGE_ONLY, 'a page view'),
+    ...(view.in ? [] : misplaced(view, OPENING, 'a page view or a section')),
+  ]))
 
 const stemOf = (file: string): string => file.slice(0, file.lastIndexOf('.'))
 

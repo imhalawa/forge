@@ -51,7 +51,7 @@ export type Empty = {
   actions?: (Titled & { as: 'link' | 'button' })[]
 }
 export type QuickAction = Iconed & { container: string }
-export type Status = { id: string; query: string; view?: string }
+export type Status = { id: string; query: string; view?: string; icon?: string }
 export type NewWorkEntry = { command: string; title: string; hint: string; yes: string }
 
 export type Search = { query: string; title: string; icon: string }
