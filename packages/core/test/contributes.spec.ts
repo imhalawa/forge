@@ -26,6 +26,13 @@ const read = (contributes: object, extra: Extra = {}) => () =>
     ...extra,
   }))
 
+test('accepts a long text field in a command input', () => {
+  const name = { ...titled, format: 'multiline' }
+  const long = { ...add, input: { ...add.input, properties: { name } } }
+
+  expect(read({}, { definitions: [...DEFINITIONS, list, long] })).not.toThrow()
+})
+
 test.each([
   ['a view with no place', { views: [view] }, 'view list needs "in" or "where", not both'],
   ['two views with one id', { containers: [side], views: [section, section] }, 'has two views named list'],

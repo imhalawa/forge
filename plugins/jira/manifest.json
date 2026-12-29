@@ -5,5 +5,10 @@
   "description": "Reads your tickets, and creates, changes or moves them when you ask.",
   "author": { "name": "Mohamed Halawa", "url": "https://github.com/imhalawa" },
   "icon": "jira",
-  "uses": { "programs": [], "websites": ["your Jira site"] }
+  "uses": { "programs": [], "websites": ["your Jira site"] },
+  "contributes": {
+    "newWork": [
+      {"command":"create-ticket","title":"Create a ticket","hint":"It appears in your ticket tool right away","yes":"Create the ticket"}
+    ]
+  }
 }

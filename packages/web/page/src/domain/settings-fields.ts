@@ -5,9 +5,10 @@ export type FieldSchema = {
   enum?: unknown[]
   secret?: boolean
   default?: unknown
+  format?: string
 }
 
-export type FieldKind = 'secret' | 'choice' | 'flag' | 'number' | 'text' | 'json'
+export type FieldKind = 'secret' | 'choice' | 'flag' | 'number' | 'text' | 'long' | 'json'
 
 export type Draft = Record<string, string | boolean>
 
@@ -21,7 +22,7 @@ export const kindOf = (schema: FieldSchema): FieldKind => {
   if (schema.enum) return 'choice'
   if (schema.type === 'boolean') return 'flag'
   if (NUMBER_TYPES.includes(schema.type ?? '')) return 'number'
-  if (schema.type === 'string') return 'text'
+  if (schema.type === 'string') return schema.format === 'multiline' ? 'long' : 'text'
   return 'json'
 }
 

@@ -5,9 +5,7 @@ import type { CoreEvent } from '../page/src/domain/core-event'
 import { mergedEachWeek } from '../page/src/domain/history'
 import { needsOfTask, waitingOn } from '../page/src/domain/needs'
 import { hostsFor, isOver, nestedUnder, subAgentsFrom } from '../page/src/domain/nesting'
-import { missingIn, newWorkFrom } from '../page/src/domain/new-work'
 import { pageAfterClosing, withPage } from '../page/src/domain/open-pages'
-import type { PluginOverview } from '../page/src/domain/plugin'
 import { type Link, type Session, sessionsFor, sessionsFrom } from '../page/src/domain/session'
 import type { DrawnNode, RowNode } from '../page/src/domain/tree-node'
 import { finishedParts, itemOf, needsYouIn, taskWith, toldBy, wholeStanding } from '../page/src/domain/work-item'
@@ -72,14 +70,6 @@ test('counts a merged pull request once, in the week it merged', () => {
   const events = [event(1, 'github:7', 'merged', 9), event(2, 'github:7', 'merged', 1), event(3, 'github:8', 'open', 1)]
 
   expect(mergedEachWeek(events, now).map(({ amount }) => amount)).toEqual([0, 0, 1, 0])
-})
-
-test('offers only new work that a running plugin can do', () => {
-  const plugin = { id: 'claude', name: 'Claude Code', state: 'running', manifest: { offers: ['start-session'] } }
-  const kinds = newWorkFrom([plugin as unknown as PluginOverview])
-
-  expect(kinds.map(({ command, from }) => `${command} ${from}`)).toEqual(['start-session Claude Code'])
-  expect(missingIn(kinds[0]!, { title: 'Look', folder: ' ' })).toEqual(['Folder', 'What should it do?'])
 })
 
 test('a page opens once, and closing it shows its neighbour', () => {

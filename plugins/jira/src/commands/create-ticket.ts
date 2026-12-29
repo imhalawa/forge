@@ -10,7 +10,14 @@ import type { Context, Settings } from '../settings'
 import { keepTicket } from '../store/tickets'
 
 export const about = 'Creates a ticket.'
-export const input = fields({ title: text, project: text }, { text, parent: text, type: text })
+export const input = fields({
+  title: { ...text, title: 'Title', description: 'What has to be done' },
+  project: { ...text, title: 'Project', description: 'The letters before the number, such as ACME' },
+}, {
+  text: { ...text, title: 'Description', description: 'You can leave this empty', format: 'multiline' },
+  parent: { ...text, title: 'Inside ticket', description: 'Such as ACME-41, or empty' },
+  type: text,
+})
 export const output = written
 export const forAgents = true
 

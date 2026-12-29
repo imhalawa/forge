@@ -19,6 +19,7 @@ export type Schema = {
   description?: string
   default?: unknown
   secret?: boolean
+  format?: 'multiline'
 }
 
 const REF_PREFIX = '#/$defs/'

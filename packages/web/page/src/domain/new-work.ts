@@ -1,51 +1,22 @@
+import type { NewWorkEntry } from '@imhalawa/forge-sdk/contributes'
+import type { Schema } from '@imhalawa/forge-sdk/json-schema'
+
+import type { Added } from './contributions'
 import type { PluginOverview } from './plugin'
+import type { Fields } from './settings-fields'
 
-export type NewWorkField = { name: string; label: string; hint: string; isLong?: boolean; isOptional?: boolean }
+export type NewWork = Added<NewWorkEntry> & { icon?: string }
 
-export type NewWork = {
-  command: string
-  title: string
-  hint: string
-  yes: string
-  fields: NewWorkField[]
+export const newWorkOf = (entries: Added<NewWorkEntry>[], plugins: PluginOverview[]): NewWork[] =>
+  entries.map(entry => ({ ...entry, icon: plugins.find(plugin => plugin.id === entry.plugin)?.manifest?.icon }))
+
+export const formFields = (input: Schema | undefined): { fields: Fields; required: string[] } => {
+  const titled = Object.entries(input?.properties ?? {}).filter(([, property]) => property.title)
+  const required = (input?.required ?? []).filter(name => titled.some(([titledName]) => titledName === name))
+  return { fields: Object.fromEntries(titled) as Fields, required }
 }
 
-const KINDS: NewWork[] = [
-  {
-    command: 'start-session',
-    title: 'Ask an agent something',
-    hint: 'It works in a folder you choose',
-    yes: 'Start the agent',
-    fields: [
-      { name: 'title', label: 'Name', hint: 'How you find this chat again' },
-      { name: 'folder', label: 'Folder', hint: 'The full path, such as /Users/sam/acme-api' },
-      { name: 'brief', label: 'What should it do?', hint: 'The agent reads this first', isLong: true },
-    ],
-  },
-  {
-    command: 'create-ticket',
-    title: 'Create a ticket',
-    hint: 'It appears in your ticket tool right away',
-    yes: 'Create the ticket',
-    fields: [
-      { name: 'title', label: 'Title', hint: 'What has to be done' },
-      { name: 'project', label: 'Project', hint: 'The letters before the number, such as ACME' },
-      { name: 'text', label: 'Description', hint: 'You can leave this empty', isLong: true, isOptional: true },
-      { name: 'parent', label: 'Inside ticket', hint: 'Such as ACME-41, or empty', isOptional: true },
-    ],
-  },
-]
-
-export const newWorkFrom = (plugins: PluginOverview[]): (NewWork & { from: string; icon?: string })[] =>
-  KINDS.flatMap(kind => {
-    const offers = ({ state, manifest }: PluginOverview) =>
-      state === 'running' && manifest?.offers.includes(kind.command) === true
-    const plugin = plugins.find(offers)
-    return plugin ? [{ ...kind, from: plugin.name, icon: plugin.manifest?.icon }] : []
-  })
-
-export const missingIn = ({ fields }: NewWork, given: Record<string, string>): string[] =>
-  fields.filter(({ name, isOptional }) => !isOptional && !given[name]?.trim()).map(({ label }) => label)
-
-export const filledIn = (given: Record<string, string>): Record<string, string> =>
-  Object.fromEntries(Object.entries(given).filter(([, value]) => value.trim()))
+export const missingIn = (input: Schema | undefined, given: Record<string, string | boolean>): string[] => {
+  const { fields, required } = formFields(input)
+  return required.filter(name => !String(given[name] ?? '').trim()).map(name => fields[name]!.title!)
+}

@@ -1,28 +1,39 @@
+import type { Schema } from '@imhalawa/forge-sdk/json-schema'
 import { type SyntheticEvent, useState } from 'react'
 
 import { PressButton } from '../atoms/press-button'
 import { act, type Failure, toFailure } from '../core-client/core-client'
-import { filledIn, missingIn, type NewWork } from '../domain/new-work'
+import { formFields, missingIn, type NewWork } from '../domain/new-work'
+import { type Draft, toValues } from '../domain/settings-fields'
+import { useAsked } from '../hooks/use-asked'
 import { ProblemNotice } from '../molecules/problem-notice'
+import { SettingField } from './setting-field'
 
 type Made = { address?: string; url?: string }
+
+type Described = { plugin: string; input?: Schema }
 
 type Props = { kind: NewWork; onBack: () => void; onMade: (address: string | undefined) => void }
 
 export const NewWorkForm = ({ kind, onBack, onMade }: Props) => {
-  const [given, setGiven] = useState<Record<string, string>>({})
+  const [given, setGiven] = useState<Draft>({})
   const [isBusy, setIsBusy] = useState(false)
   const [failure, setFailure] = useState<Failure>()
   const [made, setMade] = useState<Made>()
+  const described = useAsked<Described[]>('catalog', { name: kind.command })
+  const input = described.value?.find(one => one.plugin === kind.plugin)?.input
+  const { fields } = formFields(input)
 
   const start = async () => {
-    const missing = missingIn(kind, given)
+    const missing = missingIn(input, given)
     if (missing.length > 0) return setFailure({ code: 'invalid-input', message: `Fill in: ${missing.join(', ')}` })
+    const { values, problems } = toValues(fields, given, {})
+    if (problems.length > 0) return setFailure({ code: 'invalid-input', message: problems.join(' ') })
 
     setIsBusy(true)
     setFailure(undefined)
     try {
-      const answer = await act<Made>(kind.command, undefined, filledIn(given))
+      const answer = await act<Made>(kind.command, undefined, values)
       if (answer?.url) setMade(answer)
       else onMade(answer?.address)
     } catch (error) {
@@ -33,7 +44,7 @@ export const NewWorkForm = ({ kind, onBack, onMade }: Props) => {
   }
   const submit = (event: SyntheticEvent) => {
     event.preventDefault()
-    if (!isBusy) void start()
+    if (!isBusy && input) void start()
   }
 
   if (made) {
@@ -48,28 +59,11 @@ export const NewWorkForm = ({ kind, onBack, onMade }: Props) => {
   return (
     <form className="new-work" onSubmit={submit}>
       <h2>{kind.title}</h2>
-      {kind.fields.map(({ name, label, hint, isLong }, index) => {
-        const id = `new-${name}`
-        const field = {
-          id,
-          className: 'field',
-          value: given[name] ?? '',
-          autoFocus: index === 0,
-          'aria-describedby': `${id}-hint`,
-          onChange: (event: { target: { value: string } }) => {
-            const { value } = event.target
-            setGiven(before => ({ ...before, [name]: value }))
-          },
-        }
-        return (
-          <div key={name} className="new-field">
-            <label htmlFor={id}>{label}</label>
-            {isLong ? <textarea rows={4} {...field} /> : <input {...field} />}
-            <span id={`${id}-hint`} className="muted">{hint}</span>
-          </div>
-        )
-      })}
-      <ProblemNotice problem={failure} />
+      {Object.entries(fields).map(([name, schema], index) => (
+        <SettingField key={name} name={name} schema={schema} value={given[name] ?? ''} isFirst={index === 0}
+          onChange={value => setGiven(before => ({ ...before, [name]: value }))} />
+      ))}
+      <ProblemNotice problem={failure ?? described.problem} />
       <span className="buttons">
         <button type="submit" className="button main" aria-disabled={isBusy}>{isBusy ? 'Starting' : kind.yes}</button>
         <PressButton onPress={onBack}>Back</PressButton>

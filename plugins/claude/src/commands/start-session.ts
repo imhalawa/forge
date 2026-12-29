@@ -8,7 +8,11 @@ import type { Settings } from '../settings'
 import { saveSession } from '../store/sessions'
 
 export const about = 'Starts an agent session in a folder.'
-export const input = fields({ folder: text, title: text, brief: text })
+export const input = fields({
+  title: { ...text, title: 'Name', description: 'How you find this chat again' },
+  folder: { ...text, title: 'Folder', description: 'The full path, such as /Users/sam/acme-api' },
+  brief: { ...text, title: 'What should it do?', description: 'The agent reads this first', format: 'multiline' },
+})
 export const output = fields({ address: text })
 export const forAgents = true
 

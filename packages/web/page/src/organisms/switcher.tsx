@@ -9,10 +9,11 @@ import { IconButton } from '../atoms/press-button'
 import { Standing } from '../atoms/standing'
 import { partMatching, sessionsMatching, tasksMatching, titlesMatching } from '../domain/find'
 import { titleIn } from '../domain/item-name'
-import type { newWorkFrom, NewWork } from '../domain/new-work'
+import type { NewWork } from '../domain/new-work'
 import { taskHash } from '../domain/open-pages'
 import type { Session } from '../domain/session'
 import { toldBy, wholeStanding, type WorkItem } from '../domain/work-item'
+import { useOpenAddress } from '../hooks/use-open-address'
 import { NewWorkForm } from './new-work-form'
 
 export type SwitcherMode = 'Everything' | 'Tasks' | 'Agents' | 'Start new work'
@@ -22,11 +23,10 @@ type Props = {
   kind?: NewWork
   tasks: WorkItem[]
   sessions: Session[]
-  kinds: ReturnType<typeof newWorkFrom>
+  kinds: NewWork[]
   onMode: (mode: SwitcherMode) => void
   onKind: (kind: NewWork | undefined) => void
   onChat: (address: string) => void
-  onMade: (address: string | undefined) => void
   onClose: () => void
 }
 
@@ -52,7 +52,12 @@ const Named = ({ icon: Icon, name }: { icon: FluentIcon; name: string }) => (
 )
 
 export const Switcher = (props: Props) => {
-  const { mode, kind, tasks, sessions, kinds, onMode, onKind, onChat, onMade, onClose } = props
+  const { mode, kind, tasks, sessions, kinds, onMode, onKind, onChat, onClose } = props
+  const openAddress = useOpenAddress(onChat)
+  const made = (address: string | undefined) => {
+    onClose()
+    if (address) openAddress(address)
+  }
   const [text, setText] = useState('')
   const body = useRef<HTMLDivElement>(null)
   const search = useRef<HTMLInputElement>(null)
@@ -108,8 +113,8 @@ export const Switcher = (props: Props) => {
       </Group>
       <Group title="Start new work" mode={mode} amount={foundKinds.length}>
         {foundKinds.map(one => (
-          <button key={one.command} type="button" className="choice" onClick={() => onKind(one)}>
-            <Named icon={pluginIcon(one.icon)} name={one.title} /><span className="muted">{one.from}</span>
+          <button key={one.key} type="button" className="choice" onClick={() => onKind(one)}>
+            <Named icon={pluginIcon(one.icon)} name={one.title} /><span className="muted">{one.pluginName}</span>
             <span className="muted choice-more">{one.hint}</span>
           </button>
         ))}
@@ -133,7 +138,7 @@ export const Switcher = (props: Props) => {
         </header>
         <div className="switcher-body">
           {kind
-            ? <NewWorkForm key={kind.command} kind={kind} onBack={() => onKind(undefined)} onMade={onMade} />
+            ? <NewWorkForm key={kind.key} kind={kind} onBack={() => onKind(undefined)} onMade={made} />
             : lists}
         </div>
       </DialogSurface>

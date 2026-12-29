@@ -8,5 +8,10 @@
   "uses": { "programs": ["claude"], "websites": [] },
   "asks": [
     "read-coding-rules"
-  ]
+  ],
+  "contributes": {
+    "newWork": [
+      {"command":"start-session","title":"Ask an agent something","hint":"It works in a folder you choose","yes":"Start the agent"}
+    ]
+  }
 }

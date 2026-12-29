@@ -3,7 +3,7 @@ import { type CSSProperties, useCallback, useEffect, useMemo, useState } from 'r
 import { mergedEachWeek, type Told } from '../domain/history'
 import { waitingOn } from '../domain/needs'
 import { nestedUnder } from '../domain/nesting'
-import { type NewWork, newWorkFrom } from '../domain/new-work'
+import { type NewWork, newWorkOf } from '../domain/new-work'
 import { placeAt } from '../domain/place'
 import type { PluginOverview } from '../domain/plugin'
 import { everyItem } from '../domain/work-item'
@@ -188,10 +188,9 @@ export const Workbench = () => {
         onReveal={reveal} />
       <ChatDock name={session?.node.label} onOpen={() => { right.choose(CHAT); showChat(true) }} />
       {switching && (
-        <Switcher {...switching} tasks={tasks} sessions={sessions} kinds={newWorkFrom(plugins)}
-          onMode={mode => setSwitching({ mode })} onKind={kind => setSwitching({ ...switching, kind })}
-          onChat={talk} onClose={() => setSwitching(undefined)}
-          onMade={address => (address ? talk(address) : setSwitching(undefined))} />
+        <Switcher {...switching} tasks={tasks} sessions={sessions} kinds={newWorkOf(added.newWork, plugins)}
+          onMode={mode => setSwitching({ mode })} onKind={kind => setSwitching({ ...switching, kind })} onChat={talk}
+          onClose={() => setSwitching(undefined)} />
       )}
       <Confirm question={actions.question} onClose={actions.close} />
     </div>
