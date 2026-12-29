@@ -32,7 +32,7 @@
 .icon-button:hover { background: var(--chosen); }
 .field { display: block; width: 100%; min-height: 28px; padding: 3px 8px; border: 1px solid var(--edge); border-radius: 4px; background: var(--sheet); color: var(--text); font: inherit; resize: vertical; }
 
-.toolbar { display: flex; grid-area: toolbar; align-items: center; gap: 8px; padding: 0 12px; border-bottom: 1px solid var(--rule); }
+.toolbar { display: flex; grid-area: toolbar; align-items: center; gap: 8px; padding: 0 var(--space); border-bottom: 1px solid var(--rule); }
 .bench .brand { flex: none; padding: 4px 8px; color: var(--text); font-weight: 600; }
 .tool-button { display: inline-flex; align-items: center; gap: 8px; height: 28px; padding: 0 8px; border: 0; border-radius: 4px; background: none; color: var(--text); cursor: pointer; white-space: nowrap; }
 .tool-button:hover { background: var(--chosen); }
@@ -40,25 +40,25 @@
 .toolbar .button, .toolbar > .tool-button.wide-only { flex: none; }
 .toolbar > .tool-button:not(.wide-only) .cut { min-width: 0; }
 
-.places { display: flex; grid-area: places; flex-direction: column; gap: 8px; padding: 8px 4px; border-right: 1px solid var(--rule); }
-.bench .places a { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 0; border-radius: var(--radius); color: var(--quiet); line-height: 16px; text-align: center; }
+.places { display: flex; grid-area: places; flex-direction: column; gap: 8px; padding: var(--space-tight); border-right: 1px solid var(--rule); }
+.bench .places a { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: var(--space-tight) 0; border-radius: var(--radius); color: var(--quiet); line-height: 16px; text-align: center; }
 .bench .places a[aria-current] { background: var(--chosen); color: var(--text); }
 .bench .places a:hover { background: var(--chosen); text-decoration: none; }
 
 .tree-panel { grid-area: tree; overflow: auto; border-right: 1px solid var(--rule); background: var(--panel); }
-.tree-panel ul { display: grid; gap: 8px; margin: 0; padding: 4px 8px 12px; list-style: none; }
-.panel-head { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px; border-bottom: 1px solid var(--rule); }
+.tree-panel ul { display: grid; gap: 8px; margin: 0; padding: var(--space-tight) var(--space-tight) var(--space); list-style: none; }
+.panel-head { display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 var(--space); border-bottom: 1px solid var(--rule); }
 .panel-head h2 { flex: 1; }
-.panel-words { padding: 8px 16px; }
-.tree-row { display: flex; align-items: center; gap: 8px; min-height: var(--row); padding: 0 8px; border-radius: var(--radius); }
+.panel-words { padding: var(--space); }
+.tree-row { display: flex; align-items: center; gap: 8px; min-height: var(--row); padding: 0 var(--space-tight); border-radius: var(--radius); }
 .tree-row::before { content: ''; align-self: stretch; width: calc(var(--level) * var(--indent)); margin: -4px -8px -4px 0; background: repeating-linear-gradient(90deg, transparent 0 7px, var(--rule) 7px 8px, transparent 8px var(--indent)); }
-.tree-panel .panel-head { padding-right: 20px; }
-.tree-name { display: flex; flex: 1; align-items: center; gap: 8px; min-height: var(--row); padding: 4px 0; border: 0; background: none; color: inherit; cursor: pointer; text-align: left; }
+.tree-panel .panel-head { padding-right: var(--space); }
+.tree-name { display: flex; flex: 1; align-items: center; gap: 8px; min-height: var(--row); padding: 0; border: 0; background: none; color: inherit; cursor: pointer; text-align: left; }
 
 .editor { display: flex; grid-area: editor; flex-direction: column; background: var(--sheet); }
 .pane { flex: 1; overflow: auto; container-type: inline-size; }
 .problems:not(:empty) { display: grid; gap: 8px; }
-.problems > * { margin: 12px 16px 0; }
+.problems > * { margin: var(--space) var(--space) 0; }
 .tabs { display: flex; flex: none; align-items: stretch; gap: 8px; height: 40px; overflow: hidden; border-bottom: 1px solid var(--rule); background: var(--panel); }
 .tabs > .icon-button { align-self: center; margin-right: 8px; }
 .tab { display: flex; flex: 0 1 auto; align-items: center; gap: 8px; padding: 0 12px; border: 0; background: none; color: var(--quiet); cursor: pointer; white-space: nowrap; }
@@ -83,9 +83,9 @@
 .bench[data-layout] > .status-bar:has(.down) { display: flex; position: fixed; z-index: 5; left: 16px; bottom: 16px; max-width: calc(100vw - 32px); padding: 8px 12px; border: 1px solid var(--rule); background: var(--sheet); white-space: normal; }
 
 .chat { display: flex; grid-area: chat; flex-direction: column; border-left: 1px solid var(--rule); background: var(--sheet); }
-.chat-head { display: grid; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--rule); }
+.chat-head { display: grid; gap: 8px; padding: var(--space-tight) var(--space); border-bottom: 1px solid var(--rule); }
 .chat-choice, .chat-facts { display: flex; align-items: center; gap: 8px; }
-.chat-facts { justify-content: space-between; min-height: 28px; }
+.chat-facts { justify-content: space-between; min-height: var(--row); }
 .chat-names { flex: 1; min-width: 0; }
 .bench .chat-names.fui-Dropdown { min-width: 0; }
 .chat-names button { overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
@@ -117,7 +117,7 @@
   .bench:not([data-layout]) .page-tabs { overflow: visible; }
   .bench:not([data-layout]) .editor { gap: 8px; background: none; }
   .bench:not([data-layout]) .pane > .page { padding: 0 0 8px; }
-  .bench:not([data-layout]) .page-head { padding: 8px 16px; }
+  .bench:not([data-layout]) .page-head { padding: var(--space-tight) var(--space); }
   .bench:not([data-layout]) .review { gap: 8px; }
   .bench:not([data-layout]) .review-body { gap: 8px; }
   .bench:not([data-layout]) .review-code { padding: 0; gap: 0; border: 1px solid var(--rule); border-radius: var(--radius-card); background: var(--sheet); }
@@ -139,25 +139,25 @@
   .bench:not([data-layout]) > .pane-divider[data-edge='left'] { margin-left: -8px; }
 }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.chat-empty { display: grid; justify-items: start; gap: 12px; padding: 12px; }
-.messages { display: grid; flex: 1; align-content: start; gap: 20px; overflow: auto; padding: 12px; }
-.bench .messages { padding: 16px; }
+.chat-empty { display: grid; justify-items: start; gap: var(--space); padding: var(--space); }
+.messages { display: grid; flex: 1; align-content: start; gap: 12px; overflow: auto; padding: var(--space); }
+.bench .messages { padding: var(--space); }
 .message-head { display: flex; gap: 8px; }
 .message-head > :first-child { color: var(--text); font-weight: 600; }
-.message[data-from='You'] { padding-left: 16px; border-left: 3px solid var(--link); color: var(--quiet); }
-.chat-form { display: grid; gap: 8px; padding: 12px; border-top: 1px solid var(--rule); }
+.message[data-from='You'] { padding-left: var(--space); border-left: 3px solid var(--link); color: var(--quiet); }
+.chat-form { display: grid; gap: 8px; padding: var(--space); border-top: 1px solid var(--rule); }
 .chat-send { display: flex; align-items: center; justify-content: flex-end; gap: 12px; }
 
 .fui-DialogSurface.switcher { align-self: start; width: 640px; max-width: calc(100% - 32px); max-height: calc(100vh - 72px); margin-top: 52px; padding: 0; overflow: auto; border: 1px solid var(--edge); border-radius: 8px; color: var(--text); font-size: 13px; }
 .switcher .tabs { background: none; }
-.switcher-body { padding: 12px; font-size: 13px; line-height: 20px; }
-.found { padding-top: 12px; }
+.switcher-body { padding: var(--space); font-size: 13px; line-height: 20px; }
+.found { padding-top: var(--space); }
 .found h2 { padding: 0 8px 4px; }
-.choice { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; width: 100%; padding: 6px 8px; border: 0; border-radius: 4px; background: none; color: inherit; cursor: pointer; text-align: left; }
+.choice { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; width: 100%; padding: var(--space-tight) var(--space); border: 0; border-radius: 4px; background: none; color: inherit; cursor: pointer; text-align: left; }
 .choice:hover, .choice:focus-visible { background: var(--chosen); }
 .choice-more { grid-column: 1 / -1; }
 .after { margin-left: 12px; }
-.new-work { display: grid; justify-items: stretch; gap: 16px; }
+.new-work { display: grid; justify-items: stretch; gap: var(--space); }
 .new-field { display: grid; gap: 4px; }
 
 @media (max-width: 1099px) {
