@@ -1,4 +1,4 @@
-import type { Commit, NewEvent } from '@imhalawa/forge-sdk/core-types'
+import type { Commit, CoreEvent, NewEvent } from '@imhalawa/forge-sdk/core-types'
 import type { Parameters } from '@imhalawa/forge-sdk/message'
 import { Catalog } from './catalog'
 import { CoreMethods } from './core-methods'
@@ -55,6 +55,10 @@ export class Core {
 
   async call(caller: Caller, method: string, parameters: Parameters): Promise<unknown> {
     return this.methods.call(caller, method, parameters)
+  }
+
+  follow(names: string[], listener: (event: CoreEvent) => void): () => void {
+    return this.subscriptions.follow(names, listener)
   }
 
   commit(by: string, commit: Commit) {

@@ -7,6 +7,31 @@ import type { Core } from './core'
 const MESSAGE_BYTES = 8 * 1024 * 1024
 const OWNER_ONLY = 0o600
 const CLIENT_PREFIX = 'client-'
+const BEAT_MILLISECONDS = 4_000
+
+const stream = (core: Core, query: URLSearchParams): Response => {
+  const names = query.get('names')?.split(',').filter(Boolean) ?? []
+  if (!query.get('client') || names.length === 0) {
+    return new Response('Say who you are, with "client", and what to follow, with "names".', { status: 400 })
+  }
+
+  const encoder = new TextEncoder()
+  let stop = (): void => undefined
+  const events = new ReadableStream<Uint8Array>({
+    start: listener => {
+      const send = (text: string): void => listener.enqueue(encoder.encode(`${text}\n\n`))
+      send(': open')
+      const unfollow = core.follow(names, event => send(`data: ${JSON.stringify(event)}`))
+      const beat = setInterval(() => send(': beat'), BEAT_MILLISECONDS)
+      stop = () => {
+        clearInterval(beat)
+        unfollow()
+      }
+    },
+    cancel: () => stop(),
+  })
+  return new Response(events, { headers: { 'content-type': 'text/event-stream' } })
+}
 
 const answer = async (core: Core, request: globalThis.Request): Promise<Response> => {
   const { pathname } = new URL(request.url)
@@ -30,7 +55,11 @@ export const serve = (core: Core, socket: string) => {
   const server = Bun.serve({
     unix: socket,
     maxRequestBodySize: MESSAGE_BYTES,
-    fetch: request => answer(core, request),
+    fetch: request => {
+      const { pathname, searchParams } = new URL(request.url)
+      if (request.method === 'GET' && pathname === '/events') return stream(core, searchParams)
+      return answer(core, request)
+    },
   })
   chmodSync(socket, OWNER_ONLY)
   return server
