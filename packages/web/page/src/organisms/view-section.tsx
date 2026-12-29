@@ -1,6 +1,7 @@
-import { Button, Tree } from '@fluentui/react-components'
+import {
+  Accordion, AccordionHeader, AccordionItem, AccordionPanel, Tree,
+} from '@fluentui/react-components'
 import type { View } from '@imhalawa/forge-sdk/contributes'
-import { ChevronDownRegular, ChevronRightRegular } from '@fluentui/react-icons'
 import { type DragEvent, type KeyboardEvent, type RefCallback } from 'react'
 
 import { PaneDivider } from '../atoms/pane-divider'
@@ -96,20 +97,21 @@ export const ViewSection = ({ sections, height, edge, keep, ...rows }: Props) =>
   return (
     <section className="view-section" aria-label={title} ref={keep} style={isOpen ? { height } : undefined}>
       {isOpen && edge && <PaneDivider pane={edge} edge="top" label={`Height of ${title}`} />}
-      <header className="section-head" draggable onKeyDown={move}
-        onDragStart={event => event.dataTransfer.setData(DRAGGED, key)}
-        onDragOver={event => event.preventDefault()} onDrop={drop}>
-        <h3>
-          <Button appearance="transparent" size="small" className="section-fold" aria-expanded={isOpen}
-            icon={isOpen ? <ChevronDownRegular /> : <ChevronRightRegular />} onClick={() => sections.fold(key)}>
-            <span className="cut">{title}</span>
-          </Button>
-        </h3>
-        <RunButtons actions={added} onRun={headRun.onRun} isIconOnly />
-        <SectionMenu title={title} entries={entries} />
-      </header>
-      <ProblemNotice problem={headRun.problem} />
-      {isOpen && <SectionBody {...rows} />}
+      <Accordion collapsible openItems={isOpen ? [key] : []} onToggle={() => sections.fold(key)}>
+        <AccordionItem value={key}>
+          <header className="section-head" draggable onKeyDown={move}
+            onDragStart={event => event.dataTransfer.setData(DRAGGED, key)}
+            onDragOver={event => event.preventDefault()} onDrop={drop}>
+            <AccordionHeader as="h3" size="small" className="section-fold">
+              <span className="cut">{title}</span>
+            </AccordionHeader>
+            <RunButtons actions={added} onRun={headRun.onRun} isIconOnly />
+            <SectionMenu title={title} entries={entries} />
+          </header>
+          <ProblemNotice problem={headRun.problem} />
+          <AccordionPanel>{isOpen && <SectionBody {...rows} />}</AccordionPanel>
+        </AccordionItem>
+      </Accordion>
     </section>
   )
 }

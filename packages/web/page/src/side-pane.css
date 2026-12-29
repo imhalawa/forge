@@ -2,7 +2,9 @@
 .view-section { display: flex; flex: none; flex-direction: column; border-bottom: 1px solid var(--rule); }
 .section-head { display: flex; flex: none; align-items: center; gap: 8px; min-height: 32px; padding: 4px var(--space-tight); }
 .section-head h3 { flex: 1; min-width: 0; margin: 0; font-size: 13px; }
-.bench .section-fold { display: flex; align-items: center; justify-content: flex-start; gap: 8px; width: 100%; min-width: 0; min-height: 24px; padding: 0; border: 0; background: none; color: inherit; font-weight: 600; cursor: pointer; text-align: left; }
+.view-section > .fui-Accordion, .view-section .fui-AccordionItem, .view-section .fui-AccordionPanel { display: contents; }
+.section-head .section-fold .fui-AccordionHeader__button { gap: 8px; min-width: 0; min-height: 24px; padding: 0; font-weight: 600; }
+.section-head .fui-AccordionHeader__expandIcon { padding: 0; }
 .view-section { position: relative; }
 .quick-actions { display: flex; flex: none; flex-wrap: wrap; gap: 8px; padding: 8px var(--space-tight); border-bottom: 1px solid var(--rule); }
 .chat > .view-container { flex: 1; min-height: 0; overflow: auto; }
