@@ -12,11 +12,12 @@ test('the next file to review skips reviewed ones and wraps to the top', () => {
   expect(nextToReview([file('a'), file('b', true)], 'a')).toBeUndefined()
 })
 
-test('a held file is behind once its lines change, or its version while its lines are not read', () => {
+test('a held file is behind once its lines or its version change', () => {
   const held = { diff: { files: [{ path: 'a', patch: 'one' }] }, version: 'v1' }
 
-  expect(isBehind(held, held.diff, 'v2')).toBe(false)
-  expect(isBehind(held, { files: [{ path: 'a', patch: 'two' }] }, 'v2')).toBe(true)
+  expect(isBehind(held, held.diff, 'v1')).toBe(false)
+  expect(isBehind(held, held.diff, 'v2')).toBe(true)
+  expect(isBehind(held, { files: [{ path: 'a', patch: 'two' }] }, 'v1')).toBe(true)
   expect(isBehind(held, undefined, 'v2')).toBe(true)
   expect(isBehind(held, undefined, 'v1')).toBe(false)
   expect(isBehind(undefined, undefined, 'v1')).toBe(false)

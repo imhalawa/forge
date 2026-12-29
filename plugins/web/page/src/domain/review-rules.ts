@@ -31,6 +31,6 @@ export type Held = { diff: Diff; version?: string }
 
 export const isBehind = (held: Held | undefined, latest: Diff | undefined, version?: string): boolean => {
   if (!held) return false
-  if (!latest) return held.version !== version
-  return latest.files[0]?.patch !== held.diff.files[0]?.patch
+  if (held.version !== version) return true
+  return latest !== undefined && latest.files[0]?.patch !== held.diff.files[0]?.patch
 }

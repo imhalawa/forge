@@ -74,7 +74,7 @@ export const FileDiff = (props: Props) => {
   const input = { path, isWhole: true }
   const asked = wasNear && isOpen && !isBinary ? 'request' : undefined
   const whole = useAsked<Diff>(asked, { name: DIFF_QUERY, address, input })
-  const shown = useHeld(whole.value, file.version)
+  const shown = useHeld(whole.value, file.version, whole.reload)
   useEffect(() => onBehind(path, shown.isBehind), [path, shown.isBehind, onBehind])
   const patch = shown.diff?.files[0]?.patch
   const sides = useMemo(() => (patch === undefined ? undefined : sidesOf(patch)), [patch])
