@@ -36,3 +36,29 @@ test('a busy session gets a waiting message once, on its own tool result', async
   expect(JSON.stringify(first)).toContain('Why new?')
   expect(JSON.stringify(second)).not.toContain('Why new?')
 })
+
+test('a message is submitted when no turn runs, even if a prompt never started one', async ($, on) => {
+  const submitted: unknown[] = []
+  const clock = mock.clock(on)
+  mock.env(on, { HOME: '/home/acme' })
+  on('session.start', (_, event) => ({ cwd: (event as { cwd: string }).cwd }) as never)
+  on('prompt.submit', (_, event) => {
+    submitted.push(event)
+    return { text: '' } as never
+  })
+  on('session.id', () => ({ value: 'two' }) as never)
+  on('session.cwd', () => ({ value: '/work/acme' }) as never)
+  on('http.fetch', (_, event) => {
+    const { init } = event as { init: { body: string } }
+    const { params } = JSON.parse(init.body) as { params: Asked }
+    const result = params.name === 'read-session-messages' ? { messages: [{ id: 7, text: 'Still there?' }] } : {}
+    return { value: { text: JSON.stringify({ result }) } } as never
+  })
+
+  await $.session.start({ cwd: '/work/acme' } as never)
+  await $.prompt.submit({ text: '/help' } as never)
+  const before = submitted.length
+  await clock.advance(1_500)
+
+  expect(submitted.length).toBeGreaterThan(before)
+})

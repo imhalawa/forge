@@ -2,7 +2,7 @@ import type { EngineInterface } from 'claude-code'
 
 import { act, addressOf, ask } from '../adapters/core-client'
 import { midTurnText } from '../domain/mid-turn'
-import { stateNow } from './report-state'
+import { isInTurn } from './report-state'
 
 type Message = {
   id: number
@@ -51,12 +51,11 @@ export async function handOver($: EngineInterface): Promise<string | undefined> 
 
 export async function deliver($: EngineInterface): Promise<void> {
   const { session, messages } = await waitingFor($)
-  const isBusy = stateNow() !== 'idle'
 
   for (const message of messages) {
     const outcome = outcomes.get(message.id)
     if (outcome === undefined) {
-      if (!isBusy) void carryOut($, message)
+      if (!isInTurn()) void carryOut($, message)
     } else if (outcome !== 'running') {
       await confirm($, session, message.id, outcome)
     }

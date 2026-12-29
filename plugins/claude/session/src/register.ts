@@ -3,7 +3,7 @@ import type { Register } from 'claude-code'
 import { deliver, handOver } from './jobs/deliver-messages'
 import { newRules } from './jobs/add-coding-rules'
 import { nestStarted } from './jobs/nest-started-session'
-import { report, reportAgain, stateNow } from './jobs/report-state'
+import { report, reportAgain, stateNow, turnRuns } from './jobs/report-state'
 import { publishToolUsed, reporterFor } from './jobs/report-tool-use'
 
 const DELIVER_MILLISECONDS = 1_500
@@ -35,12 +35,16 @@ export const register: Register = on => {
   })
 
   on('turn.start', ($, event, next) => {
-    if (event.agentId === undefined) report($, 'working')
+    if (event.agentId === undefined) {
+      turnRuns(true)
+      report($, 'working')
+    }
     return next(event)
   })
 
   on('turn.complete', ($, event, next) => {
     if (event.agentId === undefined) {
+      turnRuns(false)
       const isExpected = event.reason === 'answer' || event.reason === 'aborted'
       report($, 'idle', isExpected ? undefined : 'Claude stopped without an answer.')
     }
