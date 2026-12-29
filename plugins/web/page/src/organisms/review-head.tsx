@@ -51,7 +51,7 @@ export const ReviewHead = (props: Props) => {
     <header className="review-head">
       {!isZen && (
         <Tool {...(props.isListShown ? HIDE_LIST : SHOW_LIST)}
-          isPressed={props.isListShown} onPress={props.onList} />
+          onPress={props.onList} />
       )}
       {!isZen && (
         <div className="review-title" title={folder}>
