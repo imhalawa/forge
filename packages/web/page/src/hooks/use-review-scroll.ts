@@ -3,6 +3,7 @@ import { type UIEvent, useState } from 'react'
 import { changeStops } from '../domain/change-stops'
 
 const TOP_ROOM = 48
+const DRAW_FRAMES = 180
 
 const container = () => document.querySelector<HTMLElement>('.review-code')
 
@@ -17,6 +18,12 @@ const scrollBy = (top: number, room: number) => {
   const by = top - (isOwnScroll ? topOf(box) : 0) - room
   if (isOwnScroll) box.scrollBy(0, by)
   else scrollTo(0, scrollY + by)
+}
+
+const onceDrawn = (selector: string, run: (element: HTMLElement) => void, frames = DRAW_FRAMES) => {
+  const element = document.querySelector<HTMLElement>(selector)
+  if (element?.offsetHeight) return run(element)
+  if (frames > 0) requestAnimationFrame(() => onceDrawn(selector, run, frames - 1))
 }
 
 const stops = (): number[] =>
@@ -37,6 +44,8 @@ export const useReviewScroll = () => {
     const section = sections().find(one => one.dataset.file === path)
     if (section) scrollBy(topOf(section), 0)
   }
+  const goToThread = (id: string) =>
+    onceDrawn(`.review-code [data-thread="${id}"]`, thread => scrollBy(topOf(thread), TOP_ROOM))
   const stayAt = (path: string, then: string) => requestAnimationFrame(() => {
     const section = sections().find(one => one.dataset.file === path)
     const box = container()
@@ -52,5 +61,5 @@ export const useReviewScroll = () => {
     if (next !== undefined) scrollBy(next, TOP_ROOM)
   }
 
-  return { current, onScroll, goTo, stayAt, goToChange }
+  return { current, onScroll, goTo, stayAt, goToChange, goToThread }
 }

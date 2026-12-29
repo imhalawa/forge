@@ -1,6 +1,6 @@
 import {
   ArrowDownRegular, ArrowUpRegular, BotSparkleRegular, CheckmarkRegular, ChevronLeftRegular,
-  ChevronRightRegular, SendRegular,
+  ChevronRightRegular, CommentRegular, SendRegular,
 } from '@fluentui/react-icons'
 
 import { Tool } from '../atoms/tool'
@@ -22,6 +22,8 @@ type Props = {
   canSend: boolean
   canApprove: boolean
   blocker?: string
+  threads: number
+  onThread: () => void
   columns?: 'one' | 'two'
   layout: ReviewLayout
   onLayout: (next: ReviewLayout) => void
@@ -81,6 +83,10 @@ export const ReviewHead = (props: Props) => {
         text={unsent > 0 ? `Send ${unsent}` : undefined} isMain={unsent > 0} isDisabled={!props.canSend}
         onPress={props.onSend} />
       {props.blocker && <span className="muted">{props.blocker}</span>}
+      {props.threads > 0 && !isApproved && (
+        <Tool icon={<CommentRegular />} label="Go to the next thread to resolve before approving"
+          text={`${props.threads} to resolve`} onPress={props.onThread} />
+      )}
       <Tool icon={<CheckmarkRegular />} label="Approve this change" text="Approve"
         isMain={isAllReviewed && unsent === 0} isDisabled={!props.canApprove} onPress={props.onApprove} />
     </header>

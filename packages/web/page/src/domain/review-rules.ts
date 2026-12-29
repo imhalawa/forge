@@ -34,3 +34,6 @@ export const isBehind = (held: Held | undefined, latest: Diff | undefined, versi
   if (held.version !== version) return true
   return latest !== undefined && latest.files[0]?.patch !== held.diff.files[0]?.patch
 }
+
+export const versionsOf = (files: ReviewFile[]) =>
+  Object.fromEntries(files.map(file => [file.path, file.version ?? '']))

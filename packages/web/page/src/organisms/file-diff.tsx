@@ -52,9 +52,11 @@ const placedOf = ({ comments, writing, actions }: Props, sides?: Sides) => {
   for (const comment of comments.filter(candidate => candidate.id !== writing?.id)) {
     const edit = () => actions.write({ ...comment, side: comment.side ?? 'new' })
     place(comment.id, comment, (
-      <Comment comment={comment} onEdit={edit} onDelete={() => actions.remove(comment)}
-        onKeep={() => actions.keep(comment)} onReply={text => actions.reply(comment, text)}
-        onResolve={() => actions.resolve(comment)} />
+      <div data-thread={comment.id}>
+        <Comment comment={comment} onEdit={edit} onDelete={() => actions.remove(comment)}
+          onKeep={() => actions.keep(comment)} onReply={text => actions.reply(comment, text)}
+          onResolve={() => actions.resolve(comment)} />
+      </div>
     ))
   }
   if (writing) {

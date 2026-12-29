@@ -6,8 +6,7 @@ import { Empty } from '../atoms/empty'
 import { Tool } from '../atoms/tool'
 import { sortedByFolder } from '../domain/file-groups'
 import { folderOf } from '../domain/plugin-needs'
-import { approvable, nextToReview } from '../domain/review-rules'
-import { isOpenThread } from '../domain/thread-mark'
+import { approvable, nextToReview, versionsOf } from '../domain/review-rules'
 import type { LineRange, ReviewFile } from '../domain/review'
 import { useDraft } from '../hooks/use-draft'
 import { useMedia } from '../hooks/use-media'
@@ -19,6 +18,7 @@ import { reviewActions } from '../hooks/use-review-actions'
 import type { ReviewLayout } from '../hooks/use-review-layout'
 import { useReviewScroll } from '../hooks/use-review-scroll'
 import { useShortcuts } from '../hooks/use-shortcuts'
+import { useThreadJump } from '../hooks/use-thread-jump'
 import { useWidth } from '../hooks/use-width'
 import { Confirm, type Question } from '../molecules/confirm'
 import { ProblemNotice } from '../molecules/problem-notice'
@@ -39,9 +39,6 @@ type Props = {
   onLayout: (next: ReviewLayout) => void
   dock?: HTMLElement | null
 }
-
-const versionsOf = (files: ReviewFile[]) =>
-  Object.fromEntries(files.map(file => [file.path, file.version ?? '']))
 
 export const ReviewPage = ({ address, layout, onLayout, dock }: Props) => {
   const used = useReview(address)
@@ -68,7 +65,6 @@ export const ReviewPage = ({ address, layout, onLayout, dock }: Props) => {
   const current = files.find(file => file.path === scroll.current) ?? files[0]
   const suggested = comments.filter(comment => comment.isSuggested).length
   const unsent = comments.filter(comment => !comment.isSent && !comment.isSuggested).length
-  const threads = comments.filter(isOpenThread).length
   const canSplit = width >= LEAST_FOR_TWO
   const isSplit = canSplit && (isSplitWanted ?? width >= ROOM_FOR_TWO)
   const patchOf = (path: string) => diff?.files.find(file => file.path === path)
@@ -82,6 +78,10 @@ export const ReviewPage = ({ address, layout, onLayout, dock }: Props) => {
     open(path, true)
     requestAnimationFrame(() => scroll.goTo(path))
   }
+  const toResolve = useThreadJump(files, comments, ({ id, path }) => {
+    show(path)
+    scroll.goToThread(id)
+  })
   const step = (by: 1 | -1) => {
     const next = files[files.indexOf(current!) + by]
     if (next) show(next.path)
@@ -105,8 +105,8 @@ export const ReviewPage = ({ address, layout, onLayout, dock }: Props) => {
   const changed = approvable(files)
   const reviewed = changed.filter(file => file.isReviewed)
   const isDone = review?.isApproved === true
-  const isBlocked = isDone || isBusy || unsent > 0 || threads > 0 || writing !== undefined || changed.length === 0
-    || behind.size > 0
+  const isBlocked = isDone || isBusy || unsent > 0 || toResolve.threads > 0 || writing !== undefined
+    || changed.length === 0 || behind.size > 0
   const send = () => {
     if (unsent > 0 && !writing && !isBusy) void change('send-review', { asThreads: true })
   }
@@ -148,10 +148,10 @@ export const ReviewPage = ({ address, layout, onLayout, dock }: Props) => {
     <main className="review" data-layout={layout}>
       <ReviewHead name={folder.split('/').findLast(Boolean) ?? folder} folder={folder} branch={review?.branch}
         base={review?.base} reviewed={reviewed.length} amount={changed.length} unsent={unsent} suggested={suggested}
-        isApproved={isDone} isBusy={isBusy} canSend={unsent > 0 && !isBusy && !writing} canApprove={!isBlocked}
+        {...toResolve} isApproved={isDone} isBusy={isBusy}
+        canSend={unsent > 0 && !isBusy && !writing} canApprove={!isBlocked}
         blocker={isDone ? undefined : writing !== undefined ? 'Finish your comment first'
           : unsent > 0 ? 'Send your comments first'
-          : threads > 0 ? 'Resolve the comment threads first'
           : behind.size > 0 ? 'Reload the changed files first' : undefined}
         columns={canSplit ? (isSplit ? 'two' : 'one') : undefined} layout={layout} onLayout={onLayout}
         onColumns={() => setIsSplitWanted(!isSplit)} onChange={scroll.goToChange}
