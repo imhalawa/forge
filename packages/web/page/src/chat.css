@@ -29,6 +29,12 @@
 .chat-send .chat-field { border: 0; background: transparent; }
 .chat-send .chat-field::after { display: none; }
 .chat-send > button { flex: none; width: 28px; min-width: 28px; height: 28px; }
+.mentions { display: grid; justify-items: start; gap: 8px; max-height: 240px; overflow: auto; }
+.mentions > [aria-selected='true'] { background: var(--colorSubtleBackgroundSelected); outline: 1px solid var(--colorBrandStroke1); }
+.plan { padding-inline: var(--space); border-bottom: 1px solid var(--rule); font: 13px/20px var(--fontFamilyBase); }
+.plan ul { display: grid; gap: 8px; max-height: 240px; margin: 0 0 8px; padding: 0; overflow: auto; list-style: none; }
+.plan li { display: flex; gap: 8px; }
+.plan li > svg { flex: none; width: 16px; height: 20px; }
 .to-latest { position: sticky; bottom: calc(-1 * var(--space)); display: flex; justify-content: center; padding-block: 8px; background: var(--colorNeutralBackground1); }
 .to-latest:has(> button:disabled) { display: none; }
 

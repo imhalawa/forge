@@ -11,11 +11,12 @@ const ENOUGH_MESSAGES = 20
 const MOST_STEPS = 100
 
 const question = fields({ question: text, options: list(text) })
+const planStep = fields({ content: text, status: text })
 const item = fields(
   { id: text, kind: oneOf('you', 'agent', 'thinking', 'tool'), text },
   {
     at: text, tool: text, about: text, isDone: flag, isError: flag, isCut: flag, output: text, patch: list(text),
-    questions: list(question),
+    questions: list(question), plan: list(planStep),
   },
 )
 const step = fields({ tool: text, about: text }, { at: text })

@@ -10,10 +10,12 @@ import { chatKey, withCommandKey } from '../domain/keys'
 import type { Session } from '../domain/session'
 import type { Press } from '../hooks/use-actions'
 import { useAttach } from '../hooks/use-attach'
+import { useMention } from '../hooks/use-mention'
 import type { OpenChat } from '../hooks/use-chat'
 import { ActionButtons } from '../molecules/action-buttons'
 import { AttachButton } from '../molecules/attach-button'
 import { ChatPlace, NestButton } from '../molecules/chat-place'
+import { PlanList } from '../molecules/plan-list'
 import { ProblemNotice } from '../molecules/problem-notice'
 import { ChatThread } from './chat-thread'
 
@@ -41,9 +43,11 @@ const STOP_REPLY = { label: 'Stop this reply', command: 'interrupt-session' }
 const MessageForm = ({ session, chat, field, press }: FormProps) => {
   const send = () => void chat.send()
   const files = useAttach(chat.attached)
+  const mention = useMention(session.address, chat.draft, chat.write)
   const canSend = !chat.isSending && !files.isAttaching && chat.draft.trim() !== ''
   const sendWords = chat.isSending ? 'Sending' : 'Send'
   const sendOnKeys = (event: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (mention.take(event)) return
     const action = chatKey({
       key: event.key, metaKey: event.metaKey, ctrlKey: event.ctrlKey, shiftKey: event.shiftKey,
       isComposing: event.nativeEvent.isComposing,
@@ -63,6 +67,14 @@ const MessageForm = ({ session, chat, field, press }: FormProps) => {
       <ProblemNotice problem={chat.problem} />
       {session.isGone && <span className="muted">Sending wakes this agent up</span>}
       {files.problem && <span className="bad">Not attached: {files.problem}</span>}
+      {mention.offered.length > 0 && (
+        <div className="mentions" role="listbox" aria-label="Files">
+          {mention.offered.map((file, index) => (
+            <Button key={file} size="small" appearance="subtle" role="option" aria-selected={index === mention.current}
+              onClick={() => mention.pick(file)}>{file}</Button>
+          ))}
+        </div>
+      )}
       <div className="chat-send" {...files.drops}>
         <Textarea ref={field} className="chat-field" rows={1} aria-label="Your message"
           placeholder={`Message (${withCommandKey('Enter')} for a new line)`}
@@ -84,6 +96,7 @@ export const ChatPane = (props: Props) => {
   const field = useRef<HTMLTextAreaElement>(null)
   const last = chat.items.at(-1)
   const isWorking = session?.standing === 'working'
+  const plan = chat.items.findLast(item => item.plan)?.plan
   const lastSaid = chat.items.findLast(item => item.kind === 'you' || item.kind === 'agent')
   const doing = isWorking && !(last?.kind === 'tool' && !last.isDone) ? doingNow(chat.steps, lastSaid?.at) : undefined
 
@@ -133,6 +146,7 @@ export const ChatPane = (props: Props) => {
         </div>
         <ChatPlace session={session} everyone={everyone} onPick={onPick} />
       </header>
+      {plan && <PlanList steps={plan} />}
       <ChatThread key={session.address} chat={chat} isWorking={isWorking} doing={doing} asker={asker} />
       {session.standing === 'needsYou' && (
         <p className="chat-form bad" role="status">The agent waits on you. Answer it in its own terminal.</p>

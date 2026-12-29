@@ -2,7 +2,13 @@ export type ChatStep = { tool: string; about: string; at?: string }
 
 export type Question = { question: string; options: string[] }
 
+export type PlanStep = {
+  content: string
+  status: string
+}
+
 export type ChatItem = {
+  plan?: PlanStep[]
   id: string
   kind: 'you' | 'agent' | 'thinking' | 'tool'
   text: string

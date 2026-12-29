@@ -1,6 +1,12 @@
 export type Question = { question: string; options: string[] }
 
+export type PlanStep = {
+  content: string
+  status: string
+}
+
 export type ToolCall = {
+  plan?: PlanStep[]
   tool: string
   about: string
   isDone?: boolean
@@ -53,6 +59,14 @@ type Asked = {
   options?: Option[]
 }
 
+const PLAN_TOOLS = ['mcp__ccd_turn__update_plan', 'TodoWrite']
+
+const planIn = (tool: string, input: Input): PlanStep[] | undefined => {
+  if (!PLAN_TOOLS.includes(tool)) return undefined
+  const listed = (input.items ?? input.todos) as Partial<PlanStep>[] | undefined
+  return listed?.map(({ content = '', status = '' }) => ({ content, status }))
+}
+
 const questionsIn = (input: Input): Question[] | undefined => {
   const asked = input.questions as Asked[] | undefined
   return asked?.map(({ question = '', options = [] }) => ({
@@ -65,6 +79,8 @@ export const callOf = (tool: string, input: Input = {}): ToolCall => {
   const command = input[COMMAND_INPUT]
   const call: ToolCall = { tool, about: aboutOf(input) }
   const questions = questionsIn(input)
+  const plan = planIn(tool, input)
+  if (plan) call.plan = plan
   if (typeof command === 'string') call.output = `$ ${command}`.slice(0, LONGEST_OUTPUT)
   if (questions) call.questions = questions
   return call
