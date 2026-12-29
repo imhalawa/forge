@@ -10,7 +10,6 @@
     "types": "tsc -p . && tsc -p page"
   },
   "dependencies": {
-    "@fluentui/react-charts": "9.3.30",
     "@fluentui/react-components": "9.75.3",
     "@fluentui/react-icons": "2.0.348",
     "@imhalawa/forge-sdk": "workspace:*",
@@ -23,7 +22,6 @@
     "react-hotkeys-hook": "5.4.0",
     "react-markdown": "10.1.0",
     "react-redux": "9.3.3",
-    "react-resizable-panels": "4.28.2",
     "remark-gfm": "4.0.1"
   },
   "devDependencies": {
