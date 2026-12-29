@@ -1,7 +1,7 @@
 import { CommentRegular } from '@fluentui/react-icons'
 import { useCallback, useEffect, useState } from 'react'
 import { flushSync } from 'react-dom'
-import { Empty, type Layout, ProblemNotice, Tool, type ViewProps, useMedia } from '@imhalawa/forge-web/ui'
+import { Empty, type Layout, ProblemNotice, Tool, type ViewProps } from '@imhalawa/forge-web/ui'
 
 import { folderOf } from '../domain/address'
 import { sortedByFolder } from '../domain/file-groups'
@@ -24,7 +24,6 @@ import { TestRunDialog } from '../organisms/test-run'
 
 const ROOM_FOR_TWO = 1400
 const LEAST_FOR_TWO = 640
-const NARROW = '(max-width: 759px)'
 const PICKED_WIDTH = 130
 const PICKED_HEIGHT = 48
 const WRITING_FIRST = { code: 'writing', message: 'Save or cancel the comment you are writing first.' }
@@ -46,7 +45,6 @@ const ReviewPage = ({ shell, address = '' }: ViewProps) => {
   }), [])
   const [isSplitWanted, setIsSplitWanted] = useState<boolean>()
   const [width, measure] = useWidth()
-  const isNarrow = useMedia(NARROW)
   const layout = shell.useLayout()
   const [, tellSession] = shell.useContext<{ address: string; session?: string }>('session')
   const [, setShown] = shell.useContext<Shown>('review:shown')
