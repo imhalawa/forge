@@ -14,6 +14,18 @@ export const sortedByFolder = <File extends { path: string }>(files: File[]): Fi
 export const sortedByName = <File extends { path: string }>(files: File[]): File[] =>
   files.toSorted((one, other) => namePartOf(one.path).localeCompare(namePartOf(other.path)))
 
+const shortFoldersOf = (path: string): string[] =>
+  path.split('/').slice(0, -1).toReversed().map(folder => folder.slice(folder.lastIndexOf('.') + 1))
+
+export const hintOf = (path: string, paths: string[]): string | undefined => {
+  const twins = paths.filter(other => other !== path && namePartOf(other) === namePartOf(path))
+  if (twins.length === 0) return undefined
+
+  const others = twins.map(shortFoldersOf)
+  const isOwn = (folder: string, depth: number) => others.every(folders => folders[depth] !== folder)
+  return shortFoldersOf(path).find(isOwn) ?? folderPartOf(path)
+}
+
 const folderOf = <File extends { path: string }>(files: File[], above: string, name: string): Folder<File> => {
   const path = `${above}${name}`
   const tree = treeOf(files, `${path}/`)

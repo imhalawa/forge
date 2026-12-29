@@ -34,7 +34,7 @@ test('the flat view lists file names without folders, sorted by name', () => {
   expect(page.indexOf('>alpha.ts<')).toBeLessThan(page.indexOf('>zed.ts<'))
 })
 
-test('the flat view shows the folder only for names that repeat', () => {
+test('the flat view tells repeated names apart by their folder', () => {
   const page = listOf([file('src/core/index.ts', false), file('src/host/index.ts', true)], true)
 
   expect(page).toContain('class="file-folder">core<')

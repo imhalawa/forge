@@ -9,7 +9,7 @@ import { Counts } from '../atoms/counts'
 import { PathName } from '../atoms/path-name'
 import { Summary } from '../atoms/summary'
 import { Tool } from '../atoms/tool'
-import { folderPartOf, namePartOf, sortedByName, type Tree, treeOf } from '../domain/file-groups'
+import { hintOf, namePartOf, sortedByName, type Tree, treeOf } from '../domain/file-groups'
 import type { ReviewComment, ReviewFile } from '../domain/review'
 
 const STATE_ICONS: Record<string, typeof DocumentEditRegular> = {
@@ -94,13 +94,11 @@ export const FileList = ({ files, comments, shown, onPick, onFoldAll, isFlat, on
   const found = files.filter(file => file.path.toLowerCase().includes(filter.trim().toLowerCase()))
 
   const reviewed = found.filter(file => file.isReviewed)
-  const names = files.map(file => namePartOf(file.path))
-  const isTwice = (name: string) => names.indexOf(name) !== names.lastIndexOf(name)
-  const folderShownFor = (path: string) =>
-    isFlat && isTwice(namePartOf(path)) ? namePartOf(folderPartOf(path)) : undefined
+  const paths = files.map(file => file.path)
   const row = (file: ReviewFile) => (
     <FileRow key={file.path} file={file} isShown={file.path === shown} onPick={() => onPick(file.path)}
-      comments={comments.filter(comment => comment.path === file.path)} folder={folderShownFor(file.path)} />
+      comments={comments.filter(comment => comment.path === file.path)}
+      folder={isFlat ? hintOf(file.path, paths) : undefined} />
   )
   const listOf = (listed: ReviewFile[]) =>
     isFlat ? sortedByName(listed).map(row) : <FileTree tree={treeOf(listed)} closed={closed} onFlip={flip} row={row} />
