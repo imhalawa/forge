@@ -9,6 +9,7 @@ const ANY = { useKey: true, ignoreModifiers: true, enableOnFormTags: true, enabl
 export const useAnyKey = (run: (event: KeyboardEvent) => void, shortcuts?: Shortcut[]) => {
   useEffect(() => shortcuts && listShortcuts(shortcuts), [shortcuts])
   useHotkeys('*', event => {
-    if (!isSwitchedOff(event, localStorage.getItem(KEPT_PREFIX + SINGLE_KEYS))) run(event)
+    const isInDialog = (event.target as Element).closest('[role=dialog]') !== null
+    if (!isSwitchedOff(event, localStorage.getItem(KEPT_PREFIX + SINGLE_KEYS), isInDialog)) run(event)
   }, ANY, [run])
 }
