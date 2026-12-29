@@ -3,6 +3,8 @@ import {
   CheckmarkCircleRegular, CircleHalfFillRegular, CircleRegular, DismissCircleRegular,
 } from '@fluentui/react-icons'
 
+import { Markdown } from '@imhalawa/forge-web/ui'
+
 import { toolName } from '../domain/chat'
 import { type CallState, labelOf, type ShownCall } from '../domain/chat-thread'
 
@@ -24,18 +26,23 @@ const Patch = ({ lines }: { lines: string[] }) => (
 export const ToolCard = ({ call }: { call: ShownCall }) => {
   const { state } = call
   const { Icon, tone, words } = LOOKS[state]
-  const hasMore = Boolean(call.output || call.patch || call.questions)
+  const { plannedText } = call
+  const hasMore = Boolean(call.output || call.patch || call.questions || plannedText)
   return (
     <Accordion className="tool-card" collapsible
-      defaultOpenItems={state === 'failed' || call.questions ? [call.id] : []}>
+      defaultOpenItems={state === 'failed' || call.questions || plannedText ? [call.id] : []}>
       <AccordionItem value={call.id} disabled={!hasMore}>
         <AccordionHeader size="small" expandIconPosition="end">
           <Icon className={`standing-icon ${tone}`} fontSize={16} aria-label={words} title={words} />
-          <strong>{toolName(call.tool ?? '')}</strong>
+          <strong>{plannedText ? 'Plan' : toolName(call.tool ?? '')}</strong>
           <span className="code-text muted cut" title={call.text}>{labelOf(call.text)}</span>
-          {state === 'failed' && <span className="bad">Failed</span>}
+          {state === 'failed' && <span className="bad">{plannedText ? 'Sent back' : 'Failed'}</span>}
         </AccordionHeader>
         <AccordionPanel collapseMotion={null}>
+          {plannedText && <Markdown text={plannedText} />}
+          {plannedText && !call.isDone && (
+            <p className="muted">Approve it or send it back in the agent’s own terminal.</p>
+          )}
           {call.output && <pre className="tool-output" tabIndex={0}>{call.output}</pre>}
           {call.patch && <Patch lines={call.patch} />}
           {call.questions?.map(({ question, options }) => (

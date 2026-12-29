@@ -7,6 +7,7 @@ export type PlanStep = {
 
 export type ToolCall = {
   plan?: PlanStep[]
+  plannedText?: string
   tool: string
   about: string
   isDone?: boolean
@@ -35,13 +36,14 @@ type Hunk = {
   lines: string[]
 }
 
-export type Outcome = { structuredPatch?: Hunk[]; type?: string; content?: unknown }
+export type Outcome = { structuredPatch?: Hunk[]; type?: string; content?: unknown; plan?: unknown }
 
 type Input = Record<string, unknown>
 
 const LONGEST_ABOUT = 200
 const LONGEST_OUTPUT = 4000
 const MOST_PATCH_LINES = 200
+const LONGEST_PLAN = 20_000
 const TELLING_INPUTS = ['file_path', 'notebook_path', 'description', 'command', 'pattern', 'query', 'url', 'skill']
 const COMMAND_INPUT = 'command'
 
@@ -60,6 +62,7 @@ type Asked = {
 }
 
 const PLAN_TOOLS = ['mcp__ccd_turn__update_plan', 'TodoWrite']
+const PLANNING_TOOL = 'ExitPlanMode'
 
 const planIn = (tool: string, input: Input): PlanStep[] | undefined => {
   if (!PLAN_TOOLS.includes(tool)) return undefined
@@ -81,6 +84,7 @@ export const callOf = (tool: string, input: Input = {}): ToolCall => {
   const questions = questionsIn(input)
   const plan = planIn(tool, input)
   if (plan) call.plan = plan
+  if (tool === PLANNING_TOOL && typeof input.plan === 'string') call.plannedText = input.plan.slice(0, LONGEST_PLAN)
   if (typeof command === 'string') call.output = `$ ${command}`.slice(0, LONGEST_OUTPUT)
   if (questions) call.questions = questions
   return call
@@ -101,8 +105,11 @@ const patchOf = ({ structuredPatch = [], type, content }: Outcome): string[] => 
 export const finished = (call: ToolCall, result: ResultBlock, outcome: Outcome = {}): ToolCall => {
   const patch = result.is_error ? [] : patchOf(outcome)
   const written = [call.output, patch.length > 0 ? '' : wordsOf(result).trim()].filter(Boolean).join('\n')
+  const { plan } = outcome
+  const planned = call.tool === PLANNING_TOOL && typeof plan === 'string' ? plan.slice(0, LONGEST_PLAN) : undefined
   return {
     ...call,
+    ...(planned && { plannedText: planned }),
     isDone: true,
     isError: result.is_error === true,
     output: written.slice(0, LONGEST_OUTPUT) || undefined,

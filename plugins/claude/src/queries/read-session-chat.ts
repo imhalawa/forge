@@ -17,6 +17,7 @@ const item = fields(
   { id: text, kind: oneOf('you', 'agent', 'thinking', 'tool'), text },
   {
     at: text, tool: text, about: text, isDone: flag, isError: flag, isCut: flag, output: text, patch: list(text),
+    plannedText: text,
     questions: list(question), plan: list(planStep),
   },
 )

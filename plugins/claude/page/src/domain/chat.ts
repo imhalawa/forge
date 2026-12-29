@@ -9,6 +9,7 @@ export type PlanStep = {
 
 export type ChatItem = {
   plan?: PlanStep[]
+  plannedText?: string
   id: string
   kind: 'you' | 'agent' | 'thinking' | 'tool'
   text: string

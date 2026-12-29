@@ -59,9 +59,11 @@ const Calls = ({ startIndex, endIndex, children }: Grouped) => {
     .filter(part => part.type === 'tool-call' && (part.artifact as ShownCall).state === 'failed').length)
   const isRunning = useAuiState(state => state.message.content.slice(startIndex, endIndex + 1)
     .some(part => part.type === 'tool-call' && (part.artifact as ShownCall).state === 'running'))
+  const hasPlan = useAuiState(state => state.message.content.slice(startIndex, endIndex + 1)
+    .some(part => part.type === 'tool-call' && (part.artifact as ShownCall).plannedText !== undefined))
   if (amount <= MOST_LOOSE_CALLS) return children
   return (
-    <Accordion className="tool-group" collapsible defaultOpenItems={isRunning ? ['calls'] : []}>
+    <Accordion className="tool-group" collapsible defaultOpenItems={isRunning || hasPlan ? ['calls'] : []}>
       <AccordionItem value="calls">
         <AccordionHeader size="small">
           {amount} tool calls{failed > 0 && <span className="bad">{failed} failed</span>}
