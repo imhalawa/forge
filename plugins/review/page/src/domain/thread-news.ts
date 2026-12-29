@@ -11,5 +11,6 @@ export const threadNews = (comments: ReviewComment[]) => comments
   .filter(({ state, isSuggested }) => state || isSuggested)
   .map(comment => {
     const { id, state, replies = [] } = comment
-    return { id: `${id} ${state} ${replies.length}`, words: wordsOf(comment) }
+    const answers = replies.filter(reply => reply.from === 'agent').length
+    return { id: `${id} ${state} ${answers}`, words: wordsOf(comment) }
   })
