@@ -19,6 +19,7 @@ export const fakeCore = () => {
       documents.set(keyOf(collection, key), value)
       return 1
     },
+    changed: async () => 0,
     delete: async (collection: string, key: string) => {
       documents.delete(keyOf(collection, key))
     },
