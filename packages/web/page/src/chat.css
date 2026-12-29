@@ -28,7 +28,7 @@
 .chat-send:focus-within { border-color: var(--colorBrandStroke1); outline: 1px solid var(--colorBrandStroke1); }
 .chat-send .chat-field { border: 0; background: transparent; }
 .chat-send .chat-field::after { display: none; }
-.chat-send > button { flex: none; }
+.chat-send > button { flex: none; width: 28px; min-width: 28px; height: 28px; }
 .to-latest { position: sticky; bottom: calc(-1 * var(--space)); display: flex; justify-content: center; padding-block: 8px; background: var(--colorNeutralBackground1); }
 .to-latest:has(> button:disabled) { display: none; }
 
