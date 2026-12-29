@@ -33,7 +33,7 @@ export const checkApproved = async (core: Core, folder: string, dataFolder: stri
   const { files } = await readDiff({ folder, dataFolder })
   const isAnyStaged = files.some(file => file.isStaged !== false)
   if (!isAnyStaged || (await isApproved(core, folder, files))) return
-  throw new Problem('refused', 'The user did not approve these files. Ask for a review first.')
+  throw new Problem('refused', 'The user did not approve these files, so they are not committed.')
 }
 
 export default async ({ address, input, core, dataFolder }: Asked<Settings, Input>) => {
