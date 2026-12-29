@@ -234,6 +234,7 @@ task page, as today. Saved tabs in `open-pages` keep working.
 ### Open choices
 1. **Where the server runs.** Inside the core process (recommended: least code, no second protocol) or as a supervised
    child (a page-server crash then cannot stop agents).
+
 ## Global Constraints
 - Every current behaviour stays, except what "Tasks list: parent tasks only" removes.
 - Each phase deletes what it replaces. Never two live ways.
