@@ -127,9 +127,9 @@ export const Workbench = () => {
   useDesktopNotices(notices, address => {
     if (address && isAgent(address)) talk(address)
   })
-  const { rows, top, reveal, addedNeeds, waiting } = useContributed(added, {
+  const { rows, top, reveal, needs } = useContributed(added, {
     current: place.current, address: activeAddressOf(route, place), onChat: answer,
-  }, { tasks, sessions, open: { left: left.show, right: openRight, bottom: showTab } })
+  }, { left: left.show, right: openRight, bottom: showTab })
   const contained = left.container && { container: left.container, ...rows }
   const lastWork = pages.findLast(page => page.icon === 'work')?.hash ?? '#/work'
 
@@ -162,9 +162,9 @@ export const Workbench = () => {
           </div>
           {place.current === 'home' && (route.page === 'home' || asked.value !== undefined)
             ? <HomePage tasks={tasks} isRead={work.isRead || work.problem !== undefined} hasView={hasTree}
-                sessions={sessions} isTreeOpen={left.isDocked} addedNeeds={addedNeeds}
+                isTreeOpen={left.isDocked} needs={needs.rows}
                 weeks={mergedEachWeek(events)} isBusy={actions.isBusy} press={actions.press}
-                onChat={answer} onStart={start} />
+                onStart={start} />
             : <PlaceContent route={route} place={place} views={added.views} asked={asked}
                 isWorkRead={work.isRead} isBusy={actions.isBusy} press={actions.press}
                 onStart={start} dock={left.dock ? docked : undefined} />}
@@ -183,7 +183,7 @@ export const Workbench = () => {
         && <PaneDivider pane={chatSize} edge="left" label="Width of the chat" />}
       <StatusBar plugins={plugins} problem={asked.problem} sessions={sessions}
         bell={<NotificationBell notices={notices} canOpen={isAgent} onOpen={talk} />}
-        waiting={waiting} onAgents={() => showTab('Agents')} items={added.status}
+        waiting={needs.rows.length} onAgents={() => showTab('Agents')} items={added.status}
         onReveal={reveal} />
       <ChatDock name={session?.node.label} onOpen={() => { right.choose(CHAT); showChat(true) }} />
       {switching && (

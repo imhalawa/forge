@@ -1,5 +1,4 @@
 import { titleIn } from './item-name'
-import type { Session } from './session'
 import { needsYouIn, sentence, wholeStanding, type WorkItem } from './work-item'
 
 export type Need = { task: WorkItem; part: WorkItem; item: WorkItem; title: string; why: string }
@@ -37,15 +36,6 @@ export const needsOfPart = (task: WorkItem, part: WorkItem): Need[] =>
 export const needsOfTask = (task: WorkItem): Need[] => {
   const inside = task.items.flatMap(part => needsOfPart(task, part))
   return inside.length > 0 ? inside : needsOfPart(task, task)
-}
-
-export type Waiting = { needs: Need[]; asking: Session[]; amount: number }
-
-export const waitingOn = (tasks: WorkItem[], sessions: Session[]): Waiting => {
-  const needs = tasks.flatMap(needsOfTask)
-  const shown = new Set(needs.map(({ item }) => item.address))
-  const asking = sessions.filter(({ address, standing }) => standing === 'needsYou' && !shown.has(address))
-  return { needs, asking, amount: needs.length + asking.length }
 }
 
 export const isFinished = (item: WorkItem): boolean => wholeStanding(item) === 'finished'

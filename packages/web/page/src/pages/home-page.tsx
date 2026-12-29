@@ -1,12 +1,11 @@
-import { isFinished, waitingOn } from '@imhalawa/forge-sdk/work/needs'
-import type { Session } from '@imhalawa/forge-sdk/work/session'
+import { isFinished } from '@imhalawa/forge-sdk/work/needs'
 import {
   taskHash, type Standing as StandingName, wholeStanding, type WorkItem,
 } from '@imhalawa/forge-sdk/work/work-item'
 
 import { Empty } from '../atoms/empty'
 import { PressButton } from '../atoms/press-button'
-import type { AddedNeed } from '../domain/added-needs'
+import type { ShownNeed } from '../domain/added-needs'
 import type { Week } from '../domain/history'
 import type { Press } from '../hooks/use-actions'
 import { ActionButtons } from '../molecules/action-buttons'
@@ -19,21 +18,22 @@ type Props = {
   isRead: boolean
   isTreeOpen: boolean
   hasView: boolean
-  sessions: Session[]
-  addedNeeds: AddedNeed[]
+  needs: ShownNeed[]
   weeks: Week[]
   isBusy: boolean
   press: Press
-  onChat: (address: string) => void
   onStart: () => void
 }
 
 const STANDINGS: StandingName[] = ['failed', 'working', 'waiting']
 
+const hrefOf = ({ address, href, actions = [] }: ShownNeed): string | undefined => {
+  const isOpened = actions.some(action => 'open' in action && action.open === address)
+  return href ?? (isOpened ? undefined : `#/open/${encodeURIComponent(address)}`)
+}
+
 export const HomePage = (props: Props) => {
-  const { tasks, isRead, isTreeOpen, hasView, sessions, weeks, isBusy, press, onChat, onStart, addedNeeds } = props
-  const { needs, asking, amount: own } = waitingOn(tasks, sessions)
-  const amount = own + addedNeeds.length
+  const { tasks, isRead, isTreeOpen, hasView, weeks, isBusy, press, onStart, needs } = props
   const active = tasks.filter(task => !isFinished(task))
   const parts = active.flatMap(task => task.items)
   const amounts = STANDINGS.map(standing => ({
@@ -43,40 +43,24 @@ export const HomePage = (props: Props) => {
   const hasMerged = weeks.some(week => week.amount > 0)
   const isWorkListed = !isTreeOpen || active.length === 0
 
-  const rows: NeedRow[] = [
-    ...asking.map(({ address, node }) => ({
-      key: address,
-      title: `Answer “${node.label}”`,
-      why: node.note ?? 'The agent waits for you',
-      action: <PressButton onPress={() => onChat(address)}>Answer</PressButton>,
-    })),
-    ...needs.map(({ task, part, item, title, why }, index) => ({
-      key: item.id,
-      title,
-      why,
-      href: taskHash(task.address, part.id),
-      action: <ActionButtons actions={item.node.actions} address={item.address} isBusy={isBusy} press={press}
-        isMain={index === 0} />,
-    })),
-    ...addedNeeds.map(({ address, title, why, actions }, index) => ({
-      key: address,
-      title,
-      why,
-      href: `#/open/${encodeURIComponent(address)}`,
-      action: <ActionButtons actions={actions} address={address} isBusy={isBusy} press={press}
-        isMain={index === 0 && needs.length === 0} />,
-    })),
-  ]
+  const rows: NeedRow[] = needs.map((need, index) => ({
+    key: need.key,
+    title: need.title,
+    why: need.why,
+    href: hrefOf(need),
+    action: <ActionButtons actions={need.actions} address={need.address} isBusy={isBusy} press={press}
+      isMain={index === 0} />,
+  }))
 
   if (!isRead && hasView) return <Empty title="Reading your work" />
 
   return (
     <main className="sheet">
       <section className="island">
-      <header className="section first"><h1>Needs you</h1><span className="muted">{amount}</span></header>
+      <header className="section first"><h1>Needs you</h1><span className="muted">{needs.length}</span></header>
       <div className="grid-body">
         <NeedsRows rows={rows} />
-        {amount === 0 && <p className="row muted">Nothing waits for you.</p>}
+        {needs.length === 0 && <p className="row muted">Nothing waits for you.</p>}
       </div>
 
       </section>

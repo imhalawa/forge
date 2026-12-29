@@ -5,5 +5,8 @@
   "description": "Draws everything that is linked as one tree.",
   "author": { "name": "Mohamed Halawa", "url": "https://github.com/imhalawa" },
   "icon": "task",
-  "uses": { "programs": [], "websites": [] }
+  "uses": { "programs": [], "websites": [] },
+  "contributes": {
+    "needsYou": "list-tree-needs"
+  }
 }

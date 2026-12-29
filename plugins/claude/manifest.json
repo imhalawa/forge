@@ -11,6 +11,7 @@
   ],
   "contributes": {
     "announce": ["session-updated"],
+    "needsYou": "list-asking-sessions",
     "newWork": [
       {"command":"start-session","title":"Ask an agent something","hint":"It works in a folder you choose","yes":"Start the agent"}
     ]

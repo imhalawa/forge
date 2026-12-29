@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test'
 import { withAskingAgents } from '@imhalawa/forge-sdk/work/asking-agents'
-import { needsOfTask, waitingOn } from '@imhalawa/forge-sdk/work/needs'
+import { needsOfTask } from '@imhalawa/forge-sdk/work/needs'
 import { type Link, type Session, sessionsFor, sessionsFrom } from '@imhalawa/forge-sdk/work/session'
 import type { DrawnNode, RowNode } from '@imhalawa/forge-sdk/work/tree-node'
 import { finishedParts, itemOf, needsYouIn, taskWith, toldBy, wholeStanding } from '@imhalawa/forge-sdk/work/work-item'
@@ -114,12 +114,4 @@ test('nests sessions and sub-agents under the one they are part of, also when th
 
   const loop = [session('a', 'b'), session('b', 'a')]
   expect(told([loop[0]!], loop)).toEqual(['0 a', '1 b'])
-})
-
-test('counts an asking agent once, on the row that needs you or by itself', () => {
-  const asking = (address: string): Session =>
-    ({ address, node: { label: address }, standing: 'needsYou', isGone: false })
-  const shown = needsOfTask(task)[0]!.item.address
-
-  expect(waitingOn([task], [asking(shown), asking('claude:elsewhere')]).amount).toBe(needsOfTask(task).length + 1)
 })

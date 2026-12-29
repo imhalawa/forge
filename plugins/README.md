@@ -131,7 +131,7 @@ A view's `module` draws its page with React, and may import `@imhalawa/forge-web
 |---|---|---|
 | `rows` of a view | `<plugin>:<view id>`, with `{ address }` of what is open | `{ roots: [{ address, node, children }] }` |
 | `badge`, `status` | `<plugin>:<item id>` | `{ amount, text }`, `text` may be left out |
-| `needsYou` | `<plugin>:needs-you` | `{ needs: [{ address, title, why, actions }] }` |
+| `needsYou` | `<plugin>:needs-you` | `{ needs: [{ id, address, title, why, href, actions }] }`, `id`, `why`, `href` and `actions` optional |
 | `search`, with `{ text }` | `<plugin>:search` | `{ roots }` |
 
 A `node` has a `label`, and may have `note`, `state`, `url`, `counts`, `people`, `rows` and `actions`. An action is `{ label, command }`, which may add `input` and `confirm`, or `{ label, open }` with an address to open.
