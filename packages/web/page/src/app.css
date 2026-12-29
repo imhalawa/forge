@@ -113,3 +113,7 @@ a:focus-visible, .list-row:focus-visible { outline: 2px solid var(--colorStrokeF
 .vendor-icon > svg { width: 100%; height: 100%; }
 .press { flex: none; min-width: 28px; min-height: 28px; white-space: nowrap; }
 @media (pointer: coarse) { .press { min-width: 40px; min-height: 40px; } }
+.file-list .fui-TreeItemLayout { height: auto; padding-right: 0; }
+.file-list .fui-TreeItemLayout__main { flex: 1; min-width: 0; padding: 0; }
+.file-list .fui-TreeItemLayout__main > .list-row, .file-list .fui-TreeItemLayout__main > .folder-row { pointer-events: none; }
+.file-list .fui-Tree { row-gap: 8px; }

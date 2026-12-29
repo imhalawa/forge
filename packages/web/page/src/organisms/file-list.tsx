@@ -1,18 +1,18 @@
 import {
-  Accordion, AccordionHeader, AccordionItem, AccordionPanel, Button, SearchBox,
+  Accordion, AccordionHeader, AccordionItem, AccordionPanel, SearchBox, Tree, TreeItem, TreeItemLayout,
 } from '@fluentui/react-components'
 import {
-  ArrowExpandAllRegular, ArrowCollapseAllRegular, BotSparkleRegular, CheckmarkRegular, ChevronDownRegular,
-  ChevronRightRegular, CommentRegular, DocumentAddRegular, DocumentDismissRegular,
+  ArrowExpandAllRegular, ArrowCollapseAllRegular, BotSparkleRegular, CheckmarkRegular, CommentRegular,
+  DocumentAddRegular, DocumentDismissRegular,
   FolderRegular, TextBulletListTreeRegular,
 } from '@fluentui/react-icons'
-import { type ReactNode, useState } from 'react'
+import { type KeyboardEvent, type ReactNode, useState } from 'react'
 
 import { Counts } from '../atoms/counts'
 import { FileIcon } from '../atoms/file-icon'
 import { PathName } from '../atoms/path-name'
 import { Tool } from '../atoms/tool'
-import { hintOf, namePartOf, sortedByName, type Tree, treeOf } from '../domain/file-groups'
+import { hintOf, namePartOf, sortedByName, type Tree as Folder, treeOf } from '../domain/file-groups'
 import type { ReviewComment, ReviewFile } from '../domain/review'
 
 const STATE_ICONS: Record<string, typeof DocumentAddRegular> = {
@@ -38,59 +38,62 @@ type RowProps = {
   onPick: () => void
 }
 
+const keepFocus = (event: KeyboardEvent) => {
+  if (/^\w$/.test(event.key)) event.preventDefault()
+}
+
 const FileRow = ({ file, comments, folder, isShown, onPick }: RowProps) => {
   const State = STATE_ICONS[file.state]
   const Mark = comments.some(comment => comment.isSuggested) ? BotSparkleRegular : CommentRegular
   return (
-    <Button appearance="subtle" className="list-row" data-reviewed={file.isReviewed} aria-current={isShown}
-      title={file.path} onClick={onPick}>
-      <FileIcon path={file.path} />
-      <span className="file-name">
-        <PathName text={namePartOf(file.path)} />
-        {folder && <span className="file-folder">{folder}</span>}
-      </span>
-      {State && <State fontSize={16} aria-label={file.state} />}
-      {comments.length > 0 && (
-        <span className="count" aria-label={`${comments.length} comments`}>
-          <Mark fontSize={16} aria-hidden="true" />{comments.length}
+    <TreeItem itemType="leaf" value={file.path} aria-current={isShown} title={file.path} onKeyDown={keepFocus}
+      onClick={event => {
+        event.stopPropagation()
+        onPick()
+      }}>
+      <TreeItemLayout>
+        <span className="list-row" data-reviewed={file.isReviewed} aria-current={isShown}>
+          <FileIcon path={file.path} />
+          <span className="file-name">
+            <PathName text={namePartOf(file.path)} />
+            {folder && <span className="file-folder">{folder}</span>}
+          </span>
+          {State && <State fontSize={16} aria-label={file.state} />}
+          {comments.length > 0 && (
+            <span className="count" aria-label={`${comments.length} comments`}>
+              <Mark fontSize={16} aria-hidden="true" />{comments.length}
+            </span>
+          )}
+          <Counts additions={file.additions ?? 0} deletions={file.deletions ?? 0} />
+          {file.isReviewed && <CheckmarkRegular className="reviewed" fontSize={16} aria-label="Reviewed" />}
         </span>
-      )}
-      <Counts additions={file.additions ?? 0} deletions={file.deletions ?? 0} />
-      {file.isReviewed && <CheckmarkRegular className="reviewed" fontSize={16} aria-label="Reviewed" />}
-    </Button>
+      </TreeItemLayout>
+    </TreeItem>
   )
 }
 
-type TreeProps = {
-  tree: Tree<ReviewFile>
-  closed: ReadonlySet<string>
-  onFlip: (folder: string) => void
-  row: (file: ReviewFile) => ReactNode
-}
+type FoldersProps = { tree: Folder<ReviewFile>; closed: ReadonlySet<string>; row: (file: ReviewFile) => ReactNode }
 
-const FileTree = (props: TreeProps) => {
-  const { tree, closed, onFlip, row } = props
-  return (
-    <>
-      {tree.files.map(row)}
-      {tree.folders.map(folder => {
-        const isOpen = !closed.has(folder.path)
-        const Chevron = isOpen ? ChevronDownRegular : ChevronRightRegular
-        return (
-          <div key={folder.path} className="file-group" role="group" aria-label={folder.path}>
-            <Button appearance="subtle" className="folder-row" aria-expanded={isOpen}
-              onClick={() => onFlip(folder.path)}>
-              <Chevron fontSize={16} aria-hidden="true" />
-              <FolderRegular fontSize={16} aria-hidden="true" />
-              <span className="file-name"><PathName text={folder.name} /></span>
-            </Button>
-            {isOpen && <div className="folder-inside"><FileTree {...props} tree={folder} /></div>}
-          </div>
-        )
-      })}
-    </>
-  )
-}
+const pathsIn = (tree: Folder<ReviewFile>): string[] =>
+  tree.folders.flatMap(folder => [folder.path, ...pathsIn(folder)])
+
+const Folders = ({ tree, closed, row }: FoldersProps) => (
+  <>
+    {tree.files.map(row)}
+    {tree.folders.map(folder => (
+      <TreeItem key={folder.path} itemType="branch" value={folder.path} aria-label={folder.path}
+        onKeyDown={keepFocus}>
+        <TreeItemLayout>
+          <span className="folder-row">
+            <FolderRegular fontSize={16} aria-hidden="true" />
+            <span className="file-name"><PathName text={folder.name} /></span>
+          </span>
+        </TreeItemLayout>
+        {!closed.has(folder.path) && <Tree><Folders tree={folder} closed={closed} row={row} /></Tree>}
+      </TreeItem>
+    ))}
+  </>
+)
 
 export const FileList = ({ files, comments, shown, onPick, onFoldAll, isFlat, onFlat }: Props) => {
   const [filter, setFilter] = useState('')
@@ -105,8 +108,15 @@ export const FileList = ({ files, comments, shown, onPick, onFoldAll, isFlat, on
       comments={comments.filter(comment => comment.path === file.path)}
       folder={isFlat ? hintOf(file.path, paths) : undefined} />
   )
-  const listOf = (listed: ReviewFile[]) =>
-    isFlat ? sortedByName(listed).map(row) : <FileTree tree={treeOf(listed)} closed={closed} onFlip={flip} row={row} />
+  const listOf = (listed: ReviewFile[], label: string) => {
+    const tree = isFlat ? { files: sortedByName(listed), folders: [] } : treeOf(listed)
+    const open = pathsIn(tree).filter(path => !closed.has(path))
+    return (
+      <Tree aria-label={label} openItems={open} onOpenChange={(_event, data) => flip(String(data.value))}>
+        <Folders tree={tree} closed={closed} row={row} />
+      </Tree>
+    )
+  }
 
   return (
     <div className="file-list">
@@ -118,14 +128,14 @@ export const FileList = ({ files, comments, shown, onPick, onFoldAll, isFlat, on
         <Tool icon={<ArrowExpandAllRegular />} label="Open all files" onPress={() => onFoldAll(true)} />
         <Tool icon={<ArrowCollapseAllRegular />} label="Fold all files" onPress={() => onFoldAll(false)} />
       </div>
-      <div className="file-group">{listOf(found.filter(file => !file.isReviewed))}</div>
+      {listOf(found.filter(file => !file.isReviewed), 'Files left to review')}
       {found.length === 0 && files.length > 0 && <p className="muted">No file matches.</p>}
       {reviewed.length > 0 && (
         <Accordion collapsible defaultOpenItems="reviewed" className="reviewed-files">
           <AccordionItem value="reviewed">
             <AccordionHeader size="small">Reviewed ({reviewed.length})</AccordionHeader>
             <AccordionPanel collapseMotion={null}>
-              <div className="file-group">{listOf(reviewed)}</div>
+              {listOf(reviewed, 'Reviewed files')}
             </AccordionPanel>
           </AccordionItem>
         </Accordion>
