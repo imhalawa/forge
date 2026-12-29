@@ -7,10 +7,11 @@ export const useNewest = (amount: number) => {
   useEffect(() => {
     const element = list.current
     if (!element) return
+    let wasShown = false
     const drawn = new ResizeObserver(() => {
-      if (!element.clientHeight) return
-      element.scrollTop = element.scrollHeight
-      drawn.disconnect()
+      const isShown = element.clientHeight > 0
+      if (isShown && !wasShown) element.scrollTop = element.scrollHeight
+      wasShown = isShown
     })
     drawn.observe(element)
     const keep = (event: WheelEvent) => {
