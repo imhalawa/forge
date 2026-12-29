@@ -1,6 +1,6 @@
 import type { View } from '@imhalawa/forge-sdk/contributes'
 
-import type { Added } from './contributions'
+import type { Added, Contributions } from './contributions'
 import type { PluginOverview } from './plugin'
 import type { NodeAction } from './tree-node'
 
@@ -45,3 +45,13 @@ export const unloadOf = (loadedUrl: string, views: Added<View & Served>[], hasUn
 export const heldViews = (left: Added<View & Served>[], views: Added<View & Served>[]): Added<View & Served>[] =>
   left.filter(one => !views.some(view => view.key === one.key))
     .map(one => ({ ...one, url: undefined, opens: undefined, isGone: true }))
+
+export const keptFor = (plugins: string[], shown: Contributions, next: Contributions): Contributions => {
+  const isKept = ({ plugin }: { plugin: string }) => plugins.includes(plugin)
+  const others = <Item extends { plugin: string }>(items: Item[]) => items.filter(item => !isKept(item))
+  return {
+    ...next,
+    views: [...others(next.views), ...shown.views.filter(isKept).map(view => ({ ...view, opens: undefined }))],
+    containers: [...others(next.containers), ...shown.containers.filter(isKept)],
+  }
+}

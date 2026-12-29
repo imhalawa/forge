@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react'
 
 import { type Contributions, contributionsOf } from '../domain/contributions'
-import { heldViews, unloadOf } from '../domain/module-views'
+import { heldViews, keptFor, unloadOf } from '../domain/module-views'
 import type { PluginOverview } from '../domain/plugin'
 import { hasUnsaved, loadedUrls, questions, shellAdded, unsavedReports } from '../domain/shell-stores'
 import { ask } from './use-shell'
@@ -20,13 +20,14 @@ export const useContributions = (plugins: PluginOverview[]) => {
   const isAsked = useRef(false)
   const loaded = shown.current.views.filter(view => view.url && loadedUrls.all().includes(view.url))
   const unloads = loaded.map(view => ({ view, unload: unloadOf(view.url!, next.views, hasUnsaved(view.plugin)) }))
-  const isHeld = unloads.some(one => one.unload === 'ask')
+  const holding = [...new Set(unloads.filter(one => one.unload === 'ask').map(one => one.view.plugin))].join()
+  const isHeld = holding !== ''
   const left = [...shown.current.views.filter(view => view.isGone), ...unloads
     .filter(one => one.unload === 'drop').map(one => one.view)]
-  const added = useMemo(
-    () => (isHeld ? shown.current : { ...next, views: [...next.views, ...heldViews(left, next.views)] }),
-    [next, isHeld],
-  )
+  const added = useMemo(() => {
+    const base = isHeld ? keptFor(holding.split(','), shown.current, next) : next
+    return { ...base, views: [...base.views, ...heldViews(left, base.views)] }
+  }, [next, holding])
   shown.current = added
 
   useEffect(() => {
