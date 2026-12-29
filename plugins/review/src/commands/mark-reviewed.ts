@@ -1,9 +1,10 @@
 import { type Asked, Problem } from '@imhalawa/forge-sdk'
 import { anything, fields, flag, text, type ValueOf } from '@imhalawa/forge-sdk/shapes'
 
+import { readTexts } from '../adapters/marked-text'
 import { type ReviewedFolder, reviewedFolder } from '../adapters/reviewed-folder'
 import type { Settings } from '../settings'
-import { markReviewed } from '../store/reviewed-marks'
+import { markReviewed, unmarkReviewed } from '../store/reviewed-marks'
 
 export const about = 'Marks one file as reviewed, or unmarks it. Stages nothing.'
 export const answersFor = ['git']
@@ -14,11 +15,17 @@ type Input = ValueOf<typeof input>
 
 const CHANGED = 'This file changed since you looked. Read it again, then mark it.'
 
-export const markFile = async ({ core, folder, readFiles }: ReviewedFolder, { path, version, isReviewed }: Input) => {
+export const markFile = async (reviewed: ReviewedFolder, { path, version, isReviewed }: Input) => {
+  const { core, folder, readFiles } = reviewed
+  if (!isReviewed) {
+    await unmarkReviewed(core, folder, path)
+    return {}
+  }
+  const texts = await readTexts(reviewed, [path])
   const files = await readFiles()
   const isSeen = files.some(file => file.path === path && file.version === version)
-  if (isReviewed && !isSeen) throw new Problem('changed', CHANGED)
-  await markReviewed(core, folder, path, version, isReviewed)
+  if (!isSeen) throw new Problem('changed', CHANGED)
+  await markReviewed(core, folder, path, version, texts.get(path))
   return {}
 }
 

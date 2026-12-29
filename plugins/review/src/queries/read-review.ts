@@ -15,7 +15,7 @@ import { readMarks } from '../store/reviewed-marks'
 
 const file = fields(
   { path: text, state: text },
-  { additions: number, deletions: number, isStaged: flag, isReviewed: flag, version: text },
+  { additions: number, deletions: number, isStaged: flag, isReviewed: flag, hasSince: flag, version: text },
 )
 
 const testRun = fields({
@@ -31,7 +31,7 @@ export const output = fields(
 )
 export const timeoutSeconds = 30
 
-type ReviewedFile = Omit<ChangedFile, 'version' | 'isBinary'> & Partial<ChangedFile> & { isReviewed?: boolean }
+type ReviewedFile = Omit<ChangedFile, 'version' | 'isBinary'> & Partial<ChangedFile>
 
 const UNCHANGED = { state: 'changed', additions: 0, deletions: 0, isStaged: false } as const
 
@@ -62,8 +62,10 @@ export const reviewOf = async (reviewed: ReviewedFolder) => {
 
   const marks = await readMarks(reviewed.core, reviewed.folder)
   const files = withCommented(found, comments).map(({ patch, ...file }) => {
-    const isReviewed = file.version !== undefined && marks.get(file.path) === file.version
-    return { ...file, isReviewed }
+    const mark = marks.get(file.path)
+    const isReviewed = file.version !== undefined && mark?.version === file.version
+    const hasSince = !isReviewed && file.version !== undefined && mark?.hasText === true
+    return { ...file, isReviewed, ...(hasSince && { hasSince }) }
   })
   const wholes = await wholeFiles(reviewed, found, comments)
   const shown = comments.map(comment => toShown({ ...comment, isOutdated: isOutdated(comment, wholes) }))
