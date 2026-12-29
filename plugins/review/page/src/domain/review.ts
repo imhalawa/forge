@@ -1,3 +1,5 @@
+import type { TestRun } from './test-run'
+
 export type ReviewFile = {
   path: string
   state: string
@@ -37,6 +39,7 @@ export type Review = {
   base?: string
   branch?: string
   session?: string
+  tests?: TestRun
 }
 
 export type Diff = {

@@ -15,10 +15,11 @@ type Made = {
   links?: Link[]
   sendFails?: boolean
   gone?: string[]
+  tests?: unknown
   onSend?: () => Promise<unknown>
 }
 
-export const madeUpReview = ({ files, links = [], sendFails, gone = [], onSend }: Made) => {
+export const madeUpReview = ({ files, links = [], sendFails, gone = [], tests, onSend }: Made) => {
   const documents = new Map<string, unknown>()
   const asked: Sent[] = []
   const events: string[] = []
@@ -27,6 +28,7 @@ export const madeUpReview = ({ files, links = [], sendFails, gone = [], onSend }
   const core = {
     request: async (name: string, { address, input }: Sent) => {
       asked.push({ name, address, input })
+      if (name === 'read-test-results') return tests
       if (name === 'send-session-message') {
         await onSend?.()
         if (sendFails || gone.includes(address!)) throw new Error('the session is gone')

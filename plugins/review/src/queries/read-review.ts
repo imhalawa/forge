@@ -2,6 +2,7 @@ import type { Asked } from '@imhalawa/forge-sdk'
 import { fields, flag, list, number, text } from '@imhalawa/forge-sdk/shapes'
 
 import { findSession } from '../store/attached-sessions'
+import { lastTestRun } from '../adapters/test-run'
 import { type ReviewedFolder, reviewedFolder } from '../adapters/reviewed-folder'
 import type { ChangedFile } from '../domain/changed-file'
 import { isOpen, type KeptComment } from '../domain/comment'
@@ -17,11 +18,16 @@ const file = fields(
   { additions: number, deletions: number, isStaged: flag, isReviewed: flag, version: text },
 )
 
+const testRun = fields({
+  at: number, passed: number, skipped: number, isOutdated: flag,
+  failures: list(fields({ name: text }, { message: text })),
+})
+
 export const about = 'The review of one working folder.'
 export const answersFor = ['git']
 export const output = fields(
   { files: list(file), comments: list(comment) },
-  { isApproved: flag, base: text, branch: text, session: text },
+  { isApproved: flag, base: text, branch: text, session: text, tests: testRun },
 )
 export const timeoutSeconds = 30
 
@@ -65,7 +71,10 @@ export const reviewOf = async (reviewed: ReviewedFolder) => {
   const session = await findSession(reviewed.core, reviewed.folder, branch)
   const approved = await isApproved(reviewed, found)
 
-  return { files, comments: shown, isApproved: approved, base, branch, ...(session ? { session } : {}) }
+  const tests = await lastTestRun(reviewed.core, reviewed.folder)
+
+  const answer = { files, comments: shown, isApproved: approved, base, branch }
+  return { ...answer, ...(session && { session }), ...(tests && { tests }) }
 }
 
 export default async (asked: Asked<Settings>) => {

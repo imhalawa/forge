@@ -126,3 +126,10 @@
   .review[data-layout='page'] .review-code .file { border: 0; border-bottom: 1px solid var(--rule); border-radius: 0; background: var(--sheet); }
   .review[data-layout='page'] .review-code .file > header, .review[data-layout='page'] .review-code .file[data-open='false'] > header { border-radius: 0; }
 }
+.review-run { display: grid; gap: 8px; }
+.review-run p { display: flex; align-items: center; gap: 8px; margin: 0; }
+.review-run ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.review-run li { display: grid; gap: 8px; overflow-wrap: anywhere; }
+.review-run pre { margin: 0; white-space: pre-wrap; font: 13px/18px var(--code); }
+.review-passed { color: var(--add-text); }
+.review-failed { color: var(--del-text); }

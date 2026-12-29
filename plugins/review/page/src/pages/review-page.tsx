@@ -20,6 +20,7 @@ import { useShortcuts } from '../hooks/use-shortcuts'
 import { useThreadJump } from '../hooks/use-thread-jump'
 import { useWidth } from '../hooks/use-width'
 import { FileDiff } from '../organisms/file-diff'
+import { TestRunDialog } from '../organisms/test-run'
 
 const ROOM_FOR_TWO = 1400
 const LEAST_FOR_TWO = 640
@@ -31,6 +32,7 @@ const WRITING_FIRST = { code: 'writing', message: 'Save or cancel the comment yo
 const ReviewPage = ({ shell, address = '' }: ViewProps) => {
   const used = useReview(shell, address)
   const { review, diff, problem, isBusy, change } = used
+  const [isTestsShown, setIsTestsShown] = useState(false)
   const [picked, setPicked] = useState<Picked & { path: string }>()
   const draft = useDraft(shell)
   const approve = useApprove(shell, change)
@@ -146,7 +148,8 @@ const ReviewPage = ({ shell, address = '' }: ViewProps) => {
       : behind.size > 0 ? 'Reload the changed files first' : undefined,
     columns: canSplit ? (isSplit ? 'two' : 'one') : undefined, layout, onLayout: toggle,
     onColumns: () => setIsSplitWanted(!isSplit), onChange: scroll.goToChange,
-    onAsk: ask, onSend: send, onApprove: () => void approve(changed, reviewed, toResolve.suggested),
+    tests: review?.tests, onTests: () => setIsTestsShown(true), onAsk: ask, onSend: send,
+    onApprove: () => void approve(changed, reviewed, toResolve.suggested),
   })
 
   return (
@@ -173,6 +176,9 @@ const ReviewPage = ({ shell, address = '' }: ViewProps) => {
           ))}
         </div>
       </div>
+      {isTestsShown && review?.tests && (
+        <TestRunDialog run={review.tests} onClose={() => setIsTestsShown(false)} />
+      )}
       {picked?.selected && (
         <div className="picked" style={{
           left: Math.min(picked.x + 8, document.documentElement.clientWidth - PICKED_WIDTH),

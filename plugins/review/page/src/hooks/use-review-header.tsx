@@ -1,10 +1,11 @@
 import {
   ArrowDownRegular, ArrowUpRegular, BookOpenRegular, BotSparkleRegular, CheckmarkCircleRegular, CheckmarkRegular,
-  CommentRegular, FullScreenMaximizeRegular, FullScreenMinimizeRegular, LayoutColumnTwoRegular, LayoutRowTwoRegular,
-  LightbulbRegular,
-  OptionsRegular, SendRegular,
+  CommentRegular, DismissCircleRegular, FullScreenMaximizeRegular, FullScreenMinimizeRegular,
+  LayoutColumnTwoRegular, LayoutRowTwoRegular, LightbulbRegular, OptionsRegular, SendRegular,
 } from '@fluentui/react-icons'
 import { type HeaderAction, type Layout, type Shell, withCommandKey } from '@imhalawa/forge-web/ui'
+
+import { countsOf, type TestRun, whenOf } from '../domain/test-run'
 
 type Facts = {
   name: string
@@ -33,6 +34,8 @@ type Facts = {
   onAsk: () => void
   onSend: () => void
   onApprove: () => void
+  tests?: TestRun
+  onTests: () => void
 }
 
 const SHORT_BLOCKERS: Record<string, string> = {
@@ -70,6 +73,18 @@ const viewMenu = (facts: Facts): HeaderAction => {
     },
   ]
   return { id: 'view', label: 'View', icon: <OptionsRegular />, items }
+}
+
+const testsAction = (tests: TestRun, press: () => void): HeaderAction => {
+  const older = tests.isOutdated ? 'older than the change' : ''
+  return {
+    id: 'tests', text: countsOf(tests), press,
+    icon: tests.failures.length > 0
+      ? <DismissCircleRegular className="review-failed" />
+      : <CheckmarkCircleRegular className="review-passed" />,
+    note: tests.isOutdated ? `Older than the change, ${whenOf(tests)}` : whenOf(tests),
+    label: ['Tests: ' + countsOf(tests), `run ${whenOf(tests)}`, older, 'open the results'].filter(Boolean).join(', '),
+  }
 }
 
 const closing = (facts: Facts): HeaderAction[] => {
@@ -119,6 +134,7 @@ export const useReviewHeader = (shell: Shell, facts: Facts) => {
     about: branch ? describe(name, branch, base) : undefined,
     progress: amount > 0 ? { value: reviewed, max: amount, text, label: 'Files reviewed' } : undefined,
     actions: [
+      ...(facts.tests ? [[testsAction(facts.tests, facts.onTests)]] : []),
       [
         {
           id: 'previous', icon: <ArrowUpRegular />, label: 'Previous change', keys: 'k',
