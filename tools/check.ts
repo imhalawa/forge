@@ -23,6 +23,8 @@ const pageTypes = (): Step[] =>
     .map(path => ({ name: `Page types ${dirname(path)}`, command: [COMPILER, '-p', dirname(path)] }))
 const CLAUDE_PARTS: Step = { name: 'Claude parts', command: ['bun', 'tools/check-claude-parts.ts'] }
 
+const BOUNDARIES: Step = { name: 'Boundaries', command: ['bun', 'tools/check-boundaries.ts'] }
+
 const stepsFor = (folders: string[]): Step[] => [
   { name: 'Types', command: [COMPILER, '-p', 'tsconfig.json'] },
   { name: 'Style', command: ['bun', 'tools/check-style.ts', ...folders] },
@@ -44,6 +46,6 @@ const report = async ({ name, command }: Step, folders: string[]): Promise<boole
 
 const folders = process.argv.length > 2 ? process.argv.slice(2) : ['packages', 'plugins', 'tools', 'test']
 await installPackages()
-const steps = [...stepsFor(folders), ...pageTypes(), CLAUDE_PARTS]
+const steps = [...stepsFor(folders), ...pageTypes(), CLAUDE_PARTS, BOUNDARIES]
 const results = await Promise.all(steps.map(step => report(step, folders)))
 process.exit(results.every(Boolean) ? 0 : 1)

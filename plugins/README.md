@@ -119,7 +119,9 @@ A plugin says what it adds under `contributes` in its manifest, and answers with
 | `newWork` | a way to start work, in the switcher | `command`, `title`, `hint`, `yes` |
 | `needsYou` | rows under Needs you, on Home and in the status bar | the name of a query |
 | `search` | rows and a tab in the switcher | `query`, `title`, `icon` |
-| `announce` | events the page shows | names of events this plugin sends |
+| `sessions` | what the page knows about agent sessions: their facts and sub-agents | `facts`, `agents`: query names |
+| `announce` | events the page shows when they have text, and refreshes on | names of events this plugin sends |
+| `refreshOn` | events without text the page asks its queries again on | names of events this plugin sends |
 
 What runs is `{ "command": "add-note" }` or `{ "address": "notes:1" }`. `actions` of a view are icon buttons in its header, `menu` entries end its menu, and both say a `title` and what runs.
 
@@ -135,6 +137,8 @@ A section of the right pane that `opens` an address is shown when you ask to tal
 | `badge`, `status` | `<plugin>:<item id>` | `{ amount, text }`, `text` may be left out |
 | `needsYou` | `<plugin>:needs-you` | `{ needs: [{ id, address, title, why, href, actions }] }`, `id`, `why`, `href` and `actions` optional |
 | `search.query`, with `{ text }`, empty when the switcher opens | `<plugin>:search` | `{ roots }`: a `state` shows a standing, a `#/` `url` is opened |
+| `sessions.facts` | each agent session address | `{ state, since, note, title, folder, partOf }` |
+| `sessions.agents` | each session that has not stopped | `{ agents: [{ address, title, partOf, state, since, kind, note }] }` |
 
 A `node` has a `label`, and may have `note`, `state`, `url`, `counts`, `people`, `rows` and `actions`. An action is `{ label, command }`, which may add `input` and `confirm`, or `{ label, open }` with an address to open.
 
@@ -161,7 +165,9 @@ A tool has one adapter. An agent never does the plugin's work for it: the plugin
 
 A command gets `forAgents` when it is an agent's own work: saving progress, preparing a worktree, committing what you approved. Merging, starting a deploy, approving a review and moving a ticket stay buttons that only you press. `packages/core/test/shipped-plugins.spec.ts` lists the commands an agent may use.
 
-`bun tools/check-style.ts` refuses an import this table does not allow, and a file called `types`, `utils` or `helpers`. The web page, a package in `packages/web` and not a plugin, has `pages`, `organisms`, `molecules` and `atoms`, each using only the ones after it, with `hooks`, `core-client` and `domain` below them.
+`bun tools/check-style.ts` refuses an import this table does not allow, and a file called `types`, `utils` or `helpers`. For shipped plugins `bun run check` also runs `tools/check-boundaries.ts`: the web page names no plugin, query, command or event of a plugin, and a plugin's page keeps the stylesheet rules, draws no sidebar, toolbar or divider of its own, and imports only `@imhalawa/forge-web/ui` from the web.
+
+The web page, a package in `packages/web` and not a plugin, has `pages`, `organisms`, `molecules` and `atoms`, each using only the ones after it, with `hooks`, `core-client` and `domain` below them.
 
 - A query or command gets `{ address, input, commandId, core, settings, dataFolder }` and returns the value. `undefined` means "I know nothing about this". A command with nothing to say returns `{}`.
 - A listener gets the event, then `{ core, settings, dataFolder }`. A job gets only the second.
