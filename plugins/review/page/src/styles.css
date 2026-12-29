@@ -3,7 +3,9 @@
 .review :where(.removed) { color: var(--del-text); }
 .review :where(.file) { min-width: 0; border-radius: 8px; background: var(--colorNeutralBackground1); box-shadow: 0 0 0 1px var(--colorNeutralStroke2); }
 .review .file > header > :not(h2, .push) { flex: none; }
-.review .file h2 { min-width: 0; font: 600 13px/18px var(--code); }
+.review .file h2 { display: flex; min-width: 0; font: 600 13px/18px var(--code); white-space: nowrap; }
+.review .file h2 > span { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.review .file h2 > .path-folder { flex-shrink: 100; }
 .review :where(.lines) { overflow: hidden; border-radius: 0 0 6px 6px; }
 .review :where(.note) { display: flex; align-items: center; gap: 8px; padding: var(--space-tight) var(--space); color: var(--colorNeutralForeground2); font: 13px/18px var(--fontFamilyBase); }
 .review :where(.comment) { display: grid; gap: 8px; max-width: 720px; margin: 8px; padding: 4px 8px 8px 12px; border: 1px solid var(--colorNeutralStroke1); border-left: 3px solid var(--colorBrandForeground1); border-radius: var(--radius); background: var(--colorNeutralBackground1); box-shadow: var(--shadow4); font: 13px/18px var(--fontFamilyBase); }
@@ -47,7 +49,7 @@
 .review-code { display: flex; flex: 1; flex-direction: column; min-width: 0; gap: var(--space); overflow: auto; padding: 0 var(--space) var(--space); }
 .review-code > :first-child { margin-top: var(--space); }
 .review-code .file { flex: none; }
-.review-code .file h2 { flex: 0 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.review-code .file h2 { flex: 0 1 auto; }
 .review-code .file { border: 1px solid var(--rule); border-radius: 8px; box-shadow: none; }
 .review-code .file > header { position: sticky; top: 0; z-index: 2; border-radius: 7px 7px 0 0; background: var(--chrome); }
 .review-code .comment { box-shadow: none; }
@@ -66,8 +68,6 @@
 
 @container (max-width: 700px) {
   .review { height: auto; }
-  .review-code .file > header { flex-wrap: wrap; }
-  .review-code .file > header > h2 { flex: 1 1 calc(100% - 100px); }
   .review-body { flex-direction: column; }
   .review-code { overflow: visible; }
   .review :where(.file-state) { display: none; }

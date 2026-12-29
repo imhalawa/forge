@@ -8,7 +8,7 @@ import { type Shell, Tool } from '@imhalawa/forge-web/ui'
 import { DIFF_QUERY } from '../domain/address'
 import { Counts } from '../atoms/counts'
 import { FileIcon } from '../atoms/file-icon'
-import { PathName } from '../atoms/path-name'
+import { FilePath } from '../atoms/file-path'
 import { isShownFolded, type Sides, sidesOf } from '../domain/diff-sides'
 import { movedTo } from '../domain/moved-line'
 import { noteOf, placeAbove } from '../domain/review-rules'
@@ -101,14 +101,13 @@ export const FileDiff = (props: Props) => {
         <Tool icon={isOpen ? <ChevronDownRegular /> : <ChevronRightRegular />}
           label={isOpen ? 'Fold this file' : 'Open this file'} onPress={onFlip} />
         <FileIcon path={path} />
-        <h2><PathName text={path} /></h2>
+        <FilePath path={path} />
         <Tool icon={<CopyRegular />} label="Copy the path" onPress={() => void navigator.clipboard.writeText(path)} />
         <Counts additions={file.additions ?? 0} deletions={file.deletions ?? 0} />
         {file.state !== 'changed' && <span className="muted file-state">{file.state}</span>}
         <span className="push" />
         {shown.isBehind && (
-          <Tool icon={<ArrowClockwiseRegular />} text="Changed, reload" label="This file changed. Show the new lines"
-            isMain onPress={shown.reload} />
+          <Tool icon={<ArrowClockwiseRegular />} label="This file changed. Show the new lines" isMain onPress={shown.reload} />
         )}
         {file.state === 'changed' && (
           <Tool icon={isWhole ? <TextCollapseRegular /> : <TextExpandRegular />} isPressed={isWhole}
