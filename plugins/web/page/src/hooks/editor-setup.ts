@@ -64,7 +64,6 @@ monaco.editor.defineTheme('forge-dark', themeOf('vs-dark', {
   'diffEditorGutter.insertedLineBackground': '#2b5a37', 'diffEditorGutter.removedLineBackground': '#73353c',
 }))
 
-void document.fonts.load('13px "JetBrains Mono"').then(() => monaco.editor.remeasureFonts())
 
 export const languageOf = (path: string): string | undefined =>
   ALIASES[path.slice(path.lastIndexOf('.') + 1).toLowerCase()]

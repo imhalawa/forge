@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 
 import { changeStops } from '../domain/change-stops'
+import { CODE_FONT } from '../domain/code-colors'
 import type { Sides } from '../domain/diff-sides'
 import { languageOf, monaco } from './editor-setup'
 
@@ -14,7 +15,7 @@ const OPTIONS: monaco.editor.IStandaloneDiffEditorConstructionOptions = {
   scrollbar: { vertical: 'hidden', horizontal: 'hidden', alwaysConsumeMouseWheel: false },
   minimap: { enabled: false }, stickyScroll: { enabled: false }, folding: false, glyphMargin: false,
   wordWrap: 'on', diffWordWrap: 'on', wordWrapOverride2: 'on', wrappingIndent: 'indent', lineHeight: 24,
-  fontFamily: "'JetBrains Mono', monospace", fontSize: 13,
+  fontFamily: CODE_FONT, fontSize: 13,
   renderLineHighlight: 'none', cursorBlinking: 'solid', contextmenu: false, tabFocusMode: true,
   occurrencesHighlight: 'off', lineNumbersMinChars: 4, lineDecorationsWidth: 24,
   bracketPairColorization: { enabled: false },

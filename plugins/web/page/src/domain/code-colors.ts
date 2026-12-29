@@ -1,8 +1,11 @@
 import { type BrandVariants, createDarkTheme, createLightTheme } from '@fluentui/react-components'
 
+export const CODE_FONT = "ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace"
+const UI_FONT = "system-ui, -apple-system, 'Segoe UI', sans-serif"
+
 const READABLE = {
-  fontFamilyBase: 'Inter, system-ui, sans-serif',
-  fontFamilyMonospace: "'JetBrains Mono', ui-monospace, monospace",
+  fontFamilyBase: UI_FONT,
+  fontFamilyMonospace: CODE_FONT,
   fontSizeBase100: '13px',
   fontSizeBase200: '13px',
   lineHeightBase100: '16px',

@@ -121,9 +121,10 @@
 }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .chat-empty { display: grid; justify-items: start; gap: 12px; padding: 12px; }
-.messages { display: grid; flex: 1; align-content: start; gap: 12px; overflow: auto; padding: 12px; }
+.messages { display: grid; flex: 1; align-content: start; gap: 20px; overflow: auto; padding: 12px; }
 .bench .messages { padding: 12px 12px 12px 24px; }
-.message-head { display: flex; gap: 12px; }
+.message-head { display: flex; gap: 8px; }
+.message-head > :first-child { color: var(--text); font-weight: 600; }
 .message[data-from='You'] { margin-left: 40px; padding: 8px 12px; border-radius: 6px; background: var(--chosen); }
 .chat-form { display: grid; gap: 8px; padding: 12px; border-top: 1px solid var(--rule); }
 .chat-send { display: flex; align-items: center; justify-content: flex-end; gap: 12px; }

@@ -38,7 +38,7 @@ import { Toolbar } from '../organisms/toolbar'
 import { HomePage } from './home-page'
 import { PlaceContent } from './place-content'
 
-const CHAT_WIDTH = 320
+const CHAT_WIDTH = 420
 const TREE_WIDTH = 320
 const NO_PLUGINS: PluginOverview[] = []
 const MOST_TOLD = 60

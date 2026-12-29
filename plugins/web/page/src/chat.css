@@ -1,9 +1,13 @@
+/* The list of agents gives way to the buttons beside it. */
+.chat .chat-choice .chat-names { min-width: 0; }
 .chat-folder { flex: 1; min-width: 0; }
-.message { display: grid; gap: 4px; min-width: 0; overflow-wrap: anywhere; }
-.message[data-same-turn='true'] { margin-top: -4px; }
+/* A message holds its own words for screen readers, which would otherwise make the whole page scroll. */
+.message { position: relative; display: grid; gap: 8px; min-width: 0; font-size: 14px; line-height: 22px; overflow-wrap: anywhere; }
+.message[data-same-turn='true'] { margin-top: -8px; }
 
-.markdown { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
-.markdown h3 { margin: 0; font: inherit; font-weight: 600; }
+.markdown { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.markdown h3 { margin: 8px 0 0; font: inherit; font-size: 15px; font-weight: 600; }
+.markdown h3:first-child { margin-top: 0; }
 .chat .markdown ul, .chat .markdown ol { display: grid; gap: 8px; margin: 0; padding-left: 20px; }
 .chat .markdown ul { list-style: disc; }
 .chat .markdown ol { list-style: decimal; }
@@ -16,7 +20,7 @@
 .markdown th, .markdown td { padding: 4px 8px; border: 1px solid var(--rule); text-align: left; vertical-align: top; }
 .messages { container-type: inline-size; grid-template-columns: minmax(0, 1fr); }
 /* A narrow pane shows each table row as its own block, every cell under the name of its column. */
-@container (max-width: 480px) {
+@container (max-width: 560px) {
   .markdown table, .markdown tbody, .markdown tr, .markdown td { display: block; }
   .markdown thead { display: none; }
   .markdown tr { padding: 4px 0; border-top: 1px solid var(--rule); }

@@ -39,7 +39,7 @@
 .zone { z-index: 2; pointer-events: auto; }
 .zone > div { display: flow-root; }
 .code-diff .view-zones { z-index: 1; pointer-events: none; }
-.zone .comment { font-family: var(--colorFontFamilyBase, Inter, system-ui, sans-serif); font-size: 13px; line-height: 18px; white-space: normal; cursor: auto; user-select: text; }
+.zone .comment { font-family: var(--fontFamilyBase); font-size: 13px; line-height: 18px; white-space: normal; cursor: auto; user-select: text; }
 .code-diff .margin-view-overlays .line-numbers { cursor: pointer; }
 .bench[data-review] { grid-template-rows: 44px minmax(0, 1fr) auto auto; }
 .bench[data-review] > .status-bar { min-height: 28px; }
