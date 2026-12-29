@@ -53,7 +53,7 @@ const Activity = ({ told }: { told: Told[] }) => (
 
 export const BottomPanel = (props: Props) => {
   const { tab, isShown, agents, chat, steps, told, isToldRead, onTab, onChat } = props
-  const pane = usePane('bottom', HEIGHT, 'height')
+  const pane = usePane('bottom', HEIGHT, 'height').sized()
   if (!isShown) return null
 
   return (

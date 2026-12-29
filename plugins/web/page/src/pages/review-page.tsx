@@ -50,6 +50,7 @@ export const ReviewPage = ({ address, layout, onLayout }: Props) => {
   const [width, measure] = useWidth()
   const isNarrow = useMedia(NARROW)
   const filesPane = usePane('files', FILES_WIDTH)
+  const filesSize = filesPane.sized()
 
   const files = sortedByFolder(review?.files ?? [])
   const comments = review?.comments ?? []
@@ -139,7 +140,7 @@ export const ReviewPage = ({ address, layout, onLayout }: Props) => {
         isListShown={!filesPane.isHidden} onList={() => filesPane.hide(!filesPane.isHidden)} />
       <div className="review-body">
         {(current || !review) && layout !== 'zen' && (isNarrow || !filesPane.isHidden) && (
-          <FilesPane pane={filesPane} isNarrow={isNarrow} files={files} comments={comments} shown={current?.path ?? ''}
+          <FilesPane pane={filesSize} isNarrow={isNarrow} files={files} comments={comments} shown={current?.path ?? ''}
             onPick={show} onFoldAll={foldAll} />
         )}
         <div className="review-code" ref={measure} onScroll={event => {

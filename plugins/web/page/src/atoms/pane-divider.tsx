@@ -1,11 +1,11 @@
 import type { KeyboardEvent, PointerEvent } from 'react'
 
-import { PANE_LEAST, PANE_LOWEST, tallestPane, widestPane } from '../domain/pane-width'
-import type { Pane } from '../hooks/use-pane'
+import { PANE_LEAST, PANE_LOWEST } from '../domain/pane-width'
+import type { PaneSize } from '../hooks/use-pane'
 
 const KEY_STEP = 16
 
-type Props = { pane: Pane; edge: 'left' | 'right' | 'top'; label: string }
+type Props = { pane: PaneSize; edge: 'left' | 'right' | 'top'; label: string }
 
 export const PaneDivider = ({ pane, edge, label }: Props) => {
   const isFlat = edge === 'top'
@@ -33,7 +33,7 @@ export const PaneDivider = ({ pane, edge, label }: Props) => {
     <div className="pane-divider" data-edge={edge} role="separator"
       aria-orientation={isFlat ? 'horizontal' : 'vertical'} tabIndex={0}
       aria-label={label} aria-valuenow={pane.width} aria-valuemin={isFlat ? PANE_LOWEST : PANE_LEAST}
-      aria-valuemax={isFlat ? tallestPane(innerHeight) : widestPane(innerWidth)}
+      aria-valuemax={pane.widest}
       title={`${label}: drag, use the arrow keys, or double-click to reset`}
       onPointerDown={drag} onKeyDown={press} onDoubleClick={pane.reset} />
   )

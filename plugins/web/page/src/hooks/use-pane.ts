@@ -1,19 +1,49 @@
-import { paneHeight, paneWidth } from '../domain/pane-width'
+import { useSyncExternalStore } from 'react'
+
+import {
+  PANE_LEAST, paneHeight, paneWidth, takenBeside, tallestPane, widestPane,
+} from '../domain/pane-width'
 import { useKept } from './use-kept'
 
-export type Pane = {
+export type PaneSize = {
   width: number
-  isHidden: boolean
+  widest: number
   resize: (width: number) => void
   reset: () => void
+}
+
+export type Pane = {
+  isHidden: boolean
   hide: (isHidden: boolean) => void
+  sized: (taken?: number) => PaneSize
+}
+
+const onResize = (changed: () => void) => {
+  addEventListener('resize', changed)
+  return () => removeEventListener('resize', changed)
 }
 
 export const usePane = (name: string, usual: number, side: 'width' | 'height' = 'width'): Pane => {
   const [kept, setWidth] = useKept(`${name}-${side}`, usual)
   const [isHidden, hide] = useKept(`${name}-hidden`, false)
-  const fit = (wanted: number) => (side === 'width' ? paneWidth(wanted, innerWidth) : paneHeight(wanted, innerHeight))
-  const resize = (next: number) => setWidth(fit(next))
-  const width = fit(kept)
-  return { width, isHidden, resize, reset: () => setWidth(usual), hide }
+  const windowWidth = useSyncExternalStore(onResize, () => innerWidth)
+  const sized = (taken = 0): PaneSize => {
+    const isWide = side === 'width'
+    const fit = (wanted: number) =>
+      isWide ? paneWidth(wanted, windowWidth, taken) : paneHeight(wanted, innerHeight)
+    const widest = isWide ? widestPane(windowWidth, taken) : tallestPane(innerHeight)
+    const resize = (next: number) => setWidth(fit(next))
+    return { width: fit(kept), widest, resize, reset: () => setWidth(usual) }
+  }
+  return { isHidden, hide, sized }
+}
+
+const NO_SESSION_WIDTH = 220
+
+type Docking = { isLeftDocked: boolean; isChatDocked: boolean; hasSession: boolean }
+
+export const sideSizes = (left: Pane, chat: Pane, { isLeftDocked, isChatDocked, hasSession }: Docking) => {
+  const chatSize = chat.sized(takenBeside(isLeftDocked ? PANE_LEAST : 0))
+  const chatWidth = hasSession ? chatSize.width : NO_SESSION_WIDTH
+  return { chatSize, chatWidth, leftSize: left.sized(takenBeside(isChatDocked ? chatWidth : 0)) }
 }

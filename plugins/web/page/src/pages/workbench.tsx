@@ -33,7 +33,7 @@ import { BottomPanel, type BottomTab } from '../organisms/bottom-panel'
 import { ChatPane } from '../organisms/chat-pane'
 import { PageTabs } from '../organisms/page-tabs'
 import { PaneDivider } from '../atoms/pane-divider'
-import { usePane } from '../hooks/use-pane'
+import { sideSizes, usePane } from '../hooks/use-pane'
 import { PlacesBar } from '../organisms/places-bar'
 import { StatusBar } from '../organisms/status-bar'
 import { Switcher, type SwitcherMode } from '../organisms/switcher'
@@ -46,7 +46,6 @@ const CHAT_WIDTH = 420
 const TREE_WIDTH = 320
 const NO_PLUGINS: PluginOverview[] = []
 const STACKED = '(max-width: 1099px)'
-
 type Switching = { mode: SwitcherMode; kind?: NewWork }
 
 export const Workbench = () => {
@@ -99,6 +98,11 @@ export const Workbench = () => {
   const isListed = ofTask.some(({ address }) => address === session?.address)
   const choices = session && !isListed ? [session, ...ofTask] : ofTask
   const chat = useChat(session?.address, session?.isSubAgent)
+  const { chatSize, chatWidth, leftSize } = sideSizes(treePane, chatPane, {
+    isLeftDocked: isTreeShown && !isReviewing && !isStacked,
+    isChatDocked: layout === 'page' && !isStacked && !chatPane.isHidden,
+    hasSession: session !== undefined || !areSessionsRead,
+  })
 
   const talk = (address: string, on = scope) => {
     setPicked({ on, address })
@@ -137,8 +141,8 @@ export const Workbench = () => {
     <div className="bench" data-tree={isTreeShown && !isReviewing} data-chat={isChatOpen}
       data-chat-hidden={(layout === 'page' && chatPane.isHidden) || undefined}
       style={{
-        '--chat-width': session || !areSessionsRead ? `min(${chatPane.width}px, 45vw)` : '220px',
-        '--tree-width': `min(${treePane.width}px, 28vw)`,
+        '--chat-width': `${chatWidth}px`,
+        '--tree-width': `${leftSize.width}px`,
       } as CSSProperties}
       data-review={isReviewing || undefined} data-layout={layout === 'page' ? undefined : layout}>
       <Toasts announcements={announcements} onOpen={openAnnounced} />
@@ -152,7 +156,7 @@ export const Workbench = () => {
       {isTreeShown && !isReviewing && (
         <TaskTree tasks={tasks} task={task?.address} />
       )}
-      {isTreeShown && !isReviewing && <PaneDivider pane={treePane} edge="right" label="Width of the tasks" />}
+      {isTreeShown && !isReviewing && <PaneDivider pane={leftSize} edge="right" label="Width of the tasks" />}
       <div className="editor">
         <PageTabs pages={pages} current={place.page?.hash} onClose={close} />
         <div className="pane">
@@ -178,7 +182,7 @@ export const Workbench = () => {
         isBusy={actions.isBusy} press={actions.press} onPick={talk} onStart={start} isReviewing={isReviewing}
         onClose={isChatOver ? () => showChat(false) : undefined} />
       {layout === 'page' && !chatPane.isHidden && session
-        && <PaneDivider pane={chatPane} edge="left" label="Width of the chat" />}
+        && <PaneDivider pane={chatSize} edge="left" label="Width of the chat" />}
       <StatusBar plugins={plugins} problem={asked.problem} newsAmount={notices.length}
         isNewsShown={place.current === 'notices'} sessions={sessions}
         waiting={waitingOn(tasks, sessions).amount} onAgents={() => showTab('Agents')} />
