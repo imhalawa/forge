@@ -58,7 +58,7 @@ When the providing plugin is switched off or removed, the page goes back to Forg
 **Mode.** A Fluent switch with sun and moon icons. It follows the system until first flipped;
 the theme menu has "Follow system" to go back. The mode sets `color-scheme` on the root.
 
-**Code and plugins.** `shell.useColorMode()` gives `light` or `dark` to the few places that need it in code,
+**Code and plugins.** `shell.useTheme()` gives the mode and the token values to the few places that need them in code,
 replacing the direct `prefers-color-scheme` reads. The review editor builds its Monaco theme from the tokens
 instead of the colours written in `editor-setup.ts`.
 
