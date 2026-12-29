@@ -1,9 +1,8 @@
 import { Link, Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow } from '@fluentui/react-components'
+import { titleIn } from '@imhalawa/forge-sdk/work/item-name'
+import { taskHash, finishedParts, toldBy, wholeStanding, type WorkItem } from '@imhalawa/forge-sdk/work/work-item'
 
 import { Standing } from '../atoms/standing'
-import { titleIn } from '../domain/item-name'
-import { taskHash } from '../domain/open-pages'
-import { finishedParts, toldBy, wholeStanding, type WorkItem } from '../domain/work-item'
 
 export const ActiveRows = ({ tasks }: { tasks: WorkItem[] }) => (
   <Table className="active-table" aria-label="Active work">

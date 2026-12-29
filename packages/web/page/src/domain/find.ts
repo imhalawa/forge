@@ -1,7 +1,8 @@
+import type { Session } from '@imhalawa/forge-sdk/work/session'
+import type { DrawnNode } from '@imhalawa/forge-sdk/work/tree-node'
+import { everyItem, type WorkItem } from '@imhalawa/forge-sdk/work/work-item'
+
 import { drawingProblem } from './drawable-rows'
-import type { Session } from './session'
-import type { DrawnNode } from './tree-node'
-import { everyItem, type WorkItem } from './work-item'
 
 const wordsOf = ({ address, node }: WorkItem): string[] => [
   address,

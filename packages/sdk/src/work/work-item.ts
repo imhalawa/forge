@@ -29,6 +29,11 @@ const rowItem = (node: RowNode, address: string, id: string): WorkItem => ({
   items: (node.rows ?? []).map((row, index) => rowItem(row, address, `${id} ${index}`)),
 })
 
+export const taskHash = (task: string, item?: string): string => {
+  const base = `#/work/${encodeURIComponent(task)}`
+  return item && item !== task ? `${base}/${encodeURIComponent(item)}` : base
+}
+
 export const itemOf = (drawn: DrawnNode): WorkItem => {
   const { address, node, isOld, isReference, children = [] } = drawn
   const own = rowItem(node, address, address)

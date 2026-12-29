@@ -1,8 +1,8 @@
 import { problemsOf, type Schema } from '@imhalawa/forge-sdk/json-schema'
 import { fields, list, text } from '@imhalawa/forge-sdk/shapes'
+import type { NodeAction } from '@imhalawa/forge-sdk/work/tree-node'
 
 import { action } from './drawable-rows'
-import type { NodeAction } from './tree-node'
 
 export type AddedNeed = { address: string; title: string; why?: string; actions?: NodeAction[] }
 

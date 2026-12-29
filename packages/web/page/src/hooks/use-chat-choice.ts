@@ -1,6 +1,7 @@
+import { type Link, type Session, sessionsFor } from '@imhalawa/forge-sdk/work/session'
+import { addressesIn } from '@imhalawa/forge-sdk/work/work-item'
+
 import type { Place } from '../domain/place'
-import { type Link, type Session, sessionsFor } from '../domain/session'
-import { addressesIn } from '../domain/work-item'
 import { useChat } from './use-chat'
 import { useShared } from './use-kept'
 

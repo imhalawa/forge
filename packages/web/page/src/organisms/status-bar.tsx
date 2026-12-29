@@ -2,11 +2,11 @@ import { Button, Link } from '@fluentui/react-components'
 import type { Status } from '@imhalawa/forge-sdk/contributes'
 import { BotRegular, ErrorCircleRegular } from '@fluentui/react-icons'
 import type { ReactNode } from 'react'
+import type { Session } from '@imhalawa/forge-sdk/work/session'
 
 import type { Failure } from '../core-client/core-client'
 import type { Added } from '../domain/contributions'
 import type { PluginOverview } from '../domain/plugin'
-import type { Session } from '../domain/session'
 import { StatusItem } from './status-item'
 
 type Props = {

@@ -1,14 +1,14 @@
 import { expect, test } from 'bun:test'
+import { withAskingAgents } from '@imhalawa/forge-sdk/work/asking-agents'
+import { needsOfTask, waitingOn } from '@imhalawa/forge-sdk/work/needs'
+import { type Link, type Session, sessionsFor, sessionsFrom } from '@imhalawa/forge-sdk/work/session'
+import type { DrawnNode, RowNode } from '@imhalawa/forge-sdk/work/tree-node'
+import { finishedParts, itemOf, needsYouIn, taskWith, toldBy, wholeStanding } from '@imhalawa/forge-sdk/work/work-item'
 
-import { withAskingAgents } from '../page/src/domain/asking-agents'
 import type { CoreEvent } from '../page/src/domain/core-event'
 import { mergedEachWeek } from '../page/src/domain/history'
-import { needsOfTask, waitingOn } from '../page/src/domain/needs'
 import { hostsFor, isOver, nestedUnder, subAgentsFrom } from '../page/src/domain/nesting'
 import { pageAfterClosing, withPage } from '../page/src/domain/open-pages'
-import { type Link, type Session, sessionsFor, sessionsFrom } from '../page/src/domain/session'
-import type { DrawnNode, RowNode } from '../page/src/domain/tree-node'
-import { finishedParts, itemOf, needsYouIn, taskWith, toldBy, wholeStanding } from '../page/src/domain/work-item'
 
 const drawn = (address: string, node: Partial<RowNode>, children: DrawnNode[] = []): DrawnNode =>
   ({ address, node: { label: address, ...node }, children })

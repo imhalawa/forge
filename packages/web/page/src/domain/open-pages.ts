@@ -19,8 +19,3 @@ export const pageAfterClosing = (pages: OpenPage[], hash: string): string => {
   const at = pages.findIndex(page => page.hash === hash)
   return (pages[at + 1] ?? pages[at - 1])?.hash ?? HOME
 }
-
-export const taskHash = (task: string, item?: string): string => {
-  const base = `#/work/${encodeURIComponent(task)}`
-  return item && item !== task ? `${base}/${encodeURIComponent(item)}` : base
-}

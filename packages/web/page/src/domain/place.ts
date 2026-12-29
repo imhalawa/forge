@@ -1,11 +1,11 @@
 import type { View } from '@imhalawa/forge-sdk/contributes'
+import { titleIn } from '@imhalawa/forge-sdk/work/item-name'
+import { partShown } from '@imhalawa/forge-sdk/work/needs'
+import { taskHash, taskWith, type WorkItem } from '@imhalawa/forge-sdk/work/work-item'
 
 import type { Added } from './contributions'
-import { titleIn } from './item-name'
 import { hashOf, titleKey, viewAt, type PageView } from './module-views'
-import { partShown } from './needs'
-import { type OpenPage, taskHash } from './open-pages'
-import { taskWith, type WorkItem } from './work-item'
+import type { OpenPage } from './open-pages'
 
 export type Route = { page: string; name?: string; item?: string }
 

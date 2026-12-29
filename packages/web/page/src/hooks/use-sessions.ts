@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
-
-import { type SubAgentFacts, subAgentsFrom } from '../domain/nesting'
 import {
   type Answered, FOLDER_LINKS, type Link, SESSION_LINKS, sessionAddresses, type SessionFacts, sessionsFrom,
-} from '../domain/session'
-import type { RowNode } from '../domain/tree-node'
+} from '@imhalawa/forge-sdk/work/session'
+import type { RowNode } from '@imhalawa/forge-sdk/work/tree-node'
+
+import { type SubAgentFacts, subAgentsFrom } from '../domain/nesting'
 import { useAsked } from './use-asked'
 
 const NO_LINKS: Link[] = []

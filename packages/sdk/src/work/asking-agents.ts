@@ -1,8 +1,6 @@
 import { type Link, type Session, sessionsFor } from './session'
 import { addressesIn, type WorkItem } from './work-item'
 
-export const CHAT_QUERY = 'read-session-chat'
-
 const askingItem = ({ address, node }: Session): WorkItem => ({
   id: address,
   address,

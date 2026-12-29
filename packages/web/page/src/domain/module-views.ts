@@ -1,8 +1,8 @@
 import type { View } from '@imhalawa/forge-sdk/contributes'
+import type { NodeAction } from '@imhalawa/forge-sdk/work/tree-node'
 
 import type { Added, Contributions } from './contributions'
 import type { PluginOverview } from './plugin'
-import type { NodeAction } from './tree-node'
 
 export type Served = { url?: string; styleUrl?: string; isGone?: boolean }
 

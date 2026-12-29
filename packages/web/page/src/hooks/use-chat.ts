@@ -2,11 +2,11 @@ import { useState } from 'react'
 
 import { act, type Failure, toFailure } from '../core-client/core-client'
 import { withAdded } from '../domain/attachments'
-import { CHAT_QUERY } from '../domain/asking-agents'
 import type { Chat, WaitingMessage } from '../domain/chat'
 import { useAsked } from './use-asked'
 
 const WAITING_QUERY = 'read-session-messages'
+const CHAT_QUERY = 'read-session-chat'
 
 export const useChat = (address: string | undefined, isSubAgent = false) => {
   const method = address ? 'request' : undefined

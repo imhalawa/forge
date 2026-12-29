@@ -1,10 +1,9 @@
 import { Tab, TabList } from '@fluentui/react-components'
 import { TaskListSquareLtrRegular } from '@fluentui/react-icons'
+import { titleIn } from '@imhalawa/forge-sdk/work/item-name'
+import { taskHash, wholeStanding, type WorkItem } from '@imhalawa/forge-sdk/work/work-item'
 
 import { StandingIcon } from '../atoms/standing'
-import { titleIn } from '../domain/item-name'
-import { taskHash } from '../domain/open-pages'
-import { wholeStanding, type WorkItem } from '../domain/work-item'
 import { PaneClose } from '../molecules/pane-close'
 
 type Props = { tasks: WorkItem[]; task?: string; onClose?: () => void }

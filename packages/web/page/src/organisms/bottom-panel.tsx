@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react'
+import type { Session } from '@imhalawa/forge-sdk/work/session'
 
 import { PaneDivider } from '../atoms/pane-divider'
 import type { Contributions } from '../domain/contributions'
@@ -6,7 +7,6 @@ import type { ChatStep } from '../domain/chat'
 import type { Told } from '../domain/history'
 import type { Nested } from '../domain/nesting'
 import { chosenTab } from '../domain/pane-tabs'
-import type { Session } from '../domain/session'
 import { usePane } from '../hooks/use-pane'
 import { Activity, Steps } from '../molecules/log-rows'
 import { SessionRows } from '../molecules/session-rows'

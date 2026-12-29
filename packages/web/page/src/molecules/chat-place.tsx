@@ -2,9 +2,9 @@ import {
   Button, Menu, MenuGroup, MenuGroupHeader, MenuItemRadio, MenuList, MenuPopover, MenuTrigger,
 } from '@fluentui/react-components'
 import { OrganizationRegular } from '@fluentui/react-icons'
+import type { Session } from '@imhalawa/forge-sdk/work/session'
 
 import { hostsFor } from '../domain/nesting'
-import type { Session } from '../domain/session'
 import type { Press } from '../hooks/use-actions'
 
 type Props = {

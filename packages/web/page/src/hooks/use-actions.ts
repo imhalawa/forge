@@ -1,7 +1,7 @@
 import { useState } from 'react'
+import type { CommandAction, NodeAction } from '@imhalawa/forge-sdk/work/tree-node'
 
 import { act, type Failure, toFailure } from '../core-client/core-client'
-import type { CommandAction, NodeAction } from '../domain/tree-node'
 import { useOpenAddress } from './use-open-address'
 
 export type Asking = { title: string; text: string; yes: string; run: () => void }

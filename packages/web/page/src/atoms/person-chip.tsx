@@ -1,6 +1,5 @@
 import { Avatar, Link } from '@fluentui/react-components'
-
-import type { Person } from '../domain/tree-node'
+import type { Person } from '@imhalawa/forge-sdk/work/tree-node'
 
 export const PersonChip = ({ name, url, state }: Person) => (
   <span className="person">

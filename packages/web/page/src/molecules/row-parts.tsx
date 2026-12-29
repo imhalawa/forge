@@ -1,9 +1,9 @@
 import { Link } from '@fluentui/react-components'
 import { HistoryRegular } from '@fluentui/react-icons'
+import type { Person } from '@imhalawa/forge-sdk/work/tree-node'
 
 import { PersonChip } from '../atoms/person-chip'
 import { Words } from '../atoms/words'
-import type { Person } from '../domain/tree-node'
 
 export const RowLabel = ({ text, url }: { text: string; url?: string }) =>
   url ? <Link href={url} target="_blank" rel="noreferrer">{text}</Link> : <span><Words text={text} /></span>

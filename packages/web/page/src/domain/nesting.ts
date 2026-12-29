@@ -1,4 +1,4 @@
-import type { Answered, Session } from './session'
+import type { Answered, Session } from '@imhalawa/forge-sdk/work/session'
 
 export type SubAgentFacts = {
   address: string

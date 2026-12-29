@@ -1,7 +1,8 @@
+import { waitingOn } from '@imhalawa/forge-sdk/work/needs'
+import type { Session } from '@imhalawa/forge-sdk/work/session'
+import type { WorkItem } from '@imhalawa/forge-sdk/work/work-item'
+
 import type { Contributions } from '../domain/contributions'
-import { waitingOn } from '../domain/needs'
-import type { Session } from '../domain/session'
-import type { WorkItem } from '../domain/work-item'
 import { useNeedsYou } from './use-needs-you'
 import { useReveal } from './use-reveal'
 import { useRun } from './use-run'

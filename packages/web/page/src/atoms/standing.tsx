@@ -1,8 +1,7 @@
 import {
   CheckmarkCircleRegular, CircleHalfFillRegular, CircleRegular, DismissCircleRegular, PersonRegular,
 } from '@fluentui/react-icons'
-
-import { type Standing as StandingName, STANDING_WORDS } from '../domain/work-item'
+import { type Standing as StandingName, STANDING_WORDS } from '@imhalawa/forge-sdk/work/work-item'
 
 const LOOKS = {
   failed: { Icon: DismissCircleRegular, tone: 'bad' },

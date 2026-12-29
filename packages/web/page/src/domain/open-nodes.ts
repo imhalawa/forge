@@ -1,4 +1,4 @@
-import type { DrawnNode, RowNode } from './tree-node'
+import type { DrawnNode, RowNode } from '@imhalawa/forge-sdk/work/tree-node'
 
 const needsLook = ({ tone, rows = [] }: RowNode): boolean =>
   tone === 'attention' || tone === 'bad' || rows.some(needsLook)

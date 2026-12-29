@@ -1,5 +1,5 @@
 import { Badge } from '@fluentui/react-components'
-import type { Count } from '../domain/tree-node'
+import type { Count } from '@imhalawa/forge-sdk/work/tree-node'
 import { iconOf } from './node-icon'
 
 export const CountList = ({ counts = [] }: { counts?: Count[] }) => (

@@ -1,6 +1,5 @@
 import { expect, test } from 'bun:test'
-
-import { titleIn, WORD_START } from '../page/src/domain/item-name'
+import { titleIn, WORD_START } from '@imhalawa/forge-sdk/work/item-name'
 
 test('a label that is only an address loses the plugin name', () => {
   expect(titleIn('jira:ACME-1')).toBe('ACME-1')

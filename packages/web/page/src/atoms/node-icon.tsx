@@ -8,8 +8,8 @@ import {
   TicketDiagonalRegular, WrenchRegular,
 } from '@fluentui/react-icons'
 import { ICONS as VENEER } from '@imhalawa/veneer/icons'
+import type { Tone } from '@imhalawa/forge-sdk/work/tree-node'
 
-import type { Tone } from '../domain/tree-node'
 import { vendorIcon } from './vendor-icon'
 
 const ICONS: Record<string, FluentIcon> = {

@@ -1,6 +1,7 @@
 import { ChevronDownRegular, ChevronRightRegular } from '@fluentui/react-icons'
 import { Tree, TreeItem, TreeItemLayout, type TreeItemProps } from '@fluentui/react-components'
 import { useState, type KeyboardEvent } from 'react'
+import type { DrawnNode, NodeAction, RowNode } from '@imhalawa/forge-sdk/work/tree-node'
 
 import { CountList } from '../atoms/count-list'
 import { NodeIcon } from '../atoms/node-icon'
@@ -10,7 +11,6 @@ import { ActionButtons } from '../molecules/action-buttons'
 import { LastKnown, People, RowLabel } from '../molecules/row-parts'
 import { startsOpen } from '../domain/open-nodes'
 import { usePageViews } from '../hooks/use-page-views'
-import type { DrawnNode, NodeAction, RowNode } from '../domain/tree-node'
 
 export type RowActions = {
   press: (action: NodeAction, address: string) => void

@@ -1,7 +1,7 @@
 import { List, ListItem, ProgressBar } from '@fluentui/react-components'
+import type { Standing as StandingName } from '@imhalawa/forge-sdk/work/work-item'
 
 import type { Week } from '../domain/history'
-import { type Standing as StandingName } from '../domain/work-item'
 import { Standing } from '../atoms/standing'
 
 const Bar = ({ amount, most, label }: { amount: number; most: number; label: string }) => (

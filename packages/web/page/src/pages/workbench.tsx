@@ -1,11 +1,11 @@
 import { type CSSProperties, useCallback, useEffect, useState } from 'react'
+import { everyItem } from '@imhalawa/forge-sdk/work/work-item'
 
 import { mergedEachWeek } from '../domain/history'
 import { nestedUnder } from '../domain/nesting'
 import { type NewWork, newWorkOf } from '../domain/new-work'
 import { placeAt } from '../domain/place'
 import type { PluginOverview } from '../domain/plugin'
-import { everyItem } from '../domain/work-item'
 import { useActions } from '../hooks/use-actions'
 import { useAsked } from '../hooks/use-asked'
 import { useChatChoice } from '../hooks/use-chat-choice'

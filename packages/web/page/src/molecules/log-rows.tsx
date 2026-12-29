@@ -1,9 +1,9 @@
 import { Table, TableBody, TableCell, TableRow } from '@fluentui/react-components'
 import { DismissCircleRegular } from '@fluentui/react-icons'
+import type { Session } from '@imhalawa/forge-sdk/work/session'
 
 import { type ChatStep, clockOrDay, toolName } from '../domain/chat'
 import type { Told } from '../domain/history'
-import type { Session } from '../domain/session'
 
 export const Steps = ({ chat, steps }: { chat?: Session; steps: ChatStep[] }) => (
   <>

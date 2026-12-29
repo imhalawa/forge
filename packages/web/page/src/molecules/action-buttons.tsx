@@ -1,6 +1,7 @@
+import type { NodeAction } from '@imhalawa/forge-sdk/work/tree-node'
+
 import { iconOf } from '../atoms/node-icon'
 import { PressButton } from '../atoms/press-button'
-import type { NodeAction } from '../domain/tree-node'
 import type { Press } from '../hooks/use-actions'
 
 type Props = {
