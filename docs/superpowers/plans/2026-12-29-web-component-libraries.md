@@ -44,7 +44,7 @@ One commit per step, each replaced file deleted in the same commit.
 
 ## Choices made while executing
 
-- File rows are Fluent Buttons, not a Tree.
+- The changed files are a Fluent Tree; single letters skip its type-ahead so review shortcuts keep the focus.
 - Both bar charts are Fluent ProgressBar rows; `@fluentui/react-charts` is removed.
 - Line breaks in Markdown come from `domain/markdown-shape.ts`.
 - Native on purpose: the hidden file pickers, Markdown output, Monaco comment slots.
