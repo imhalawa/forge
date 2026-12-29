@@ -81,6 +81,8 @@ const PARTS = { Text: AgentWords, Reasoning: Thought, ToolGroup: Calls, tools: {
 const AgentMessage = () => {
   const at = useAuiState(state => state.message.createdAt)
   const hasWords = useAuiState(state => state.message.content.some(part => part.type === 'text'))
+  const isEmpty = useAuiState(state => state.message.content.length === 0)
+  if (isEmpty) return null
   return (
     <MessagePrimitive.Root className="message">
       <span className="muted message-head">Agent {clockOrDay(at?.toISOString())}</span>
