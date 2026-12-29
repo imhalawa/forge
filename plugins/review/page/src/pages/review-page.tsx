@@ -55,7 +55,6 @@ const ReviewPage = ({ shell, address = '' }: ViewProps) => {
   const comments = review?.comments ?? []
   const resolved = useResolved(shell, comments)
   const current = files.find(file => file.path === scroll.current) ?? files[0]
-  const suggested = comments.filter(comment => comment.isSuggested).length
   const unsent = comments.filter(comment => !comment.isSent && !comment.isSuggested).length
   const canSplit = width >= LEAST_FOR_TWO
   const isSplit = canSplit && (isSplitWanted ?? width >= ROOM_FOR_TWO)
@@ -140,14 +139,14 @@ const ReviewPage = ({ shell, address = '' }: ViewProps) => {
   useEffect(() => shell.title(`Review ${name}`), [shell, name])
   useReviewHeader(shell, {
     name, folder, branch: review?.branch, base: review?.base, reviewed: reviewed.length, amount: changed.length,
-    unsent, suggested, ...toResolve, ...resolved.menu, isApproved: isDone, isBusy,
+    unsent, ...toResolve, ...resolved.menu, isApproved: isDone, isBusy,
     canSend: unsent > 0 && !isBusy && !writing, canApprove: !isBlocked,
     blocker: isDone ? undefined : writing !== undefined ? 'Finish your comment first'
       : unsent > 0 ? 'Send your comments first'
       : behind.size > 0 ? 'Reload the changed files first' : undefined,
     columns: canSplit ? (isSplit ? 'two' : 'one') : undefined, layout, onLayout: toggle,
     onColumns: () => setIsSplitWanted(!isSplit), onChange: scroll.goToChange,
-    onAsk: ask, onSend: send, onApprove: () => void approve(changed, reviewed),
+    onAsk: ask, onSend: send, onApprove: () => void approve(changed, reviewed, toResolve.suggested),
   })
 
   return (

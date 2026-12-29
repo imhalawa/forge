@@ -1,6 +1,7 @@
 import {
   ArrowDownRegular, ArrowUpRegular, BookOpenRegular, BotSparkleRegular, CheckmarkCircleRegular, CheckmarkRegular,
   CommentRegular, FullScreenMaximizeRegular, FullScreenMinimizeRegular, LayoutColumnTwoRegular, LayoutRowTwoRegular,
+  LightbulbRegular,
   OptionsRegular, SendRegular,
 } from '@fluentui/react-icons'
 import { type HeaderAction, type Layout, type Shell, withCommandKey } from '@imhalawa/forge-web/ui'
@@ -24,6 +25,7 @@ type Facts = {
   layout: Layout
   isResolvedHidden: boolean
   onThread: () => void
+  onSuggested: () => void
   onResolved: () => void
   onLayout: (next: Layout) => void
   onColumns: () => void
@@ -68,13 +70,21 @@ const closing = (facts: Facts): HeaderAction[] => {
   const { unsent, suggested, amount, reviewed, threads, isApproved, blocker } = facts
   const approve: HeaderAction = {
     id: 'approve', icon: <CheckmarkRegular />, label: 'Approve this change', text: 'Approve',
-    isMain: amount > 0 && reviewed === amount && unsent === 0, isDisabled: !facts.canApprove, press: facts.onApprove,
+    isMain: amount > 0 && reviewed === amount && unsent === 0 && suggested === 0, isDisabled: !facts.canApprove, press: facts.onApprove,
   }
   const toResolve: HeaderAction = {
     id: 'threads', icon: <CommentRegular />, label: `${threads} to resolve: go to the next thread before approving`,
     text: String(threads), press: facts.onThread,
   }
-  const [first, ...rest] = threads > 0 && !isApproved ? [toResolve, approve] : [approve]
+  const toCheck: HeaderAction = {
+    id: 'suggested', icon: <LightbulbRegular />, label: `${suggested} to check: go to the next suggested comment`,
+    text: String(suggested), press: facts.onSuggested,
+  }
+  const [first, ...rest] = [
+    ...(suggested > 0 && !isApproved ? [toCheck] : []),
+    ...(threads > 0 && !isApproved ? [toResolve] : []),
+    approve,
+  ]
   return [
     {
       id: 'ask', icon: <BotSparkleRegular />, label: 'Ask an agent to review this change', keys: 'a',
@@ -92,16 +102,13 @@ const closing = (facts: Facts): HeaderAction[] => {
 }
 
 export const useReviewHeader = (shell: Shell, facts: Facts) => {
-  const { name, folder, branch, base, reviewed, amount, suggested, isApproved } = facts
+  const { name, folder, branch, base, reviewed, amount, isApproved } = facts
   const text = isApproved ? 'Approved' : `${amount - reviewed} left`
   shell.useHeader({
     name,
     tooltip: folder,
     about: branch ? describe(name, branch, base) : undefined,
     progress: amount > 0 ? { value: reviewed, max: amount, text, label: 'Files reviewed' } : undefined,
-    marks: suggested > 0
-      ? [{ icon: <BotSparkleRegular fontSize={16} aria-hidden="true" />, text: `${suggested} to check` }]
-      : undefined,
     actions: [
       [
         {
