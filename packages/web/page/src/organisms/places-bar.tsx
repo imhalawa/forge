@@ -12,13 +12,15 @@ type Props = {
   current: string
   ribbon: Added<RibbonItem>[]
   workHash: string
+  shown?: string
+  onContainer: (key: string) => void
 }
 
-type PlaceProps = { href: string; isCurrent: boolean; icon: ReactNode; name: string }
+type PlaceProps = { href: string; isCurrent: boolean; icon: ReactNode; name: string; onPress?: () => void }
 
-const Place = ({ href, isCurrent, icon, name }: PlaceProps) => (
+const Place = ({ href, isCurrent, icon, name, onPress }: PlaceProps) => (
   <Tooltip content={name} relationship="label" positioning="after">
-    <a href={href} aria-current={isCurrent ? 'page' : undefined}>{icon}</a>
+    <a href={href} aria-current={isCurrent ? 'page' : undefined} onClick={onPress}>{icon}</a>
   </Tooltip>
 )
 
@@ -33,28 +35,39 @@ const useBadge = ({ badge, key }: Added<RibbonItem>): { words?: string; amount: 
   return amount > 0 ? { words: text ?? String(amount), amount } : { amount: 0 }
 }
 
-const PluginPlace = ({ item, current }: { item: Added<RibbonItem>; current: string }) => {
+type PluginProps = Pick<Props, 'current' | 'shown' | 'onContainer'> & { item: Added<RibbonItem> }
+
+const PluginPlace = ({ item, current, shown, onContainer }: PluginProps) => {
   const { words, amount } = useBadge(item)
   const Icon = pluginIcon(item.icon)
+  const name = words ? `${item.title}, ${words}` : item.title
+  const icon = (
+    <>
+      <Icon fontSize={20} aria-hidden="true" />
+      {amount > 0 && <span className="badge" aria-hidden="true">{amount}</span>}
+    </>
+  )
+  const open = () => item.left && onContainer(item.left)
+  if (item.page) {
+    return (
+      <Place href={`#/view/${encodeURIComponent(item.page)}`} isCurrent={current === item.page} name={name}
+        icon={icon} onPress={open} />
+    )
+  }
   return (
-    <Place href={`#/view/${encodeURIComponent(item.page!)}`} isCurrent={current === item.page}
-      name={words ? `${item.title}, ${words}` : item.title}
-      icon={(
-        <>
-          <Icon fontSize={20} aria-hidden="true" />
-          {amount > 0 && <span className="badge" aria-hidden="true">{amount}</span>}
-        </>
-      )} />
+    <Tooltip content={name} relationship="label" positioning="after">
+      <button type="button" aria-pressed={shown === item.left} onClick={open}>{icon}</button>
+    </Tooltip>
   )
 }
 
-export const PlacesBar = ({ current, ribbon, workHash }: Props) => (
+export const PlacesBar = ({ current, ribbon, workHash, ...plugin }: Props) => (
   <nav className="places" aria-label="Pages">
     <Place href="#/home" name="Home" isCurrent={current === 'home'}
       icon={<PAGE_ICONS.home fontSize={20} aria-hidden="true" />} />
     <Place href={workHash} name="Work" isCurrent={current === 'work'}
       icon={<PAGE_ICONS.work fontSize={20} aria-hidden="true" />} />
-    {ribbon.filter(item => item.page).map(item => <PluginPlace key={item.key} item={item} current={current} />)}
+    {ribbon.map(item => <PluginPlace key={item.key} item={item} current={current} {...plugin} />)}
     <Place href="#/plugins" name="Plugins" isCurrent={current === 'plugins'}
       icon={<PAGE_ICONS.plugins fontSize={20} aria-hidden="true" />} />
   </nav>

@@ -11,6 +11,8 @@ import { useActions } from '../hooks/use-actions'
 import { useAsked } from '../hooks/use-asked'
 import { useChatChoice } from '../hooks/use-chat-choice'
 import { useContributions } from '../hooks/use-contributions'
+import { useLeftContainer } from '../hooks/use-left-container'
+import { activeAddressOf } from '../domain/contributions'
 import { useHistory } from '../hooks/use-history'
 import { useKept, useShared } from '../hooks/use-kept'
 import { useMedia } from '../hooks/use-media'
@@ -18,7 +20,7 @@ import { useNotices } from '../hooks/use-notices'
 import { Toasts } from '../organisms/toasts'
 import { useTold } from '../hooks/use-told'
 import { useOpenPages } from '../hooks/use-open-pages'
-import { isOffered } from '../domain/plugin-needs'
+import { isOffered, reviewerIn } from '../domain/plugin-needs'
 import { useReviewLayout } from '../hooks/use-review-layout'
 import { useRoute } from '../hooks/use-route'
 import { useSessions } from '../hooks/use-sessions'
@@ -61,6 +63,7 @@ export const Workbench = () => {
   const { task, part } = place
   const { pages, close } = useOpenPages(place.page)
 
+  const leftContainer = useLeftContainer(place.current, added)
   const [isTreeShown, setIsTreeShown] = useKept('tree-shown', true)
   const [isBottomShown, setIsBottomShown] = useKept('bottom-shown', true)
   const [isReviewBottomShown, setIsReviewBottomShown] = useShared('review-bottom-shown', false)
@@ -118,6 +121,16 @@ export const Workbench = () => {
 
   const dock = !isStacked && layout === 'page' ? DOCKS[place.current] : undefined
   const isLeftShown = isTreeShown && (!isReviewing || dock !== undefined)
+  const leftName = dock?.name ?? leftContainer.container?.title
+  const showContainer = (key: string) => {
+    leftContainer.keep(key)
+    setIsTreeShown(true)
+    if (dock) location.hash = '#/home'
+  }
+  const contained = leftContainer.container && {
+    container: leftContainer.container, views: added.views, address: activeAddressOf(route, place),
+    reviewer: reviewerIn(plugins), onChat: answer,
+  }
   const lastWork = pages.findLast(page => page.icon === 'work')?.hash ?? '#/work'
 
   return (
@@ -130,13 +143,17 @@ export const Workbench = () => {
       data-review={isReviewing || undefined} data-layout={layout === 'page' ? undefined : layout}>
       <Toasts announcements={announcements} onOpen={openAnnounced} />
       <Toolbar onSwitch={find} panels={{
-        left: isStacked ? undefined : { isShown: isTreeShown, flip: setIsTreeShown, name: dock?.name },
+        left: isStacked ? undefined : { isShown: isTreeShown, flip: setIsTreeShown, name: leftName },
         bottom: { isShown: isBottomOpen, flip: showBottom },
         right: { isShown: isChatShown, flip: showChat },
       }} />
-      <PlacesBar current={place.current} ribbon={added.ribbon} workHash={lastWork} />
+      <PlacesBar current={place.current} ribbon={added.ribbon} workHash={lastWork} onContainer={showContainer}
+        shown={isLeftShown && !dock ? leftContainer.shown : undefined} />
       {isLeftShown
-        && <LeftPane pane={leftSize} dock={dock} onDock={setDocked} tasks={tasks} task={task?.address} />}
+        && (
+          <LeftPane pane={leftSize} dock={dock} onDock={setDocked} tasks={tasks} task={task?.address}
+            contained={contained} />
+        )}
       <div className="editor">
         <PageTabs pages={pages} current={place.page?.hash} onClose={close} />
         <div className="pane">

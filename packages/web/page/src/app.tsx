@@ -15,6 +15,7 @@ import './workbench.css'
 import './chat.css'
 import './grids.css'
 import './review.css'
+import './side-pane.css'
 
 const DARK_QUERY = '(prefers-color-scheme: dark)'
 

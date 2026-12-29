@@ -18,7 +18,14 @@
         "title": "Notes",
         "icon": "story",
         "page": "all",
-        "badge": "count-notes"
+        "badge": "count-notes",
+        "left": "side"
+      },
+      {
+        "id": "shelf",
+        "title": "Shelf",
+        "icon": "tests",
+        "left": "side"
       }
     ],
     "views": [
@@ -28,6 +35,28 @@
         "icon": "story",
         "rows": "list-notes",
         "where": "page"
+      },
+      {
+        "id": "recent",
+        "title": "Recent notes",
+        "icon": "story",
+        "rows": "list-notes",
+        "in": "side"
+      },
+      {
+        "id": "kept",
+        "title": "Kept notes",
+        "icon": "story",
+        "rows": "list-notes",
+        "in": "side"
+      }
+    ],
+    "containers": [
+      {
+        "id": "side",
+        "title": "Notes",
+        "icon": "story",
+        "where": "left"
       }
     ]
   }

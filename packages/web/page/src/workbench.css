@@ -53,10 +53,10 @@
 .button kbd { font: 13px/20px var(--code); }
 
 .places { display: flex; grid-area: places; flex-direction: column; gap: 8px; padding: var(--space-tight); border-right: 1px solid var(--rule); }
-.bench .places a { display: flex; align-items: center; justify-content: center; height: 32px; border-radius: var(--radius); color: var(--quiet); }
-.bench .places a[aria-current] { background: var(--chosen); color: var(--text); }
-.bench .places a:hover { background: var(--chosen); text-decoration: none; }
-.bench .places a { position: relative; }
+.bench .places :is(a, button) { padding: 0; border: 0; background: none; cursor: pointer; display: flex; align-items: center; justify-content: center; height: 32px; border-radius: var(--radius); color: var(--quiet); }
+.bench .places :is(a[aria-current], button[aria-pressed='true']) { background: var(--chosen); color: var(--text); }
+.bench .places :is(a, button):hover { background: var(--chosen); text-decoration: none; }
+.bench .places :is(a, button) { position: relative; }
 .places .badge { position: absolute; top: 0; right: -4px; min-width: 16px; border-radius: 8px; background: var(--accent); color: #fff; font-size: 13px; line-height: 16px; text-align: center; }
 
 .tree-panel { grid-area: tree; overflow: auto; border-right: 1px solid var(--rule); background: var(--panel); }
@@ -199,7 +199,7 @@
   }
   .toolbar { min-height: 56px; }
   .places { flex-direction: row; gap: 8px; padding: 4px; border: 0; border-bottom: 1px solid var(--rule); }
-  .bench .places a { flex: 1 1 0; }
+  .bench .places :is(a, button) { flex: 1 1 0; }
   .page-tabs, .wide-only { display: none; }
   .narrow-only { display: inline; }
   .button, .field { min-height: 40px; }
