@@ -3,29 +3,26 @@ import {
   useArrowNavigationGroup,
 } from '@fluentui/react-components'
 import {
-  BotRegular, DismissRegular, type FluentIcon, TaskListSquareLtrRegular,
+  BotRegular, DismissRegular, type FluentIcon,
 } from '@fluentui/react-icons'
 import { type KeyboardEvent, type ReactNode, useEffect, useRef, useState } from 'react'
-import { titleIn } from '@imhalawa/forge-sdk/work/item-name'
 import type { Session } from '@imhalawa/forge-sdk/work/session'
-import { taskHash, toldBy, wholeStanding, type WorkItem } from '@imhalawa/forge-sdk/work/work-item'
 
 import { pluginIcon } from '../atoms/node-icon'
 import { IconButton } from '../atoms/press-button'
 import { Standing } from '../atoms/standing'
-import { partMatching, sessionsMatching, tasksMatching, titlesMatching } from '../domain/find'
+import { sessionsMatching, titlesMatching } from '../domain/find'
 import type { NewWork } from '../domain/new-work'
 import { useOpenAddress } from '../hooks/use-open-address'
 import { type Search, useSearch } from '../hooks/use-search'
 import { FoundRows } from './found-rows'
 import { NewWorkForm } from './new-work-form'
 
-export type SwitcherMode = 'Everything' | 'Tasks' | 'Agents' | 'Start new work'
+export type SwitcherMode = string
 
 type Props = {
   mode: SwitcherMode
   kind?: NewWork
-  tasks: WorkItem[]
   sessions: Session[]
   kinds: NewWork[]
   searches: Search[]
@@ -35,11 +32,8 @@ type Props = {
   onClose: () => void
 }
 
-const MODES: SwitcherMode[] = ['Everything', 'Tasks', 'Agents', 'Start new work']
-
-const NOTHING_YET: Record<SwitcherMode, string> = {
+const NOTHING_YET: Record<string, string> = {
   'Everything': 'No tasks or agents yet, and no plugin that starts work. Switch one on at the Plugins page.',
-  'Tasks': 'No tasks yet.',
   'Agents': 'No agents yet.',
   'Start new work': 'No plugin that starts work is on. Switch on Claude Code or Jira at the Plugins page.',
 }
@@ -60,7 +54,7 @@ const Named = ({ icon: Icon, name }: { icon: FluentIcon; name: string }) => (
 )
 
 export const Switcher = (props: Props) => {
-  const { mode, kind, tasks, sessions, kinds, onMode, onKind, onChat, onClose } = props
+  const { mode, kind, sessions, kinds, onMode, onKind, onChat, onClose } = props
   const openAddress = useOpenAddress(onChat)
   const made = (address: string | undefined) => {
     onClose()
@@ -77,20 +71,22 @@ export const Switcher = (props: Props) => {
   }, [mode, kind])
 
   const shows = (one: SwitcherMode) => mode === 'Everything' || mode === one
-  const foundTasks = shows('Tasks') ? tasksMatching(tasks, text) : []
   const foundAgents = shows('Agents') ? sessionsMatching(sessions, text) : []
   const stopped = text ? 0 : foundAgents.filter(agent => agent.isGone).length
   const listedAgents = foundAgents.filter(agent => text || showsStopped || !agent.isGone)
   const foundKinds = shows('Start new work') ? titlesMatching(kinds, text) : []
-  const found = useSearch(props.searches, mode === 'Everything' ? text : '')
-  const isEmpty = foundTasks.length + foundAgents.length + foundKinds.length + found.length === 0
+  const { found, isPending } = useSearch(props.searches.filter(search => shows(search.title)), text)
+  const isEmpty = !isPending && foundAgents.length + foundKinds.length + found.length === 0
 
-  const open = (task: WorkItem) => {
-    location.hash = taskHash(task.address, partMatching(task, text)?.id)
+  const openFound = (address: string, url?: string) => {
+    if (!url?.startsWith('#/')) return made(address)
+    location.hash = url
     onClose()
   }
+  const modes = ['Everything', ...props.searches.map(search => search.title), 'Agents', 'Start new work']
+  const nothing = NOTHING_YET[mode] ?? `No ${mode.toLowerCase()} yet.`
   const enterList = (event: KeyboardEvent) => {
-    if (event.key !== 'Enter' && event.key !== 'ArrowDown') return
+    if (isPending || (event.key !== 'Enter' && event.key !== 'ArrowDown')) return
     const first = body.current?.querySelector<HTMLElement>('.choice')
     event.preventDefault()
     if (event.key === 'Enter') first?.click()
@@ -103,18 +99,7 @@ export const Switcher = (props: Props) => {
         placeholder="Type a task, an agent or what you want to start"
         onChange={(_event, data) => setText(data.value)} onKeyDown={enterList} />
       <MenuList {...stopsAtTheEnds}>
-      <Group title="Tasks" mode={mode} amount={foundTasks.length}>
-        {foundTasks.map(task => {
-          const part = partMatching(task, text)
-          return (
-            <MenuItem key={task.id} className="choice" onClick={() => open(task)}>
-              <Named icon={TaskListSquareLtrRegular} name={titleIn(task.node.label)} />
-              <Standing standing={wholeStanding(task)} reason={toldBy(task)} />
-              {part && <span className="muted choice-more">{titleIn(part.node.label)}</span>}
-            </MenuItem>
-          )
-        })}
-      </Group>
+      <FoundRows found={found} shown={mode} onOpen={openFound} />
       <Group title="Agents" mode={mode} amount={foundAgents.length}>
         {listedAgents.map(({ address, node, standing }) => (
           <MenuItem key={address} className="choice" onClick={() => onChat(address)}>
@@ -135,9 +120,8 @@ export const Switcher = (props: Props) => {
           </MenuItem>
         ))}
       </Group>
-      <FoundRows found={found} onOpen={made} />
       </MenuList>
-      {isEmpty && <p className="muted panel-words">{text ? 'Nothing has this name.' : NOTHING_YET[mode]}</p>}
+      {isEmpty && <p className="muted panel-words">{text ? 'Nothing has this name.' : nothing}</p>}
     </div>
   )
 
@@ -147,7 +131,7 @@ export const Switcher = (props: Props) => {
         <header className="tabs">
           <TabList size="small" selectedValue={mode}
             onTabSelect={(_event, { value }) => onMode(value as SwitcherMode)}>
-            {MODES.map(name => <Tab key={name} value={name}>{name}</Tab>)}
+            {modes.map(name => <Tab key={name} value={name}>{name}</Tab>)}
           </TabList>
           <span className="push" />
           <IconButton icon={<DismissRegular fontSize={16} />} label="Close" onPress={onClose} />

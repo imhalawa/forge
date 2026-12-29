@@ -59,7 +59,7 @@ export const CONTRIBUTES_SCHEMA: Schema = onlyFields(
     status: listOf(onlyFields({ id: NAME, query: NAME }, { view: REFERENCE })),
     newWork: listOf(onlyFields({ command: NAME, title: TEXT, hint: TEXT, yes: TEXT })),
     needsYou: NAME,
-    search: NAME,
+    search: onlyFields({ query: NAME, title: TEXT, icon: TEXT }),
     announce: listOf(NAME),
   },
 )

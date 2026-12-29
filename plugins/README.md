@@ -118,7 +118,7 @@ A plugin says what it adds under `contributes` in its manifest, and answers with
 | `status` | an item in the status bar | `id`, `query` (count), `view` to reveal when pressed |
 | `newWork` | a way to start work, in the switcher | `command`, `title`, `hint`, `yes` |
 | `needsYou` | rows under Needs you, on Home and in the status bar | the name of a query |
-| `search` | rows in the switcher | the name of a query |
+| `search` | rows and a tab in the switcher | `query`, `title`, `icon` |
 | `announce` | events the page shows | names of events this plugin sends |
 
 What runs is `{ "command": "add-note" }` or `{ "address": "notes:1" }`. `actions` of a view are icon buttons in its header, `menu` entries end its menu, and both say a `title` and what runs.
@@ -132,7 +132,7 @@ A view's `module` draws its page with React, and may import `@imhalawa/forge-web
 | `rows` of a view | `<plugin>:<view id>`, with `{ address }` of what is open | `{ roots: [{ address, node, children }] }` |
 | `badge`, `status` | `<plugin>:<item id>` | `{ amount, text }`, `text` may be left out |
 | `needsYou` | `<plugin>:needs-you` | `{ needs: [{ id, address, title, why, href, actions }] }`, `id`, `why`, `href` and `actions` optional |
-| `search`, with `{ text }` | `<plugin>:search` | `{ roots }` |
+| `search.query`, with `{ text }`, empty when the switcher opens | `<plugin>:search` | `{ roots }`: a `state` shows a standing, a `#/` `url` is opened |
 
 A `node` has a `label`, and may have `note`, `state`, `url`, `counts`, `people`, `rows` and `actions`. An action is `{ label, command }`, which may add `input` and `confirm`, or `{ label, open }` with an address to open.
 

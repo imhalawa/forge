@@ -102,7 +102,7 @@ test('reads every key as it was written', () => {
     status: [{ id: 'waiting', query: 'list-notes', view: 'list' }],
     newWork: [{ command: 'add-note', title: 'Add a note', hint: 'A note', yes: 'Add' }],
     needsYou: 'list-notes',
-    search: 'list-notes',
+    search: { query: 'list-notes', title: 'Notes', icon: 'story' },
     announce: ['note-updated'],
   }
 

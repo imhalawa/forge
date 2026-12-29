@@ -1,5 +1,5 @@
 import type {
-  Container, Contributes, Empty, Iconed, NewWorkEntry, QuickAction, RibbonItem, Status, View, Widget,
+  Container, Contributes, Empty, Iconed, NewWorkEntry, QuickAction, RibbonItem, Search, Status, View, Widget,
 } from '@imhalawa/forge-sdk/contributes'
 
 import { type Served, servedOf } from './module-views'
@@ -19,7 +19,7 @@ export type Contributions = {
   status: Added<Status>[]
   newWork: Added<NewWorkEntry>[]
   needsYou: Added<{ query: string }>[]
-  search: Added<{ query: string }>[]
+  search: Added<Search>[]
   announce: string[]
 }
 
@@ -96,7 +96,7 @@ export const contributionsOf = (plugins: PluginOverview[]): Contributions => {
     status: gathered(owners, ({ status }) => status, (item, plugin) => ({ view: qualified(plugin, item.view) })),
     newWork: gathered(owners, ({ newWork }) => newWork),
     needsYou: gathered(owners, ({ needsYou }) => asQuery(needsYou)),
-    search: gathered(owners, ({ search }) => asQuery(search)),
+    search: gathered(owners, ({ search }) => (search ? [search] : [])),
     announce: [...new Set(owners.flatMap(({ contributes }) => contributes.announce ?? []))],
   }
 }

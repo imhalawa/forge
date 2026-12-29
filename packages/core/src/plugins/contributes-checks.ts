@@ -94,7 +94,7 @@ const checkQueries: Check = (contributes, plugin) => {
   const { ribbon = [], status = [], needsYou, search } = contributes
   const rows = drawnBy(contributes).map(one => one.rows)
   const badges = ribbon.map(item => item.badge)
-  const names = [...rows, ...badges, ...status.map(item => item.query), needsYou, search]
+  const names = [...rows, ...badges, ...status.map(item => item.query), needsYou, search?.query]
   return names.map(name => (name ? offered(name, 'query', plugin) : undefined))
 }
 

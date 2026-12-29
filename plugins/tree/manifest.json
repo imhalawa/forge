@@ -8,6 +8,7 @@
   "uses": { "programs": [], "websites": [] },
   "contributes": {
     "needsYou": "list-tree-needs",
+    "search": { "query": "search-tasks", "title": "Tasks", "icon": "task" },
     "widgets": [
       { "id": "active", "title": "Active work", "icon": "task", "size": 2, "order": 1,
         "module": "page/active.js", "style": "page/widgets.css" },

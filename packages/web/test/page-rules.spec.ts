@@ -72,13 +72,14 @@ test('says which field is not valid JSON', () => {
 
 test('keeps only the search answers that can be drawn and found something', () => {
   const roots = [{ address: 'notes:1', node: { label: 'Widget' } }]
+  const notes = { plugin: 'notes', title: 'Notes', icon: 'story' }
   const answers = [
-    { plugin: 'broken', pluginName: 'Broken', answer: { roots: 'no' } },
-    { plugin: 'empty', pluginName: 'Empty', answer: { roots: [] } },
-    { plugin: 'notes', pluginName: 'Notes', answer: { roots } },
+    { ...notes, plugin: 'broken', answer: { roots: 'no' } },
+    { ...notes, plugin: 'empty', answer: { roots: [] } },
+    { ...notes, answer: { roots } },
   ]
 
-  expect(foundIn(answers)).toEqual([{ plugin: 'notes', pluginName: 'Notes', roots }])
+  expect(foundIn(answers)).toEqual([{ ...notes, roots }])
 })
 
 test('only a page on an address takes the whole bench, and only one that says so closes the bottom panel', () => {

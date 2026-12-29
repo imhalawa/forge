@@ -168,7 +168,7 @@
         "view": "kept"
       }
     ],
-    "search": "search-notes",
+    "search": { "query": "search-notes", "title": "Notes", "icon": "story" },
     "needsYou": "notes-waiting",
     "announce": [
       "note-added"

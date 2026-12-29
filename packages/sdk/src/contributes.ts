@@ -54,6 +54,8 @@ export type QuickAction = Iconed & { container: string }
 export type Status = { id: string; query: string; view?: string }
 export type NewWorkEntry = { command: string; title: string; hint: string; yes: string }
 
+export type Search = { query: string; title: string; icon: string }
+
 export type Contributes = {
   ribbon?: RibbonItem[]
   containers?: Container[]
@@ -65,6 +67,6 @@ export type Contributes = {
   status?: Status[]
   newWork?: NewWorkEntry[]
   needsYou?: string
-  search?: string
+  search?: Search
   announce?: string[]
 }

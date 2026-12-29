@@ -1,36 +1,37 @@
 import { useEffect, useState } from 'react'
+import type { Search as Contributed } from '@imhalawa/forge-sdk/contributes'
 
 import { request } from '../core-client/core-client'
 import type { Added } from '../domain/contributions'
 import { type Found, foundIn } from '../domain/find'
 
-export type Search = Added<{ query: string }>
+export type Search = Added<Contributed>
 
-const PAUSE = 300
+const PAUSE = 150
 
-const answerOf = async ({ plugin, pluginName, query }: Search, text: string) => {
+const answerOf = async ({ plugin, title, icon, query }: Search, text: string) => {
   const answer = await request(query, `${plugin}:search`, { text }).catch(() => undefined)
-  return { plugin, pluginName, answer }
+  return { plugin, title, icon, answer }
 }
 
-export const useSearch = (searches: Search[], text: string): Found[] => {
-  const [found, setFound] = useState<Found[]>([])
+export const useSearch = (searches: Search[], text: string) => {
+  const [answered, setAnswered] = useState<{ key: string; found: Found[] }>({ key: '', found: [] })
   const wanted = text.trim()
-  const asked = searches.map(search => search.key).join()
+  const key = searches.length > 0 ? `${searches.map(search => search.key).join()} ${wanted}` : ''
 
   useEffect(() => {
-    setFound([])
-    if (!wanted) return undefined
+    if (!key) return undefined
     let isCurrent = true
     const timer = setTimeout(async () => {
       const answers = await Promise.all(searches.map(search => answerOf(search, wanted)))
-      if (isCurrent) setFound(foundIn(answers))
-    }, PAUSE)
+      if (isCurrent) setAnswered({ key, found: foundIn(answers) })
+    }, wanted ? PAUSE : 0)
     return () => {
       isCurrent = false
       clearTimeout(timer)
     }
-  }, [wanted, asked])
+  }, [key])
 
-  return found
+  const plugins = new Set(searches.map(search => search.plugin))
+  return { found: answered.found.filter(one => plugins.has(one.plugin)), isPending: answered.key !== key }
 }
