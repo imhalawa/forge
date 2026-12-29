@@ -10,10 +10,11 @@ import { comment } from '../domain/shapes'
 import type { Settings } from '../settings'
 import { isApproved } from '../store/approvals'
 import { readComments, toShown } from '../store/comments'
+import { readMarks } from '../store/reviewed-marks'
 
 const file = fields(
   { path: text, state: text },
-  { additions: number, deletions: number, isStaged: flag, version: text },
+  { additions: number, deletions: number, isStaged: flag, isReviewed: flag, version: text },
 )
 
 export const about = 'The review of one working folder.'
@@ -23,7 +24,7 @@ export const output = fields(
 )
 export const timeoutSeconds = 30
 
-type ReviewedFile = Omit<ChangedFile, 'version' | 'isBinary'> & Partial<ChangedFile>
+type ReviewedFile = Omit<ChangedFile, 'version' | 'isBinary'> & Partial<ChangedFile> & { isReviewed?: boolean }
 
 const UNCHANGED = { state: 'changed', additions: 0, deletions: 0, isStaged: false } as const
 
@@ -52,7 +53,11 @@ export const reviewOf = async (reviewed: ReviewedFolder) => {
   const { branch, base } = await reviewed.readBranch()
   const comments = stillShown(found, await readComments(reviewed.core, reviewed.folder))
 
-  const files = withCommented(found, comments).map(({ patch, ...file }) => file)
+  const marks = await readMarks(reviewed.core, reviewed.folder)
+  const files = withCommented(found, comments).map(({ patch, ...file }) => {
+    const isMarked = file.version !== undefined && marks.get(file.path) === file.version
+    return { ...file, isReviewed: file.isStaged === true || isMarked }
+  })
   const wholes = await wholeFiles(reviewed, found, comments)
   const shown = comments.map(comment => toShown({ ...comment, isOutdated: isOutdated(comment, wholes) }))
 

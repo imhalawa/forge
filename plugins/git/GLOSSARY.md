@@ -27,6 +27,10 @@ _Avoid_: Hash, revision
 Chosen for the next commit.
 _Avoid_: Added, indexed
 
+**Reviewed**:
+A file you marked as looked at, in the version you saw. Forge keeps the mark, so unstaging the file does not remove it.
+_Avoid_: Done, checked
+
 **Review**:
 Your comments on a working folder, and whether you approved it.
 _Avoid_: Pull request review
