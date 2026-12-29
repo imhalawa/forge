@@ -4,6 +4,11 @@
 .section-head h3 { flex: 1; min-width: 0; margin: 0; font-size: 13px; }
 .bench .section-fold { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 24px; padding: 0; border: 0; background: none; color: inherit; font-weight: 600; cursor: pointer; text-align: left; }
 .view-section { position: relative; }
+.chat > .view-container { flex: 1; min-height: 0; overflow: auto; }
+.chat > .view-container ul { display: grid; gap: 8px; margin: 0; padding: var(--space-tight); list-style: none; }
+.chat > .tabs { padding-left: 4px; }
+.chat > .view-container > .panel-head { height: 32px; border: 0; }
+.chat > .view-container h2 { visibility: hidden; }
 .empty-content { display: flex; flex-direction: column; gap: 8px; }
 .empty-content > div { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .empty-content p { width: 100%; margin: 0; }

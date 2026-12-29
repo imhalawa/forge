@@ -12,6 +12,8 @@ import { useAsked } from '../hooks/use-asked'
 import { useChatChoice } from '../hooks/use-chat-choice'
 import { useContributions } from '../hooks/use-contributions'
 import { useLeftSide } from '../hooks/use-left-side'
+import { CHAT, useRightPane } from '../hooks/use-right-pane'
+import { RightPane } from '../organisms/right-pane'
 import { activeAddressOf } from '../domain/contributions'
 import { useHistory } from '../hooks/use-history'
 import { useKept, useShared } from '../hooks/use-kept'
@@ -29,8 +31,7 @@ import { useWork } from '../hooks/use-work'
 import { ChatDock } from '../molecules/chat-dock'
 import { Confirm } from '../molecules/confirm'
 import { ProblemNotice } from '../molecules/problem-notice'
-import { BottomPanel, type BottomTab } from '../organisms/bottom-panel'
-import { ChatPane } from '../organisms/chat-pane'
+import { BottomPanel } from '../organisms/bottom-panel'
 import { PageTabs } from '../organisms/page-tabs'
 import { PaneDivider } from '../atoms/pane-divider'
 import { sideSizes, useLeftPane, usePane } from '../hooks/use-pane'
@@ -65,7 +66,7 @@ export const Workbench = () => {
 
   const [isBottomShown, setIsBottomShown] = useKept('bottom-shown', true)
   const [isReviewBottomShown, setIsReviewBottomShown] = useShared('review-bottom-shown', false)
-  const [tab, setTab] = useShared<BottomTab | undefined>('bottom-tab', undefined)
+  const [tab, setTab] = useShared<string | undefined>('bottom-tab', undefined)
   const [switching, setSwitching] = useState<Switching>()
   const [isChatOpen, setIsChatOpen] = useShared('chat-open', false)
   const chatPane = usePane('chat', CHAT_WIDTH)
@@ -77,6 +78,7 @@ export const Workbench = () => {
     if (isShown || (layout === 'page' && !isStacked)) chatPane.hide(!isShown)
   }
   const isStacked = useMedia(STACKED)
+  const right = useRightPane(added.containers)
   const [answers, setAnswers] = useState(0)
 
   const isReviewing = place.current === 'review'
@@ -90,11 +92,12 @@ export const Workbench = () => {
   const { chatSize, chatWidth, leftSize } = sideSizes(treePane, chatPane, {
     isLeftDocked: left.isDocked && layout === 'page',
     isChatDocked: layout === 'page' && !isStacked && !chatPane.isHidden,
-    hasSession: session !== undefined || !areSessionsRead,
+    hasSession: session !== undefined || !areSessionsRead || right.container !== undefined,
   })
 
   const talk = (address: string, on?: string) => {
     pick(address, on)
+    right.choose(CHAT)
     setSwitching(undefined)
     showChat(true)
   }
@@ -105,7 +108,7 @@ export const Workbench = () => {
   const actions = useActions(work.reload, address => answer(address))
   const isBottomOpen = isReviewing ? isReviewBottomShown : isBottomShown
   const showBottom = isReviewing ? setIsReviewBottomShown : setIsBottomShown
-  const showTab = (next: BottomTab) => {
+  const showTab = (next: string) => {
     setTab(next)
     showBottom(true)
   }
@@ -120,10 +123,11 @@ export const Workbench = () => {
     location.hash = '#/notices'
   }
 
-  const contained = left.container && {
-    container: left.container, views: added.views, empty: added.empty,
-    current: place.current, address: activeAddressOf(route, place), reviewer: reviewerIn(plugins), onChat: answer,
+  const rows = {
+    empty: added.empty, current: place.current, address: activeAddressOf(route, place),
+    reviewer: reviewerIn(plugins), onChat: answer,
   }
+  const contained = left.container && { container: left.container, views: added.views, ...rows }
   const lastWork = pages.findLast(page => page.icon === 'work')?.hash ?? '#/work'
 
   return (
@@ -165,19 +169,21 @@ export const Workbench = () => {
                 dock={left.dock ? docked : undefined} />}
         </div>
       </div>
-      <BottomPanel tab={tab ?? (task ? 'Agents' : 'Activity')} isShown={isBottomOpen}
+      <BottomPanel tab={tab} usual={task ? 'Agents' : 'Activity'} views={added.views} rows={rows}
+        isShown={isBottomOpen}
         agents={nestedUnder(ofTask, everyone)} chat={session} steps={chat.steps} told={told}
         isToldRead={work.isRead || !hasTree || work.problem !== undefined} onTab={showTab}
         onChat={talk} />
-      <ChatPane asked={answers} sessions={choices} everyone={everyone} session={session} chat={chat}
-        isBusy={actions.isBusy} press={actions.press} onPick={talk} onStart={start} isReviewing={isReviewing}
+      <RightPane right={right} contained={{ views: added.views, ...rows }} asked={answers} sessions={choices}
+        everyone={everyone} session={session} chat={chat} isBusy={actions.isBusy} press={actions.press}
+        onPick={talk} onStart={start} isReviewing={isReviewing}
         onClose={isChatOver ? () => showChat(false) : undefined} />
-      {layout === 'page' && !chatPane.isHidden && session
+      {layout === 'page' && !chatPane.isHidden && (session || right.container)
         && <PaneDivider pane={chatSize} edge="left" label="Width of the chat" />}
       <StatusBar plugins={plugins} problem={asked.problem} newsAmount={notices.length}
         isNewsShown={place.current === 'notices'} sessions={sessions}
         waiting={waitingOn(tasks, sessions).amount} onAgents={() => showTab('Agents')} />
-      <ChatDock name={session?.node.label} onOpen={() => showChat(true)} />
+      <ChatDock name={session?.node.label} onOpen={() => { right.choose(CHAT); showChat(true) }} />
       {switching && (
         <Switcher {...switching} tasks={tasks} sessions={sessions} kinds={newWorkFrom(plugins)}
           onMode={mode => setSwitching({ mode })} onKind={kind => setSwitching({ ...switching, kind })}

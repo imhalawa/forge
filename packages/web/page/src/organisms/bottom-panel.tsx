@@ -1,28 +1,33 @@
 import type { CSSProperties } from 'react'
 
 import { PaneDivider } from '../atoms/pane-divider'
+import type { Contributions } from '../domain/contributions'
 import { type ChatStep, clockOrDay, toolName } from '../domain/chat'
 import type { Told } from '../domain/history'
 import type { Nested } from '../domain/nesting'
+import { chosenTab } from '../domain/pane-tabs'
 import type { Session } from '../domain/session'
 import { usePane } from '../hooks/use-pane'
 import { SessionRows } from '../molecules/session-rows'
-
-export type BottomTab = 'Agents' | 'Steps' | 'Activity'
+import { TabRow } from '../molecules/tab-row'
+import { type RowsProps, SectionBody } from './view-section'
 
 type Props = {
-  tab: BottomTab
+  tab?: string
+  usual: string
+  views: Contributions['views']
+  rows: Omit<RowsProps, 'view'>
   isShown: boolean
   agents: Nested[]
   chat?: Session
   steps: ChatStep[]
   told: Told[]
   isToldRead: boolean
-  onTab: (tab: BottomTab) => void
+  onTab: (tab: string) => void
   onChat: (address: string) => void
 }
 
-const TABS: BottomTab[] = ['Agents', 'Steps', 'Activity']
+const TABS = ['Agents', 'Steps', 'Activity']
 const HEIGHT = 272
 
 const Steps = ({ chat, steps }: { chat?: Session; steps: ChatStep[] }) => (
@@ -52,22 +57,20 @@ const Activity = ({ told }: { told: Told[] }) => (
 )
 
 export const BottomPanel = (props: Props) => {
-  const { tab, isShown, agents, chat, steps, told, isToldRead, onTab, onChat } = props
+  const { isShown, agents, chat, steps, told, isToldRead, onTab, onChat, rows } = props
   const pane = usePane('bottom', HEIGHT, 'height').sized()
   if (!isShown) return null
+
+  const added = props.views.filter(view => view.where === 'bottom')
+  const tabs = [...TABS.map(name => ({ key: name, title: name })), ...added]
+  const tab = chosenTab(tabs.map(one => one.key), props.tab, props.usual)
+  const shown = added.find(view => view.key === tab)
 
   return (
     <section className="bottom" aria-label="Agents and activity"
       style={{ '--bottom-height': `${pane.width}px` } as CSSProperties}>
       <PaneDivider pane={pane} edge="top" label="Height of the bottom panel" />
-      <header className="tabs">
-        {TABS.map(name => (
-          <button key={name} type="button" className="tab" aria-pressed={name === tab} data-current={name === tab}
-            onClick={() => onTab(name)}>
-            {name}
-          </button>
-        ))}
-      </header>
+      <TabRow tabs={tabs} chosen={tab} onTab={onTab} />
       <div className="bottom-body">
         {tab === 'Agents' && agents.length > 0 && (
           <SessionRows agents={agents} chosen={chat?.address} onPick={onChat} />
@@ -75,6 +78,7 @@ export const BottomPanel = (props: Props) => {
         {tab === 'Agents' && agents.length === 0 && <p className="muted panel-words">No agent works on this.</p>}
         {tab === 'Steps' && <Steps chat={chat} steps={steps} />}
         {tab === 'Activity' && isToldRead && <Activity told={told} />}
+        {shown && <SectionBody key={shown.key} view={shown} {...rows} />}
       </div>
     </section>
   )

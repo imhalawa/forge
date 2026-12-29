@@ -26,7 +26,7 @@ export type RowsProps = {
   onChat: (address: string) => void
 }
 
-const SectionBody = ({ view, current, empty, address, reviewer, onChat }: RowsProps) => {
+export const SectionBody = ({ view, current, empty, address, reviewer, onChat }: RowsProps) => {
   const isApplying = appliesTo(view, current)
   const { roots, problem, reload } = useRows(view, address, isApplying)
   const run = useRun(onChat, address)

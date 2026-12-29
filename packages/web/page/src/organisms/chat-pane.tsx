@@ -1,6 +1,6 @@
 import { Dropdown, Option } from '@fluentui/react-components'
 import { DismissRegular } from '@fluentui/react-icons'
-import { type KeyboardEvent, type RefObject, useEffect, useRef } from 'react'
+import { type KeyboardEvent, type ReactNode, type RefObject, useEffect, useRef } from 'react'
 
 import { Markdown } from '../atoms/markdown'
 import { IconButton, PressButton } from '../atoms/press-button'
@@ -27,6 +27,7 @@ type Props = {
   onStart: () => void
   isReviewing: boolean
   onClose?: () => void
+  tabs?: ReactNode
 }
 
 const shortFolder = (folder: string): string => folder.split('/').filter(Boolean).slice(-2).join('/')
@@ -73,7 +74,7 @@ const MessageForm = ({ session, chat, field, onSend }: FormProps) => {
 const NEAR_END = 48
 
 export const ChatPane = (props: Props) => {
-  const { asked, sessions, everyone, session, chat, isBusy, press, onPick, onStart, onClose, isReviewing } = props
+  const { asked, sessions, everyone, session, chat, isBusy, press, onPick, onStart, onClose, isReviewing, tabs } = props
   const field = useRef<HTMLTextAreaElement>(null)
   const list = useRef<HTMLUListElement>(null)
   const isFollowing = useRef(true)
@@ -108,6 +109,7 @@ export const ChatPane = (props: Props) => {
   if (!session) {
     return (
       <aside className="chat" aria-label="Chat">
+        {tabs}
         <header className="panel-head"><h2>Chat</h2><span className="chat-close">{close}</span></header>
         <div className="chat-empty">
           <p className="muted">
@@ -122,6 +124,7 @@ export const ChatPane = (props: Props) => {
   const asker = session.isSubAgent ? 'Its agent' : 'You'
   return (
     <aside className="chat" aria-label="Chat">
+      {tabs}
       <header className="chat-head">
         <div className="chat-choice">
           <Dropdown className="chat-names" appearance="underline" aria-label="Chat with" value={nameOf(session)}

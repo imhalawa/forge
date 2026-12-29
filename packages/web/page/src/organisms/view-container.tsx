@@ -12,16 +12,18 @@ export type ContainerProps = Omit<RowsProps, 'view'> & {
   container: Added<Container>
   views: Contributions['views']
   onClose?: () => void
+  className?: string
 }
 
-export const ViewContainer = ({ container, views, onClose, ...rows }: ContainerProps) => {
+export const ViewContainer = (props: ContainerProps) => {
+  const { container, views, onClose, className = 'tree-panel view-container', ...rows } = props
   const added = sectionsIn(container.key, views)
   const sections = useSectionState(container.key, added.map(view => view.key))
   const { keep, edgeAbove } = useSectionSizes(sections)
   const viewOf = (key: string) => added.find(view => view.key === key)!
 
   return (
-    <section className="tree-panel view-container" aria-label={container.title}>
+    <section className={className} aria-label={container.title}>
       <header className="panel-head">
         <h2 className="cut">{container.title}</h2>
         <ShownMenu title={container.title} items={added}

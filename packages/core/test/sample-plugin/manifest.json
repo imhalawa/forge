@@ -59,6 +59,20 @@
         "pages": [
           "work"
         ]
+      },
+      {
+        "id": "near",
+        "title": "Near notes",
+        "icon": "story",
+        "rows": "list-notes",
+        "in": "beside"
+      },
+      {
+        "id": "log",
+        "title": "Note log",
+        "icon": "story",
+        "rows": "list-notes",
+        "where": "bottom"
       }
     ],
     "containers": [
@@ -67,6 +81,12 @@
         "title": "Notes",
         "icon": "story",
         "where": "left"
+      },
+      {
+        "id": "beside",
+        "title": "Notes",
+        "icon": "story",
+        "where": "right"
       }
     ],
     "empty": [
