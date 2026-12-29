@@ -1,4 +1,4 @@
-import { ProgressBar } from '@fluentui/react-components'
+import { List, ListItem, ProgressBar } from '@fluentui/react-components'
 
 import type { Week } from '../domain/history'
 import { type Standing as StandingName } from '../domain/work-item'
@@ -11,15 +11,15 @@ const Bar = ({ amount, most, label }: { amount: number; most: number; label: str
 export const WeekChart = ({ weeks }: { weeks: Week[] }) => {
   const most = Math.max(1, ...weeks.map(week => week.amount))
   return (
-    <ul className="bar-chart">
+    <List className="bar-chart">
       {weeks.map(({ label, amount }) => (
-        <li key={label}>
+        <ListItem key={label}>
           <span className="muted">{label}</span>
           <Bar amount={amount} most={most} label={`Merged in ${label}`} />
           <span>{amount}</span>
-        </li>
+        </ListItem>
       ))}
-    </ul>
+    </List>
   )
 }
 
@@ -28,14 +28,14 @@ export type StandingAmount = { standing: StandingName; amount: number }
 export const StandingChart = ({ amounts }: { amounts: StandingAmount[] }) => {
   const most = Math.max(1, ...amounts.map(({ amount }) => amount))
   return (
-    <ul className="bar-chart">
+    <List className="bar-chart">
       {amounts.map(({ standing, amount }) => (
-        <li key={standing}>
+        <ListItem key={standing}>
           <Standing standing={standing} />
           <Bar amount={amount} most={most} label={standing} />
           <span>{amount}</span>
-        </li>
+        </ListItem>
       ))}
-    </ul>
+    </List>
   )
 }

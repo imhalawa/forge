@@ -1,4 +1,4 @@
-import { Link, Table, TableBody, TableCell, TableRow } from '@fluentui/react-components'
+import { Link, Table, TableBody, TableCell, TableCellLayout, TableRow } from '@fluentui/react-components'
 import { OpenRegular } from '@fluentui/react-icons'
 
 import { CountList } from '../atoms/count-list'
@@ -61,19 +61,18 @@ const DetailRow = ({ item, level, isAsked, told, plugins, isBusy, press }: Detai
   return (
     <TableRow>
       <TableCell style={{ paddingLeft: 8 + level * LEVEL_PIXELS }}>
-        <StandingIcon standing={standingOf(node)} words={node.state} />
-      </TableCell>
-      <TableCell>
-        <span className="detail-text">
-          <RowLabel text={titleIn(node.label)} url={node.url} />
-          <span className="detail-facts muted">
-            {facts.map(fact => <span key={fact}><Words text={fact!} /></span>)}
-            <CountList counts={node.counts} />
-            {isOld && <LastKnown />}
-            {isReference && <span>Shown above</span>}
+        <TableCellLayout media={<StandingIcon standing={standingOf(node)} words={node.state} />}>
+          <span className="detail-text">
+            <RowLabel text={titleIn(node.label)} url={node.url} />
+            <span className="detail-facts muted">
+              {facts.map(fact => <span key={fact}><Words text={fact!} /></span>)}
+              <CountList counts={node.counts} />
+              {isOld && <LastKnown />}
+              {isReference && <span>Shown above</span>}
+            </span>
+            <People people={node.people} />
           </span>
-          <People people={node.people} />
-        </span>
+        </TableCellLayout>
       </TableCell>
       <TableCell>
         <ActionButtons actions={isAsked ? [] : buttonsOf(item, plugins)} address={address} isBusy={isBusy}

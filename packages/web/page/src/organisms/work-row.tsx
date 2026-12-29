@@ -1,6 +1,6 @@
 import { ChevronDownRegular, ChevronRightRegular } from '@fluentui/react-icons'
 import { Tree, TreeItem, TreeItemLayout, type TreeItemProps } from '@fluentui/react-components'
-import { useState } from 'react'
+import { useState, type KeyboardEvent } from 'react'
 
 import { CountList } from '../atoms/count-list'
 import { NodeIcon } from '../atoms/node-icon'
@@ -46,10 +46,14 @@ export const WorkRow = (props: Props) => {
     event.stopPropagation()
     if (data.type !== 'Click' && data.type !== 'Enter') setChosen(data.open)
   }
+  const enter = (event: KeyboardEvent) => {
+    if (isFoldable && event.key === 'Enter' && event.target === event.currentTarget) setChosen(!isOpen)
+  }
   const hint = isOpen ? `Hide what is under ${node.label}` : `Show what is under ${node.label}`
 
   return (
-    <TreeItem itemType={isFoldable ? 'branch' : 'leaf'} value={value} open={isOpen} onOpenChange={flip}>
+    <TreeItem itemType={isFoldable ? 'branch' : 'leaf'} value={value} open={isOpen} onOpenChange={flip}
+      onKeyDown={enter}>
       <TreeItemLayout className="node"
         expandIcon={isFoldable
           ? <span title={hint}>{isOpen ? <ChevronDownRegular /> : <ChevronRightRegular />}</span>

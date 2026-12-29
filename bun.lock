@@ -49,6 +49,7 @@
         "@assistant-ui/react": "0.16.1",
         "@fluentui/react-components": "9.75.3",
         "@fluentui/react-icons": "2.0.348",
+        "@fluentui/react-motion": "9.16.6",
         "@imhalawa/forge-sdk": "workspace:*",
         "@imhalawa/veneer": "workspace:*",
         "@reduxjs/toolkit": "2.17.0",

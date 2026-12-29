@@ -1,4 +1,4 @@
-import { Textarea } from '@fluentui/react-components'
+import { List, ListItem, Textarea } from '@fluentui/react-components'
 import {
   ArrowReplyRegular, BotRegular, CheckmarkCircleRegular, DismissRegular, PersonRegular,
 } from '@fluentui/react-icons'
@@ -27,13 +27,13 @@ const SPEAKERS = {
 const Said = ({ reply }: { reply: Reply }) => {
   const { Icon, name } = SPEAKERS[reply.from]
   return (
-    <li className="reply">
+    <ListItem className="reply">
       <span className="reply-who">
         <Icon fontSize={16} aria-hidden="true" />
         <strong>{name}</strong>
       </span>
       <Markdown text={reply.text} />
-    </li>
+    </ListItem>
   )
 }
 
@@ -58,9 +58,9 @@ export const Thread = ({ comment, onReply, onResolve }: Props) => {
   return (
     <>
       {comment.replies && !isResolved && (
-        <ul ref={list} className="replies" tabIndex={0} aria-label="Replies">
+        <List ref={list} className="replies" tabIndex={0} aria-label="Replies">
           {comment.replies.map(reply => <Said key={reply.id} reply={reply} />)}
-        </ul>
+        </List>
       )}
       {(!isResolved || isReopening) && (
         <Textarea {...files.drops} autoFocus={isReopening} value={text} rows={1} resize="vertical"

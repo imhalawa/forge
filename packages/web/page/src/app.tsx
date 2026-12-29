@@ -1,4 +1,5 @@
 import { FluentProvider } from '@fluentui/react-components'
+import { MotionBehaviourProvider } from '@fluentui/react-motion'
 import { useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Provider } from 'react-redux'
@@ -34,11 +35,13 @@ const Live = () => {
 const App = () => {
   const isDark = useMedia(DARK_QUERY)
   return (
-    <FluentProvider theme={isDark ? THEMES.dark : THEMES.light}>
-      <div className="app">
-        {key ? <Live /> : <Empty title="Open this page from forge">Ask forge for the link of this page.</Empty>}
-      </div>
-    </FluentProvider>
+    <MotionBehaviourProvider value="skip">
+      <FluentProvider theme={isDark ? THEMES.dark : THEMES.light}>
+        <div className="app">
+          {key ? <Live /> : <Empty title="Open this page from forge">Ask forge for the link of this page.</Empty>}
+        </div>
+      </FluentProvider>
+    </MotionBehaviourProvider>
   )
 }
 
