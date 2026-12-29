@@ -41,7 +41,7 @@ const TreeRow = ({ level, icon, name, standing, isCurrent, isOpen, onFold, onPic
           label={`${isOpen ? 'Close' : 'Open'} ${name}`} onPress={onFold} />
       : <span className="no-fold" />}
     <button type="button" className="tree-name" onClick={onPick}>
-      {icon}<span className="cut" title={name}>{name}</span>
+      {icon}<span className="wrap">{name}</span>
     </button>
     <StandingIcon standing={standing} />
   </li>

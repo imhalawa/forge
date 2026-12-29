@@ -48,12 +48,13 @@ export const PluginCard = ({ plugin, plugins, onSwitch, onRemove }: Props) => {
     <article className="card plugin">
       <header className="bar">
         <PluginIcon fontSize={20} aria-hidden="true" />
-        <h2>{plugin.name}</h2>
-        <span className="muted">{plugin.version}</span>
-        <span className={`count state ${tone}`}>
-          <Icon fontSize={16} aria-hidden="true" />{words} {manifest?.runsIn}
+        <span className="bar plugin-name">
+          <h2>{plugin.name}</h2>
+          <span className="muted">{plugin.version}</span>
+          <span className={`count state ${tone}`}>
+            <Icon fontSize={16} aria-hidden="true" />{words} {manifest?.runsIn}
+          </span>
         </span>
-        <span className="push" />
         {!manifest?.runsIn && (
           <Switch checked={plugin.isOn} label={plugin.isOn ? 'On' : 'Off'} aria-label={`Use ${plugin.name}`}
             onChange={(_event, data) => onSwitch(data.checked)} />

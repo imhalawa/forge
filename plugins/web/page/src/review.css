@@ -8,7 +8,8 @@
 .review-progress progress { width: 64px; height: 8px; accent-color: var(--add-text); }
 .tool-group { display: flex; gap: 8px; padding-right: 12px; border-right: 1px solid var(--rule); }
 .review-body { display: flex; min-height: 0; }
-.review-files { flex: none; overflow: auto; padding: 0 0 12px 12px; container: files / inline-size; }
+.review-files { flex: none; overflow: auto; padding: 0 0 12px 12px; }
+.review-files > nav { container: files / inline-size; }
 .review-body > .pane-divider { flex: none; border-right: 1px solid var(--rule); }
 .review-files > summary { display: none; }
 .review .file-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
@@ -69,6 +70,7 @@
 
 @media (max-width: 759px) {
   .bench[data-review] { grid-template-columns: minmax(0, 1fr); }
+  .bench[data-review]:not([data-layout]) { grid-template-rows: auto auto minmax(0, 1fr) auto auto; }
 }
 
 @container files (max-width: 280px) {
@@ -82,6 +84,8 @@
 @container (max-width: 700px) {
   .tool-group { padding-right: 0; border-right: 0; }
   .review { height: auto; }
+  .review-code .file > header { flex-wrap: wrap; }
+  .review-code .file > header > h2 { flex: 1 1 calc(100% - 40px); }
   .review-title { max-width: 100%; }
   .review-body { flex-direction: column; }
   .review-files { overflow: visible; padding-right: 12px; border-bottom: 1px solid var(--rule); }

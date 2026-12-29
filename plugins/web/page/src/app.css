@@ -89,8 +89,9 @@ a:focus-visible, summary:focus-visible, .list-row:focus-visible { outline: 2px s
 .plugin header > svg, .count > svg { flex: none; }
 .facts, .question { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
 .question { gap: 16px; padding-bottom: 8px; }
-.plugin header { min-height: 36px; }
-.uses, .uses dl { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 0; }
+.plugin header { flex-wrap: nowrap; min-height: 36px; }
+.plugin-name { flex: 1; }
+.uses, .uses dl { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 24px; margin: 0; }
 .uses dd { margin: 0; }
 .names { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .names code { padding: 0 8px; border-radius: 4px; background: var(--colorNeutralBackground3); color: var(--colorNeutralForeground1); }

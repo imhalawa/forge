@@ -130,7 +130,7 @@ export const Workbench = () => {
     <div className="bench" data-tree={isTreeShown && !isReviewing} data-chat={isChatOpen}
       data-chat-hidden={(layout === 'page' && chatPane.isHidden) || undefined}
       style={{
-        '--chat-width': `min(${chatPane.width}px, 28vw)`, '--tree-width': `min(${treePane.width}px, 28vw)`,
+        '--chat-width': session ? `min(${chatPane.width}px, 28vw)` : '220px', '--tree-width': `min(${treePane.width}px, 28vw)`,
       } as CSSProperties}
       data-review={isReviewing || undefined} data-layout={layout === 'page' ? undefined : layout}>
       <Toolbar title={taskTitle} sessions={sessions} onSwitch={find} onStart={start}
@@ -165,7 +165,7 @@ export const Workbench = () => {
       <ChatPane asked={answers} sessions={sessions} everyone={everyone} session={session} chat={chat}
         isBusy={actions.isBusy} press={actions.press} onPick={talk} onStart={start} isReviewing={isReviewing}
         onClose={() => showChat(false)} />
-      {layout === 'page' && !chatPane.isHidden && <PaneDivider pane={chatPane} edge="left" label="Width of the chat" />}
+      {layout === 'page' && !chatPane.isHidden && session && <PaneDivider pane={chatPane} edge="left" label="Width of the chat" />}
       <StatusBar plugins={plugins} problem={asked.problem} />
       <div className="chat-dock">
         <button type="button" className="button" onClick={() => showChat(true)}

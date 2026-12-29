@@ -48,12 +48,15 @@ const OutsideLink = ({ item, plugins }: { item: WorkItem; plugins: PluginOvervie
   )
 }
 
-const DetailRow = ({ item, level, isAsked, plugins, isBusy, press }: Leveled & Doing & { isAsked: boolean }) => {
+type DetailProps = Leveled & Doing & { isAsked: boolean; heading?: string }
+
+const DetailRow = ({ item, level, isAsked, heading, plugins, isBusy, press }: DetailProps) => {
   const { node, address, isOld, isReference } = item
   const isWholeThing = item.id === address
   const review = isWholeThing ? reviewActionOf(node, address, reviewerIn(plugins)) : undefined
   const actions = [...(review ? [review] : []), ...(node.actions ?? [])]
-  const facts = [node.state && sentence(node.state), node.note].filter(fact => fact !== undefined && fact !== '')
+  const state = node.state === heading ? undefined : node.state && sentence(node.state)
+  const facts = [state, node.note].filter(fact => fact !== undefined && fact !== '')
 
   return (
     <div className="row details-grid" style={{ paddingLeft: 16 + level * LEVEL_PIXELS }}>
@@ -86,6 +89,7 @@ export const TaskPage = ({ task, part, ...doing }: Props) => {
   const hasParts = task.items.length > 0
   const needs = hasParts ? needsOfPart(task, part) : []
   const asked = needs.length === 1 ? needs[0]?.item.id : undefined
+  const isActionAsked = task.items.some(item => needsOfPart(task, item).length > 0)
 
   return (
     <main className="sheet">
@@ -98,7 +102,9 @@ export const TaskPage = ({ task, part, ...doing }: Props) => {
       </header>
       {hasParts && (
         <div className="grid-body">
-          <div className="row parts-grid row-head"><span>Part</span><span>Status</span><span>Your action</span></div>
+          <div className="row parts-grid row-head">
+            <span>Part</span><span>Status</span><span>{isActionAsked && 'Your action'}</span>
+          </div>
           {task.items.map(item => (
             <PartRow key={item.id} task={task} part={item} isShown={item.id === part.id} isBusy={doing.isBusy}
               press={doing.press} />
@@ -113,7 +119,8 @@ export const TaskPage = ({ task, part, ...doing }: Props) => {
       </header>
       <div className="grid-body">
         {details.map(({ item, level }) => (
-          <DetailRow key={item.id} item={item} level={level} isAsked={item.id === asked} {...doing} />
+          <DetailRow key={item.id} item={item} level={level} isAsked={item.id === asked}
+            heading={part.node.state} {...doing} />
         ))}
       </div>
     </main>

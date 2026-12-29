@@ -67,7 +67,7 @@ export const needsYouIn = (item: WorkItem): WorkItem[] => {
 
 export const toldBy = (item: WorkItem): string => {
   const standing = wholeStanding(item)
-  if (standing === 'finished') return STANDING_WORDS.finished
+  if (standing === 'finished' || standing === 'failed') return STANDING_WORDS[standing]
   const teller = everyItem(item)
     .toReversed()
     .find(({ node, isReference }) => !isReference && node.state && standingOf(node) === standing)

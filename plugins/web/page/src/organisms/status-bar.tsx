@@ -12,12 +12,11 @@ export const StatusBar = ({ plugins, problem }: Props) => {
   return (
     <footer className="status-bar">
       {problem
-        ? (
+        && (
           <span className="with-icon bad down" role="alert">
             <ErrorCircleRegular fontSize={16} aria-hidden="true" />{problem.message} {problem.fix}
           </span>
-        )
-        : <span>Forge is running</span>}
+        )}
       <span className="push" />
       <a href="#/plugins">{running === 1 ? '1 plugin working' : `${running} plugins working`}</a>
       {broken.map(({ id, name }) => (
