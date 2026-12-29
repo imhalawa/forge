@@ -14,6 +14,8 @@ import { taskHash } from '../domain/open-pages'
 import type { Session } from '../domain/session'
 import { toldBy, wholeStanding, type WorkItem } from '../domain/work-item'
 import { useOpenAddress } from '../hooks/use-open-address'
+import { type Search, useSearch } from '../hooks/use-search'
+import { FoundRows } from './found-rows'
 import { NewWorkForm } from './new-work-form'
 
 export type SwitcherMode = 'Everything' | 'Tasks' | 'Agents' | 'Start new work'
@@ -24,6 +26,7 @@ type Props = {
   tasks: WorkItem[]
   sessions: Session[]
   kinds: NewWork[]
+  searches: Search[]
   onMode: (mode: SwitcherMode) => void
   onKind: (kind: NewWork | undefined) => void
   onChat: (address: string) => void
@@ -70,7 +73,8 @@ export const Switcher = (props: Props) => {
   const foundTasks = shows('Tasks') ? tasksMatching(tasks, text) : []
   const foundAgents = shows('Agents') ? sessionsMatching(sessions, text) : []
   const foundKinds = shows('Start new work') ? titlesMatching(kinds, text) : []
-  const isEmpty = foundTasks.length + foundAgents.length + foundKinds.length === 0
+  const found = useSearch(props.searches, mode === 'Everything' ? text : '')
+  const isEmpty = foundTasks.length + foundAgents.length + foundKinds.length + found.length === 0
 
   const open = (task: WorkItem) => {
     location.hash = taskHash(task.address, partMatching(task, text)?.id)
@@ -119,6 +123,7 @@ export const Switcher = (props: Props) => {
           </button>
         ))}
       </Group>
+      <FoundRows found={found} onOpen={made} />
       {isEmpty && <p className="muted panel-words">{text ? 'Nothing has this name.' : NOTHING_YET[mode]}</p>}
     </div>
   )

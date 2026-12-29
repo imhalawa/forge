@@ -1,4 +1,6 @@
+import { drawingProblem } from './drawable-rows'
 import type { Session } from './session'
+import type { DrawnNode } from './tree-node'
 import { everyItem, type WorkItem } from './work-item'
 
 const wordsOf = ({ address, node }: WorkItem): string[] => [
@@ -27,3 +29,14 @@ export const sessionsMatching = (sessions: Session[], text: string): Session[] =
 
 export const titlesMatching = <Kind extends { title: string; hint: string }>(kinds: Kind[], text: string): Kind[] =>
   kinds.filter(({ title, hint }) => holds([title, hint], asWanted(text)))
+
+export type Answered = { plugin: string; pluginName: string; answer: unknown }
+
+export type Found = { plugin: string; pluginName: string; roots: DrawnNode[] }
+
+export const foundIn = (answers: Answered[]): Found[] =>
+  answers.flatMap(({ plugin, pluginName, answer }) => {
+    if (drawingProblem(answer)) return []
+    const { roots } = answer as { roots: DrawnNode[] }
+    return roots.length > 0 ? [{ plugin, pluginName, roots }] : []
+  })

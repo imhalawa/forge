@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test'
 
 import { drawingProblem } from '../page/src/domain/drawable-rows'
+import { foundIn } from '../page/src/domain/find'
 import { filterTree } from '../page/src/domain/filtered-tree'
 import { isReviewable, reviewerIn, unansweredAsks } from '../page/src/domain/plugin-needs'
 import { toDraft, toValues, type Fields } from '../page/src/domain/settings-fields'
@@ -79,4 +80,15 @@ test('says which field is not valid JSON', () => {
   const { problems } = toValues(fields, { extra: '{' }, {})
 
   expect(problems).toEqual(['extra is not valid JSON.'])
+})
+
+test('keeps only the search answers that can be drawn and found something', () => {
+  const roots = [{ address: 'notes:1', node: { label: 'Widget' } }]
+  const answers = [
+    { plugin: 'broken', pluginName: 'Broken', answer: { roots: 'no' } },
+    { plugin: 'empty', pluginName: 'Empty', answer: { roots: [] } },
+    { plugin: 'notes', pluginName: 'Notes', answer: { roots } },
+  ]
+
+  expect(foundIn(answers)).toEqual([{ plugin: 'notes', pluginName: 'Notes', roots }])
 })

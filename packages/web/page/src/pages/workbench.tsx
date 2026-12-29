@@ -189,6 +189,7 @@ export const Workbench = () => {
       <ChatDock name={session?.node.label} onOpen={() => { right.choose(CHAT); showChat(true) }} />
       {switching && (
         <Switcher {...switching} tasks={tasks} sessions={sessions} kinds={newWorkOf(added.newWork, plugins)}
+          searches={added.search}
           onMode={mode => setSwitching({ mode })} onKind={kind => setSwitching({ ...switching, kind })} onChat={talk}
           onClose={() => setSwitching(undefined)} />
       )}

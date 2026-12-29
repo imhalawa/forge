@@ -141,6 +141,7 @@
         "query": "count-notes",
         "view": "kept"
       }
-    ]
+    ],
+    "search": "search-notes"
   }
 }
