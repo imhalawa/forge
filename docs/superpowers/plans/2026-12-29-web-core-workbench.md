@@ -86,6 +86,7 @@ updated or replaced like any plugin. Its sections are widgets that other plugins
 - With no widget enrolled, Home says so and links to Plugins.
 - With `home` switched off, `#/home` opens Work, and the ribbon shows no Home. `#/home` stays where the last closed tab
   and a key link land.
+- With `home` and Work both off, `#/home` opens Plugins.
 
 "Needs you" is a `home` widget: it merges every plugin's `needsYou` answers into one list with one count, the first
 action main. The status bar's "need you" count stays in the shell and reads the same answers.
@@ -323,10 +324,8 @@ Phases 2 to 7 each get their own plan when the one before is done. Those plans m
   `plugins/<id>/page/src` with their own `tsconfig.json`, a root `tsconfig.json` exclude and a `check.ts` step each,
   `exports` for `@imhalawa/forge-web/ui` (and the line in `plugins/README.md` that forbids the import), the serving
   route, a folder accessor on `PluginHost`, the add dialog saying the plugin runs code in the page. Monaco's worker,
-  font and licences move to `review`; the worker URL comes from `import.meta.url`. `plugins/review` is new: from `plugins/git` move the commands `approve-review`,
-  `ask-agent-review`, `change-review-comment`, `reply-review-comment`, `send-review`, `suggest-review-comment`, the
-  `read-review` query, the `review-*` events, `store/{approvals,attached-sessions,comments,reviewers,threads}.ts` and
-  `domain/{approval,comment,comment-anchor,review-prompt,review-request,thread}.ts`. Review names to remove:
+  font and licences move to `review`; the worker URL comes from `import.meta.url`. `plugins/review` already holds
+  the review commands, query, events, stores and domain, and `mark-reviewed` (995789e, 827379d). Review names to remove:
   `open-page.tsx`, `plugin-needs.ts`, `use-actions.ts`, `action-buttons.tsx`, `workbench.tsx`, `place.ts`,
   `open-pages.ts`, `history.ts`, and the review rules in `workbench.css` and `review.css`.
   `review` must change to comply: the file list is its left pane view, with no column or divider in the page; the
