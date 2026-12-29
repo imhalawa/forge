@@ -1,6 +1,6 @@
 import {
   CheckboxCheckedRegular, CheckboxUncheckedRegular, ChevronDownRegular, ChevronRightRegular, CommentAddRegular,
-  OpenRegular, TextCollapseRegular, TextExpandRegular,
+  CopyRegular,  OpenRegular, TextCollapseRegular, TextExpandRegular,
 } from '@fluentui/react-icons'
 import { type ReactNode, useMemo, useState } from 'react'
 
@@ -82,6 +82,7 @@ export const FileDiff = (props: Props) => {
         <Tool icon={isOpen ? <ChevronDownRegular /> : <ChevronRightRegular />}
           label={isOpen ? 'Fold this file' : 'Open this file'} onPress={onFlip} />
         <h2><PathName text={path} /></h2>
+        <Tool icon={<CopyRegular />} label="Copy the path" onPress={() => void navigator.clipboard.writeText(path)} />
         <Counts additions={file.additions ?? 0} deletions={file.deletions ?? 0} />
         {file.state !== 'changed' && <span className="muted file-state">{file.state}</span>}
         <span className="push" />

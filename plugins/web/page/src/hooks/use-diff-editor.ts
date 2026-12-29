@@ -17,6 +17,7 @@ const OPTIONS: monaco.editor.IStandaloneDiffEditorConstructionOptions = {
   fontFamily: "'JetBrains Mono', monospace", fontSize: 13,
   renderLineHighlight: 'none', cursorBlinking: 'solid', contextmenu: false, tabFocusMode: true,
   occurrencesHighlight: 'off', lineNumbersMinChars: 4, lineDecorationsWidth: 24,
+  bracketPairColorization: { enabled: false },
   guides: { indentation: false, bracketPairs: false, highlightActiveIndentation: false },
 }
 

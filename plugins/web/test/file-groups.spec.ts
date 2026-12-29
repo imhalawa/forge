@@ -1,11 +1,13 @@
 import { expect, test } from 'bun:test'
 
-import { groupsOf, sortedByFolder } from '../page/src/domain/file-groups'
+import { sortedByFolder, treeOf, type Tree } from '../page/src/domain/file-groups'
 
-test('files are listed under one heading per folder, root files first', () => {
-  const paths = ['src/b.ts', 'read.md', 'src/api/z.ts', 'src/a.ts']
-  const groups = groupsOf(sortedByFolder(paths.map(path => ({ path }))))
-  expect(groups.map(group => [group.folder, group.files.map(file => file.path)])).toEqual([
-    ['', ['read.md']], ['src', ['src/a.ts', 'src/b.ts']], ['src/api', ['src/api/z.ts']],
-  ])
+const shapeOf = ({ files, folders }: Tree<{ path: string }>): unknown[] => [
+  ...files.map(file => file.path), ...folders.map(folder => [folder.name, shapeOf(folder)]),
+]
+
+test('files sit in a folder tree, and a chain of single folders takes one row', () => {
+  const paths = ['src/b.ts', 'read.md', 'src/api/v1/z.ts', 'src/a.ts']
+  const tree = treeOf(sortedByFolder(paths.map(path => ({ path }))))
+  expect(shapeOf(tree)).toEqual(['read.md', ['src', ['src/a.ts', 'src/b.ts', ['api/v1', ['src/api/v1/z.ts']]]]])
 })

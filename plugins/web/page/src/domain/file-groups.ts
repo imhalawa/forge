@@ -1,4 +1,5 @@
-export type FileGroup<File> = { folder: string; files: File[] }
+export type Tree<File> = { files: File[]; folders: Folder<File>[] }
+export type Folder<File> = Tree<File> & { name: string; path: string }
 
 export const folderPartOf = (path: string): string => path.slice(0, Math.max(0, path.lastIndexOf('/')))
 
@@ -10,13 +11,22 @@ const byFolderThenName = (one: string, other: string): number =>
 export const sortedByFolder = <File extends { path: string }>(files: File[]): File[] =>
   files.toSorted((one, other) => byFolderThenName(one.path, other.path))
 
-export const groupsOf = <File extends { path: string }>(files: File[]): FileGroup<File>[] => {
-  const groups: FileGroup<File>[] = []
+// A folder that holds only one folder shares its row, as on GitHub.
+const folderOf = <File extends { path: string }>(files: File[], above: string, name: string): Folder<File> => {
+  const path = `${above}${name}`
+  const tree = treeOf(files, `${path}/`)
+  const [only, ...others] = tree.folders
+  if (tree.files.length > 0 || !only || others.length > 0) return { ...tree, name, path }
+  return { ...only, name: `${name}/${only.name}` }
+}
+
+export const treeOf = <File extends { path: string }>(files: File[], above = ''): Tree<File> => {
+  const direct: File[] = []
+  const inside = new Map<string, File[]>()
   for (const file of files) {
-    const folder = folderPartOf(file.path)
-    const last = groups.at(-1)
-    if (last?.folder === folder) last.files.push(file)
-    else groups.push({ folder, files: [file] })
+    const [name = '', ...below] = file.path.slice(above.length).split('/')
+    if (below.length === 0) direct.push(file)
+    else inside.set(name, [...(inside.get(name) ?? []), file])
   }
-  return groups
+  return { files: direct, folders: [...inside].map(([name, own]) => folderOf(own, above, name)) }
 }

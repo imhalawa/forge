@@ -40,17 +40,27 @@ Object.assign(globalThis, {
   MonacoEnvironment: { getWorker: () => new Worker('/editor.worker.js', { type: 'module' }) },
 })
 
-monaco.editor.defineTheme('forge-light', themeOf('vs', { comment: '0f5c0f', type: '005a5a', number: '05603f' }, {
-  'editorBracketHighlight.foreground2': '#1d5e1d',
-  'editor.background': '#ffffff', 'diffEditor.diagonalFill': '#00000000', 'editorLineNumber.foreground': '#5a5d6b',
-  'diffEditor.insertedLineBackground': '#c9e9cd80', 'diffEditor.removedLineBackground': '#f7cdd180',
-  'diffEditor.insertedTextBackground': '#b9e6c3aa', 'diffEditor.removedTextBackground': '#f8c9cdaa',
+const syntaxOf = (keyword: string, string: string, constant: string, type: string, tag: string) => ({
+  keyword, string, type, tag, number: constant, 'attribute.name': constant, 'attribute.value': string,
+  'string.key.json': constant, 'string.value.json': string, 'string.sql': string, 'string.yaml': string,
+})
+
+// GitHub's high contrast colours.
+monaco.editor.defineTheme('forge-light', themeOf('vs', {
+  ...syntaxOf('a0111f', '032563', '023b95', '512598', '055d20'), comment: '4b535d',
+}, {
+  'editor.background': '#ffffff', 'diffEditor.diagonalFill': '#00000000', 'editorLineNumber.foreground': '#454c54',
+  'diffEditor.insertedLineBackground': '#b5f7c380', 'diffEditor.removedLineBackground': '#ffd7d380',
+  'diffEditor.insertedTextBackground': '#aceebbaa', 'diffEditor.removedTextBackground': '#ffcecbaa',
+  'diffEditorGutter.insertedLineBackground': '#aceebb', 'diffEditorGutter.removedLineBackground': '#ffcecb',
 }))
-monaco.editor.defineTheme('forge-dark', themeOf('vs-dark', { keyword: '9ccdf5', string: 'e8b49d' }, {
-  'editorBracketHighlight.foreground2': '#f0aaee', 'editorBracketHighlight.foreground3': '#8accff',
-  'editor.background': '#1e1f22', 'diffEditor.diagonalFill': '#00000000', 'editorLineNumber.foreground': '#a8abb3',
+monaco.editor.defineTheme('forge-dark', themeOf('vs-dark', {
+  ...syntaxOf('ff9492', 'addcff', '91cbff', 'dbb7ff', '72f088'), comment: 'bdc4cc',
+}, {
+  'editor.background': '#1e1f22', 'diffEditor.diagonalFill': '#00000000', 'editorLineNumber.foreground': '#c3c6cd',
   'diffEditor.insertedLineBackground': '#2c553280', 'diffEditor.removedLineBackground': '#6c333880',
   'diffEditor.insertedTextBackground': '#1f5130aa', 'diffEditor.removedTextBackground': '#6b2a30aa',
+  'diffEditorGutter.insertedLineBackground': '#2b5a37', 'diffEditorGutter.removedLineBackground': '#73353c',
 }))
 
 void document.fonts.load('13px "JetBrains Mono"').then(() => monaco.editor.remeasureFonts())

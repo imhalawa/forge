@@ -1,13 +1,14 @@
 import {
-  ArrowExpandAllRegular, ArrowCollapseAllRegular, BotSparkleRegular, CheckmarkRegular, CommentRegular,
-  DocumentAddRegular, DocumentDismissRegular, DocumentEditRegular,
+  ArrowExpandAllRegular, ArrowCollapseAllRegular, BotSparkleRegular, CheckmarkRegular, ChevronDownRegular,
+  ChevronRightRegular, CommentRegular, DocumentAddRegular, DocumentDismissRegular, DocumentEditRegular,
+  FolderRegular,
 } from '@fluentui/react-icons'
-import { useState } from 'react'
+import { type ReactNode, useState } from 'react'
 
 import { Counts } from '../atoms/counts'
 import { PathName } from '../atoms/path-name'
 import { Tool } from '../atoms/tool'
-import { groupsOf, namePartOf } from '../domain/file-groups'
+import { namePartOf, type Tree, treeOf } from '../domain/file-groups'
 import type { ReviewComment, ReviewFile } from '../domain/review'
 
 const STATE_ICONS: Record<string, typeof DocumentEditRegular> = {
@@ -43,8 +44,40 @@ const FileRow = ({ file, comments, isShown, onPick }: RowProps) => {
   )
 }
 
+type TreeProps = {
+  tree: Tree<ReviewFile>
+  closed: ReadonlySet<string>
+  onFlip: (folder: string) => void
+  row: (file: ReviewFile) => ReactNode
+}
+
+const FileTree = (props: TreeProps) => {
+  const { tree, closed, onFlip, row } = props
+  return (
+    <>
+      {tree.files.map(row)}
+      {tree.folders.map(folder => {
+        const isOpen = !closed.has(folder.path)
+        const Chevron = isOpen ? ChevronDownRegular : ChevronRightRegular
+        return (
+          <div key={folder.path} className="file-group" role="group" aria-label={folder.path}>
+            <button type="button" className="folder-row" aria-expanded={isOpen} onClick={() => onFlip(folder.path)}>
+              <Chevron fontSize={16} aria-hidden="true" />
+              <FolderRegular fontSize={16} aria-hidden="true" />
+              <span className="file-name"><PathName text={folder.name} /></span>
+            </button>
+            {isOpen && <div className="folder-inside"><FileTree {...props} tree={folder} /></div>}
+          </div>
+        )
+      })}
+    </>
+  )
+}
+
 export const FileList = ({ files, comments, shown, onPick, onFoldAll }: Props) => {
   const [filter, setFilter] = useState('')
+  const [closed, setClosed] = useState<ReadonlySet<string>>(new Set())
+  const flip = (folder: string) => setClosed(before => new Set(before).symmetricDifference(new Set([folder])))
   const found = files.filter(file => file.path.toLowerCase().includes(filter.trim().toLowerCase()))
 
   return (
@@ -55,15 +88,12 @@ export const FileList = ({ files, comments, shown, onPick, onFoldAll }: Props) =
         <Tool icon={<ArrowExpandAllRegular />} label="Open all files" onPress={() => onFoldAll(true)} />
         <Tool icon={<ArrowCollapseAllRegular />} label="Fold all files" onPress={() => onFoldAll(false)} />
       </div>
-      {groupsOf(found).map(({ folder, files: inside }) => (
-        <div key={folder} className="file-group" role="group" aria-label={folder || 'Top folder'}>
-          {folder && <h3 className="file-folder muted"><PathName text={folder} /></h3>}
-          {inside.map(file => (
-            <FileRow key={file.path} file={file} isShown={file.path === shown} onPick={() => onPick(file.path)}
-              comments={comments.filter(comment => comment.path === file.path)} />
-          ))}
-        </div>
-      ))}
+      <div className="file-group">
+        <FileTree tree={treeOf(found)} closed={closed} onFlip={flip} row={file => (
+          <FileRow key={file.path} file={file} isShown={file.path === shown} onPick={() => onPick(file.path)}
+            comments={comments.filter(comment => comment.path === file.path)} />
+        )} />
+      </div>
       {found.length === 0 && <p className="muted">No file matches.</p>}
     </div>
   )
