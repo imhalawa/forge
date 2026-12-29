@@ -7,6 +7,7 @@ import { type ReactNode, useState } from 'react'
 
 import { Counts } from '../atoms/counts'
 import { PathName } from '../atoms/path-name'
+import { Summary } from '../atoms/summary'
 import { Tool } from '../atoms/tool'
 import { namePartOf, type Tree, treeOf } from '../domain/file-groups'
 import type { ReviewComment, ReviewFile } from '../domain/review'
@@ -81,6 +82,14 @@ export const FileList = ({ files, comments, shown, onPick, onFoldAll }: Props) =
   const flip = (folder: string) => setClosed(before => new Set(before).symmetricDifference(new Set([folder])))
   const found = files.filter(file => file.path.toLowerCase().includes(filter.trim().toLowerCase()))
 
+  const reviewed = found.filter(file => file.isReviewed)
+  const treeFor = (listed: ReviewFile[]) => (
+    <FileTree tree={treeOf(listed)} closed={closed} onFlip={flip} row={file => (
+      <FileRow key={file.path} file={file} isShown={file.path === shown} onPick={() => onPick(file.path)}
+        comments={comments.filter(comment => comment.path === file.path)} />
+    )} />
+  )
+
   return (
     <div className="file-list">
       <div className="file-tools">
@@ -89,13 +98,14 @@ export const FileList = ({ files, comments, shown, onPick, onFoldAll }: Props) =
         <Tool icon={<ArrowExpandAllRegular />} label="Open all files" onPress={() => onFoldAll(true)} />
         <Tool icon={<ArrowCollapseAllRegular />} label="Fold all files" onPress={() => onFoldAll(false)} />
       </div>
-      <div className="file-group">
-        <FileTree tree={treeOf(found)} closed={closed} onFlip={flip} row={file => (
-          <FileRow key={file.path} file={file} isShown={file.path === shown} onPick={() => onPick(file.path)}
-            comments={comments.filter(comment => comment.path === file.path)} />
-        )} />
-      </div>
+      <div className="file-group">{treeFor(found.filter(file => !file.isReviewed))}</div>
       {found.length === 0 && files.length > 0 && <p className="muted">No file matches.</p>}
+      {reviewed.length > 0 && (
+        <details className="reviewed-files" open>
+          <Summary>Reviewed ({reviewed.length})</Summary>
+          <div className="file-group">{treeFor(reviewed)}</div>
+        </details>
+      )}
     </div>
   )
 }
