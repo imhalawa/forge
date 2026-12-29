@@ -43,6 +43,7 @@
 .claude .chat-send .chat-field { flex: 1; min-width: 0; border: 0; background: transparent; }
 .claude .chat-send .chat-field::after { display: none; }
 .claude .chat-field textarea { max-height: 160px; field-sizing: content; resize: none; }
+.claude .chat-field textarea:focus-visible { outline: none; }
 .claude .chat-send > button { flex: none; width: 28px; min-width: 28px; height: 28px; }
 .claude .mentions { display: grid; justify-items: start; gap: 8px; max-height: 240px; overflow: auto; }
 .claude .mentions > [aria-selected='true'] { background: var(--colorSubtleBackgroundSelected); outline: 1px solid var(--colorBrandStroke1); }
