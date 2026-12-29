@@ -17,7 +17,7 @@
 .chat .markdown li > :is(ul, ol, pre, blockquote, table), .chat .markdown li > p + p { margin-top: 8px; }
 .markdown blockquote { display: grid; gap: 8px; margin: 0; padding-left: 12px; border-left: 2px solid var(--edge); }
 .markdown code { font-size: 13px; padding: 0 4px; border-radius: 4px; background: var(--colorNeutralBackground3); }
-.markdown pre { margin: 0; padding: 8px 12px; border: 1px solid var(--rule); border-radius: 6px; background: var(--colorNeutralBackground3); white-space: pre-wrap; }
+.markdown pre { margin: 0; padding: 8px 12px; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--colorNeutralBackground3); white-space: pre-wrap; }
 .markdown pre code { padding: 0; }
 .markdown table { width: 100%; table-layout: fixed; border-collapse: collapse; }
 .markdown table { border-block: 1px solid var(--edge); }

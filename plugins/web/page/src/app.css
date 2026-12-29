@@ -4,6 +4,12 @@
   --del: light-dark(#fbe6e8, #45292d); --del-word: light-dark(#f8c9cd, #6b2a30); --del-text: light-dark(#b82a39, #f5868a);
   --keyword: light-dark(#8a1f7a, #e3a5e0); --string: light-dark(#0b5a2a, #9bd9a8); --number: light-dark(#5f3bc9, #b8a7f6);
   --you: light-dark(#8a5a00, #f2c55c);
+  --chrome: light-dark(#fbfbfc, #2b2d30); --panel: light-dark(#ffffff, #2b2d30); --sheet: light-dark(#ffffff, #1e1f22);
+  --text: light-dark(#1e1f22, #dfe1e5); --quiet: light-dark(#5a5d6b, #a8abb3); --rule: light-dark(#dcdee5, #43454a);
+  --edge: light-dark(#7a7e8d, #8f939c); --link: light-dark(#2b5fc9, #7fb0ff);
+  --accent: #2f68db; --accent-hover: #2453ad;
+  --chosen: light-dark(#e1eafe, #27395d); --hover: light-dark(#f2f3f6, #35373b);
+  --row: 32px; --indent: 16px; --radius: 6px; --radius-card: 10px;
   color-scheme: light dark;
 }
 * { box-sizing: border-box; }
@@ -59,9 +65,10 @@ a:focus-visible, summary:focus-visible, .list-row:focus-visible { outline: 2px s
 .person { gap: 8px; }
 
 .file-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
-.list-row { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 32px; padding: 6px 8px; border: 0; border-radius: 6px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.list-row { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 32px; padding: 6px 8px; border: 0; border-radius: var(--radius); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .list-row > svg { flex: none; }
-.list-row[aria-current='true'] { background: var(--colorBrandBackground2); box-shadow: inset 3px 0 var(--colorBrandForeground1); }
+.list-row:hover, .folder-row:hover, .tree-row:hover, button.row:hover { background: var(--hover); }
+.list-row[aria-current='true'], .tree-row[aria-current='true'], .row[aria-current='true'] { background: var(--chosen); box-shadow: inset 3px 0 var(--accent); }
 .file-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .file { min-width: 0; border-radius: 8px; background: var(--colorNeutralBackground1); box-shadow: 0 0 0 1px var(--colorNeutralStroke2); }
 .file > header > :not(h2, .push) { flex: none; }
@@ -69,7 +76,7 @@ a:focus-visible, summary:focus-visible, .list-row:focus-visible { outline: 2px s
 .lines { overflow: hidden; border-radius: 0 0 6px 6px; }
 .note { display: flex; align-items: center; gap: 8px; padding: 8px 12px; color: var(--colorNeutralForeground2); font: 13px/18px var(--fontFamilyBase); }
 
-.comment { display: grid; gap: 8px; max-width: 720px; margin: 8px; padding: 4px 8px 8px 12px; border: 1px solid var(--colorNeutralStroke1); border-left: 3px solid var(--colorBrandForeground1); border-radius: 6px; background: var(--colorNeutralBackground1); box-shadow: var(--shadow4); font: 13px/18px var(--fontFamilyBase); }
+.comment { display: grid; gap: 8px; max-width: 720px; margin: 8px; padding: 4px 8px 8px 12px; border: 1px solid var(--colorNeutralStroke1); border-left: 3px solid var(--colorBrandForeground1); border-radius: var(--radius); background: var(--colorNeutralBackground1); box-shadow: var(--shadow4); font: 13px/18px var(--fontFamilyBase); }
 .comment.outdated { border-left: 3px dashed var(--colorPaletteDarkOrangeForeground1); }
 .comment.sent { border-left-color: var(--colorNeutralStroke1); }
 .comment p { white-space: pre-wrap; overflow-wrap: anywhere; }

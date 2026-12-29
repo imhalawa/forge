@@ -1,14 +1,4 @@
 .bench {
-  --chrome: light-dark(#fbfbfc, #2b2d30); --panel: light-dark(#ffffff, #2b2d30); --sheet: light-dark(#ffffff, #1e1f22);
-  --text: light-dark(#1e1f22, #dfe1e5); --quiet: light-dark(#5a5d6b, #a8abb3); --rule: light-dark(#dcdee5, #43454a);
-  --edge: light-dark(#7a7e8d, #8f939c); --link: light-dark(#2b5fc9, #7fb0ff); --chosen: light-dark(#e1eafe, #27395d);
-}
-.fui-DialogSurface {
-  --sheet: light-dark(#ffffff, #1e1f22); --text: light-dark(#1e1f22, #dfe1e5); --quiet: light-dark(#5a5d6b, #a8abb3);
-  --rule: light-dark(#dcdee5, #43454a); --edge: light-dark(#7a7e8d, #8f939c); --link: light-dark(#2b5fc9, #7fb0ff);
-  --chosen: light-dark(#e1eafe, #27395d);
-}
-.bench {
   display: grid; height: 100vh; background: var(--chrome); color: var(--text);
   grid-template-columns: 76px 0 minmax(0, 1fr) var(--chat-width, 300px);
   grid-template-rows: 44px minmax(0, 1fr) auto 28px;
@@ -34,8 +24,8 @@
 
 .button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 28px; padding: 0 10px; border: 1px solid var(--edge); border-radius: 4px; background: none; color: var(--text); cursor: pointer; white-space: nowrap; }
 .button:hover { background: var(--chosen); }
-.button.main { border-color: #2f68db; background: #2f68db; color: #fff; }
-.button.main:hover { border-color: var(--link); background: #2453ad; }
+.button.main { border-color: var(--accent); background: var(--accent); color: #fff; }
+.button.main:hover { border-color: var(--link); background: var(--accent-hover); }
 .button.main:focus-visible { outline-offset: 2px; }
 .button[aria-disabled='true'] { border-color: var(--edge); background: none; color: var(--quiet); cursor: default; }
 .icon-button { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 4px; background: none; color: inherit; cursor: pointer; }
@@ -51,19 +41,19 @@
 .toolbar > .tool-button:not(.wide-only) .cut { min-width: 0; }
 
 .places { display: flex; grid-area: places; flex-direction: column; gap: 8px; padding: 8px 4px; border-right: 1px solid var(--rule); }
-.bench .places a { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 0; border-radius: 6px; color: var(--quiet); line-height: 16px; text-align: center; }
+.bench .places a { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 0; border-radius: var(--radius); color: var(--quiet); line-height: 16px; text-align: center; }
 .bench .places a[aria-current] { background: var(--chosen); color: var(--text); }
 .bench .places a:hover { background: var(--chosen); text-decoration: none; }
 
 .tree-panel { grid-area: tree; overflow: auto; border-right: 1px solid var(--rule); background: var(--panel); }
-.tree-panel ul { display: grid; gap: 8px; padding: 4px 0; }
+.tree-panel ul { display: grid; gap: 8px; margin: 0; padding: 4px 8px 12px; list-style: none; }
 .panel-head { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px; border-bottom: 1px solid var(--rule); }
 .panel-head h2 { flex: 1; }
 .panel-words { padding: 8px 16px; }
-.tree-row { display: flex; align-items: center; gap: 8px; min-height: 28px; padding-right: 20px; }
+.tree-row { display: flex; align-items: center; gap: 8px; min-height: var(--row); padding: 0 8px; border-radius: var(--radius); }
+.tree-row::before { content: ''; align-self: stretch; width: calc(var(--level) * var(--indent)); margin: -4px -8px -4px 0; background: repeating-linear-gradient(90deg, transparent 0 7px, var(--rule) 7px 8px, transparent 8px var(--indent)); }
 .tree-panel .panel-head { padding-right: 20px; }
-.tree-row[aria-current='true'], .tree-row:hover { background: var(--chosen); }
-.tree-name { display: flex; flex: 1; align-items: center; gap: 8px; min-height: 28px; padding: 4px 0; border: 0; background: none; color: inherit; cursor: pointer; text-align: left; }
+.tree-name { display: flex; flex: 1; align-items: center; gap: 8px; min-height: var(--row); padding: 4px 0; border: 0; background: none; color: inherit; cursor: pointer; text-align: left; }
 
 .editor { display: flex; grid-area: editor; flex-direction: column; background: var(--sheet); }
 .pane { flex: 1; overflow: auto; container-type: inline-size; }
@@ -122,7 +112,7 @@
 /* Islands: each part is its own rounded card on the canvas, 8px apart. */
 @media (min-width: 1100px) {
   .bench:not([data-layout]) { column-gap: 8px; row-gap: 8px; padding-right: 8px; }
-  .bench:not([data-layout]) > :is(.tree-panel, .bottom, .chat), .bench:not([data-layout]) :is(.page-tabs, .page-head, .plugin, .notice, .review-head, .review-files) { overflow: hidden; border: 1px solid var(--rule); border-radius: 10px; background: var(--sheet); }
+  .bench:not([data-layout]) > :is(.tree-panel, .bottom, .chat), .bench:not([data-layout]) :is(.page-tabs, .page-head, .plugin, .notice, .review-head, .review-files) { overflow: hidden; border: 1px solid var(--rule); border-radius: var(--radius-card); background: var(--sheet); }
   .bench:not([data-layout]) > .tree-panel, .bench:not([data-layout]) .review-files { overflow: auto; }
   .bench:not([data-layout]) .page-tabs { overflow: visible; }
   .bench:not([data-layout]) .editor { gap: 8px; background: none; }
@@ -130,7 +120,7 @@
   .bench:not([data-layout]) .page-head { padding: 8px 16px; }
   .bench:not([data-layout]) .review { gap: 8px; }
   .bench:not([data-layout]) .review-body { gap: 8px; }
-  .bench:not([data-layout]) .review-code { padding: 0; gap: 0; border: 1px solid var(--rule); border-radius: 10px; background: var(--sheet); }
+  .bench:not([data-layout]) .review-code { padding: 0; gap: 0; border: 1px solid var(--rule); border-radius: var(--radius-card); background: var(--sheet); }
   .bench:not([data-layout]) .review-code > :first-child { margin-top: 0; }
   .bench:not([data-layout]) .review-code .file { border: 0; border-bottom: 1px solid var(--rule); border-radius: 0; background: var(--sheet); }
   .bench:not([data-layout]) .review-code .file > header, .bench:not([data-layout]) .review-code .file[data-open='false'] > header { border-radius: 0; }

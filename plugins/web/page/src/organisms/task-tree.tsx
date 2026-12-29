@@ -1,7 +1,7 @@
 import {
   BotRegular, ChevronDownRegular, ChevronLeftRegular, ChevronRightRegular, CubeRegular, TaskListSquareLtrRegular,
 } from '@fluentui/react-icons'
-import { type ReactNode, useState } from 'react'
+import { type CSSProperties, type ReactNode, useState } from 'react'
 
 import { IconButton } from '../atoms/press-button'
 import { StandingIcon } from '../atoms/standing'
@@ -31,11 +31,8 @@ type RowProps = {
   onPick: () => void
 }
 
-const LEVEL_PIXELS = 16
-const FIRST_PIXELS = 8
-
 const TreeRow = ({ level, icon, name, standing, isCurrent, isOpen, onFold, onPick }: RowProps) => (
-  <li className="tree-row" aria-current={isCurrent} style={{ paddingLeft: FIRST_PIXELS + level * LEVEL_PIXELS }}>
+  <li className="tree-row" aria-current={isCurrent} style={{ '--level': level } as CSSProperties}>
     {onFold
       ? <IconButton icon={isOpen ? <ChevronDownRegular fontSize={16} /> : <ChevronRightRegular fontSize={16} />}
           label={`${isOpen ? 'Close' : 'Open'} ${name}`} onPress={onFold} />

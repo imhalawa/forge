@@ -19,34 +19,22 @@ const BLUE: BrandVariants = {
   80: '#2f68db', 90: '#4a7fe6', 100: '#6394ee', 110: '#7fb0ff', 120: '#92bbff', 130: '#a6c7ff', 140: '#bbd4ff',
   150: '#d0e1ff', 160: '#e1eafe',
 }
-const LIGHT = {
-  colorNeutralForeground1: '#1e1f22',
-  colorNeutralForeground2: '#5a5d6b',
-  colorNeutralBackground2: '#fbfbfc',
-  colorNeutralBackground1Hover: '#e1eafe',
-  colorNeutralBackground3: '#fbfbfc',
-  colorNeutralStroke1: '#7a7e8d',
-  colorNeutralStroke2: '#dcdee5',
-  colorBrandForeground1: BLUE[70],
-  colorBrandForegroundLink: BLUE[70],
-  colorBrandBackground2: '#e1eafe',
-}
-const DARK = {
-  colorNeutralForeground1: '#dfe1e5',
-  colorNeutralForeground2: '#a8abb3',
-  colorNeutralBackground1: '#1e1f22',
-  colorNeutralBackground2: '#2b2d30',
-  colorNeutralBackground1Hover: '#27395d',
-  colorNeutralBackground3: '#2b2d30',
-  colorNeutralStroke1: '#8f939c',
-  colorNeutralStroke2: '#43454a',
-  colorBrandBackground: BLUE[80],
-  colorBrandForeground1: BLUE[110],
-  colorBrandForegroundLink: BLUE[110],
-  colorBrandBackground2: '#27395d',
+const TOKENS = {
+  colorNeutralForeground1: 'var(--text)',
+  colorNeutralForeground2: 'var(--quiet)',
+  colorNeutralBackground1: 'var(--sheet)',
+  colorNeutralBackground2: 'var(--chrome)',
+  colorNeutralBackground1Hover: 'var(--chosen)',
+  colorNeutralBackground3: 'var(--chrome)',
+  colorNeutralStroke1: 'var(--edge)',
+  colorNeutralStroke2: 'var(--rule)',
+  colorBrandBackground: 'var(--accent)',
+  colorBrandForeground1: 'var(--link)',
+  colorBrandForegroundLink: 'var(--link)',
+  colorBrandBackground2: 'var(--chosen)',
 }
 
 export const THEMES = {
-  light: { ...createLightTheme(BLUE), ...READABLE, ...LIGHT },
-  dark: { ...createDarkTheme(BLUE), ...READABLE, ...DARK },
+  light: { ...createLightTheme(BLUE), ...READABLE, ...TOKENS },
+  dark: { ...createDarkTheme(BLUE), ...READABLE, ...TOKENS },
 }
