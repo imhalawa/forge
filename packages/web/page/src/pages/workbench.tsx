@@ -1,7 +1,6 @@
 import { type CSSProperties, useCallback, useEffect, useMemo, useState } from 'react'
 
 import { mergedEachWeek, type Told } from '../domain/history'
-import { waitingOn } from '../domain/needs'
 import { nestedUnder } from '../domain/nesting'
 import { type NewWork, newWorkOf } from '../domain/new-work'
 import { placeAt } from '../domain/place'
@@ -126,9 +125,9 @@ export const Workbench = () => {
     location.hash = '#/notices'
   }
 
-  const { rows, top, reveal } = useContributed(added, {
+  const { rows, top, reveal, addedNeeds, waiting } = useContributed(added, {
     current: place.current, address: activeAddressOf(route, place), reviewer: reviewerIn(plugins), onChat: answer,
-  }, { left: left.show, right: openRight, bottom: showTab })
+  }, { tasks, sessions, open: { left: left.show, right: openRight, bottom: showTab } })
   const contained = left.container && { container: left.container, ...rows }
   const lastWork = pages.findLast(page => page.icon === 'work')?.hash ?? '#/work'
 
@@ -162,7 +161,7 @@ export const Workbench = () => {
           </div>
           {place.current === 'home'
             ? <HomePage tasks={tasks} isRead={work.isRead || work.problem !== undefined} hasView={hasTree}
-                sessions={sessions} isTreeOpen={left.isDocked}
+                sessions={sessions} isTreeOpen={left.isDocked} addedNeeds={addedNeeds}
                 weeks={mergedEachWeek(events)} isBusy={actions.isBusy} press={actions.press}
                 onChat={answer} onStart={start} />
             : <PlaceContent route={route} place={place} views={added.views} asked={asked}
@@ -184,7 +183,7 @@ export const Workbench = () => {
         && <PaneDivider pane={chatSize} edge="left" label="Width of the chat" />}
       <StatusBar plugins={plugins} problem={asked.problem} newsAmount={notices.length}
         isNewsShown={place.current === 'notices'} sessions={sessions}
-        waiting={waitingOn(tasks, sessions).amount} onAgents={() => showTab('Agents')} items={added.status}
+        waiting={waiting} onAgents={() => showTab('Agents')} items={added.status}
         onReveal={reveal} />
       <ChatDock name={session?.node.label} onOpen={() => { right.choose(CHAT); showChat(true) }} />
       {switching && (

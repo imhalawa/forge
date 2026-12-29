@@ -1,7 +1,7 @@
 import { problemsOf, type Schema } from '@imhalawa/forge-sdk/json-schema'
 import { fields, list, number, text } from '@imhalawa/forge-sdk/shapes'
 
-const action: Schema = {
+export const action: Schema = {
   anyOf: [fields({ label: text, command: text }), fields({ label: text, open: text })],
 }
 

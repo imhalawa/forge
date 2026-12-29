@@ -142,6 +142,7 @@
         "view": "kept"
       }
     ],
-    "search": "search-notes"
+    "search": "search-notes",
+    "needsYou": "notes-waiting"
   }
 }

@@ -1,6 +1,7 @@
 import { Empty } from '../atoms/empty'
 import { PressButton } from '../atoms/press-button'
 import { Standing, StandingIcon } from '../atoms/standing'
+import type { AddedNeed } from '../domain/added-needs'
 import type { Week } from '../domain/history'
 import { titleIn } from '../domain/item-name'
 import { isFinished, waitingOn } from '../domain/needs'
@@ -17,6 +18,7 @@ type Props = {
   isTreeOpen: boolean
   hasView: boolean
   sessions: Session[]
+  addedNeeds: AddedNeed[]
   weeks: Week[]
   isBusy: boolean
   press: Press
@@ -35,8 +37,9 @@ const ActiveRow = ({ task }: { task: WorkItem }) => (
 )
 
 export const HomePage = (props: Props) => {
-  const { tasks, isRead, isTreeOpen, hasView, sessions, weeks, isBusy, press, onChat, onStart } = props
-  const { needs, asking, amount } = waitingOn(tasks, sessions)
+  const { tasks, isRead, isTreeOpen, hasView, sessions, weeks, isBusy, press, onChat, onStart, addedNeeds } = props
+  const { needs, asking, amount: own } = waitingOn(tasks, sessions)
+  const amount = own + addedNeeds.length
   const active = tasks.filter(task => !isFinished(task))
   const parts = active.flatMap(task => task.items)
   const amounts = STANDINGS.map(standing => ({
@@ -70,6 +73,16 @@ export const HomePage = (props: Props) => {
             </span>
             <ActionButtons actions={item.node.actions} address={item.address} isBusy={isBusy} press={press}
               isMain={index === 0} />
+          </div>
+        ))}
+        {addedNeeds.map(({ address, title, why, actions }, index) => (
+          <div key={address} className="row needs-grid">
+            <StandingIcon standing="needsYou" />
+            <span className="two-lines">
+              <a href={`#/open/${encodeURIComponent(address)}`}>{title}</a><span className="muted">{why}</span>
+            </span>
+            <ActionButtons actions={actions} address={address} isBusy={isBusy} press={press}
+              isMain={index === 0 && needs.length === 0} />
           </div>
         ))}
         {amount === 0 && <p className="row muted">Nothing waits for you.</p>}

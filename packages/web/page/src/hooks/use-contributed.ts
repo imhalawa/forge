@@ -1,4 +1,8 @@
 import type { Contributions } from '../domain/contributions'
+import { waitingOn } from '../domain/needs'
+import type { Session } from '../domain/session'
+import type { WorkItem } from '../domain/work-item'
+import { useNeedsYou } from './use-needs-you'
 import { useReveal } from './use-reveal'
 import { useRun } from './use-run'
 
@@ -9,11 +13,19 @@ type Here = {
   onChat: (address: string) => void
 }
 
-export const useContributed = (added: Contributions, here: Here, open: Parameters<typeof useReveal>[1]) => {
+type Shell = { tasks: WorkItem[]; sessions: Session[]; open: Parameters<typeof useReveal>[1] }
+
+export const useContributed = (added: Contributions, here: Here, { tasks, sessions, open }: Shell) => {
   const { views, quickActions, empty } = added
+  const { needs, asking, amount } = waitingOn(tasks, sessions)
+  const shown = [...asking, ...needs.map(need => need.item)].map(one => one.address)
+  const addedNeeds = useNeedsYou(added.needsYou, shown)
+
   return {
     rows: { views, quickActions, empty, ...here },
     top: useRun(here.onChat, here.address),
     reveal: useReveal(added, open),
+    addedNeeds,
+    waiting: amount + addedNeeds.length,
   }
 }
