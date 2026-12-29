@@ -130,9 +130,11 @@
   .bench:not([data-layout]) .page-head { padding: 8px 16px; }
   .bench:not([data-layout]) .review { gap: 8px; }
   .bench:not([data-layout]) .review-body { gap: 8px; }
-  .bench:not([data-layout]) .review-code { padding: 0; gap: 8px; }
+  .bench:not([data-layout]) .review-code { padding: 0; gap: 0; border: 1px solid var(--rule); border-radius: 10px; background: var(--sheet); }
   .bench:not([data-layout]) .review-code > :first-child { margin-top: 0; }
-  .bench:not([data-layout]) .review-code .file { background: var(--sheet); }
+  .bench:not([data-layout]) .review-code .file { border: 0; border-bottom: 1px solid var(--rule); border-radius: 0; background: var(--sheet); }
+  .bench:not([data-layout]) .review-code .file > header, .bench:not([data-layout]) .review-code .file[data-open='false'] > header { border-radius: 0; }
+  .bench:not([data-layout])[data-review]:has(> .bottom[data-shown='false']) > .editor { grid-row: editor-start / bottom-end; }
   .bench:not([data-layout]) .review-body > .pane-divider { width: 8px; margin: 0 -8px; border: 0; }
   .bench:not([data-layout]) .review-body > .pane-divider::before { inset: 0 -8px; }
   .bench:not([data-layout]) .review-body > .pane-divider::after { left: 3px; right: auto; }
