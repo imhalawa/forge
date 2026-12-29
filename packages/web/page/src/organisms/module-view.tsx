@@ -1,22 +1,14 @@
 import { type ComponentType, useEffect, useState } from 'react'
 
-import { Empty } from '../atoms/empty'
-import { PressButton } from '../atoms/press-button'
 import { titleKey } from '../domain/module-views'
 import type { HeaderAction, ViewProps } from '../domain/shell'
 import { loadedUrls } from '../domain/shell-stores'
 import { useShell } from '../hooks/use-shell'
 import { shareWithModules } from '../ui/shared-globals'
 import { Boundary, Header } from './boundary'
+import { Failed, type Failure } from './module-failed'
 
 export type Module = { plugin: string; key: string; url?: string; styleUrl?: string; pages?: string[] }
-
-const Rebuilt = () => (
-  <Empty title="Reload this page">
-    <p>This view was switched off or rebuilt.</p>
-    <PressButton onPress={() => location.reload()}>Reload</PressButton>
-  </Empty>
-)
 
 const fileOf = (url: string): string => url.slice(url.lastIndexOf('/') + 1).split('?')[0]!
 
@@ -30,16 +22,16 @@ const useStyle = (url?: string) => {
 }
 
 const useModule = (plugin: string, url: string) => {
-  const [loaded, setLoaded] = useState<{ View?: ComponentType<ViewProps>; isFailed?: boolean }>({})
+  const [loaded, setLoaded] = useState<{ View?: ComponentType<ViewProps>; failure?: Failure }>({})
   useEffect(() => {
     const file = `${plugin}/${fileOf(url)}`
     const first = loadedUrls.get(file)
-    if (first && first !== url) return setLoaded({ isFailed: true })
+    if (first && first !== url) return setLoaded({ failure: 'rebuilt' })
     loadedUrls.set(file, url)
     shareWithModules()
     import(url).then(
       (module: { default: ComponentType<ViewProps> }) => setLoaded({ View: module.default }),
-      () => setLoaded({ isFailed: true }),
+      () => setLoaded({ failure: 'load' }),
     )
   }, [url])
   return loaded
@@ -49,13 +41,13 @@ type Props = { view: Module; address?: string; item?: string; isPage?: boolean; 
 
 const Loaded = ({ view, address, item, isPage, extra }: Props) => {
   const shell = useShell(view.plugin, view.key, titleKey(view.key, address))
-  const { View, isFailed } = useModule(view.plugin, view.url!)
+  const { View, failure } = useModule(view.plugin, view.url!)
   useStyle(view.styleUrl)
 
   return (
     <div className="module-view" data-page={isPage || undefined}>
       {isPage && <Header view={view.key} extra={extra} />}
-      {isFailed && <Rebuilt />}
+      {failure && <Failed failure={failure} />}
       {View && <Boundary><View shell={shell} address={address} item={item} /></Boundary>}
     </div>
   )
@@ -63,7 +55,7 @@ const Loaded = ({ view, address, item, isPage, extra }: Props) => {
 
 export const ModuleView = (props: Props) => {
   const { view, address, isPage } = props
-  if (!view.url) return <Rebuilt />
+  if (!view.url) return <Failed failure="rebuilt" />
   const isOfAddress = isPage || view.pages !== undefined
   return <Loaded key={`${view.url} ${isOfAddress ? address ?? '' : ''}`} {...props} />
 }
