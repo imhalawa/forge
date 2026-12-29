@@ -1,15 +1,24 @@
 import { Component, type ComponentType, type ReactNode, useEffect, useState } from 'react'
 
 import { Empty } from '../atoms/empty'
+import { PressButton } from '../atoms/press-button'
 import { titleKey } from '../domain/module-views'
 import type { HeaderAction, ViewProps } from '../domain/shell'
+import { loadedUrls } from '../domain/shell-stores'
 import { useShell } from '../hooks/use-shell'
 import { shareWithModules } from '../ui/shared-globals'
 import { PageHeader } from './page-header'
 
 export type Module = { plugin: string; key: string; url?: string; styleUrl?: string }
 
-const Rebuilt = () => <Empty title="Forge was rebuilt">Reload this page.</Empty>
+const Rebuilt = () => (
+  <Empty title="Reload this page">
+    <p>This view was switched off or rebuilt.</p>
+    <PressButton onPress={() => location.reload()}>Reload</PressButton>
+  </Empty>
+)
+
+const fileOf = (url: string): string => url.slice(url.lastIndexOf('/') + 1).split('?')[0]!
 
 class Boundary extends Component<{ children: ReactNode }, { problem?: string }> {
   state: { problem?: string } = {}
@@ -32,9 +41,13 @@ const useStyle = (url?: string) => {
   }, [url])
 }
 
-const useModule = (url: string) => {
+const useModule = (plugin: string, url: string) => {
   const [loaded, setLoaded] = useState<{ View?: ComponentType<ViewProps>; isFailed?: boolean }>({})
   useEffect(() => {
+    const file = `${plugin}/${fileOf(url)}`
+    const first = loadedUrls.get(file)
+    if (first && first !== url) return setLoaded({ isFailed: true })
+    loadedUrls.set(file, url)
     shareWithModules()
     import(url).then(
       (module: { default: ComponentType<ViewProps> }) => setLoaded({ View: module.default }),
@@ -48,7 +61,7 @@ type Props = { view: Module; address?: string; isPage?: boolean; extra?: HeaderA
 
 const Loaded = ({ view, address, isPage, extra }: Props) => {
   const shell = useShell(view.plugin, view.key, titleKey(view.key, address))
-  const { View, isFailed } = useModule(view.url!)
+  const { View, isFailed } = useModule(view.plugin, view.url!)
   useStyle(view.styleUrl)
 
   return (
@@ -60,5 +73,8 @@ const Loaded = ({ view, address, isPage, extra }: Props) => {
   )
 }
 
-export const ModuleView = (props: Props) =>
-  <Loaded key={`${props.view.url} ${props.address ?? ''}`} {...props} />
+export const ModuleView = (props: Props) => (
+  props.view.url
+    ? <Loaded key={`${props.view.url} ${props.address ?? ''}`} {...props} />
+    : <Rebuilt />
+)

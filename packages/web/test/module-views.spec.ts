@@ -2,7 +2,7 @@ import type { View } from '@imhalawa/forge-sdk/contributes'
 import { expect, test } from 'bun:test'
 
 import type { Added } from '../page/src/domain/contributions'
-import { hashOf, openers, rowActions, servedOf, viewAt } from '../page/src/domain/module-views'
+import { hashOf, heldViews, openers, rowActions, servedOf, unloadOf, viewAt } from '../page/src/domain/module-views'
 import type { PluginOverview } from '../page/src/domain/plugin'
 
 const widget = { id: 'widget', version: '1.0.0', built: '7' } as PluginOverview
@@ -33,4 +33,20 @@ test('finds the page view of a route and of an address', () => {
 test('adds a row button for a view no action opens yet', () => {
   expect(rowActions([], 'acme:api', [inspect])).toEqual([{ label: 'Inspect', icon: 'story', open: 'acme:api' }])
   expect(rowActions([{ label: 'Go', open: 'acme:api' }], 'acme:api', [inspect])).toHaveLength(1)
+})
+
+const served = { ...inspect, url: '/plugins/widget/1.0.0/all.js?v=1' }
+
+test('a changed plugin leaves only when no unsent text would go with it', () => {
+  expect(unloadOf(served.url, [served], true)).toBe('keep')
+  expect(unloadOf(served.url, [], false)).toBe('drop')
+  expect(unloadOf(served.url, [{ ...served, url: `${served.url}1` }], true)).toBe('ask')
+})
+
+test('keeps a place for a view that left, without its module or its buttons', () => {
+  const [left] = heldViews([served], [])
+
+  expect(left).toEqual({ ...served, url: undefined, opens: undefined, isGone: true })
+  expect(openers([left!], 'acme:api')).toEqual([])
+  expect(heldViews([served], [{ ...served, url: `${served.url}1` }])).toEqual([])
 })

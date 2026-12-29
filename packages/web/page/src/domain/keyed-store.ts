@@ -9,6 +9,7 @@ export const createStore = <Value>() => {
       for (const listener of listeners) listener()
     },
     get: (key: string): Value | undefined => values.get(key),
+    clear: (): void => values.clear(),
     all: (): Value[] => [...values.values()],
     subscribe: (listener: () => void) => {
       listeners.add(listener)

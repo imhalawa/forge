@@ -10,7 +10,7 @@ import { useKept, useShared } from './use-kept'
 
 export const PAGE_LAYOUT = 'page-layout'
 
-const ask = (plugin: string, question: Question): Promise<'yes' | 'other' | undefined> =>
+export const ask = (plugin: string, question: Question): Promise<'yes' | 'other' | undefined> =>
   new Promise(resolve => {
     const answer = (given?: 'yes' | 'other') => {
       questions.set(plugin, undefined)

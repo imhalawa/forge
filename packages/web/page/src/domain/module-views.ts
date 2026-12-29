@@ -4,7 +4,7 @@ import type { Added } from './contributions'
 import type { PluginOverview } from './plugin'
 import type { NodeAction } from './tree-node'
 
-export type Served = { url?: string; styleUrl?: string }
+export type Served = { url?: string; styleUrl?: string; isGone?: boolean }
 
 export const servedOf = ({ id, version, built }: PluginOverview, { module, style }: View): Served => {
   const urlOf = (file: string) => `/plugins/${id}/${version}/${file.slice(file.lastIndexOf('/') + 1)}?v=${built}`
@@ -34,3 +34,14 @@ export const rowActions = (actions: NodeAction[], address: string, views: Added<
 }
 
 export const titleKey = (view: string, address?: string): string => `${view}\n${address ?? ''}`
+
+export type Unload = 'keep' | 'ask' | 'drop'
+
+export const unloadOf = (loadedUrl: string, views: Added<View & Served>[], hasUnsaved: boolean): Unload => {
+  if (views.some(view => view.url === loadedUrl)) return 'keep'
+  return hasUnsaved ? 'ask' : 'drop'
+}
+
+export const heldViews = (left: Added<View & Served>[], views: Added<View & Served>[]): Added<View & Served>[] =>
+  left.filter(one => !views.some(view => view.key === one.key))
+    .map(one => ({ ...one, url: undefined, opens: undefined, isGone: true }))

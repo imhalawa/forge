@@ -8,6 +8,7 @@ export type Asking = Question & { answer: (given?: 'yes' | 'other') => void }
 export const headers = createStore<PageHeader>()
 export const titles = createStore<string>()
 export const questions = createStore<Asking>()
+export const loadedUrls = createStore<string>()
 export const unsavedReports = createStore<() => boolean>()
 
 export const hasUnsaved = (plugin?: string): boolean => {
