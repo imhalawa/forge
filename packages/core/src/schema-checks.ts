@@ -5,6 +5,7 @@ type Checked = { value: unknown; problems: string[] }
 
 const KNOWN_WORDS = new Set([
   '$ref', '$id', '$schema', '$defs', 'type', 'enum', 'const', 'pattern', 'minLength', 'maxLength', 'minimum',
+  'maximum',
   'properties', 'required', 'additionalProperties', 'propertyNames', 'items', 'maxItems', 'anyOf',
   'title', 'description', 'default', 'secret', 'format',
 ])

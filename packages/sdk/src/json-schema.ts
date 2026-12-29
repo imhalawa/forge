@@ -7,6 +7,7 @@ export type Schema = {
   minLength?: number
   maxLength?: number
   minimum?: number
+  maximum?: number
   properties?: Record<string, Schema>
   required?: string[]
   additionalProperties?: boolean | Schema
@@ -109,6 +110,9 @@ export const problemsOf = (value: unknown, given: Schema, root: Schema = given, 
   if (typeof value === 'string') return textProblems(value, schema, at)
   if (typeof value === 'number' && schema.minimum !== undefined && value < schema.minimum) {
     return [`${at}: must be at least ${schema.minimum}`]
+  }
+  if (typeof value === 'number' && schema.maximum !== undefined && value > schema.maximum) {
+    return [`${at}: must be at most ${schema.maximum}`]
   }
   if (Array.isArray(value)) return listProblems(value, schema, root, at)
   if (kindOf(value) === 'object') return objectProblems(value as object, schema, root, at)

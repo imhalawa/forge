@@ -21,6 +21,8 @@ export const CORE_SETTINGS_SCHEMA: Schema = {
       title: 'Port',
       description: 'Used after a restart. A free port is taken when this one is busy.',
       type: 'integer',
+      minimum: 1,
+      maximum: 65_535,
       default: DEFAULT_PORT,
     },
   },
