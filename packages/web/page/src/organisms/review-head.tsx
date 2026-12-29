@@ -1,4 +1,4 @@
-import { ProgressBar } from '@fluentui/react-components'
+import { ProgressBar, Toolbar } from '@fluentui/react-components'
 import {
   ArrowDownRegular, ArrowUpRegular, BotSparkleRegular, CheckmarkRegular, ChevronLeftRegular,
   ChevronRightRegular, CommentRegular, SendRegular,
@@ -53,7 +53,7 @@ export const ReviewHead = (props: Props) => {
   const isZen = layout === 'zen'
 
   return (
-    <header className="review-head">
+    <Toolbar as="div" className="review-head" aria-label="Review">
       {!isZen && props.onList && (
         <Tool {...(props.isListShown ? HIDE_LIST : SHOW_LIST)} onPress={props.onList} />
       )}
@@ -93,6 +93,6 @@ export const ReviewHead = (props: Props) => {
       )}
       <Tool icon={<CheckmarkRegular />} label="Approve this change" text="Approve"
         isMain={isAllReviewed && unsent === 0} isDisabled={!props.canApprove} onPress={props.onApprove} />
-    </header>
+    </Toolbar>
   )
 }

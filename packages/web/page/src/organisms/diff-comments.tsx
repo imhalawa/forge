@@ -1,4 +1,4 @@
-import { Textarea, Button } from '@fluentui/react-components'
+import { Card, Textarea, Button } from '@fluentui/react-components'
 import {
   BotSparkleRegular, CheckmarkRegular,
   CheckmarkCircleRegular, ChevronDownRegular, ChevronRightRegular, CommentRegular, DeleteRegular, DismissRegular,
@@ -112,7 +112,7 @@ export const Comment = ({ comment, onEdit, onDelete, onKeep, onReply, onResolve,
   const where = isGone ? `Was ${placeOf(comment).toLowerCase()}, code gone` : placeOf(comment)
   if (isResolved && !isOpened) {
     return (
-      <div className="comment folded" data-state={comment.state}>
+      <Card appearance="outline" className="comment folded" data-state={comment.state}>
         <Button appearance="subtle" className="comment-head" aria-expanded={false} onClick={() => setIsOpened(true)}>
           <ChevronRightRegular fontSize={16} aria-hidden="true" />
           <Icon className="state" fontSize={16} aria-hidden="true" />
@@ -120,11 +120,11 @@ export const Comment = ({ comment, onEdit, onDelete, onKeep, onReply, onResolve,
           <span className="said">{words}</span>
           <span className="muted cut">{comment.text.split('\n')[0]}</span>
         </Button>
-      </div>
+      </Card>
     )
   }
   return (
-    <div className={['comment', ...looks].join(' ')} data-state={comment.state}>
+    <Card appearance="outline" className={['comment', ...looks].join(' ')} data-state={comment.state}>
       <div className="comment-head">
         {isResolved && (
           <Tool icon={<ChevronDownRegular />} label="Fold this thread" onPress={() => setIsOpened(false)} />
@@ -145,6 +145,6 @@ export const Comment = ({ comment, onEdit, onDelete, onKeep, onReply, onResolve,
       <Markdown text={comment.text} />
       {comment.problem && <p className="note">Not sent: {comment.problem}</p>}
       {comment.state && <Thread comment={comment} onReply={onReply} onResolve={onResolve} />}
-    </div>
+    </Card>
   )
 }
