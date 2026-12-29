@@ -3,14 +3,14 @@
   "properties": {
     "under": {
       "title": "Links",
-      "description": "The links that put one row under another, in order.",
+      "description": "Link types that nest one row under another, in priority order.",
       "type": "array",
       "items": { "type": "string" },
       "default": ["work.contains", "work.delivers", "deploy.runs"]
     },
     "depth": {
       "title": "Depth",
-      "description": "How many levels are shown.",
+      "description": "Number of tree levels to show.",
       "type": "integer",
       "minimum": 1,
       "default": 5

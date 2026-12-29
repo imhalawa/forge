@@ -9,7 +9,7 @@ type Answer = { error?: string; series?: GivenSeries[] }
 
 const SHOWN_LENGTH = 200
 const SITE_PARTS = 2
-const MISSING = 'Datadog needs the settings "apiKey" and "applicationKey".'
+const MISSING = 'Set "API key" and "Application key" in the Datadog settings.'
 
 const appUrl = (site: string): string => {
   const isBareSite = site.split('.').length === SITE_PARTS
@@ -38,7 +38,7 @@ export const queryMetric = async (
 
   if (!response.ok || answer.error) {
     const shown = (answer.error ?? text).slice(0, SHOWN_LENGTH)
-    throw new Problem('failed', `Datadog answered ${response.status}: ${shown}`)
+    throw new Problem('failed', `Datadog returned HTTP ${response.status}: ${shown}`)
   }
   return (answer.series ?? []).map(toSeries)
 }

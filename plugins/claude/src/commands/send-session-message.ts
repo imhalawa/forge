@@ -9,7 +9,7 @@ import type { Settings } from '../settings'
 import { nextMessageId, queueMessage } from '../store/messages'
 import { readSession, saveSession } from '../store/sessions'
 
-export const about = 'Sends a message to a session, now or when it is back.'
+export const about = 'Sends a message to a session. If it cannot be delivered now, it is queued.'
 export const input = fields({ text })
 export const output = fields({ isDelivered: { type: 'boolean' } })
 export const forAgents = true

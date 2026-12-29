@@ -90,7 +90,7 @@ export const register: Register = on => {
   on('tool.call', async ($, event, next) => {
     const call = event as unknown as Record<string, unknown>
     const tool = String(call.tool)
-    if (tool === QUESTION_TOOL && stateNow() === 'working') report($, 'waiting', 'Claude asks you a question.')
+    if (tool === QUESTION_TOOL && stateNow() === 'working') report($, 'waiting', 'Claude is asking you a question.')
 
     const path = WRITING_TOOLS.includes(tool) ? String(call.file_path ?? '') : ''
     const content = typeof call.content === 'string' ? call.content : undefined

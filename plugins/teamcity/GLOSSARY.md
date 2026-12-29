@@ -1,11 +1,11 @@
 # TeamCity
 
-How far a merged change has come through your environments.
+Which environments a merged change is deployed to.
 
 ## Language
 
 **Deploy**:
-The way of one merged change through all environments.
+The progress of one merged change through all environments.
 _Avoid_: Release, rollout
 
 **Step**:
@@ -21,9 +21,9 @@ The TeamCity project that deploys a repository.
 _Avoid_: Job
 
 **Carrying build**:
-A build that contains the merged change, also when a later change started it.
+A build that contains the merged change, even if a later change triggered it.
 _Avoid_: Matching build
 
 **Waiting**:
-The state of a step that only starts when you say so.
+The state of a step that starts only when you start it.
 _Avoid_: Blocked, pending

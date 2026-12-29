@@ -27,7 +27,7 @@
     },
     "stages": {
       "title": "Stages",
-      "description": "What a status means: todo, doing or done. This wins over the categories.",
+      "description": "Maps a Jira status to todo, doing or done. Overrides \"Categories\".",
       "type": "object",
       "default": {},
       "additionalProperties": { "enum": ["todo", "doing", "done"] }
@@ -41,7 +41,7 @@
     },
     "categories": {
       "title": "Categories",
-      "description": "What Jira's status categories mean.",
+      "description": "Maps Jira status categories to todo, doing or done.",
       "type": "object",
       "additionalProperties": { "enum": ["todo", "doing", "done"] },
       "default": {

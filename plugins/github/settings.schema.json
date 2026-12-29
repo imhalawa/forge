@@ -3,7 +3,7 @@
   "properties": {
     "host": {
       "title": "Host",
-      "description": "The GitHub host.",
+      "description": "GitHub hostname. Change it for GitHub Enterprise.",
       "type": "string",
       "default": "github.com"
     },
@@ -14,8 +14,8 @@
       "default": "gh"
     },
     "states": {
-      "title": "States",
-      "description": "What GitHub's words mean.",
+      "title": "Status values",
+      "description": "Maps GitHub's status values to Forge states.",
       "type": "object",
       "default": {
         "check": {
@@ -49,12 +49,12 @@
         "mergeState": {
           "CLEAN": "clean",
           "HAS_HOOKS": "clean",
-          "BEHIND": "behind its base",
+          "BEHIND": "behind its base branch",
           "BLOCKED": "blocked by a branch rule",
           "DIRTY": "in conflict",
           "DRAFT": "a draft",
           "UNSTABLE": "not passing every check",
-          "UNKNOWN": "still being worked out"
+          "UNKNOWN": "still being checked"
         }
       }
     }

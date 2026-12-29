@@ -13,7 +13,8 @@ import type { Settings } from '../settings'
 import { isApproved } from '../store/approvals'
 
 export const about = 'Commits exactly what is staged, once the user approved it.'
-export const input = fields({ message: text }, { key: text })
+export const input = fields({ message: text }, { key: { ...text, description: 'Ticket key that the commit subject '
+  + 'must start with.' } })
 export const output = commit
 export const forAgents = true
 
@@ -33,7 +34,7 @@ export const checkApproved = async (core: Core, folder: string, dataFolder: stri
   const { files } = await readDiff({ folder, dataFolder })
   const isAnyStaged = files.some(file => file.isStaged !== false)
   if (!isAnyStaged || (await isApproved(core, folder, files))) return
-  throw new Problem('refused', 'The user did not approve these files, so they are not committed.')
+  throw new Problem('refused', 'The user has not approved the staged files. Ask the user to review them first.')
 }
 
 export default async ({ address, input, core, dataFolder }: Asked<Settings, Input>) => {

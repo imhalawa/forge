@@ -2,7 +2,7 @@
   "id": "review",
   "name": "Review",
   "version": "1.0.0",
-  "description": "Lets you review a change before it is committed.",
+  "description": "Review changes before they are committed.",
   "author": { "name": "Mohamed Halawa", "url": "https://github.com/imhalawa" },
   "icon": "eye",
   "uses": { "programs": [], "websites": [] },

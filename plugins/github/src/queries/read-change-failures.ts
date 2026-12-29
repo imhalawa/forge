@@ -8,7 +8,7 @@ import { currentPullRequest } from '../store/pull-requests'
 
 const failure = fields({ name: text, lines: list(text) }, { url: text })
 
-export const about = 'Failed checks with the log lines that matter.'
+export const about = 'The failed checks of a pull request, with the last 40 log lines for GitHub Actions checks.'
 export const output = fields({ failures: list(failure) })
 export const timeoutSeconds = 60
 export const forAgents = true

@@ -3,7 +3,7 @@
   "properties": {
     "outcomes": {
       "title": "Outcomes",
-      "description": "What each test runner's words mean.",
+      "description": "Maps each test program's status values to passed, failed or skipped.",
       "type": "object",
       "default": {
         "trx": {

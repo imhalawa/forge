@@ -1,7 +1,7 @@
 {
   "name": "forge-session",
   "version": "1.1.0",
-  "description": "Tells the Forge core how this Claude session is doing, hands it the messages that wait for it, and passes on the rules for a file before it is written.",
+  "description": "Reports this session's state to Forge, delivers queued messages to it, and gives it your coding rules before it edits a file.",
   "author": { "name": "Mohamed Halawa" },
   "mcpServers": {
     "forge": {

@@ -5,7 +5,7 @@ import { checkSessionId } from '../domain/session-address'
 import type { Settings } from '../settings'
 import { keepReply } from '../store/live'
 
-export const about = 'The session part passes on the reply as far as it is written.'
+export const about = 'The Forge session plugin passes on the reply as far as it is written.'
 export const input = fields({ session: text, text })
 export const output = anything
 

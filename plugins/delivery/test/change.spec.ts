@@ -33,7 +33,7 @@ test('a change that breaks the schema is refused and nothing is stored', async (
 
   const changing = changeRun(asked(core, SETTINGS, change))
 
-  await expect(changing).rejects.toThrow('nothing was stored')
+  await expect(changing).rejects.toThrow('nothing was saved')
   expect(commits).toHaveLength(0)
 })
 

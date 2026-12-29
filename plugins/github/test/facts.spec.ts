@@ -65,28 +65,28 @@ describe('pull request facts', () => {
     const facts = await factsWith(changes, false)
     expect(facts.missing).toEqual([
       'An approval is missing',
-      'Waiting checks: lint, test',
-      '1 review threads are not resolved',
+      'Unfinished checks: lint, test',
+      'Unresolved review threads: 1',
       'It targets acme-0, not the default branch main',
-      'No meaning in the state words for NEW_WORD',
-      'GitHub says it is blocked by a branch rule',
+      'Unknown GitHub status: NEW_WORD. Add it to "Status values" in the GitHub settings',
+      'GitHub reports this pull request is blocked by a branch rule',
     ])
     expect(freshSeconds(facts)).toBe(30)
   })
 })
 
 describe('merge', () => {
-  test('refuses another head commit and never calls merge', async () => {
+  test('refuses head commit changed and never calls merge', async () => {
     const { gh, calls } = fakeGh()
     const facts = await factsWith()
-    await expect(mergePullRequest(gh, facts, { headCommit: 'old' })).rejects.toThrow('another head commit')
+    await expect(mergePullRequest(gh, facts, { headCommit: 'old' })).rejects.toThrow('head commit changed')
     expect(calls).toEqual([])
   })
 
   test('refuses when something is missing', async () => {
     const { gh, calls } = fakeGh()
     const facts = await factsWith({}, false)
-    await expect(mergePullRequest(gh, facts, { headCommit: 'aaa' })).rejects.toThrow('not resolved')
+    await expect(mergePullRequest(gh, facts, { headCommit: 'aaa' })).rejects.toThrow('Unresolved review threads')
     expect(calls).toEqual([])
   })
 

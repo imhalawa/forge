@@ -16,7 +16,8 @@ const saveAttached = async (core: Core, folder: string, branch: string, session:
   await core.put(COLLECTION, keyOf(folder, branch), { session })
 }
 
-export const NO_SESSION = 'No agent session works on this folder. Open one, then send again. Your comments are kept.'
+export const NO_SESSION = 'No agent session is working in this folder. Start one, then send again. Your comments '
+  + 'are saved.'
 const WORKS_ON = 'agent.works-on'
 
 const newestBuilder = async (core: Core, folder: string): Promise<string | undefined> => {

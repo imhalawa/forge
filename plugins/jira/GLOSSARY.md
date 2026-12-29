@@ -1,6 +1,6 @@
 # Jira
 
-The tickets of your Jira. This plugin owns what a ticket is: its title, status and sub-tasks. Another tracker, such as Azure Boards, would be its own plugin with its own words.
+The tickets of your Jira. This plugin owns what a ticket is: its title, status and sub-tasks. Another tracker would be a separate plugin with its own terms.
 
 ## Language
 
@@ -21,7 +21,7 @@ The word Jira shows for where a ticket is, such as "In review". Every team picks
 _Avoid_: State
 
 **Stage**:
-What a status means in every tracker: to do, doing or done.
+The status group used across trackers: to do, doing or done.
 _Avoid_: Category, phase
 
 **Move**:

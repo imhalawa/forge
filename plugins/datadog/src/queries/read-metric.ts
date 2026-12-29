@@ -7,8 +7,9 @@ import type { Settings } from '../settings'
 
 const series = fields({ name: text, points: list(fields({ at: number, value: number })) })
 
-export const about = 'The values of a metric query over the last minutes.'
-export const input = fields({ query: text }, { minutes: number })
+export const about = 'Runs a metric query and returns its values for the last N minutes (default 15).'
+export const input = fields({ query: text }, { minutes: { ...number, description: 'How many minutes back to read. '
+  + 'Default: 15.' } })
 export const output = fields({ series: list(series), url: text })
 export const timeoutSeconds = 60
 export const forAgents = true

@@ -8,14 +8,21 @@ import { updateThread } from '../store/threads'
 
 export const about = 'Answers a review comment thread, or says you are working on it.'
 export const answersFor = ['git']
-export const input = fields({ id: text, state: oneOf('working', 'answered') }, { text, to: text })
+export const input = fields(
+  {
+    id: text,
+    state: { ...oneOf('working', 'answered'), description: '"working" when you start on the thread, "answered" '
+      + 'when you reply.' },
+  },
+  { text, to: { ...text, description: 'Id of the reply from the user that you are answering.' } },
+)
 export const output = anything
 export const forAgents = true
 
 type Input = ValueOf<typeof input>
 
 export const reply = async (reviewed: ReviewedFolder, { id, state, text: said, to }: Input) => {
-  if (state === 'answered' && !said?.trim()) throw new Problem('invalid-input', 'An answer needs a text.')
+  if (state === 'answered' && !said?.trim()) throw new Problem('invalid-input', 'An answer needs some text.')
 
   await updateThread(reviewed, id, thread => {
     if (thread.state === 'resolved') throw new Problem('refused', THREAD_CLOSED)

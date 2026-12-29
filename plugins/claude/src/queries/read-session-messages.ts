@@ -8,7 +8,7 @@ import { readSession } from '../store/sessions'
 
 const message = fields({ id: number, text })
 
-export const about = 'What is waiting for one agent session.'
+export const about = 'Messages queued for one agent session.'
 export const output = fields({ messages: list(message) }, { interruptAt: number })
 
 export default async ({ address, core }: Asked<Settings>) => {

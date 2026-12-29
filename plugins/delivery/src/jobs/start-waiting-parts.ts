@@ -13,7 +13,7 @@ type Worktree = { folder: string; baseCommit: string }
 export const everySeconds = 15
 
 const START_OPTIONS = ['Try again']
-const INTERRUPTED = 'Forge stopped while it was starting.'
+const INTERRUPTED = 'Forge stopped before the build session started.'
 
 const changeLane = (context: Context, key: string, id: string, changes: Partial<Lane>): Promise<void> =>
   updateRun(context.core, key, record => ({

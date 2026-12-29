@@ -16,7 +16,7 @@ export const input = fields({
 }, {
   text: { ...text, title: 'Description', description: 'You can leave this empty', format: 'multiline' },
   parent: { ...text, title: 'Inside ticket', description: 'Such as ACME-41, or empty' },
-  type: text,
+  type: { ...text, description: 'Issue type, such as Story.' },
 })
 export const output = written
 export const forAgents = true
@@ -30,7 +30,8 @@ const createInJira = async (context: Context, ticket: NewTicket) => {
   const parent = ticket.parent && (keyOf(ticket.parent) ?? ticket.parent)
   const answer = await jiraApi(context.settings).create({ ...ticket, parent })
   const { key } = answer as { key?: string }
-  if (!key || !isKey(key)) throw new Problem('unknown-outcome', 'Jira did not name the new ticket. Look in Jira.')
+  if (!key || !isKey(key)) throw new Problem('unknown-outcome', 'Jira did not return the new ticket\'s key. Check '
+    + 'Jira before you try again.')
 
   const url = ticketUrl(context.settings.site, key)
   const created = { key, title: ticket.title, status: '', category: '', type: ticket.type, isEpic: false, parent, url }

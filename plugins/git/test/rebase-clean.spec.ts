@@ -50,12 +50,13 @@ test('clean keeps what is unsaved and never removes the main working folder', as
   const worktree = await prepare(folder, 'ACME-1-widget')
 
   write(worktree.folder, 'unsaved.txt', 'unsaved\n')
-  expect(await removeCleanWorktree(worktree.folder)).toEqual({ isRemoved: false, reason: 'It has 1 changed files.' })
+  expect(await removeCleanWorktree(worktree.folder)).toEqual({ isRemoved: false, reason: 'Files with uncommitted '
+    + 'changes: 1.' })
 
   await git(worktree.folder, ['add', '--', 'unsaved.txt'])
   await git(worktree.folder, ['commit', '-m', 'ACME-1 keep'])
   const kept = await removeCleanWorktree(worktree.folder)
-  expect(kept.reason).toBe('It has 1 commits that are not on origin.')
+  expect(kept.reason).toBe('Unpushed commits: 1.')
 
   await git(worktree.folder, ['push', 'origin', 'ACME-1-widget'])
   expect(await removeCleanWorktree(worktree.folder)).toEqual({ isRemoved: true })

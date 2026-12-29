@@ -16,7 +16,7 @@ const MERGEABLE: readonly string[] = ['deploy', 'verify', 'cleanup', 'gaps']
 export const emptyRegistry = (): Registry => ({ parent: null, maxLanes: 4, lanes: [] })
 
 export const upsert = (registry: Registry, lane: Lane): void => {
-  if (typeof lane.id !== 'string' || !lane.id) throw new RegistryError('a lane needs a non-empty id')
+  if (typeof lane.id !== 'string' || !lane.id) throw new RegistryError('Each lane needs an id.')
 
   const index = registry.lanes.findIndex(existing => existing.id === lane.id)
   if (index === -1) registry.lanes.push(lane)
@@ -25,19 +25,19 @@ export const upsert = (registry: Registry, lane: Lane): void => {
 
 export const patch = (registry: Registry, laneId: string, fields: JsonObject): void => {
   if (Object.hasOwn(fields, 'id') && fields.id !== laneId) {
-    throw new RegistryError(`patch cannot change the id of ${laneId}`)
+    throw new RegistryError(`You cannot change the id of lane ${laneId}.`)
   }
   const lane = registry.lanes.find(existing => existing.id === laneId)
-  if (!lane) throw new RegistryError(`unknown lane ${laneId}`)
+  if (!lane) throw new RegistryError(`There is no lane ${laneId}.`)
   Object.assign(lane, fields)
 }
 
 export const merge = (registry: Registry, key: string, value: unknown): void => {
   if (!MERGEABLE.includes(key)) {
     const allowed = formatList([...MERGEABLE].sort())
-    throw new RegistryError(`merge takes one of ${allowed}, not ${key}`)
+    throw new RegistryError(`${key} cannot be updated. Use one of ${allowed}.`)
   }
-  if (!isObject(value)) throw new RegistryError('merge takes a JSON object')
+  if (!isObject(value)) throw new RegistryError('The value must be a JSON object.')
 
   let record = registry[key]
   if (!isObject(record)) {

@@ -26,12 +26,12 @@ type Look = {
 }
 
 const LOOKS: Record<StepState, Look> = {
-  done: { icon: 'done', tone: 'good', word: 'passed' },
-  running: { icon: 'progress', tone: 'active', word: 'running' },
-  queued: { icon: 'queue', tone: 'neutral', word: 'queued' },
-  failed: { icon: 'fail', tone: 'bad', word: 'failed' },
-  waiting: { icon: 'you', tone: 'attention', word: 'waiting for you' },
-  pending: { icon: 'pending', tone: 'neutral', word: 'not started' },
+  done: { icon: 'done', tone: 'good', word: 'Passed' },
+  running: { icon: 'progress', tone: 'active', word: 'Running' },
+  queued: { icon: 'queue', tone: 'neutral', word: 'Queued' },
+  failed: { icon: 'fail', tone: 'bad', word: 'Failed' },
+  waiting: { icon: 'you', tone: 'attention', word: 'Waiting for you' },
+  pending: { icon: 'pending', tone: 'neutral', word: 'Not started' },
 }
 
 const WORST_FIRST: StepState[] = ['failed', 'running', 'queued', 'waiting']
@@ -43,7 +43,7 @@ const overallOf = (steps: Step[]): StepState => {
 }
 
 const labelOf = (environment: string): string => {
-  if (environment === 'testing') return 'Test'
+  if (environment === 'testing') return 'Testing'
   return environment.charAt(0).toUpperCase() + environment.slice(1)
 }
 
@@ -74,14 +74,15 @@ export const nodeOf = (address: string, { facts, problem }: Deploy) => {
   const waiting = steps.find(step => step.state === 'waiting')
   const suffix = track ? ` (${track})` : ''
 
-  let note = waiting ? `No deploy has started in ${labelOf(waiting.environment)}: start it in TeamCity` : undefined
+  let note = waiting ? `No deploy to ${labelOf(waiting.environment)} has started. Select Start on the `
+    + `${labelOf(waiting.environment)} row.` : undefined
   if (problem) note = problem
 
   return {
     label: `Deploy ${repositoryNameOf(repository)}${suffix}`,
     icon: problem ? 'you' : icon,
     tone: problem ? 'attention' : tone,
-    state: problem ? 'not read' : word,
+    state: problem ? 'Could not read' : word,
     ...(note ? { note } : {}),
     rows: steps.map(step => rowOf(address, step)),
   }

@@ -30,7 +30,7 @@ const fromWord = (name: string, word: string | undefined, words: Record<string, 
   const outcome = word === undefined ? undefined : words[word]
   if (outcome) return { name, outcome }
 
-  const message = `Unknown outcome word "${word ?? ''}". Add it in the Tests settings.`
+  const message = `Unknown test status "${word ?? ''}". Add it under "Outcomes" in the Tests settings.`
   return { name, outcome: 'failed', message }
 }
 

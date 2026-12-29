@@ -1,6 +1,6 @@
 # Git
 
-The folders on your computer where code changes.
+Your Git working folders.
 
 ## Language
 
@@ -28,5 +28,5 @@ Chosen for the next commit.
 _Avoid_: Added, indexed
 
 **Approval**:
-Your yes to the exact versions you looked at. Only approved files are committed.
+Your approval of the exact file versions you reviewed. Only approved files are committed.
 _Avoid_: Sign-off

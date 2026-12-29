@@ -38,7 +38,7 @@ const countsOf = ({ checks, reviews, openThreads }: PullRequest) => {
     counts.push({ icon: 'approved', text: `${approved.length} of ${reviews.length}`, label: 'Approvals' })
   }
   if (openThreads !== undefined) {
-    counts.push({ icon: 'comment', text: String(openThreads), label: 'Open comments' })
+    counts.push({ icon: 'comment', text: String(openThreads), label: 'Open review threads' })
   }
   return counts
 }

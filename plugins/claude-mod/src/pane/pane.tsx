@@ -15,7 +15,7 @@ export type Presses = {
   openWeb: (about?: string) => unknown
 }
 
-const HOW_TO_START = 'Start it in the Forge folder with: bun run start'
+const HOW_TO_START = 'To start it, run "bun run start" in the Forge folder.'
 
 const TONES = { neutral: 'muted', active: 'info', good: 'success', bad: 'danger', attention: 'warning' } as const
 
@@ -33,12 +33,12 @@ const detail = (kit: Kit, row: Row, presses: Presses) => {
       {node.state && <Tag id={`state:${id}`} text={node.state} tone={TONES[node.tone ?? 'neutral']} />}
       {counts && <Text dimColor>{counts}</Text>}
       {node.note && <Text dimColor>{node.note}</Text>}
-      {isOld && <Text dimColor>Old, not answering now</Text>}
+      {isOld && <Text dimColor>Outdated: its plugin is not responding</Text>}
       {(node.actions ?? []).map((action, index) => (
         <Action id={`act:${id}:${index}`} label={action.label} onPress={() => presses.act(address, action)} />
       ))}
-      {url && <Action id={`link:${id}`} label="Open" onPress={() => presses.openLink(url)} />}
-      <Action id={`web:${id}`} label="In Forge" onPress={() => presses.openWeb(address)} />
+      {url && <Action id={`link:${id}`} label="Open link" onPress={() => presses.openLink(url)} />}
+      <Action id={`web:${id}`} label="Open in Forge" onPress={() => presses.openWeb(address)} />
     </Box>
   )
 }
@@ -64,7 +64,7 @@ const treeRow = (kit: Kit, row: Row, presses: Presses) => {
 export const pane = (kit: Kit, { roots, folds, isCoreDown, problem }: Drawing, presses: Presses) => {
   const { Box, Text, Notice, Action } = kit
   if (isCoreDown) {
-    return <Notice id="down" tone="warning" title="The Forge core is not running." text={HOW_TO_START} />
+    return <Notice id="down" tone="warning" title="Forge is not running." text={HOW_TO_START} />
   }
 
   const rows = flatten(roots, folds)

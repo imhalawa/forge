@@ -28,14 +28,14 @@ const laneChange = closed(['id', 'changes'], { id: id!, changes: closed([], lane
 
 export const RUN_CHANGES: Schema = {
   ...closed([], {
-    plan: described('The whole plan. It replaces the one before.', DEFINITIONS.plan!),
-    changePart: described('Fields to change on one part of the plan. Null removes one.', partChange),
-    lane: described('One whole lane, added or replaced.', DEFINITIONS.lane!),
+    plan: described('The complete plan. It replaces the previous one.', DEFINITIONS.plan!),
+    changePart: described('Fields to change on one part of the plan. A null value removes that field.', partChange),
+    lane: described('A complete lane. It is added, or replaces the lane with the same id.', DEFINITIONS.lane!),
     changeLane: described('Fields to change on one lane.', laneChange),
-    deploy: recorded('deploy', 'Deploys nothing else follows, by sub-task and environment.'),
-    verify: recorded('verify', 'Whether a criterion of the plan held, by its index.'),
+    deploy: recorded('deploy', 'State of deploys that Forge cannot track itself, by sub-task and environment.'),
+    verify: recorded('verify', 'Result of each plan criterion (passed or failed), by its index.'),
     cleanup: recorded('cleanup', 'What was cleaned up, by sub-task.'),
-    gaps: recorded('gaps', 'Pieces the plan missed, by number.'),
+    gaps: recorded('gaps', 'Missing parts (work the plan missed), by number.'),
   }),
   $defs: DEFINITIONS,
 }

@@ -9,19 +9,19 @@
     },
     "apiKey": {
       "title": "API key",
-      "description": "The key of your organization.",
+      "description": "Your organization's Datadog API key.",
       "secret": true,
       "default": { "env": "DD_API_KEY" }
     },
     "applicationKey": {
       "title": "Application key",
-      "description": "Your own key, which says what may be read.",
+      "description": "Your Datadog application key. It controls what Forge can read.",
       "secret": true,
       "default": { "env": "DD_APP_KEY" }
     },
     "checks": {
-      "title": "Checks",
-      "description": "The checks by name: a query, its limit, and whether the value stays below or above it.",
+      "title": "Metric checks",
+      "description": "Named metric checks. Each has a query, a limit, and whether the value must stay below or above it.",
       "type": "object",
       "default": {},
       "additionalProperties": {

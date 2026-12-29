@@ -2,7 +2,7 @@
   "id": "git",
   "name": "Git",
   "version": "1.1.0",
-  "description": "Shows and changes your working folders.",
+  "description": "Shows your working folders and runs Git actions in them.",
   "author": { "name": "Mohamed Halawa", "url": "https://github.com/imhalawa" },
   "icon": "branch",
   "uses": { "programs": ["git", "your editor"], "websites": [] }

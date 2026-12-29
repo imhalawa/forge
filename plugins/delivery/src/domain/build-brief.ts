@@ -8,12 +8,13 @@ type Worktree = {
 }
 
 const HOW = [
-  'Use the implement skill when you have it.',
-  'Build test first, one criterion at a time.',
+  'If you have the implement skill, use it.',
+  'Write the test first, one criterion at a time.',
   'Save your progress with the change-run tool.',
   'Leave every change unstaged. Never commit, push or open a pull request.',
-  'When every criterion holds and the full test suite passes, change the state of your lane to review.',
-  'When you need an answer, change it to stopped, with stoppedFrom building and a finding.',
+  'When every criterion is met and the full test suite passes, set your lane\'s state to "review".',
+  'If you need an answer from the user, set the state to "stopped", set stoppedFrom to "building", put your '
+    + 'question in finding.summary and any choices in finding.options.',
 ]
 
 export const buildBrief = (run: Run, { name, row, lane, baseRef }: BuildStart, worktree: Worktree): string => {
@@ -30,7 +31,7 @@ export const buildBrief = (run: Run, { name, row, lane, baseRef }: BuildStart, w
     `Part: ${row.pr}`,
     `Lane: ${lane.id}`,
     `Working folder: ${worktree.folder}`,
-    `Branch: ${lane.branch}, cut from ${baseRef} at ${worktree.baseCommit}`,
+    `Branch: ${lane.branch}, created from ${baseRef} at ${worktree.baseCommit}`,
     '',
     'Criteria:',
     ...criteria.map((criterion, index) => `${index}. ${criterion}`),

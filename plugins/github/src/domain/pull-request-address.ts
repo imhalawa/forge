@@ -26,13 +26,14 @@ export const placeOf = (address: string, host: string): PullRequestPlace => {
 
 export const addressOfUrl = (url: string): string => {
   const match = PULL_REQUEST_PATH.exec(new URL(url.trim()).pathname)
-  if (!match) throw new Problem('failed', `"${url}" is not a pull request link.`)
+  if (!match) throw new Problem('failed', `"${url}" is not a pull request URL.`)
   const [, owner, name, number] = match
   return `${PREFIX}${owner}/${name}/${number}`
 }
 
 export const repositoryName = (remote: string): string => {
   const match = REMOTE_PATH.exec(remote.trim())
-  if (!match?.[1]) throw new Problem('invalid-input', `"${remote}" is not a repository such as acme/acme-api.`)
+  if (!match?.[1]) throw new Problem('invalid-input', `"${remote}" is not a repository name. Use owner/name, such `
+    + 'as acme/acme-api.')
   return match[1]
 }

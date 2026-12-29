@@ -8,7 +8,7 @@ const UNMAPPED_COLLECTION = 'unmapped'
 const noticeOnce = async ({ core }: Context, repository: string): Promise<void> => {
   if (await core.get(UNMAPPED_COLLECTION, repository)) return
 
-  const text = `No TeamCity pipeline is mapped for ${repository}. Add it to the TeamCity pipelines setting.`
+  const text = `No TeamCity pipeline is set for ${repository}. Add it to the TeamCity "Pipelines" setting.`
   await core.commit({
     writes: [{ collection: UNMAPPED_COLLECTION, key: repository, value: { at: Date.now() }, expects: 0 }],
     events: [{ name: 'notice-raised', data: { text, show: ['activity', 'toast', 'news'] } }],

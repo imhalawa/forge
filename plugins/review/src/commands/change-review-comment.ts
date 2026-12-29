@@ -36,8 +36,8 @@ export const output = fields({ comments: list(comment) })
 
 type CommentChange = ValueOf<typeof input>
 
-const FILE_CHANGED = 'This file changed since you looked. Read it again, then comment.'
-export const NOT_FREE = 'This comment is on its way or already sent.'
+const FILE_CHANGED = 'This file changed after you opened it. Reload it, then comment.'
+export const NOT_FREE = 'This comment is being sent or was already sent, so you cannot change it.'
 
 export const addComment = async (
   reviewed: ReviewedFolder,
@@ -46,7 +46,7 @@ export const addComment = async (
 ): Promise<string> => {
   const { core, folder } = reviewed
   const { path, line, endLine, code, side = 'new', version, text } = request
-  if (!path || !text?.trim()) throw new Problem('invalid-input', 'A comment needs a file and a text.')
+  if (!path || !text?.trim()) throw new Problem('invalid-input', 'A comment needs a file and some text.')
 
   const files = await reviewed.readFiles()
   const file = files.find(candidate => candidate.path === path)
@@ -71,7 +71,7 @@ const unsentComment = async (reviewed: ReviewedFolder, id?: string): Promise<Kep
 
   const comments = await readComments(core, folder)
   const comment = comments.find(candidate => candidate.id === id)
-  if (!comment) throw new Problem('refused', 'That comment is not there any more.')
+  if (!comment) throw new Problem('refused', 'This comment no longer exists.')
   if (comment.isSent) throw new Problem('refused', NOT_FREE)
   return comment
 }
@@ -80,7 +80,7 @@ const editComment = async (reviewed: ReviewedFolder, comment: KeptComment, reque
   const { core, folder } = reviewed
   const { text = comment.text, endLine, code } = request
   const isChange = request.text !== undefined || endLine !== undefined || code !== undefined
-  if (!isChange || !text.trim()) throw new Problem('invalid-input', 'A comment needs a text.')
+  if (!isChange || !text.trim()) throw new Problem('invalid-input', 'A comment needs some text.')
 
   const edited = { ...comment, text }
   if (endLine === undefined && code === undefined) return saveComment(core, folder, edited)

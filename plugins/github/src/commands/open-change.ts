@@ -8,7 +8,13 @@ import { opened } from '../domain/shapes'
 import type { Settings } from '../settings'
 
 export const about = 'Opens a pull request for a pushed branch.'
-export const input = fields({ repository: text, title: text, text, head: text, base: text }, { draft: flag })
+export const input = fields({
+  repository: text,
+  title: text,
+  text: { ...text, description: 'Pull request description.' },
+  head: { ...text, description: 'Branch with the changes.' },
+  base: { ...text, description: 'Branch to merge into.' },
+}, { draft: flag })
 export const output = opened
 export const forAgents = true
 

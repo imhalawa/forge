@@ -14,7 +14,8 @@ const entryFor = (settings: Settings, { repository, server, track }: DeployPlace
   const entries = entriesOf(settings.pipelines[name])
   const entry = entries.find(candidate => candidate.server === server && (candidate.track ?? '') === track)
   if (entry) return entry
-  throw new Problem('unmapped', `No pipeline is mapped for ${name}.`, { fix: 'Add it to the pipelines setting' })
+  throw new Problem('unmapped', `No pipeline is set for ${name}.`, { fix: 'Add it to the TeamCity "Pipelines" '
+    + 'setting' })
 }
 
 export const readDeploy = async (

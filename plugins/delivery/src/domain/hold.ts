@@ -9,5 +9,5 @@ export const holdOf = ({ row }: Part, { record }: Run): string | undefined => {
 
   const base = record.plan?.prs.find(other => other.pr === after.pr)
   const isDeployed = record.deploy?.[base?.subTask ?? '']?.[after.deployedTo] === 'done'
-  return isDeployed ? undefined : `it merges after ${base?.name ?? after.pr} is in ${after.deployedTo}`
+  return isDeployed ? undefined : `it can be merged after ${base?.name ?? after.pr} is deployed to ${after.deployedTo}`
 }

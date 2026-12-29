@@ -26,13 +26,13 @@ const checkRegistry = (registry: Registry): void => {
   const shown = problems.slice(0, PROBLEMS_SHOWN).join('\n')
   const hidden = problems.length - PROBLEMS_SHOWN
   const more = hidden > 0 ? `\n…and ${hidden} more` : ''
-  throw new RegistryError(`the change does not fit the run schema, so nothing was stored:\n${shown}${more}`)
+  throw new RegistryError(`The update does not match the delivery schema, so nothing was saved:\n${shown}${more}`)
 }
 
 export const applyChanges = (before: Registry, given: RunChanges): Registry => {
   const record = structuredClone(before)
   const { plan, changePart, lane, changeLane, ...recorded } = structuredClone(given)
-  if (Object.keys(given).length === 0) throw new RegistryError('there is nothing to change')
+  if (Object.keys(given).length === 0) throw new RegistryError('The call contains nothing to change.')
 
   if (plan) setPlan(record, plan)
   if (changePart) patchRow(record, changePart.pr, changePart.changes)

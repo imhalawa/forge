@@ -21,7 +21,8 @@ export const register: Register = on => {
   on('command.run', { command: COMMAND }, async $ => {
     const opened = await $.ui.open({ id: PANE, title: 'Forge' })
     void readTree($)
-    return { text: opened.isPlaced === false ? 'The Forge pane waits for room.' : 'Forge pane opened.' }
+    return { text: opened.isPlaced === false ? 'The Forge pane will appear when the window is wide '
+      + 'enough.' : 'Forge pane opened.' }
   })
 
   on('ui.render', { component: 'Pane', requestId: PANE }, ($, event) => {

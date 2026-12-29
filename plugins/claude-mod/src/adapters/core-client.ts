@@ -1,7 +1,7 @@
 import type { EngineInterface } from 'claude-code'
 
 const CLIENT = 'claude-mod'
-const NOT_RUNNING = 'The Forge core is not running.'
+const NOT_RUNNING = 'Forge is not running.'
 
 type Reply = {
   result?: unknown

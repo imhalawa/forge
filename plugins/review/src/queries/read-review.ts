@@ -30,7 +30,7 @@ const summary = fields({ what: text, why: text, groups: list(fields({ name: text
   isOutdated: flag,
 })
 
-export const about = 'The review of one working folder.'
+export const about = 'The changed files and review comments of one working folder.'
 export const answersFor = ['git']
 export const output = fields(
   { files: list(file), comments: list(comment) },

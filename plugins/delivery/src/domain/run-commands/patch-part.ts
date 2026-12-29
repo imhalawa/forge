@@ -31,7 +31,7 @@ const checkPerRule = (value: unknown, rules: unknown, shape: string, pairing: st
 const checkRuleFields = (row: JsonObject, fields: JsonObject): void => {
   for (const field of ['criteria', 'rules']) {
     if (Object.hasOwn(fields, field) && !isTextList(fields[field])) {
-      throw new RegistryError(`${field} is a list of text`)
+      throw new RegistryError(`${field} must be a list of non-empty strings.`)
     }
   }
   const criteria = Object.hasOwn(fields, 'criteria') ? fields.criteria : row.criteria
@@ -39,15 +39,15 @@ const checkRuleFields = (row: JsonObject, fields: JsonObject): void => {
   const changesPair = Object.hasOwn(fields, 'criteria') || Object.hasOwn(fields, 'rules')
 
   if (changesPair && Array.isArray(criteria) && Array.isArray(rules) && criteria.length !== rules.length) {
-    throw new RegistryError('criteria and rules must have the same length: one plain rule per criterion')
+    throw new RegistryError('criteria and rules must have the same length: one rule for each criterion.')
   }
   if (Object.hasOwn(fields, 'steps') && fields.steps !== null) {
-    const shape = 'steps is a list of Gherkin lines per rule'
-    checkPerRule(fields.steps, rules, shape, 'steps and rules must have the same length: one scenario per rule')
+    const shape = 'steps must have one list of Gherkin lines for each rule.'
+    checkPerRule(fields.steps, rules, shape, 'steps and rules must have the same length: one scenario for each rule.')
   }
   if (Object.hasOwn(fields, 'tests') && fields.tests !== null) {
-    const shape = "tests is a list of each rule's test names"
-    checkPerRule(fields.tests, rules, shape, 'tests and rules must have the same length: one list per rule')
+    const shape = 'tests must have one list of test names for each rule.'
+    checkPerRule(fields.tests, rules, shape, 'tests and rules must have the same length: one list for each rule.')
   }
 }
 
@@ -55,16 +55,16 @@ export const patchRow = (registry: Registry, pullRequest: string, fields: JsonOb
   const unknown = Object.keys(fields).filter(field => !ROW_FIELDS.includes(field)).sort()
   if (unknown.length > 0) {
     const allowed = formatList([...ROW_FIELDS].sort())
-    throw new RegistryError(`row takes only ${allowed}, not ${formatList(unknown)}`)
+    throw new RegistryError(`Only these fields of a part can change: ${allowed}. Not allowed: ${formatList(unknown)}.`)
   }
 
   const rows = asList(asObject(registry.plan).prs).filter(isObject)
   const row = rows.find(existing => existing.pr === pullRequest)
-  if (!row) throw new RegistryError(`no plan row ${pullRequest}`)
+  if (!row) throw new RegistryError(`The plan has no part ${pullRequest}.`)
 
   const after = fields.mergeAfter
   if (isPresent(after) && !isValidMergeAfter(after!, rows)) {
-    throw new RegistryError('mergeAfter is {pr: <a plan row>, deployedTo: testing|acceptance|production}')
+    throw new RegistryError('mergeAfter must be {pr: <a part in the plan>, deployedTo: testing|acceptance|production}.')
   }
   checkRuleFields(row, fields)
 

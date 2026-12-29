@@ -5,7 +5,7 @@ import { findFolder } from '../adapters/folder-address'
 import { readWorkingFolder as readFolder } from '../adapters/working-folder'
 import type { Settings } from '../settings'
 
-export const about = 'The state of one working folder.'
+export const about = 'The branch, head commit and change counts of one working folder.'
 export const output = fields(
   { folder: text, branch: text, commit: text },
   {

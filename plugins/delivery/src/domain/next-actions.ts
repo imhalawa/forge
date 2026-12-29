@@ -9,7 +9,7 @@ const CLEANED_PARTS = ['worktrees', 'branches', 'closed']
 const gapActions = (record: RunRecord): NextAction[] =>
   Object.values(record.gaps ?? {})
     .filter(gap => gap.state === 'planning')
-    .map(gap => ({ who: 'agent', skill: 'plan', about: `Plan the missing piece: ${gap.gap}` }))
+    .map(gap => ({ who: 'agent', skill: 'plan', about: `Plan the missing part: ${gap.gap}` }))
 
 const deployActions = (record: RunRecord, parts: Part[], settings: Settings): NextAction[] =>
   subTasksOf(record).flatMap((subTask): NextAction[] => {
@@ -25,7 +25,7 @@ const deployActions = (record: RunRecord, parts: Part[], settings: Settings): Ne
       return [{ who: 'agent', skill: 'ship', about }]
     }
     if (waiting) return [{ who: 'you', about: `Start the deploy of ${subTask} to ${waiting[0]}.` }]
-    return [{ who: 'forge', about: `Follow the deploy of ${subTask}.` }]
+    return [{ who: 'forge', about: `Waiting for the deploy of ${subTask} to finish.` }]
   })
 
 const handTaskActions = (record: RunRecord, parts: Part[], settings: Settings): NextAction[] => {
@@ -40,7 +40,7 @@ const handTaskActions = (record: RunRecord, parts: Part[], settings: Settings): 
 const criterionActions = (record: RunRecord, settings: Settings): NextAction[] => {
   const criteria = record.plan?.done ?? []
   if (isEveryLive(record, settings) && criteria.length === 0) {
-    return [{ who: 'you', about: 'There are no acceptance criteria: plan them, or skip the check.' }]
+    return [{ who: 'you', about: 'There are no acceptance criteria. Add them to the plan, or skip the check.' }]
   }
 
   return criteria.flatMap((criterion, index): NextAction[] => {
@@ -48,7 +48,7 @@ const criterionActions = (record: RunRecord, settings: Settings): NextAction[] =
     const canCheck = subTask ? isLive(record, subTask, settings) : isEveryLive(record, settings)
     const result = record.verify?.[String(index)]
     if (!canCheck || result === 'passed') return []
-    if (result === 'failed') return [{ who: 'you', about: `This did not hold: ${criterion.criterion}` }]
+    if (result === 'failed') return [{ who: 'you', about: `Criterion failed: ${criterion.criterion}` }]
     if (criterion.by !== 'forge') return [{ who: 'you', about: `Check this: ${criterion.criterion}` }]
     return [{ who: 'agent', skill: 'verify', about: `Check this: ${criterion.criterion}` }]
   })
@@ -62,7 +62,8 @@ const isCleaned = (record: RunRecord): boolean =>
 
 const closeActions = (record: RunRecord, settings: Settings): NextAction[] => {
   if (!isEveryLive(record, settings)) return []
-  if (!isCleaned(record)) return [{ who: 'agent', skill: 'cleanup', about: 'Clean up what the run left behind.' }]
+  if (!isCleaned(record)) return [{ who: 'agent', skill: 'cleanup', about: 'Clean up the worktrees and branches of '
+    + 'this delivery.' }]
   return [{ who: 'forge', about: 'The ticket is done.' }]
 }
 

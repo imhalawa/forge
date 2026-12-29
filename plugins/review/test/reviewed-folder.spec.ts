@@ -31,5 +31,5 @@ test('a folder is read and approved through what the folder plugin offers', asyn
     ['read-diff', { path: 'widget.txt', isWhole: true }],
     ['allow-commit', { versions: { 'widget.txt': 'v1' } }],
   ])
-  await expect(reviewedFolder(askedWith({}).asked)).rejects.toThrow('not the top of a Git working folder')
+  await expect(reviewedFolder(askedWith({}).asked)).rejects.toThrow('not the root of a Git working folder')
 })

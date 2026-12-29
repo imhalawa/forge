@@ -11,7 +11,11 @@ const file = fields(
 )
 
 export const about = 'The changed files of a working folder.'
-export const input = fields({}, { path: text, base: text, isWhole: flag })
+export const input = fields({}, {
+  path: { ...text, description: 'Only this file, relative to the working folder.' },
+  base: { ...text, description: 'Branch or commit to compare with. Default: HEAD.' },
+  isWhole: { ...flag, description: 'Set to true to get whole files instead of changed lines only.' },
+})
 export const output = fields({ files: list(file) }, { base: text, isCut: flag })
 export const timeoutSeconds = 30
 export const forAgents = true

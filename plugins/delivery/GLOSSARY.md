@@ -1,11 +1,11 @@
 # Delivery
 
-How one ticket is being delivered. It remembers what no other tool knows: which part became which pull request, who builds it, and what comes next. The ticket itself belongs to its tracker.
+How one ticket is being delivered. It stores what no other tool records: which part became which pull request, who builds it, and what comes next. The ticket itself belongs to its tracker.
 
 ## Language
 
 **Run**:
-Everything remembered about the delivery of one ticket.
+All stored data about delivering one ticket.
 _Avoid_: Registry, record, state file
 
 **Part**:
@@ -28,9 +28,9 @@ A choice that only you can make.
 _Avoid_: Prompt, approval
 
 **Proof**:
-Whether an acceptance criterion held when it was checked.
+Whether an acceptance criterion passed when it was checked.
 _Avoid_: Verification result
 
-**Gap**:
-A piece the plan missed, found while building.
-_Avoid_: Missing piece
+**Missing part**:
+Work the plan missed, found during building.
+_Avoid_: Gap, missing piece

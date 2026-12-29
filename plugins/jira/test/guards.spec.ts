@@ -29,7 +29,7 @@ test('does not move without an answer of the user', async () => {
   const moved: string[] = []
   const attempt = moveInJira(context, 'ACME-1', { status: 'Done', userAnswer: '  ' }, fakeApi(moved))
 
-  await expect(attempt).rejects.toThrow('agreed')
+  await expect(attempt).rejects.toThrow('approval is missing')
   expect(moved).toEqual([])
 })
 
@@ -39,7 +39,7 @@ test('moves by status name, and names the possible ones otherwise', async () => 
   await moveInJira(context, 'ACME-1', { status: 'done', userAnswer: 'yes' }, fakeApi(moved))
   const attempt = moveInJira(context, 'ACME-1', { status: 'Later', userAnswer: 'yes' }, fakeApi(moved))
 
-  await expect(attempt).rejects.toThrow('Possible statuses: Done.')
+  await expect(attempt).rejects.toThrow('Available: Done.')
   expect(moved).toEqual(['7'])
 })
 
@@ -48,7 +48,7 @@ test('leaves Jira alone in the background until it is set up', async () => {
 })
 
 test('says which settings are missing', () => {
-  expect(() => jiraApi(context.settings)).toThrow('needs the settings')
+  expect(() => jiraApi(context.settings)).toThrow('Jira is not set up')
 })
 
 test('removes only links about tickets that were read', () => {

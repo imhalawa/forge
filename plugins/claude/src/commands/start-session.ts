@@ -19,7 +19,7 @@ export const forAgents = true
 export type Start = ValueOf<typeof input>
 
 export const startNewSession = async ({ core, settings, run }: Doing, asked: Start): Promise<{ address: string }> => {
-  if (!isFolder(asked.folder)) throw new Problem('refused', `There is no folder ${asked.folder}.`)
+  if (!isFolder(asked.folder)) throw new Problem('refused', `The folder ${asked.folder} does not exist.`)
 
   const sessionId = await startInBackground(run, settings, asked)
   const { title, folder } = asked

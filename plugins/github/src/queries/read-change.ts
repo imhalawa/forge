@@ -9,7 +9,7 @@ const check = fields({ name: text, state: oneOf('waiting', 'passed', 'failed', '
 
 const review = fields({ name: text, state: text }, { url: text, commit: text })
 
-export const about = 'What is true now about one pull request.'
+export const about = 'The current state of a pull request: checks, reviews and what it still needs before merging.'
 export const output = fields(
   { title: text, number, state, url: text, repository: text, head: text, base: text },
   {

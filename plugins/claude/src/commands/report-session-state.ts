@@ -7,7 +7,7 @@ import { state } from '../domain/shapes'
 import type { Settings } from '../settings'
 import { readSession, saveSession } from '../store/sessions'
 
-export const about = 'The session part tells the harness how a session is doing.'
+export const about = 'The Forge session plugin reports a session\'s state.'
 const context = fields({}, { percent: number })
 export const input = fields({ session: text, state }, {
   title: text, folder: text, note: text, follows: list(text), context, turnTokens: number,

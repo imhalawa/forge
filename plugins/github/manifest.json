@@ -2,7 +2,7 @@
   "id": "github",
   "name": "GitHub",
   "version": "1.1.0",
-  "description": "Reads your pull requests with their checks and reviews, and opens or merges them when you ask.",
+  "description": "Shows your pull requests with checks and reviews. You or an agent can open one; only you can merge it.",
   "author": { "name": "Mohamed Halawa", "url": "https://github.com/imhalawa" },
   "icon": "github",
   "uses": { "programs": ["gh"], "websites": ["github.com"] },

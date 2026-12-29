@@ -20,7 +20,7 @@ test('marking a file as reviewed does not stage it, and ends when the file chang
 
   files[0] = { ...files[0]!, version: 'newer' }
   expect(await isReviewed(reviewed)).toBe(false)
-  await expect(markFile(reviewed, request)).rejects.toThrow('changed since you looked')
+  await expect(markFile(reviewed, request)).rejects.toThrow('changed after you opened it')
 
   files[0] = { ...files[0]!, version: widget.version }
   await markFile(reviewed, { ...request, isReviewed: false })

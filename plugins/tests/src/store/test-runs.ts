@@ -31,7 +31,7 @@ export const casesOf = (run: Run, previousAt: number, words: OutcomeWords): Test
 }
 
 export const recordRun = async (core: Core, run: Run, words: OutcomeWords) => {
-  if (!isAbsolute(run.folder)) throw new Problem('invalid-input', 'Name the folder by its full path.')
+  if (!isAbsolute(run.folder)) throw new Problem('invalid-input', 'Pass the full path of the folder.')
 
   const folder = resolve(run.folder)
   const previous = await readResults(core, folder)

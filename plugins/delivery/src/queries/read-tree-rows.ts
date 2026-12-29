@@ -18,7 +18,8 @@ const look = { state: text, icon: text, tone: text, note: text, counts: list(fie
 const criterion = fields({ label: text }, look)
 const row = fields({ label: text }, { ...look, url: text, actions: list(action), rows: list(criterion) })
 
-export const about = 'The parts of a ticket without a pull request, its acceptance criteria, and its planned name.'
+export const about = 'Extra tree rows for a ticket: parts that have no pull request yet, acceptance criteria, and '
+  + 'the planned title.'
 export const output = fields({ rows: list(row) }, { label: text })
 
 type Action = {
@@ -110,9 +111,9 @@ const laneRow = (part: Part, parts: Part[], run: Run, settings: Settings): Row =
 }
 
 const criterionLook = (result: string | undefined, waitsForYou: boolean): Look => {
-  if (result === 'passed') return { state: 'Holds', icon: 'done', tone: 'good' }
-  if (result === 'failed') return { state: 'Does not hold', icon: 'fail', tone: 'bad' }
-  if (waitsForYou) return { state: 'Waits for your check', icon: 'you', tone: 'attention' }
+  if (result === 'passed') return { state: 'Passed', icon: 'done', tone: 'good' }
+  if (result === 'failed') return { state: 'Failed', icon: 'fail', tone: 'bad' }
+  if (waitsForYou) return { state: 'Needs your check', icon: 'you', tone: 'attention' }
   return { state: 'Not checked', icon: 'pending', tone: 'neutral' }
 }
 
@@ -147,7 +148,7 @@ export const rowsOf = (run: Run, ticket: string, settings: Settings): Row[] => {
   const laneRows = shownParts.map(part => laneRow(part, parts, run, settings))
 
   const gaps = isParent ? Object.values(record.gaps ?? {}).filter(gap => gap.state === 'planning') : []
-  const gapRows = gaps.map(gap => ({ label: 'Planning a missing piece', icon: 'progress', note: gap.gap }))
+  const gapRows = gaps.map(gap => ({ label: 'Planning a missing part', icon: 'progress', note: gap.gap }))
 
   const criteria = (record.plan?.done ?? []).flatMap((criterion, index): Row[] => {
     const isOwn = criterion.subTask ? criterion.subTask === ticket : isParent

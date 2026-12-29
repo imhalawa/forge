@@ -7,7 +7,7 @@ import { placeOf } from '../domain/pull-request-address'
 import { opened } from '../domain/shapes'
 import type { Settings } from '../settings'
 
-export const about = 'Changes the title, text or base branch.'
+export const about = 'Changes the title, description or base branch of a pull request.'
 export const input = fields({}, { title: text, text, base: text })
 export const output = opened
 export const forAgents = true

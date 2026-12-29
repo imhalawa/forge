@@ -3,13 +3,13 @@
   "properties": {
     "model": {
       "title": "Model",
-      "description": "The model of a new session. Empty uses the default of Claude Code.",
+      "description": "Model for new sessions. Leave empty to use the Claude Code default.",
       "type": "string",
       "default": ""
     },
     "permissionMode": {
       "title": "Permission mode",
-      "description": "The permission mode of a new session. Empty uses the default of Claude Code.",
+      "description": "Permission mode for new sessions. Leave empty to use the Claude Code default.",
       "type": "string",
       "default": ""
     },
@@ -21,13 +21,13 @@
     },
     "claudeFolder": {
       "title": "Claude folder",
-      "description": "Where Claude Code keeps its sessions. Empty uses .claude in your home folder.",
+      "description": "Claude Code's data folder. Leave empty to use .claude in your home folder.",
       "type": "string",
       "default": ""
     },
     "folderAddress": {
       "title": "Folder address",
-      "description": "How a working folder becomes an address.",
+      "description": "Address template for a working folder. {folder} is replaced with its path.",
       "type": "string",
       "default": "git:{folder}"
     }

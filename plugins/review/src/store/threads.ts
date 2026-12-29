@@ -56,7 +56,7 @@ const withoutReply = (thread: KeptComment, reply: Reply, before: KeptComment): K
 }
 
 export const replyInThread = async (reviewed: ReviewedFolder, commandId: string, id?: string, text?: string) => {
-  if (!text?.trim()) throw new Problem('invalid-input', 'A reply needs a text.')
+  if (!text?.trim()) throw new Problem('invalid-input', 'A reply needs some text.')
   const before = await threadOf(reviewed, id)
   const reply = newReply('you', text)
   const { branch } = await reviewed.readBranch()

@@ -6,7 +6,7 @@ const TICKET_KEY = /^[A-Z][A-Z0-9_]*-\d+$/u
 export const requiredKey = (address: string): string => {
   const key = keyOf(address)
   if (key) return key
-  throw new Problem('invalid-input', `"${address}" is not a Jira ticket such as jira:ACME-1.`)
+  throw new Problem('invalid-input', `"${address}" is not a Jira ticket address. Use the form jira:ACME-1.`)
 }
 
 export const isKey = (key: string): boolean => TICKET_KEY.test(key)

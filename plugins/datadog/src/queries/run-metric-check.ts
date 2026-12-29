@@ -7,8 +7,9 @@ import { checkOf, judge, type MetricCheck, type Outcome } from '../domain/metric
 import type { Settings } from '../settings'
 import { OUTCOMES } from '../store/outcomes'
 
-export const about = 'Runs a stored check over a time window.'
-export const input = fields({}, { minutes: number })
+export const about = 'Runs a saved metric check over the last N minutes.'
+export const input = fields({}, { minutes: { ...number, description: 'How many minutes back to check. Default: the '
+  + 'minutes of the check.' } })
 export const output = fields(
   { outcome: oneOf('holds', 'fails', 'no-data') },
   { value: number, limit: number, url: text },
