@@ -19,19 +19,19 @@ const writeFirstSettings = (folder: string): void => {
   writeFileSync(path, `${JSON.stringify(settings, undefined, 2)}\n`)
 }
 
-const startCore = (folder: string, plugins: string): void => {
+const startCore = (folder: string, plugins: string, web: string): void => {
   const main = join(FORGE, 'packages', 'core', 'src', 'main.ts')
   const logs = join(folder, 'core', 'logs')
   mkdirSync(logs, { recursive: true })
   const log = openSync(join(logs, 'core.log'), 'a')
 
-  const core = Bun.spawn(['bun', main, plugins], { stdin: 'ignore', stdout: log, stderr: log, detached: true })
+  const core = Bun.spawn(['bun', main, plugins, web], { stdin: 'ignore', stdout: log, stderr: log, detached: true })
   core.unref()
 }
 
 const readLink = async (): Promise<string | undefined> => {
   try {
-    const { url } = await connectClient('launcher').request<{ url: string }>('read-web-link')
+    const { url } = (await connectClient('launcher').call('web.link', {})) as { url: string }
     return url
   } catch {
     return undefined
@@ -55,9 +55,10 @@ if (running) {
 }
 
 await installPackages()
-const { buildPlugins, clearBuild } = await import('./build-plugins')
+const { buildPlugins, buildWeb, clearBuild } = await import('./build-plugins')
 clearBuild()
 const plugins = await buildPlugins()
+const web = await buildWeb()
 writeFirstSettings(folder)
-startCore(folder, plugins)
+startCore(folder, plugins, web)
 console.log(await waitForLink())

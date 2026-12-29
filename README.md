@@ -21,7 +21,6 @@ The core owns the links between things, never the things themselves: a ticket st
 | `claude` | starts and follows Claude Code sessions, and lets them ask forge through MCP |
 | `claude-mod` | the tree in a pane beside the chat in Claude Code |
 | `tree` | draws everything that is linked as one tree |
-| `web` | forge in the browser |
 
 ## Start
 
@@ -33,7 +32,9 @@ cd forge
 bun run start
 ```
 
-It installs, builds every plugin, starts the core and prints the address of the web page. Settings are on its Plugins page.
+The web page is a part of Forge, in `packages/web`, not a plugin.
+
+It installs, builds every plugin and the page, starts the core and prints the address of the web page. Settings are on its Plugins page.
 
 | Command | Does |
 |---|---|

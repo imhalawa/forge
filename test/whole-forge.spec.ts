@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 import { listTools } from '../plugins/claude/src/mcp/agent-tools'
-import { pluginNames } from '../tools/build-plugins'
+import { buildWeb, pluginNames } from '../tools/build-plugins'
 import { makeForge, RUNS_IN_CLAUDE, shippedPlugin } from './running-forge'
 
 const START_MILLISECONDS = 30_000
@@ -11,14 +11,18 @@ const forge = makeForge('forge-whole-')
 const { home, core, start, list, isReady } = forge
 let program: Bun.Subprocess
 
+const webLink = () => core.call('web.link', {}) as Promise<{ url: string }>
+
 const pageStatus = async (): Promise<number> => {
-  const { url } = await core.request<{ url: string }>('read-web-link')
+  await forge.waitUntil(() => webLink().then(() => true, () => false))
+  const { url } = await webLink()
   const page = await fetch(new URL(url).origin)
   return page.status
 }
 
 beforeAll(async () => {
   await forge.build(Object.fromEntries(pluginNames().map(id => [id, shippedPlugin(id)])))
+  await buildWeb(forge.web)
   program = start()
   await forge.waitUntil(isReady)
 }, START_MILLISECONDS)

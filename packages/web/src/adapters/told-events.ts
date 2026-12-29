@@ -1,8 +1,4 @@
-import type { CoreEvent } from '@imhalawa/forge-sdk'
-
-import { runningServer } from '../adapters/open-server'
-
-export const events = [
+export const TOLD_EVENTS = [
   'change-updated',
   'deploy-updated',
   'ticket-updated',
@@ -19,5 +15,3 @@ export const events = [
   'link-removed',
   'plugin-updated',
 ]
-
-export default ({ name, address }: CoreEvent): void => runningServer()?.tell(name, address)

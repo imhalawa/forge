@@ -4,10 +4,11 @@ import { createPortal } from 'react-dom'
 import { call, type Failure, inspect, install, toFailure } from '../core-client/core-client'
 import type { Asked } from '../hooks/use-asked'
 import type { PluginOverview } from '../domain/plugin'
-import { selectedPlugin } from '../domain/plugin-list'
+import { FORGE_ID, selectedPlugin } from '../domain/plugin-list'
 import { Confirm, type Question } from '../molecules/confirm'
 import { PluginFacts } from '../molecules/plugin-facts'
 import { ProblemNotice } from '../molecules/problem-notice'
+import { ForgeCard } from '../organisms/forge-card'
 import { PluginCard } from '../organisms/plugin-card'
 import { PluginList } from '../organisms/plugin-list'
 
@@ -69,9 +70,10 @@ export const PluginsPage = ({ asked: plugins, selected, dock }: Props) => {
     })
   }
 
-  const shown = selectedPlugin(plugins.value ?? [], selected)
+  const isForge = selected === FORGE_ID
+  const shown = isForge ? undefined : selectedPlugin(plugins.value ?? [], selected)
   const list = (
-    <PluginList plugins={plugins.value ?? []} selected={shown?.id} isAdding={isAdding}
+    <PluginList plugins={plugins.value ?? []} selected={isForge ? FORGE_ID : shown?.id} isAdding={isAdding}
       onAdd={() => picker.current?.click()} />
   )
 
@@ -88,6 +90,7 @@ export const PluginsPage = ({ asked: plugins, selected, dock }: Props) => {
         }} />
       <ProblemNotice problem={failure} />
       {!plugins.value && !plugins.problem && <p className="muted panel-words">Reading the plugins</p>}
+      {isForge && <ForgeCard />}
       {shown && (
         <PluginCard key={shown.id} plugin={shown} plugins={plugins.value!}
           onSwitch={isOn => switchPlugin(shown, isOn)} onRemove={() => remove(shown)} />

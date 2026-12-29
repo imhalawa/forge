@@ -11,6 +11,7 @@ import { Secrets } from './plugins/secrets'
 import { Requests } from './requests'
 import { Store } from './store/store'
 import { Subscriptions } from './subscriptions'
+import type { WebProcess } from './web-process'
 
 const CORE = 'core'
 const PLUGIN_CHANGED = 'plugin-updated'
@@ -23,10 +24,11 @@ export class Core {
   readonly requests: Requests
   readonly settings: PluginSettings
   readonly subscriptions: Subscriptions
+  web?: WebProcess
   private readonly methods: CoreMethods
   private readonly cleaning: Timer
 
-  constructor(folder: string, socket: string) {
+  constructor(readonly folder: string, socket: string) {
     const coreSettings = readCoreSettings(folder)
     this.store = new Store(folder)
     this.settings = new PluginSettings(folder, new Secrets(coreSettings.secretSources))

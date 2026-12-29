@@ -35,6 +35,16 @@ test('keeps the key for the user only', () => {
   expect(statSync(join(dataFolder, 'key')).mode & 0o777).toBe(0o600)
 })
 
+test('keeps the key of an existing data folder', () => {
+  const dataFolder = mkdtempSync(join(tmpdir(), 'web-data-'))
+  const options = { port: 0, dataFolder, pageFolder: dataFolder, call: async () => undefined }
+  const first = startServer(options)
+  first.stop()
+  const second = startServer(options)
+  expect(second.key).toBe(first.key)
+  second.stop()
+})
+
 test('refuses a wrong key, another origin and another host', async () => {
   const wrongKey = await post('/api/call', callOf('request'), { 'x-forge-key': 'guess' })
   const otherOrigin = await post('/api/call', callOf('request'), { origin: 'https://example.com' })

@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync } from 'node:fs'
+import { existsSync, mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 
@@ -16,10 +16,13 @@ export const makeForge = (name: string) => {
   const folder = mkdtempSync(join(tmpdir(), name))
   const home = join(folder, 'home')
   const plugins = join(folder, 'plugins')
+  const web = join(folder, 'web')
   const core = connectClient('test', join(home, 'core.sock'))
 
-  const start = (): Bun.Subprocess =>
-    Bun.spawn(['bun', MAIN, plugins], { env: { ...process.env, FORGE_HOME: home }, stdout: 'ignore', stderr: 'ignore' })
+  const start = (): Bun.Subprocess => {
+    const command = ['bun', MAIN, plugins, ...(existsSync(web) ? [web] : [])]
+    return Bun.spawn(command, { env: { ...process.env, FORGE_HOME: home }, stdout: 'ignore', stderr: 'ignore' })
+  }
 
   const list = (): Promise<Overview[]> => core.call('plugins.list', {}) as Promise<Overview[]>
 
@@ -53,7 +56,7 @@ export const makeForge = (name: string) => {
     rmSync(folder, { recursive: true, force: true })
   }
 
-  return { folder, home, core, start, list, isReady, waitUntil, build, stop }
+  return { folder, home, web, core, start, list, isReady, waitUntil, build, stop }
 }
 
 export const shippedPlugin = (id: string): string => join(FORGE, 'plugins', id)

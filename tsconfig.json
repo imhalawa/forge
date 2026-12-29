@@ -23,7 +23,7 @@
     "plugins/claude-mod",
     "plugins/claude/session",
     "**/in-claude",
-    "plugins/web/page",
+    "packages/web/page",
     "packages/veneer",
     "**/node_modules"
   ]

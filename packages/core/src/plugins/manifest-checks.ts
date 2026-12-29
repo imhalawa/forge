@@ -5,6 +5,10 @@ import type { PluginPackage } from './manifest'
 type Check = (plugin: PluginPackage) => string | undefined
 
 const VIEW_QUERY = 'read-view'
+const RESERVED_IDS = ['core', 'web']
+
+const checkOwnId: Check = ({ manifest: { id } }) =>
+  RESERVED_IDS.includes(id) ? `may not be called ${id}, a name Forge uses itself` : undefined
 
 const checkSchemaWords: Check = ({ settings, definitions }) => {
   const ofDefinitions = definitions.flatMap(definition => [definition.input, definition.output])
@@ -38,6 +42,7 @@ const checkAgentTools: Check = ({ manifest: { agentTools = [], offers } }) => {
 }
 
 const CHECKS = [
+  checkOwnId,
   checkSchemaWords,
   checkShipsDefinitions,
   checkSettingsExplained,

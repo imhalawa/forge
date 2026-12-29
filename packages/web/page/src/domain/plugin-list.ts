@@ -2,6 +2,8 @@ import type { PluginOverview } from './plugin'
 
 export type ShownState = PluginOverview['state'] | 'off'
 
+export const FORGE_ID = 'core'
+
 export const pluginHash = (id: string): string => `#/plugins/${encodeURIComponent(id)}`
 
 export const selectedPlugin = (plugins: PluginOverview[], id?: string): PluginOverview | undefined =>

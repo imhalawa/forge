@@ -8,8 +8,7 @@
   "runsIn": "Claude",
   "uses": { "programs": ["open"], "websites": [] },
   "asks": [
-    "read-tree",
-    "read-web-link"
+    "read-tree"
   ],
   "listensTo": [
     "change-updated",

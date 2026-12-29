@@ -2,11 +2,14 @@ import type { Commit, LinkQuery, NewEvent, NewLink, Request, Write } from '@imha
 import type { Parameters } from '@imhalawa/forge-sdk/message'
 import { Problem } from '@imhalawa/forge-sdk/problem'
 import type { Caller, Core } from './core'
+import { CORE_SETTINGS_SCHEMA, readCoreSettings, saveCoreSettings } from './core-settings'
 import { FORGE_VERSION } from '@imhalawa/forge-sdk/version'
 
 type Method = (caller: Caller, parameters: any) => unknown
 type Place = { plugin?: string; collection: string; key: string }
 type Listing = { plugin?: string; collection: string; prefix?: string }
+
+const CORE = 'core'
 
 export class CoreMethods {
   constructor(private readonly core: Core) {}
@@ -40,7 +43,9 @@ export class CoreMethods {
   }
 
   private readonly forClients: Record<string, Method> = {
+    'web.link': (_, { about }: { about?: string }) => this.webLink(about),
     'settings.get': (_, { plugin }: { plugin: string }) => {
+      if (plugin === CORE) return this.coreSettings()
       const schema = this.core.plugins.settingsSchema(plugin) ?? {}
       return { schema, values: this.core.settings.view(plugin, schema) }
     },
@@ -84,7 +89,18 @@ export class CoreMethods {
     return this.core.commit(id, { writes: [write] }).versions[0]
   }
 
+  private webLink(about?: string): { url: string } {
+    const url = this.core.web?.link(about)
+    if (!url) throw new Problem('unavailable', 'The web page is not ready yet.')
+    return { url }
+  }
+
+  private coreSettings() {
+    return { schema: CORE_SETTINGS_SCHEMA, values: readCoreSettings(this.core.folder).web }
+  }
+
   private saveSettings(plugin: string, values: unknown): void {
+    if (plugin === CORE) return saveCoreSettings(this.core.folder, values)
     const schema = this.core.plugins.settingsSchema(plugin)
     this.core.settings.save(plugin, schema, values)
 

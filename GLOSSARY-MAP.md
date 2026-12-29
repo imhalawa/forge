@@ -15,7 +15,7 @@ Every plugin has its own words. A word may mean something else in another plugin
 - [Claude mod](./plugins/claude-mod/GLOSSARY.md): Forge beside the chat in Claude Code
 - [Coding rules](./plugins/rules/GLOSSARY.md): Which of your coding rules count for a file
 - [Tree](./plugins/tree/GLOSSARY.md): Everything that is linked, drawn as one tree
-- [Web](./plugins/web/GLOSSARY.md): Forge in the browser
+- [Web](./packages/web/GLOSSARY.md): Forge in the browser, a part of the core and not a plugin
 
 ## Words every plugin shares
 

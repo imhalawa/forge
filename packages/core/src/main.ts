@@ -4,8 +4,11 @@ import { join, resolve } from 'node:path'
 import { forgeFolder, socketPath } from '@imhalawa/forge-sdk/client'
 import { logProblem } from '@imhalawa/forge-sdk/log'
 import { Core } from './core'
+import { readCoreSettings } from './core-settings'
 import { takeLock } from './lock'
+import { pluginEnvironment } from './plugins/environment'
 import { serve } from './server'
+import { WebProcess } from './web-process'
 
 const addBuiltInPlugins = (core: Core, folder: string): void => {
   if (!existsSync(folder)) return
@@ -18,7 +21,16 @@ const addBuiltInPlugins = (core: Core, folder: string): void => {
   }
 }
 
-const start = (builtInPlugins: string): void => {
+const webProcess = (folder: string, socket: string, webFolder: string): WebProcess =>
+  new WebProcess({
+    folder: webFolder,
+    port: readCoreSettings(folder).web.port,
+    dataFolder: join(folder, 'data', 'web'),
+    logPath: join(folder, 'core', 'logs', 'web.log'),
+    environment: pluginEnvironment(folder, socket),
+  })
+
+const start = (builtInPlugins: string, webFolder?: string): void => {
   const folder = forgeFolder()
   mkdirSync(folder, { recursive: true })
   const release = takeLock(folder)
@@ -33,8 +45,11 @@ const start = (builtInPlugins: string): void => {
   addBuiltInPlugins(core, builtInPlugins)
   core.plugins.forgetMissing()
   core.plugins.startInstalled()
+  if (webFolder) core.web = webProcess(folder, socket, webFolder)
+  core.web?.start()
 
   const stop = async (): Promise<void> => {
+    await core.web?.stop()
     await server.stop(true)
     await core.stop()
     release()
@@ -44,5 +59,5 @@ const start = (builtInPlugins: string): void => {
   process.once('SIGINT', stop)
 }
 
-const [builtInPlugins = 'plugins'] = process.argv.slice(2)
-start(resolve(builtInPlugins))
+const [builtInPlugins = 'plugins', webFolder] = process.argv.slice(2)
+start(resolve(builtInPlugins), webFolder && resolve(webFolder))

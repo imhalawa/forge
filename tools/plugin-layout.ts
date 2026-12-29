@@ -1,7 +1,7 @@
 import { basename, dirname, join } from 'node:path'
 
 const NOTHING_NAMED = /^(?:types|utils?|helpers?|common|misc|shared|index)\.tsx?$/u
-const PLUGIN_SOURCE = /^plugins\/[^/]+\/(?:session\/|page\/)?src\//u
+const PLUGIN_SOURCE = /^(?:plugins\/[^/]+\/(?:session\/|page\/)?|packages\/web\/(?:page\/)?)src\//u
 const IMPORTED = /from '(\.[^']*)'/gu
 
 const MAY_IMPORT: Record<string, readonly string[]> = {

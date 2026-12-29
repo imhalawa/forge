@@ -25,7 +25,14 @@ const RESTART_SECONDS = [1, 5, 30, 120]
 const CRASH_LIMIT = 5
 const CRASH_WINDOW_MILLISECONDS = 10 * 60 * 1000
 const CONNECT_SECONDS = 10
-const STOP_SECONDS = 5
+export const STOP_SECONDS = 5
+
+export const afterCrash = (earlier: number[]) => {
+  const now = Date.now()
+  const crashes = [...earlier, now].filter(at => now - at < CRASH_WINDOW_MILLISECONDS)
+  const isGivenUp = crashes.length >= CRASH_LIMIT
+  return { crashes, waitSeconds: isGivenUp ? undefined : (RESTART_SECONDS[crashes.length - 1] ?? 0) }
+}
 
 export class PluginProcess {
   state: ProcessState = 'stopped'
@@ -119,14 +126,13 @@ export class PluginProcess {
 
   private crashed(problem: string): void {
     clearTimeout(this.timer)
-    const now = Date.now()
-    this.crashes = [...this.crashes, now].filter(at => now - at < CRASH_WINDOW_MILLISECONDS)
+    const { crashes, waitSeconds } = afterCrash(this.crashes)
+    this.crashes = crashes
 
-    if (this.crashes.length >= CRASH_LIMIT) {
+    if (waitSeconds === undefined) {
       this.change('failed', problem)
       return
     }
-    const waitSeconds = RESTART_SECONDS[this.crashes.length - 1] ?? 0
     this.change('restarting', problem)
     this.timer = setTimeout(() => this.start(), waitSeconds * 1000)
   }

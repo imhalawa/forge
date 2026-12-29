@@ -17,7 +17,7 @@ const run = async (command: string[], folder: string) => {
   return { hasPassed: exitCode === 0, text: `${output}${complaint}`.trim() }
 }
 
-const PAGE_TYPES: Step = { name: 'Page types', command: [COMPILER, '-p', 'plugins/web/page'] }
+const PAGE_TYPES: Step = { name: 'Page types', command: [COMPILER, '-p', 'packages/web/page'] }
 const CLAUDE_PARTS: Step = { name: 'Claude parts', command: ['bun', 'tools/check-claude-parts.ts'] }
 
 const stepsFor = (folders: string[]): Step[] => [

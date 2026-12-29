@@ -72,7 +72,7 @@ The build stops, and names the file, when `about` or the default export is missi
 
 | Field | Says |
 |---|---|
-| `description`, `author`, `icon` | what it is and who made it. `author.url` may be left out. An icon is a name from `plugins/web/page/src/atoms/node-icon.tsx` |
+| `description`, `author`, `icon` | what it is and who made it. `author.url` may be left out. An icon is a name from `packages/web/page/src/atoms/node-icon.tsx` |
 | `uses` | the programs it starts and the websites it reaches. People see this before they add it. It is what the plugin says, Forge does not enforce it |
 | `views` | the pages it adds. Every interface draws them itself |
 | `runsIn` | only for a plugin another app runs, such as `"Claude"`. Forge lists it and never starts it |
@@ -113,7 +113,7 @@ A tool has one adapter. An agent never does the plugin's work for it: the plugin
 
 A command gets `forAgents` when it is an agent's own work: saving progress, preparing a worktree, committing what you approved. Merging, starting a deploy, approving a review and moving a ticket stay buttons that only you press. `packages/core/test/shipped-plugins.spec.ts` lists the commands an agent may use.
 
-`bun tools/check-style.ts` refuses an import this table does not allow, and a file called `types`, `utils` or `helpers`. The web page has `pages`, `organisms`, `molecules` and `atoms`, each using only the ones after it, with `hooks`, `core-client` and `domain` below them.
+`bun tools/check-style.ts` refuses an import this table does not allow, and a file called `types`, `utils` or `helpers`. The web page, a package in `packages/web` and not a plugin, has `pages`, `organisms`, `molecules` and `atoms`, each using only the ones after it, with `hooks`, `core-client` and `domain` below them.
 
 A page is asked with `read-view` at `<plugin>:<view id>`, and answers `{ roots: [{ address, node, children }] }`. Call `core.changed(address)` when its rows change, and open pages read it again.
 
