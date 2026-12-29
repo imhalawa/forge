@@ -10,6 +10,7 @@ import { withAdded } from '../domain/attachments'
 import { replyTexts } from '../domain/kept-texts'
 import type { Reply, ReviewComment } from '../domain/review'
 import { useAttach } from '../hooks/use-attach'
+import { useNewest } from '../hooks/use-newest'
 import { AttachButton } from '../molecules/attach-button'
 
 type Props = {
@@ -41,6 +42,7 @@ export const Thread = ({ comment, onReply, onResolve }: Props) => {
   const text = useSyncExternalStore(replyTexts.subscribe, () => replyTexts.of(id))
   const [isReopening, setIsReopening] = useState(false)
   const isResolved = comment.state === 'resolved'
+  const list = useNewest(isResolved ? 0 : comment.replies?.length ?? 0)
   const cancel = () => {
     replyTexts.keep(id, '')
     setIsReopening(false)
@@ -56,7 +58,7 @@ export const Thread = ({ comment, onReply, onResolve }: Props) => {
   return (
     <>
       {comment.replies && !isResolved && (
-        <ul className="replies">
+        <ul ref={list} className="replies" tabIndex={0} aria-label="Replies">
           {comment.replies.map(reply => <Said key={reply.id} reply={reply} />)}
         </ul>
       )}

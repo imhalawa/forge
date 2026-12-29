@@ -116,7 +116,7 @@
 .code-diff .side-by-side .diff-hidden-lines .default-control { margin-left: 28px; }
 .code-diff .diff-hidden-lines .default-control::after { content: ''; position: absolute; inset: 0; }
 
-.replies { display: grid; gap: 8px; margin: 8px 0; padding: 0; list-style: none; }
+.replies { display: grid; gap: 8px; max-height: min(360px, 45vh); overflow-y: auto; margin: 8px 0; padding: 0; list-style: none; }
 .reply { display: grid; gap: 8px; padding-top: 8px; border-top: 1px solid var(--colorNeutralStroke2); }
 .reply-who { display: flex; align-items: center; gap: 8px; }
 .reply .markdown p { margin: 0; }
