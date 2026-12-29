@@ -3,7 +3,7 @@ import type { Search as Contributed } from '@imhalawa/forge-sdk/contributes'
 
 import { request } from '../core-client/core-client'
 import type { Added } from '../domain/contributions'
-import { type Found, foundIn } from '../domain/find'
+import { type Found, foundIn, isAwaited } from '../domain/find'
 
 export type Search = Added<Contributed>
 
@@ -33,5 +33,5 @@ export const useSearch = (searches: Search[], text: string) => {
   }, [key])
 
   const plugins = new Set(searches.map(search => search.plugin))
-  return { found: answered.found.filter(one => plugins.has(one.plugin)), isPending: answered.key !== key }
+  return { found: answered.found.filter(one => plugins.has(one.plugin)), isPending: isAwaited(key, answered.key) }
 }

@@ -3,7 +3,7 @@ import type { View } from '@imhalawa/forge-sdk/contributes'
 
 import { activeAddressOf, type Added } from '../page/src/domain/contributions'
 import { drawingProblem } from '../page/src/domain/drawable-rows'
-import { foundIn } from '../page/src/domain/find'
+import { foundIn, isAwaited } from '../page/src/domain/find'
 import { filterTree } from '../page/src/domain/filtered-tree'
 import { viewAt } from '../page/src/domain/module-views'
 import { unansweredAsks } from '../page/src/domain/plugin-needs'
@@ -80,6 +80,12 @@ test('keeps only the search answers that can be drawn and found something', () =
   ]
 
   expect(foundIn(answers)).toEqual([{ ...notes, roots }])
+})
+
+test('a search with nothing to ask is not waited for', () => {
+  expect(isAwaited('', 'tree:search widget')).toBe(false)
+  expect(isAwaited('tree:search widget', '')).toBe(true)
+  expect(isAwaited('tree:search widget', 'tree:search widget')).toBe(false)
 })
 
 test('only a page on an address takes the whole bench, and only one that says so closes the bottom panel', () => {

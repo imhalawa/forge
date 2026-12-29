@@ -13,6 +13,8 @@ export const sessionsMatching = (sessions: Session[], text: string): Session[] =
 export const titlesMatching = <Kind extends { title: string; hint: string }>(kinds: Kind[], text: string): Kind[] =>
   kinds.filter(({ title, hint }) => holds([title, hint], asWanted(text)))
 
+export const isAwaited = (key: string, answeredKey: string): boolean => key !== '' && key !== answeredKey
+
 export type Answered = { plugin: string; title: string; icon: string; answer: unknown }
 
 export type Found = { plugin: string; title: string; icon: string; roots: DrawnNode[] }

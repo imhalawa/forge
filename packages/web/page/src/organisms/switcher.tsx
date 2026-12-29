@@ -78,6 +78,14 @@ export const Switcher = (props: Props) => {
   const { found, isPending } = useSearch(props.searches.filter(search => shows(search.title)), text)
   const isEmpty = !isPending && foundAgents.length + foundKinds.length + found.length === 0
 
+  const isEnterHeld = useRef(false)
+  const firstChoice = () => body.current?.querySelector<HTMLElement>('.choice')
+  useEffect(() => {
+    if (isPending || !isEnterHeld.current) return
+    isEnterHeld.current = false
+    firstChoice()?.click()
+  }, [isPending])
+
   const openFound = (address: string, url?: string) => {
     if (!url?.startsWith('#/')) return made(address)
     location.hash = url
@@ -86,18 +94,22 @@ export const Switcher = (props: Props) => {
   const modes = ['Everything', ...props.searches.map(search => search.title), 'Agents', 'Start new work']
   const nothing = NOTHING_YET[mode] ?? `No ${mode.toLowerCase()} yet.`
   const enterList = (event: KeyboardEvent) => {
-    if (isPending || (event.key !== 'Enter' && event.key !== 'ArrowDown')) return
-    const first = body.current?.querySelector<HTMLElement>('.choice')
+    if (event.key !== 'Enter' && event.key !== 'ArrowDown') return
     event.preventDefault()
-    if (event.key === 'Enter') first?.click()
-    else first?.focus()
+    if (isPending) isEnterHeld.current = event.key === 'Enter'
+    else if (event.key === 'Enter') firstChoice()?.click()
+    else firstChoice()?.focus()
   }
 
   const lists = (
     <div ref={body}>
       <Input ref={search} aria-label="Search" value={text}
         placeholder="Type a task, an agent or what you want to start"
-        onChange={(_event, data) => setText(data.value)} onKeyDown={enterList} />
+        onKeyDown={enterList}
+        onChange={(_event, data) => {
+          isEnterHeld.current = false
+          setText(data.value)
+        }} />
       <MenuList {...stopsAtTheEnds}>
       <FoundRows found={found} shown={mode} onOpen={openFound} />
       <Group title="Agents" mode={mode} amount={foundAgents.length}>
