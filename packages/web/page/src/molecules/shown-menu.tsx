@@ -1,4 +1,4 @@
-import { Menu, MenuItemCheckbox, MenuList, MenuPopover, MenuTrigger } from '@fluentui/react-components'
+import { Button, Menu, MenuItemCheckbox, MenuList, MenuPopover, MenuTrigger } from '@fluentui/react-components'
 import { MoreHorizontalRegular } from '@fluentui/react-icons'
 
 type Item = { key: string; title: string }
@@ -11,9 +11,8 @@ export const ShownMenu = ({ title, items, shown, onToggle }: Props) => (
       if (changed) onToggle(changed.key)
     }}>
     <MenuTrigger disableButtonEnhancement>
-      <button type="button" className="icon-button" aria-label={`Sections of ${title}`} title={`Sections of ${title}`}>
-        <MoreHorizontalRegular fontSize={16} aria-hidden="true" />
-      </button>
+      <Button appearance="subtle" size="small" className="press" icon={<MoreHorizontalRegular />}
+        aria-label={`Sections of ${title}`} title={`Sections of ${title}`} />
     </MenuTrigger>
     <MenuPopover>
       <MenuList>

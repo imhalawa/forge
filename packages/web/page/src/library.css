@@ -1,0 +1,10 @@
+[class*='fui-'], [class*='fui-']::before, [class*='fui-']::after { animation: none !important; transition: none !important; }
+.listed { display: flex; flex: 1; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; text-align: left; }
+.fui-TabList[aria-orientation='vertical'] .fui-Tab, .fui-TabList[aria-orientation='vertical'] .fui-Tab__content { min-width: 0; width: 100%; }
+.sessions-table tbody tr { cursor: pointer; }
+.places .fui-Button { min-width: 0; padding: 0; }
+.switcher .fui-Input { width: 100%; }
+.switcher .fui-MenuList { gap: 8px; }
+.switcher .fui-MenuItem { max-width: none; width: 100%; }
+.switcher .fui-MenuItem__content { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.found .choice-more { flex-basis: 100%; }

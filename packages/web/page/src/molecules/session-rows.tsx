@@ -1,3 +1,4 @@
+import { Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow } from '@fluentui/react-components'
 import { ArrowTurnDownRightRegular, BotRegular } from '@fluentui/react-icons'
 import { useState } from 'react'
 
@@ -13,23 +14,29 @@ type Props = {
 }
 
 const LEVEL_PIXELS = 24
+const HEADS = ['Agent', 'What it does now', 'Status', 'For']
 const MARKS = /\*\*|`|^#+ /gmu
 
 const AgentRow = ({ session, level, isChosen, onPick }: Nested & { isChosen: boolean; onPick: () => void }) => {
   const { node, standing, since, isSubAgent } = session
   const Icon = level > 0 ? ArrowTurnDownRightRegular : BotRegular
   return (
-    <button type="button" className="row sessions-grid" aria-current={isChosen} onClick={onPick}>
-      <span className="with-icon" style={{ paddingLeft: level * LEVEL_PIXELS }}>
-        <Icon className="muted" fontSize={16} aria-label={level > 0 ? 'Part of the agent above' : undefined}
-          aria-hidden={level === 0} />
-        <span className="cut" title={node.label}>{node.label}</span>
-        {isSubAgent && <span className="muted">Sub-agent</span>}
-      </span>
-      <span className="muted wrap two-lines-at-most">{node.note?.replace(MARKS, '') ?? 'Nothing yet'}</span>
-      <Standing standing={standing} words={node.state} />
-      <span className="muted">{timeSince(since)}</span>
-    </button>
+    <TableRow aria-selected={isChosen} appearance={isChosen ? 'neutral' : 'none'} tabIndex={0} onClick={onPick}
+      onKeyDown={event => { if (event.key === 'Enter') onPick() }}>
+      <TableCell>
+        <span className="with-icon" style={{ paddingLeft: level * LEVEL_PIXELS }}>
+          <Icon className="muted" fontSize={16} aria-label={level > 0 ? 'Part of the agent above' : undefined}
+            aria-hidden={level === 0} />
+          <span className="cut" title={node.label}>{node.label}</span>
+          {isSubAgent && <span className="muted">Sub-agent</span>}
+        </span>
+      </TableCell>
+      <TableCell>
+        <span className="muted wrap two-lines-at-most">{node.note?.replace(MARKS, '') ?? 'Nothing yet'}</span>
+      </TableCell>
+      <TableCell><Standing standing={standing} words={node.state} /></TableCell>
+      <TableCell><span className="muted">{timeSince(since)}</span></TableCell>
+    </TableRow>
   )
 }
 
@@ -40,13 +47,19 @@ export const SessionRows = ({ agents, chosen, onPick }: Props) => {
 
   return (
     <>
-      <div className="row sessions-grid row-head">
-        <span>Agent</span><span>What it does now</span><span>Status</span><span>For</span>
-      </div>
-      {shown.map(({ session, level }) => (
-        <AgentRow key={session.address} session={session} level={level} isChosen={session.address === chosen}
-          onPick={() => onPick(session.address)} />
-      ))}
+      <Table size="small" className="sessions-table" aria-label="Agents">
+        <TableHeader>
+          <TableRow>
+            {HEADS.map(head => <TableHeaderCell key={head}>{head}</TableHeaderCell>)}
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {shown.map(({ session, level }) => (
+            <AgentRow key={session.address} session={session} level={level} isChosen={session.address === chosen}
+              onPick={() => onPick(session.address)} />
+          ))}
+        </TableBody>
+      </Table>
       {over > 0 && (
         <div className="row">
           <span className="buttons">

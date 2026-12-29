@@ -1,3 +1,4 @@
+import { Button } from '@fluentui/react-components'
 import type { Iconed, Run } from '@imhalawa/forge-sdk/contributes'
 import { ArrowLeftRegular, ArrowRightRegular, SearchRegular } from '@fluentui/react-icons'
 
@@ -22,9 +23,10 @@ export const Toolbar = ({ panels, onSwitch, actions, onRun }: Props) => (
     <div className="command">
       <IconButton icon={<ArrowLeftRegular fontSize={16} />} label="Go back" onPress={() => history.back()} />
       <IconButton icon={<ArrowRightRegular fontSize={16} />} label="Go forward" onPress={() => history.forward()} />
-      <button type="button" className="button find" aria-label={SEARCH_HINT} title={SEARCH_HINT} onClick={onSwitch}>
-        <SearchRegular fontSize={16} aria-hidden="true" />Search
-      </button>
+      <Button size="small" className="press find" icon={<SearchRegular />} aria-label={SEARCH_HINT} title={SEARCH_HINT}
+        onClick={onSwitch}>
+        Search
+      </Button>
     </div>
     <div className="toolbar-end">
       <RunButtons actions={actions} onRun={onRun} isIconOnly />

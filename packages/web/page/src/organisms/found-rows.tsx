@@ -1,15 +1,16 @@
+import { MenuGroup, MenuGroupHeader, MenuItem } from '@fluentui/react-components'
+
 import type { Found } from '../domain/find'
 
 type Props = { found: Found[]; onOpen: (address: string) => void }
 
 export const FoundRows = ({ found, onOpen }: Props) => found.map(({ plugin, pluginName, roots }) => (
-  <section key={plugin} className="found">
-    <h2>{pluginName}</h2>
+  <MenuGroup key={plugin} className="found">
+    <MenuGroupHeader>{pluginName}</MenuGroupHeader>
     {roots.map(({ address, node }) => (
-      <button key={address} type="button" className="choice" onClick={() => onOpen(address)}>
-        <span className="choice-name wrap">{node.label}</span>
-        {node.note && <span className="muted choice-more">{node.note}</span>}
-      </button>
+      <MenuItem key={address} className="choice" subText={node.note} onClick={() => onOpen(address)}>
+        {node.label}
+      </MenuItem>
     ))}
-  </section>
+  </MenuGroup>
 ))

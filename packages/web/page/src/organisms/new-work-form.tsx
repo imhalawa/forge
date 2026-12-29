@@ -1,3 +1,4 @@
+import { Button } from '@fluentui/react-components'
 import type { Schema } from '@imhalawa/forge-sdk/json-schema'
 import { type SyntheticEvent, useState } from 'react'
 
@@ -65,7 +66,9 @@ export const NewWorkForm = ({ kind, onBack, onMade }: Props) => {
       ))}
       <ProblemNotice problem={failure ?? described.problem} />
       <span className="buttons">
-        <button type="submit" className="button main" aria-disabled={isBusy}>{isBusy ? 'Starting' : kind.yes}</button>
+        <Button type="submit" size="small" className="press" appearance="primary" disabledFocusable={isBusy}>
+          {isBusy ? 'Starting' : kind.yes}
+        </Button>
         <PressButton onPress={onBack}>Back</PressButton>
       </span>
     </form>

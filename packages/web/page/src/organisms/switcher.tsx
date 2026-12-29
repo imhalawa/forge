@@ -1,4 +1,6 @@
-import { Dialog, DialogSurface } from '@fluentui/react-components'
+import {
+  Dialog, DialogSurface, Input, MenuGroup, MenuGroupHeader, MenuItem, MenuList, Tab, TabList,
+} from '@fluentui/react-components'
 import {
   BotRegular, DismissRegular, type FluentIcon, TaskListSquareLtrRegular,
 } from '@fluentui/react-icons'
@@ -45,7 +47,10 @@ const NOTHING_YET: Record<SwitcherMode, string> = {
 type GroupProps = { title: SwitcherMode; mode: SwitcherMode; amount: number; children: ReactNode }
 
 const Group = ({ title, mode, amount, children }: GroupProps) => amount > 0 && (
-  <section className="found"><h2 className={title === mode ? 'sr-only' : undefined}>{title}</h2>{children}</section>
+  <MenuGroup className="found">
+    <MenuGroupHeader className={title === mode ? 'sr-only' : undefined}>{title}</MenuGroupHeader>
+    {children}
+  </MenuGroup>
 )
 
 const Named = ({ icon: Icon, name }: { icon: FluentIcon; name: string }) => (
@@ -80,50 +85,49 @@ export const Switcher = (props: Props) => {
     location.hash = taskHash(task.address, partMatching(task, text)?.id)
     onClose()
   }
-  const move = (event: KeyboardEvent) => {
-    const step = { ArrowDown: 1, ArrowUp: -1 }[event.key]
-    const choices = [...(body.current?.querySelectorAll<HTMLElement>('.choice') ?? [])]
-    const isInSearch = event.target instanceof HTMLInputElement
-    if (event.key === 'Enter' && isInSearch) choices[0]?.click()
-    if (!step) return
-
+  const enterList = (event: KeyboardEvent) => {
+    if (event.key !== 'Enter' && event.key !== 'ArrowDown') return
+    const first = body.current?.querySelector<HTMLElement>('.choice')
     event.preventDefault()
-    const at = choices.indexOf(document.activeElement as HTMLElement)
-    choices[Math.max(0, at + step)]?.focus()
+    if (event.key === 'Enter') first?.click()
+    else first?.focus()
   }
 
   const lists = (
-    <div ref={body} onKeyDown={move}>
-      <input ref={search} className="field" aria-label="Search" value={text}
-        placeholder="Type a task, an agent or what you want to start" onChange={event => setText(event.target.value)} />
+    <div ref={body}>
+      <Input ref={search} aria-label="Search" value={text}
+        placeholder="Type a task, an agent or what you want to start"
+        onChange={(_event, data) => setText(data.value)} onKeyDown={enterList} />
+      <MenuList>
       <Group title="Tasks" mode={mode} amount={foundTasks.length}>
         {foundTasks.map(task => {
           const part = partMatching(task, text)
           return (
-            <button key={task.id} type="button" className="choice" onClick={() => open(task)}>
+            <MenuItem key={task.id} className="choice" onClick={() => open(task)}>
               <Named icon={TaskListSquareLtrRegular} name={titleIn(task.node.label)} />
               <Standing standing={wholeStanding(task)} reason={toldBy(task)} />
               {part && <span className="muted choice-more">{titleIn(part.node.label)}</span>}
-            </button>
+            </MenuItem>
           )
         })}
       </Group>
       <Group title="Agents" mode={mode} amount={foundAgents.length}>
         {foundAgents.map(({ address, node, standing }) => (
-          <button key={address} type="button" className="choice" onClick={() => onChat(address)}>
+          <MenuItem key={address} className="choice" onClick={() => onChat(address)}>
             <Named icon={BotRegular} name={node.label} /><Standing standing={standing} words={node.state} />
-          </button>
+          </MenuItem>
         ))}
       </Group>
       <Group title="Start new work" mode={mode} amount={foundKinds.length}>
         {foundKinds.map(one => (
-          <button key={one.key} type="button" className="choice" onClick={() => onKind(one)}>
+          <MenuItem key={one.key} className="choice" onClick={() => onKind(one)}>
             <Named icon={pluginIcon(one.icon)} name={one.title} /><span className="muted">{one.pluginName}</span>
             <span className="muted choice-more">{one.hint}</span>
-          </button>
+          </MenuItem>
         ))}
       </Group>
       <FoundRows found={found} onOpen={made} />
+      </MenuList>
       {isEmpty && <p className="muted panel-words">{text ? 'Nothing has this name.' : NOTHING_YET[mode]}</p>}
     </div>
   )
@@ -132,12 +136,10 @@ export const Switcher = (props: Props) => {
     <Dialog open onOpenChange={(_event, data) => { if (!data.open) onClose() }}>
       <DialogSurface className="switcher" aria-label="Find or start work">
         <header className="tabs">
-          {MODES.map(name => (
-            <button key={name} type="button" className="tab" aria-pressed={name === mode} data-current={name === mode}
-              onClick={() => onMode(name)}>
-              {name}
-            </button>
-          ))}
+          <TabList size="small" selectedValue={mode}
+            onTabSelect={(_event, { value }) => onMode(value as SwitcherMode)}>
+            {MODES.map(name => <Tab key={name} value={name}>{name}</Tab>)}
+          </TabList>
           <span className="push" />
           <IconButton icon={<DismissRegular fontSize={16} />} label="Close" onPress={onClose} />
         </header>

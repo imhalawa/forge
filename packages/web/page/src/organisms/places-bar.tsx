@@ -1,4 +1,4 @@
-import { Tooltip } from '@fluentui/react-components'
+import { Button, Tooltip } from '@fluentui/react-components'
 import type { RibbonItem } from '@imhalawa/forge-sdk/contributes'
 import type { ReactNode } from 'react'
 
@@ -19,7 +19,9 @@ type PlaceProps = { href: string; isCurrent: boolean; icon: ReactNode; name: str
 
 const Place = ({ href, isCurrent, icon, name, onPress }: PlaceProps) => (
   <Tooltip content={name} relationship="label" positioning="after">
-    <a href={href} aria-current={isCurrent ? 'page' : undefined} onClick={onPress}>{icon}</a>
+    <Button as="a" appearance="subtle" href={href} aria-current={isCurrent ? 'page' : undefined} onClick={onPress}>
+      {icon}
+    </Button>
   </Tooltip>
 )
 
@@ -47,7 +49,7 @@ const PluginPlace = ({ item, current, shown, onContainer }: PluginProps) => {
   }
   return (
     <Tooltip content={name} relationship="label" positioning="after">
-      <button type="button" aria-pressed={shown === item.left} onClick={open}>{icon}</button>
+      <Button appearance="subtle" aria-pressed={shown === item.left} onClick={open}>{icon}</Button>
     </Tooltip>
   )
 }

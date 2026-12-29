@@ -1,5 +1,5 @@
 import {
-  Menu, MenuGroup, MenuGroupHeader, MenuItemRadio, MenuList, MenuPopover, MenuTrigger,
+  Button, Menu, MenuGroup, MenuGroupHeader, MenuItemRadio, MenuList, MenuPopover, MenuTrigger,
 } from '@fluentui/react-components'
 import { OrganizationRegular } from '@fluentui/react-icons'
 
@@ -32,9 +32,8 @@ export const NestButton = (props: Props) => {
   return (
     <Menu checkedValues={{ host: [above?.address ?? ''] }}>
       <MenuTrigger disableButtonEnhancement>
-        <button type="button" className="icon-button" aria-label={NEST_WORDS} title={NEST_WORDS}>
-          <OrganizationRegular fontSize={16} />
-        </button>
+        <Button appearance="subtle" size="small" className="press" icon={<OrganizationRegular />}
+          aria-label={NEST_WORDS} title={NEST_WORDS} />
       </MenuTrigger>
       <MenuPopover>
         <MenuList>
@@ -58,9 +57,10 @@ export const ChatPlace = ({ session, everyone, onPick }: Place) => {
   return (
     <div className="chat-place">
       <span className="muted">Part of</span>
-      <button type="button" className="button quiet" onClick={() => above && onPick(above.address)}>
+      <Button appearance="transparent" size="small" className="press"
+        onClick={() => above && onPick(above.address)}>
         <span className="cut">{above?.node.label ?? 'An agent that stopped'}</span>
-      </button>
+      </Button>
     </div>
   )
 }

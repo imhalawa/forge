@@ -1,4 +1,4 @@
-import { Tooltip } from '@fluentui/react-components'
+import { ToggleButton, Tooltip } from '@fluentui/react-components'
 import {
   PanelBottomFilled, PanelBottomRegular, PanelLeftFilled, PanelLeftRegular, PanelRightFilled, PanelRightRegular,
 } from '@fluentui/react-icons'
@@ -20,10 +20,8 @@ export const LayoutToggles = ({ panels }: { panels: Panels }) => (
       const Icon = panel.isShown ? Shown : Hidden
       return (
         <Tooltip key={side} content={panel.name ?? name} relationship="label">
-          <button type="button" className="icon-button" aria-pressed={panel.isShown}
-            onClick={() => panel.flip(!panel.isShown)}>
-            <Icon fontSize={16} aria-hidden="true" />
-          </button>
+          <ToggleButton appearance="subtle" size="small" className="press" checked={panel.isShown}
+            icon={<Icon />} onClick={() => panel.flip(!panel.isShown)} />
         </Tooltip>
       )
     })}

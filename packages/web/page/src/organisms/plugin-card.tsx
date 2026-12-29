@@ -1,10 +1,8 @@
-import { Switch } from '@fluentui/react-components'
+import { Accordion, AccordionHeader, AccordionItem, AccordionPanel, Switch } from '@fluentui/react-components'
 import { DeleteRegular, WarningRegular } from '@fluentui/react-icons'
-import { useState } from 'react'
 
 import { pluginIcon } from '../atoms/node-icon'
 import { PLUGIN_STATES } from '../atoms/plugin-state'
-import { Summary } from '../atoms/summary'
 import { Tool } from '../atoms/tool'
 import { unansweredAsks } from '../domain/plugin-needs'
 import type { PluginOverview } from '../domain/plugin'
@@ -20,7 +18,6 @@ type Props = {
 }
 
 export const PluginCard = ({ plugin, plugins, onSwitch, onRemove }: Props) => {
-  const [isSettingsOpen, setIsSettingsOpen] = useState(true)
   const { Icon, words, tone } = PLUGIN_STATES[plugin.state]
   const unanswered = plugin.isOn ? unansweredAsks(plugin, plugins) : []
   const { manifest, settings } = plugin
@@ -65,25 +62,29 @@ export const PluginCard = ({ plugin, plugins, onSwitch, onRemove }: Props) => {
           {unanswered.map(name => <code key={name}>{name}</code>)}
         </div>
       )}
-      {connections.length > 0 && (
-        <details>
-          <Summary>Connections</Summary>
-          <div className="facts">
-            {connections.map(({ label, names }) => (
-              <div key={label} className="names">
-                <span className="muted">{label}</span>
-                {names.map(name => <code key={name}>{name}</code>)}
+      <Accordion multiple collapsible defaultOpenItems={['settings']}>
+        {connections.length > 0 && (
+          <AccordionItem value="connections">
+            <AccordionHeader size="small">Connections</AccordionHeader>
+            <AccordionPanel collapseMotion={null}>
+              <div className="facts">
+                {connections.map(({ label, names }) => (
+                  <div key={label} className="names">
+                    <span className="muted">{label}</span>
+                    {names.map(name => <code key={name}>{name}</code>)}
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
-        </details>
-      )}
-      {settings !== undefined && (
-        <details open onToggle={event => setIsSettingsOpen(event.currentTarget.open)}>
-          <Summary>Settings</Summary>
-          {isSettingsOpen && <SettingsForm plugin={plugin.id} />}
-        </details>
-      )}
+            </AccordionPanel>
+          </AccordionItem>
+        )}
+        {settings !== undefined && (
+          <AccordionItem value="settings">
+            <AccordionHeader size="small">Settings</AccordionHeader>
+            <AccordionPanel collapseMotion={null}><SettingsForm plugin={plugin.id} /></AccordionPanel>
+          </AccordionItem>
+        )}
+      </Accordion>
     </article>
   )
 }

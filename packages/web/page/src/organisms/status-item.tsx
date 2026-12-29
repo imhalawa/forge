@@ -1,3 +1,4 @@
+import { Button } from '@fluentui/react-components'
 import type { Status } from '@imhalawa/forge-sdk/contributes'
 
 import type { Added } from '../domain/contributions'
@@ -13,5 +14,9 @@ export const StatusItem = ({ item, onReveal }: Props) => {
   const words = count.text ?? String(count.amount)
   const { view } = item
   if (!view) return <span>{words}</span>
-  return <button type="button" className="status-item" onClick={() => onReveal(view)}>{words}</button>
+  return (
+    <Button appearance="transparent" size="small" className="press status-item" onClick={() => onReveal(view)}>
+      {words}
+    </Button>
+  )
 }
