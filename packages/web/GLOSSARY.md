@@ -28,8 +28,20 @@ Something that goes on only after you decide.
 _Avoid_: Blocked, pending
 
 **View**:
-A page that another plugin adds.
-_Avoid_: Tab, extension
+Any region of the page that a plugin fills.
+_Avoid_: Extension
+
+**Section**:
+A view stacked with others in a container, with its own header.
+_Avoid_: Panel, group
+
+**Container**:
+A named set of sections in the left or right pane.
+_Avoid_: Sidebar, drawer
+
+**Widget**:
+A section of the Home page that another plugin provides.
+_Avoid_: Card, tile
 
 **Agent**:
 Something that works for you in a session of its own.

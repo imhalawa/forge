@@ -68,7 +68,8 @@ The build stops, and names the file, when `about` or the default export is missi
   "uses": { "programs": [], "websites": ["notes.example.com"] },
   "contributes": {
     "ribbon": [{ "id": "notes", "title": "Notes", "icon": "story", "page": "all" }],
-    "views": [{ "id": "all", "title": "Notes", "icon": "story", "rows": "list-notes", "where": "page" }]
+    "views": [{ "id": "all", "title": "Notes", "icon": "story", "rows": "list-notes", "where": "page" }],
+    "announce": ["note-added"]
   }
 }
 ```
@@ -101,6 +102,45 @@ The build adds what the plugin offers, asks, sends and hears to the manifest in 
 }
 ```
 
+## What a plugin adds to the page
+
+A plugin says what it adds under `contributes` in its manifest, and answers with data. The page draws it. A plugin draws no pane, toolbar or resizer of its own.
+
+| Key | Adds | Fields |
+|---|---|---|
+| `ribbon` | an item in the left ribbon | `id`, `title`, `icon`, `left` (container) or `page` (view), `badge` (count query), `order` |
+| `containers` | a set of sections in a side pane | `id`, `title`, `icon`, `where`: `left` or `right`, `order` |
+| `views` | rows somewhere on the page | `id`, `title`, `icon`, `rows` (query), `in` (container) or `where`: `bottom` or `page`, `pages`, `actions`, `menu`, `order` |
+| `empty` | what a section shows without rows | `view`, `text`, `actions`, each `as`: `link` or `button` |
+| `quickActions` | buttons on top of a container | `container`, `title`, `icon` and what it runs |
+| `topActions` | icon buttons in the top bar | `title`, `icon` and what it runs |
+| `status` | an item in the status bar | `id`, `query` (count), `view` to reveal when pressed |
+| `newWork` | a way to start work, in the switcher | `command`, `title`, `hint`, `yes` |
+| `needsYou` | rows under Needs you on Home | the name of a query |
+| `search` | rows in the switcher | the name of a query |
+| `announce` | events the page shows | names of events this plugin sends |
+
+What runs is `{ "command": "add-note" }` or `{ "address": "notes:1" }`. `actions` of a view are icon buttons in its header, `menu` entries end its menu, and both say a `title` and what runs.
+
+A bare name such as `side` means one of your own. `jira:side` means another plugin's. `pages` also takes the words `home`, `work`, `review`, `plugins` and `notices`.
+
+| A query | Is asked at | Answers |
+|---|---|---|
+| `rows` of a view | `<plugin>:<view id>`, with `{ address }` of what is open | `{ roots: [{ address, node, children }] }` |
+| `badge`, `status` | `<plugin>:<item id>` | `{ amount, text }`, `text` may be left out |
+| `needsYou` | `<plugin>:needs-you` | `{ needs: [{ address, title, why, actions }] }` |
+| `search`, with `{ text }` | `<plugin>:search` | `{ roots }` |
+
+A `node` has a `label`, and may have `note`, `state`, `url`, `counts`, `people`, `rows` and `actions`. An action is `{ label, command }`, which may add `input` and `confirm`, or `{ label, open }` with an address to open.
+
+A command that a button runs is asked at the address that is open, so it says `answersFor` for whose addresses it takes, mostly `['all']`.
+
+Call `core.changed(address)` when what a query answers changes, and open pages ask it again.
+
+An event is shown only when `contributes.announce` names it and its data has `text`. `show` lists `activity`, `toast` and `news`, and is `['activity']` when left out. `kind: 'question'` marks a question in News. Each event declares these fields in its own `output`.
+
+An input field with a `title` shows in a new work form, with its `description` under it. `format: 'multiline'` makes it a long field.
+
 ## The rest of the code
 
 | In `src/` | Holds | May import |
@@ -117,8 +157,6 @@ A tool has one adapter. An agent never does the plugin's work for it: the plugin
 A command gets `forAgents` when it is an agent's own work: saving progress, preparing a worktree, committing what you approved. Merging, starting a deploy, approving a review and moving a ticket stay buttons that only you press. `packages/core/test/shipped-plugins.spec.ts` lists the commands an agent may use.
 
 `bun tools/check-style.ts` refuses an import this table does not allow, and a file called `types`, `utils` or `helpers`. The web page, a package in `packages/web` and not a plugin, has `pages`, `organisms`, `molecules` and `atoms`, each using only the ones after it, with `hooks`, `core-client` and `domain` below them.
-
-The `rows` query of a view is asked at `<plugin>:<view id>`, and answers `{ roots: [{ address, node, children }] }`. Call `core.changed(address)` when its rows change, and open pages read it again.
 
 - A query or command gets `{ address, input, commandId, core, settings, dataFolder }` and returns the value. `undefined` means "I know nothing about this". A command with nothing to say returns `{}`.
 - A listener gets the event, then `{ core, settings, dataFolder }`. A job gets only the second.

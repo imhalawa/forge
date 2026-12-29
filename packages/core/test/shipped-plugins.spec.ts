@@ -56,3 +56,26 @@ test('whatever a plugin asks or listens to, another one offers or sends', async 
   const missing = needed.filter(name => !provided.has(name))
   expect(missing).toEqual([])
 })
+
+const ANNOUNCED = [
+  'change-updated',
+  'deploy-updated',
+  'notice-raised',
+  'question-asked',
+  'review-approved',
+  'review-sent',
+  'session-updated',
+  'tests-finished',
+  'ticket-updated',
+]
+
+test.each(paths)('%s words every event it announces', async path => {
+  const { manifest, definitions } = await describePlugin(join(PLUGINS, dirname(path)))
+  const { contributes, sends = [] } = manifest as Manifest
+  const announced = contributes?.announce ?? []
+  const wordsOf = (name: string) =>
+    definitions.find(definition => definition.name === name)?.output?.properties?.text
+
+  expect(announced.filter(name => !wordsOf(name))).toEqual([])
+  expect(sends.filter(name => ANNOUNCED.includes(name) && !announced.includes(name))).toEqual([])
+})
