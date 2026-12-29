@@ -61,7 +61,8 @@ export const register: Register = on => {
   })
 
   on('classic.SessionStart', ($, event, next) => {
-    if (event.source === 'clear' || event.source === 'resume') report($, 'idle')
+    const isAnotherChat = event.source === 'clear' || event.source === 'resume'
+    if (isAnotherChat && stateNow() === 'waiting' && !isInTurn()) report($, 'idle')
     return next(event)
   })
 

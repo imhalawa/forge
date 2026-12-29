@@ -19,7 +19,7 @@ const plain = (line: string): string =>
 const lastSentence = (line: string): string => plain(line).split(SENTENCE_BREAK).at(-1) ?? ''
 
 const questionIn = (lines: string[]): string | undefined => {
-  const beforeList = lines.findLast(line => !LIST_ITEM.test(line))
+  const beforeList = lines.findLast(line => !LIST_ITEM.test(line) && !line.startsWith('#'))
   const asked = [lines.at(-1), beforeList].map(line => lastSentence(line ?? ''))
   return asked.find(sentence => QUESTION.test(sentence))
 }

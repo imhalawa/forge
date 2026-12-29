@@ -16,6 +16,7 @@ test.each([
   ['Ran the tests.\n\n## All 4 pass.', done('All 4 pass.')],
   ['Changed:\n- `widget.ts`', done('widget.ts')],
   ['Run this:\n\n```sh\nls ?\n```', done('Run this:')],
+  ['## What changed?\n- Widget', done('Widget')],
   ['', done()],
 ])('an answer %j', (answer, expected) => {
   expect(turnEnd('answer', answer)).toEqual(expected)
