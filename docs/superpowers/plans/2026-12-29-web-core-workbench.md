@@ -161,7 +161,7 @@ export type ViewProps = { shell: Shell; address?: string }
 - `notify` is for feedback on a user action; anything the plugin wants to announce goes through `announce`.
 
 A module view can call every method the page may call; the manifest's `asks` is not enforced, because one access key
-serves the whole page. There is no sandbox: install only plugins you trust (open choice 3).
+serves the whole page. There is no sandbox: install only plugins you trust (open choice 2).
 
 ### Loading a module
 - The shell imports `/plugins/<id>/<version>/<file>.js?v=<build stamp>` and links the view's stylesheet. The route
@@ -184,20 +184,26 @@ serves the whole page. There is no sandbox: install only plugins you trust (open
 | Top bar, tabs, panes, switcher, Home frame, Needs you, Plugins, settings, News, toasts, Activity tab, row pages, `#/open` page, one-address outline page, round chat button, count in the tab title | shell |
 | Tasks list, task page, Active work and Parts widgets | `tree` |
 | Chat pane, Agents tab, Steps tab, new-session form, attach a session under another, agents count in the status bar | `claude` |
-| Review page, diff, threads, Review buttons on task and row pages | `git` (open choice 1) |
+| Review page, diff editor, threads, approvals, asking an agent to review, Review buttons on task and row pages | `review` (new) |
+| Working folders, changed files, reading a diff, staging, commit, push, rebase, worktrees | `git` |
 | "Create a ticket" form | `jira` |
 | Merged-each-week widget | `github` |
 | Words for Activity, News and toasts per event | the plugin that sends the event |
 | Rows for tickets, changes, deploys, tests, metrics | each plugin, as today |
 
+`review` is its own plugin and `git` only enables it. `review` draws the diff and keeps the review; it asks `git` for
+folders, diffs and staging, and `claude` for the agent that reviews, through their offered queries and commands. Any
+other plugin joins a review the same way: it asks `review`'s commands (`suggest-review-comment`) and listens to its
+`review-*` events. `review` names no vendor, and `git` knows nothing of reviews.
+
 The tasks come from `tree` (`tree:work`), which follows every `work.contains` link, so `tree` owns them, not
 `delivery`.
 
 Plugins depend on each other's data:
-- Chat picks its session from the active task's addresses (`tree`), links, and the review's session (`git`).
+- Chat picks its session from the active task's addresses (`tree`), links, and the review's session (`review`).
 - Task rows and Needs you show agents that ask (`claude`).
 - The chart reads `change-updated` (`github`).
-- The new-session brief takes the page, address, folder, branch, file and lines (`git`).
+- The new-session brief takes the page, address, folder, branch, file and lines (`review`).
 
 Code that several of these use stays in `packages/web`, exported from `@imhalawa/forge-web/ui`: `session.ts`,
 `work-item.ts`, `work-row.tsx`, `use-sessions.ts`, `needs.ts`.
@@ -208,16 +214,16 @@ current. Two shortcuts go: opening a part in one click, and opening an agent's c
 
 ### Old links
 Every hash stays: `#/home`, `#/work[/<address>[/<part>]]`, `#/review/<address>`, `#/view/<plugin:view>`,
-`#/open/<address>`, `#/plugins`, `#/notices`, and `/#key=…&about=…`. `tree` takes `route: 'work'`, `git` takes
+`#/open/<address>`, `#/plugins`, `#/notices`, and `/#key=…&about=…`. `tree` takes `route: 'work'`, `review` takes
 `route: 'review'`. A new plugin page is `#/view/<plugin:view>/<address>`. `#/open` tries the review first, then the
 task page, as today. Saved tabs in `open-pages` keep working.
 
 ### Documents this plan changes
 - `2026-12-22-forge-plugins-design.md` (untracked; its owner commits it): "Not in the core … web pages" and "plugin;
   runs its own local page server", goal 2 (everything is a plugin), 5.1 (the web plugin serves the app), 7.4,
-  `web.link@1` offered by `forge-web`, every `plugins/web` row, "web as a plugin" in the phases, and, if `git` owns
-  review, `forge-review-plugin` and its open point 1.
-- `2026-12-29-live-review-design.md`, "Who does what": threads and live diff become `git`, chat tabs and the session
+  `web.link@1` offered by `forge-web`, every `plugins/web` row, "web as a plugin" in the phases, and
+  `forge-review-plugin` (now `review`) with its open point 1.
+- `2026-12-29-live-review-design.md`, "Who does what": threads and live diff become `review`, chat tabs and the session
   brief `claude`.
 - `2026-12-29-web-state-store-design.md`: the event list moves to `packages/web/src/adapters/told-events.ts`; picked
   session and review layout stay in the shell store and are read through `useContext` and `layout`.
@@ -225,11 +231,9 @@ task page, as today. Saved tabs in `open-pages` keep working.
   stays the word for what News lists.
 
 ### Open choices
-1. **Review owner.** `git` (recommended: all review queries and stored reviews are there) or a new `review` plugin (a
-   cleaner diff viewer, at the cost of moving stored reviews).
-2. **Where the server runs.** Inside the core process (recommended: least code, no second protocol) or as a supervised
+1. **Where the server runs.** Inside the core process (recommended: least code, no second protocol) or as a supervised
    child (a page-server crash then cannot stop agents).
-3. **How strict "controlled" is.** Manifest and `Shell` API (recommended) or each module in a sandboxed frame with a
+2. **How strict "controlled" is.** Manifest and `Shell` API (recommended) or each module in a sandboxed frame with a
    message API (enforces `asks`, but no shared React, slower, much more code).
 
 ## Global Constraints
@@ -254,7 +258,7 @@ task page, as today. Saved tabs in `open-pages` keep working.
 | 0 | Check passes, centre keeps its width | `bun run check` passes; no pane squeezes the centre under 480px |
 | 1 | Web moves into core, same page | page, links and live updates work; `plugins/web` is gone |
 | 2 | `contributes`: ribbon, left pane, quick and top actions, status items, rows, search, new work, needs you, announce | every plugin area except Home and Work comes from a manifest; `views` and `read-view` are gone |
-| 3 | Module views and `Shell`, proven on review | `git` ships the review; no review name or class in `packages/web` |
+| 3 | Module views and `Shell`, proven on review | `review` ships the review; no review name or class in `packages/web` |
 | 4 | Home widgets | Home's sections come from manifests and can be dragged and widened |
 | 5 | Tasks and task page move to `tree` | the list shows parent tasks only; no task code in `packages/web`; Work comes from a manifest |
 | 6 | Chat, Agents, Steps move to `claude` | the right pane comes from a manifest |
@@ -272,7 +276,11 @@ Phases 2 to 7 each get their own plan when the one before is done. Those plans m
   `plugins/<id>/page/src` with their own `tsconfig.json`, a root `tsconfig.json` exclude and a `check.ts` step each,
   `exports` for `@imhalawa/forge-web/ui` (and the line in `plugins/README.md` that forbids the import), the serving
   route, a folder accessor on `PluginHost`, the add dialog saying the plugin runs code in the page. Monaco's worker,
-  font and licences move to `git`; the worker URL comes from `import.meta.url`. Review names to remove:
+  font and licences move to `review`; the worker URL comes from `import.meta.url`. `plugins/review` is new: from `plugins/git` move the commands `approve-review`,
+  `ask-agent-review`, `change-review-comment`, `reply-review-comment`, `send-review`, `suggest-review-comment`, the
+  `read-review` query, the `review-*` events, `store/{approvals,attached-sessions,comments,reviewers,threads}.ts` and
+  `domain/{approval,comment,comment-anchor,review-prompt,review-request,thread}.ts`. Stored reviews, threads and
+  approvals are copied from the `git` data folder on first start, with a test, and none is lost. Review names to remove:
   `open-page.tsx`, `plugin-needs.ts`, `use-actions.ts`, `action-buttons.tsx`, `workbench.tsx`, `place.ts`,
   `open-pages.ts`, `history.ts`, and the review rules in `workbench.css` and `review.css`.
 - **Phase 7:** match quoted query, command and event names and `'<id>:` addresses read from the manifests, not bare
