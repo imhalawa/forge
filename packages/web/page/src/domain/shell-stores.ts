@@ -1,5 +1,15 @@
+import type { ReactNode } from 'react'
+
 import { createStore } from './keyed-store'
-import type { PageHeader, Question } from './shell'
+import type { PageHeader, Panes, Question } from './shell'
+
+export const host: {
+  talk?: (address: string) => void
+  startWork?: () => void
+  Widget?: (props: { id: string }) => ReactNode
+} = {}
+
+export const panes = createStore<Panes>()
 
 export const shellAdded = createStore<unknown>()
 

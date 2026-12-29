@@ -16,6 +16,7 @@ import { CHAT, useRightPane } from '../hooks/use-right-pane'
 import { RightPane } from '../organisms/right-pane'
 import { activeAddressOf } from '../domain/contributions'
 import { useHistory } from '../hooks/use-history'
+import { useHost } from '../hooks/use-host'
 import { useKept, useShared } from '../hooks/use-kept'
 import { useMedia } from '../hooks/use-media'
 import { useNotices } from '../hooks/use-notices'
@@ -42,6 +43,7 @@ import { StatusBar } from '../organisms/status-bar'
 import { Switcher, type SwitcherMode } from '../organisms/switcher'
 import { LeftPane } from '../organisms/left-pane'
 import { Toolbar } from '../organisms/toolbar'
+import { Widget } from '../organisms/widget'
 import { HomePage } from './home-page'
 import { PlaceContent } from './place-content'
 
@@ -122,11 +124,11 @@ export const Workbench = () => {
   const find = useCallback(() => setSwitching({ mode: 'Everything' }), [])
   const start = () => setSwitching({ mode: 'Start new work' })
   useSwitchKeys(find)
+  const paneStates = { left: left.isDocked, right: isChatShown, bottom: isBottomOpen }
+  useHost({ talk: answer, startWork: start, Widget, panes: paneStates })
   const told = useTold(events)
   const isAgent = (address: string) => everyone.some(one => one.address === address)
-  useDesktopNotices(notices, address => {
-    if (address && isAgent(address)) talk(address)
-  })
+  useDesktopNotices(notices, address => (address && isAgent(address) ? talk(address) : undefined))
   const { rows, top, reveal, needs } = useContributed(added, {
     current: place.current, address: activeAddressOf(route, place), onChat: answer,
   }, { left: left.show, right: openRight, bottom: showTab })
@@ -136,10 +138,7 @@ export const Workbench = () => {
   return (
     <div className="bench" data-tree={left.isShown} data-left={left.isOver || undefined} data-chat={isChatOpen}
       data-chat-hidden={(layout === 'page' && chatPane.isHidden) || undefined}
-      style={{
-        '--chat-width': `${chatWidth}px`,
-        '--tree-width': `${leftSize.width}px`,
-      } as CSSProperties}
+      style={{ '--chat-width': `${chatWidth}px`, '--tree-width': `${leftSize.width}px` } as CSSProperties}
       data-module-page={isOnModulePage || undefined} data-layout={layout === 'page' ? undefined : layout}>
       <Toolbar onSwitch={find} actions={added.topActions} onRun={top.onRun} panels={{
         left: left.toggle,

@@ -1,5 +1,7 @@
-import type { ReactElement } from 'react'
+import type { ReactElement, ReactNode } from 'react'
 
+import type { ShownNeed } from './added-needs'
+import type { CoreEvent } from './core-event'
 import type { Failure } from './failure'
 
 export type Layout = 'page' | 'full' | 'zen'
@@ -28,6 +30,10 @@ export type Question = { title: string; text: string; yes: string; other?: strin
 
 export type Asked<Value> = { value?: Value; problem?: Failure; reload: () => Promise<void> }
 
+export type ShownWidget = { id: string; title: string; icon: string; size: 1 | 2 }
+
+export type Panes = { left: boolean; right: boolean; bottom: boolean }
+
 export type Shell = {
   useAsk: <Value>(name: string | undefined, address?: string, input?: unknown) => Asked<Value>
   act: <Value>(name: string, address?: string, input?: unknown) => Promise<Value>
@@ -39,6 +45,12 @@ export type Shell = {
   title: (text: string) => void
   confirm: (question: Question) => Promise<'yes' | 'other' | undefined>
   unsaved: (report: () => boolean) => void
+  useWidgets: () => ShownWidget[]
+  Widget: (props: { id: string }) => ReactNode
+  useNeedsYou: () => { rows: ShownNeed[]; isRead: boolean; problem?: Failure }
+  useEvents: (names: string[]) => CoreEvent[]
+  usePanes: () => Panes
+  startWork: () => void
 }
 
 export type ViewProps = { shell: Shell; address?: string }
