@@ -1,5 +1,6 @@
 import { Link, Table, TableBody, TableCell, TableCellLayout, TableRow } from '@fluentui/react-components'
 import { OpenRegular } from '@fluentui/react-icons'
+import type { CSSProperties } from 'react'
 
 import { CountList } from '../atoms/count-list'
 import { pluginIcon } from '../atoms/node-icon'
@@ -59,8 +60,8 @@ const DetailRow = ({ item, level, isAsked, told, plugins, isBusy, press }: Detai
   const facts = [state === told ? undefined : state, node.note].filter(fact => fact !== undefined && fact !== '')
 
   return (
-    <TableRow>
-      <TableCell style={{ paddingLeft: 8 + level * LEVEL_PIXELS }}>
+    <TableRow style={{ '--level': `${level * LEVEL_PIXELS}px` } as CSSProperties}>
+      <TableCell style={{ paddingLeft: 'calc(8px + var(--level))' }}>
         <TableCellLayout media={<StandingIcon standing={standingOf(node)} words={node.state} />}>
           <span className="detail-text">
             <RowLabel text={titleIn(node.label)} url={node.url} />
