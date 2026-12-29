@@ -33,8 +33,8 @@ Focus" apply here unchanged.
 - **Phase 2** (`docs/superpowers/plans/2026-12-29-web-core-phase-2.md`), used by these names:
   `packages/sdk/src/contributes.ts` (`View`, `Contributes`), `core/src/plugins/contributes-{schema,checks}.ts`,
   `page/src/domain/contributions.ts` (`Added`, `Contributions`, `contributionsOf`, `activeAddressOf`),
-  `leftContainer`, `view-container.tsx`, `view-section.tsx`, `pages/side-panes.tsx`, `hooks/use-chat-choice.ts`,
-  `useOpenAddress`, `RowAction`, `addsOf`, `told` events, and the sample plugin `packages/web/test/sample-plugin`.
+  `containerAfter`, `shownContainer`, `view-container.tsx`, `view-section.tsx`, `pages/side-panes.tsx`, `hooks/use-chat-choice.ts`,
+  `useOpenAddress`, `RowAction`, `addsOf`, `told` events, and the sample plugin `packages/core/test/sample-plugin`.
   `reviewActionOf` still adds `{ label: 'Review', icon: 'review', open }`; `route`, `opens`, `accepts`, `hides`,
   `tabbed`, `module` and `style` are still unknown keys.
 
@@ -43,12 +43,12 @@ Focus" apply here unchanged.
 |---|---|
 | Sharing all of `@fluentui/react-icons` is 15.7 MB minified, 3.1 MB gzipped (measured) | Icons are not shared; each plugin bundles the ones it imports. The other listed libraries are shared |
 | Monaco's CSS breaks the stylesheet rules | The rules check the declared `style` only. CSS imported by a module is emitted as `<module>.css`; the module links and unlinks it itself through `import.meta.url` |
-| Which left container a page with no ribbon item shows | A left container holding a section whose `pages` names the active page wins; otherwise the design's rule |
+| Which left container a page with no ribbon item shows | A left container holding a section whose `pages` names the active page is drawn over the kept one, as a dock is today |
 | What `hides: ['bottom']` means for a review | The page keeps its own bottom panel state, closed at first. `hides: ['left' \| 'right']` is not built: nothing asks |
 | Unsaved text has no `Shell` member | `shell.unsaved(report)`, kept per plugin after the view unmounts |
 | `useAsk` cannot wait; `layout` cannot be read | `useAsk(undefined)` asks nothing; `useLayout()` added |
 | Page header | `shell.useHeader(header)` added |
-| `Shell` members review does not call | `useEvents`, `on`, `useActive`, `usePanes`, `useWidgets`, `Widget`, `useNeedsYou`, `open`, `reveal`, `notify` arrive with their first caller |
+| `Shell` members review does not call | `useEvents`, `on`, `useActive`, `usePanes`, `useWidgets`, `Widget`, `useNeedsYou`, `open`, `reveal`, `notify` arrive with their first caller, as does `ask` |
 
 ## File Structure
 | File | Holds |
@@ -56,7 +56,8 @@ Focus" apply here unchanged.
 | `packages/core/src/plugins/stylesheet-checks.ts` | the four stylesheet rules |
 | `packages/plugin-builder/src/build-page.ts`, `shared-modules.ts` | module bundles and virtual modules |
 | `packages/web/src/adapters/plugin-page.ts` | the `/plugins/…` route |
-| `packages/web/page/src/ui/exports.ts`, `shell.ts` | what `@imhalawa/forge-web/ui` exports, `Shell` types |
+| `packages/web/page/src/ui/exports.ts` | what `@imhalawa/forge-web/ui` exports |
+| `packages/web/page/src/domain/shell.ts` | the `Shell` types, here so every layer may import them |
 | `packages/web/page/src/domain/module-views.ts` | where a view is served, what opens, where it sits, when it unloads |
 | `packages/web/page/src/hooks/use-shell.ts` | builds a `Shell` for one plugin and view |
 | `packages/web/page/src/organisms/module-view.tsx`, `page-header.tsx`, `side-view.tsx` | loading and boundary; header; a left view placed beside the page |
@@ -145,7 +146,7 @@ export const buildPage: (source: string, output: string, modules: string[], styl
 const built = readFileSync(join(output, 'page', 'widget.js'), 'utf8')
 expect(built).toContain('forgeShared')
 expect(built).not.toContain('jsx-dev-runtime')
-expect(built).not.toContain('__SECRET_INTERNALS')
+expect(built).not.toContain('__CLIENT_INTERNALS')
 expect(existsSync(join(output, 'main.js'))).toBe(false)
 Object.assign(globalThis, { forgeShared: { 'react': React, 'react/jsx-runtime': jsxRuntime } })
 expect(typeof (await import(join(output, 'page', 'widget.js'))).default).toBe('function')
@@ -180,16 +181,16 @@ expect(typeof (await import(join(output, 'page', 'widget.js'))).default).toBe('f
 ### Task 4: The shell loads module views and hands them a `Shell`
 
 **Files:**
-- Create: `packages/web/page/src/ui/exports.ts`, `ui/shell.ts`, `domain/failure.ts` (`Failure`, `NOT_RUNNING`, moved out
+- Create: `packages/web/page/src/ui/exports.ts`, `domain/shell.ts`, `domain/failure.ts` (`Failure`, `NOT_RUNNING`, moved out
   of `core-client.ts` so `ui` never reads the key), `domain/module-views.ts`, `hooks/use-shell.ts`,
   `organisms/module-view.tsx`, `organisms/page-header.tsx`, `packages/web/test/module-views.spec.ts`,
-  `packages/web/test/sample-plugin/page/src/{inspect,broken}.tsx`
+  `packages/core/test/sample-plugin/page/src/{inspect,broken}.tsx`
 - Modify: `packages/web/package.json` (`"exports": { "./ui": "./page/src/ui/exports.ts" }`), `app.tsx` (sets
   `globalThis.forgeShared` before the first render), `domain/contributions.ts`, `pages/{rows-page,side-panes}.tsx`,
   `organisms/{view-section,bottom-panel}.tsx`, `domain/manifest-facts.ts` (`addsOf` adds "Runs code in this page" under
   `Also` when a view has a module)
 
-**Interfaces** (`ui/shell.ts`):
+**Interfaces** (`domain/shell.ts`):
 ```ts
 export type Layout = 'page' | 'full' | 'zen'
 export type HeaderItem = { id: string; label: string; icon: ReactElement; keys?: string }
@@ -225,7 +226,7 @@ export type ViewProps = { shell: Shell; address?: string }
 - `useHeader` writes to a store only `page-header.tsx` subscribes to, so a view passing a new object each render does
   not loop. The header draws what `review-head.tsx` draws today: hidden title in page layout, no title in zen.
 - `exports.ts` exports: the `Shell` types, `Failure`, `Tool`, `PressButton`, `IconButton`, `Empty`, `Markdown`,
-  `ProblemNotice`, `useMedia`, `withCommandKey`, `WORD_START`. No side effects on import.
+  `ProblemNotice`, `useMedia`, `withCommandKey`, `WORD_START`, `CODE_FONT`. No side effects on import.
 - `domain/module-views.ts`; `contributionsOf` uses it, so `Added<View>` gains `url` and `styleUrl`:
 ```ts
 export type Served = { url?: string; styleUrl?: string }
@@ -256,7 +257,7 @@ expect(servedOf(widget, { ...view, module: undefined, style: undefined, rows: 'l
 **Files:**
 - Modify: `domain/{contributions,module-views,place,open-pages}.ts`, `hooks/{use-open-pages,use-chat-choice}.ts`,
   `organisms/{page-tabs,view-section,work-row}.tsx`, `pages/{place-content,open-page,side-panes,workbench,task-page}.tsx`,
-  the file holding `leftContainer`, `core/src/plugins/contributes-checks.ts`
+  `domain/left-pane.ts`, `core/src/plugins/contributes-checks.ts`
 - Create: `organisms/side-view.tsx`
 - Test: `packages/web/test/{module-views,left-pane,page-rules}.spec.ts`
 
@@ -267,12 +268,12 @@ export const viewAt: (views: Added<View>[], page: string, name?: string, item?: 
 export const openers: (views: Added<View>[], address: string) => Added<View>[]
 export const hashOf: (view: Added<View>, address: string) => string
 export const rowActions: (actions: RowAction[], address: string, views: Added<View>[]) => RowAction[]
-export const leftContainer: (current: string, chosen: string, added: Contributions) => string
+export const pageContainer: (current: string, added: Contributions) => string | undefined
 ```
 - The current page of a module view is its key; `appliesTo` and `activeAddressOf` use it and the view's address.
 - `route` gives `#/<route>/<address>`; without it `#/view/<plugin:view>/<address>`.
-- `leftContainer` first answers a left container holding a section whose `pages` names the current page. That answer is
-  not kept as `ribbon-container`.
+- `pageContainer` answers the left container holding a section whose `pages` names the current page. It is drawn over
+  the kept `ribbon-container`, which it never changes.
 - `#/open/<address>` tries `openers` in order; `accepts` answering a problem or nothing means no; then the task page.
 - `rowActions` puts `{ label: view.title, icon: view.icon, open: address }` first for each opener no action opens.
 - `tabbed: true` gives the page a tab with the view's icon; its title is what the view passed to `shell.title`. A
@@ -294,7 +295,8 @@ expect(rowActions([], 'acme:api', [view])).toEqual([{ label: 'Inspect', icon: 's
 expect(rowActions([{ label: 'Go', open: 'acme:api' }], 'acme:api', [view])).toHaveLength(1)
 ```
   In `left-pane.spec.ts`: with a section `{ in: 'widget:side', pages: ['widget:all'] }` and the left container
-  `widget:side`, `leftContainer('widget:all', 'tasks', added)` is `'widget:side'`.
+  `widget:side`, `pageContainer('widget:all', added)` is `'widget:side'` and `pageContainer('work', added)` is
+  `undefined`.
 - [ ] **Step 2:** Fail. Implement with the sample plugin; the review special cases stay until Task 7.
 - [ ] **Step 3:** Browser check the sample with a left section at the three widths: tab opens and closes, `#/open` lands
   on it, the section moves beside the page, the left toggle and divider work. Commit: `Treat a plugin page like any page`.
@@ -331,7 +333,7 @@ No behaviour changes. The point is that Task 7 is a move.
   `expect(stylesheetProblems(readFileSync(REVIEW_CSS, 'utf8'), 'review')).toEqual([])`.
 - [ ] **Step 2:** Fail. Make the changes. `bun run check` passes.
 - [ ] **Step 3:** Browser check a review with a comment, a thread and a suggestion at the three widths: keys
-  `c j k n p s v f z a`, ⌘Enter, Escape; stage, reload a changed file, approve part and all; pick a file twice; chat
+  `c j k n p s v f z a`, ⌘Enter, Escape; mark a file as reviewed, reload a changed file, approve part and all; pick a file twice; chat
   picks the attached session; leaving with an unsent reply warns. Screenshot before and after match.
 - [ ] **Step 4:** Commit: `Keep the review behind the Shell it will ship with`.
 
@@ -346,14 +348,19 @@ One commit: no point between the move and the deletions leaves a single way.
   `domain/{review,review-rules,diff-sides,file-groups,thread-mark,change-stops,kept-texts}.ts`; `review.css` as
   `styles.css`. Move `packages/web/test/{review-rules,review-focus,thread-mark,diff-sides,file-groups}.spec.ts` to
   `plugins/review/test`, and `review-style.spec.ts` with them.
-- Create: `plugins/review/page/{tsconfig.json,src/css.d.ts,src/review.tsx,src/files.tsx}`, `plugins/review/build.ts`.
+- Create: `plugins/review/page/{tsconfig.json,src/css.d.ts,src/review.tsx,src/files.tsx}`, `plugins/review/build.ts`,
+  `plugins/review/page/src/domain/address.ts` (`folderOf`, which `plugin-needs.ts` keeps for the shell if still used
+  there, else loses).
+- Moved files import `Tool`, `Empty`, `Markdown`, `ProblemNotice`, `useMedia`, `withCommandKey`, `WORD_START`,
+  `CODE_FONT` and the `Shell` types from `@imhalawa/forge-web/ui`; `DIFF_QUERY` and `REVIEW_QUERY` become constants in
+  `domain/address.ts`; no relative import reaches `packages/web`.
 - Delete from `packages/web/page/src`: `pages/review-route.tsx`; in `domain/plugin-needs.ts` `REVIEW_QUERY`,
   `DIFF_QUERY`, `reviewerIn`, `isReviewable`, `reviewActionOf`.
 - Modify:
 
 | File | Change |
 |---|---|
-| `plugins/review/manifest.json` | `contributes` below, keeping the `announce` of Phase 2 (`review-approved`, `review-sent`; add it and their `text` and `show` if the backend move left them out) |
+| `plugins/review/manifest.json` | `contributes` below, keeping the `announce` of Phase 2 (`review-approved`, `review-sent`; add it and their `text` and `show` if the backend move left them out); `asks` names those of `mark-reviewed`, `open-in-editor`, `read-diff` it does not offer, which the builder cannot find in `change(name)` calls and constants |
 | `plugins/review/package.json` | `@imhalawa/forge-web`, `@imhalawa/veneer`, `monaco-editor`, `react`, Fluent, icons, types |
 | `plugins/review/src` | wherever a `review-*` event is published, also `core.changed(address)`, so the page still refreshes |
 | `packages/web/src/adapters/told-events.ts` | drop any `review-*` name |
