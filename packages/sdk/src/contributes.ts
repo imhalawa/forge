@@ -18,13 +18,20 @@ export type View = {
   id: string
   title: string
   icon: string
-  rows: string
+  rows?: string
+  module?: string
+  style?: string
   in?: string
   where?: 'bottom' | 'page'
   pages?: string[]
   actions?: Iconed[]
   menu?: Titled[]
   order?: number
+  route?: string
+  opens?: string[]
+  accepts?: string
+  hides?: 'bottom'[]
+  tabbed?: boolean
 }
 
 export type Empty = {

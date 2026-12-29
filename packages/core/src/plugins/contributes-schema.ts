@@ -17,9 +17,20 @@ const NAMED = { id: NAME, title: TEXT, icon: TEXT }
 
 const RIBBON_ITEM = onlyFields(NAMED, { left: REFERENCE, page: REFERENCE, badge: NAME, order: ORDER })
 const CONTAINER = onlyFields({ ...NAMED, where: { enum: ['left', 'right'] } }, { order: ORDER })
+const builtFile = (ending: string): Schema =>
+  ({ type: 'string', pattern: `^page/[a-z0-9-]+(\\.[a-z0-9-]+)*\\.${ending}$` })
+
 const VIEW = onlyFields(
-  { ...NAMED, rows: NAME },
+  NAMED,
   {
+    rows: NAME,
+    module: builtFile('js'),
+    style: builtFile('css'),
+    route: NAME,
+    opens: TEXTS,
+    accepts: NAME,
+    hides: listOf({ enum: ['bottom'] }),
+    tabbed: { type: 'boolean' },
     in: REFERENCE,
     where: { enum: ['bottom', 'page'] },
     pages: TEXTS,

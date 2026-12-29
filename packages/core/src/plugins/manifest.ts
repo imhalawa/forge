@@ -8,6 +8,7 @@ import { Problem } from '@imhalawa/forge-sdk/problem'
 import { check } from '../schema-checks'
 import { FORGE_VERSION } from '@imhalawa/forge-sdk/version'
 import { needsNewerForge, problemsOfPlugin } from './manifest-checks'
+import { pageFileProblems } from './page-file-checks'
 import { CATALOG_SCHEMA, MANIFEST_SCHEMA, SETTINGS_SCHEMA } from './manifest-schema'
 
 export type Manifest = {
@@ -76,7 +77,7 @@ export const readPlugin = (folder: string): PluginPackage => {
   const definitions = checked(CATALOG, givenDefinitions, CATALOG_SCHEMA) as Definition[]
   const plugin = { folder, manifest, settings: readSettings(folder), definitions }
 
-  const problems = problemsOfPlugin(plugin)
+  const problems = [...problemsOfPlugin(plugin), ...pageFileProblems(plugin)]
   if (problems.length > 0) throw new Problem('invalid-plugin', `${manifest.id} ${problems.join(', and ')}.`)
   return plugin
 }

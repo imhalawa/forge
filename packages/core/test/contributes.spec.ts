@@ -49,8 +49,20 @@ test.each([
     'names no page nowhere'],
   ['a key of a later phase', { widgets: [] }, 'widgets: is not a field forge knows'],
   ['shortcuts', { shortcuts: [] }, 'shortcuts: is not a field forge knows'],
-  ['a module', { containers: [side], views: [{ ...section, module: 'a.js' }] }, 'is not a field forge knows'],
-  ['an opens list', { containers: [side], views: [{ ...section, opens: [] }] }, 'is not a field forge knows'],
+  ['a module outside page', { containers: [side], views: [{ ...section, rows: undefined, module: 'a.js' }] },
+    'module'],
+  ['rows and a module', { containers: [side], views: [{ ...section, module: 'page/a.js' }] },
+    'view list needs "rows" or "module", not both'],
+  ['neither rows nor a module', { containers: [side], views: [{ ...section, rows: undefined }] },
+    'view list needs "rows" or "module", not both'],
+  ['an unknown view key', { containers: [side], views: [{ ...section, sizes: [] }] }, 'is not a field forge knows'],
+  ['opens on a section', { containers: [side], views: [{ ...section, opens: ['acme:'] }] },
+    'view list has "opens", which only a page view takes'],
+  ['an accepts nobody answers', { views: [{ ...view, where: 'page', accepts: 'read-other' }] },
+    'does not offer or ask read-other'],
+  ['a style a module would overwrite',
+    { views: [{ ...view, rows: undefined, where: 'page', module: 'page/a.js', style: 'page/a.css' }] },
+    'would be overwritten'],
 ])('refuses %s', (_, contributes, reason) => {
   expect(read(contributes)).toThrow(reason)
 })

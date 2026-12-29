@@ -16,6 +16,28 @@ const namesNo = (kind: string, reference: string | undefined, own: { id: string 
 const checkViewPlace: Check = ({ views = [] }) =>
   views.map(view => (!view.in === !view.where ? `view ${view.id} needs "in" or "where", not both` : undefined))
 
+const PAGE_ONLY = ['route', 'opens', 'accepts', 'hides', 'tabbed'] as const
+
+const checkViewContent: Check = ({ views = [] }) =>
+  views.map(view => (!view.rows === !view.module ? `view ${view.id} needs "rows" or "module", not both` : undefined))
+
+const checkPageFields: Check = ({ views = [] }) =>
+  views.flatMap(view => (view.where === 'page' ? [] : PAGE_ONLY.filter(field => view[field] !== undefined)
+    .map(field => `view ${view.id} has "${field}", which only a page view takes`)))
+
+const stemOf = (file: string): string => file.slice(0, file.lastIndexOf('.'))
+
+const checkStyleNames: Check = ({ views = [] }) => {
+  const modules = views.flatMap(view => (view.module ? [stemOf(view.module)] : []))
+  const styles = views.flatMap(view => view.style ?? [])
+  return styles.filter(style => modules.includes(stemOf(style)))
+    .map(style => `the style ${style} would be overwritten by the module of the same name`)
+}
+
+const checkAccepted: Check = ({ views = [] }, { manifest: { offers, asks = [] } }) =>
+  views.map(({ accepts }) =>
+    (accepts && !offers.includes(accepts) && !asks.includes(accepts) ? `does not offer or ask ${accepts}` : undefined))
+
 const checkUniqueIds: Check = ({ ribbon = [], containers = [], views = [], status = [] }) =>
   Object.entries({ 'ribbon items': ribbon, containers, views, 'status items': status }).flatMap(([kind, list]) => {
     const ids = list.map(({ id }) => id)
@@ -87,6 +109,10 @@ const checkNewWorkFields: Check = ({ newWork = [] }, { definitions }) =>
 
 const CHECKS: Check[] = [
   checkViewPlace,
+  checkViewContent,
+  checkPageFields,
+  checkStyleNames,
+  checkAccepted,
   checkUniqueIds,
   checkReferences,
   checkRibbonLeads,
