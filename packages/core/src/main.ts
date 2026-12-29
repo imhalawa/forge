@@ -35,7 +35,7 @@ const start = (builtInPlugins: string, webFolder?: string): void => {
   mkdirSync(folder, { recursive: true })
   const release = takeLock(folder)
   if (!release) {
-    console.error('The forge core is already running.')
+    console.error('Forge is already running.')
     return
   }
 

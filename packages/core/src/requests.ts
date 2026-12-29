@@ -7,6 +7,7 @@ import { checkedAgainst, type Catalog } from './catalog'
 import { ANY_OWNER } from './plugins/answering'
 import type { PluginHost } from './plugins/plugin-host'
 import type { CommandStore } from './store/command-store'
+import { chooseProvider, OTHER_REQUEST, STOPPED_MIDWAY } from './request-messages'
 
 type Options = {
   plugins: PluginHost
@@ -44,15 +45,15 @@ export class Requests {
 
   private toQuestion({ name, address, addresses, input, commandId, provider }: Request): Question {
     const definition = this.options.catalog.find(name)
-    if (!definition) throw new Problem('no-answer', `No plugin offers ${name}.`)
-    if (definition.kind === 'event') throw new Problem('invalid-input', `${name} is an event, it cannot be asked.`)
+    if (!definition) throw new Problem('no-answer', `No running plugin offers ${name}.`)
+    if (definition.kind === 'event') throw new Problem('invalid-input', `${name} is an event. You cannot request it.`)
     if (definition.kind === 'command' && addresses) {
-      throw new Problem('invalid-input', `${name} changes something, so it takes one address at a time.`)
+      throw new Problem('invalid-input', `${name} is a command, so it takes one address at a time.`)
     }
 
     const askedAddresses = addresses ?? (address === undefined ? [] : [address])
     if (askedAddresses.length > ADDRESS_LIMIT) {
-      throw new Problem('invalid-input', `Ask for at most ${ADDRESS_LIMIT} addresses at once.`)
+      throw new Problem('invalid-input', `Request at most ${ADDRESS_LIMIT} addresses at once.`)
     }
     askedAddresses.forEach(checkAddress)
     return { definition, addresses: askedAddresses, input, commandId, provider }
@@ -60,7 +61,7 @@ export class Requests {
 
   private async askEveryone(question: Question): Promise<Answered[]> {
     const { name, kind } = question.definition
-    if (kind !== 'query') throw new Problem('invalid-input', 'Only a query can be asked of everyone.')
+    if (kind !== 'query') throw new Problem('invalid-input', 'Only a query can be sent to all plugins.')
 
     const providers = this.options.plugins.offering(name)
     const answers = await Promise.all(providers.map(provider => this.ask(provider, question)))
@@ -108,16 +109,15 @@ export class Requests {
       const owner = ownerOf(address)
       const provider = offering.includes(owner) ? owner : this.options.plugins.answeringFor(name, owner)
       if (provider) return provider
-      throw new Problem('no-answer', `Nobody answers ${name} for ${address}.`)
+      throw new Problem('no-answer', `No plugin answers ${name} for ${address}.`)
     }
 
     const chosen = this.options.chosenProvider(name)
     if (chosen && offering.includes(chosen)) return chosen
-
     const [only, ...others] = offering
-    if (!only) throw new Problem('no-answer', `No plugin offers ${name}.`)
+    if (!only) throw new Problem('no-answer', `No running plugin offers ${name}.`)
     if (others.length === 0) return only
-    throw new Problem('choose-provider', `Choose who answers ${name}: ${offering.join(', ')}.`)
+    throw new Problem('choose-provider', chooseProvider(name, offering))
   }
 
   private asDescribedBy(provider: string, question: Question): Question {
@@ -161,7 +161,7 @@ export class Requests {
   private async act(question: Question): Promise<Answered> {
     const { definition, addresses, input, commandId } = question
     const { name } = definition
-    if (!commandId) throw new Problem('invalid-input', `${name} changes something, so it needs a commandId.`)
+    if (!commandId) throw new Problem('invalid-input', `${name} is a command, so it needs a commandId.`)
 
     const asked = JSON.stringify([name, addresses, input])
     const known = this.options.commands.get(commandId)
@@ -178,9 +178,9 @@ export class Requests {
   }
 
   private knownOutcome(known: ReturnType<CommandStore['get']> & {}, asked: string): Answered {
-    if (known.asked !== asked) throw new Problem('invalid-input', 'This commandId was used for something else.')
+    if (known.asked !== asked) throw new Problem('invalid-input', OTHER_REQUEST)
     if (known.outcome) return known.outcome
-    if (known.state === 'running') throw new Problem('running', 'This is still being done.')
+    if (known.state === 'running') throw new Problem('running', 'This command is still running.')
     throw this.lostOutcome()
   }
 
@@ -195,6 +195,6 @@ export class Requests {
   }
 
   private lostOutcome(): Problem {
-    return new Problem('unknown-outcome', 'It stopped midway. Look at the real state before you try again.')
+    return new Problem('unknown-outcome', STOPPED_MIDWAY)
   }
 }

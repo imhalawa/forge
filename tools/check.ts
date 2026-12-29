@@ -21,7 +21,7 @@ const pageTypes = (): Step[] =>
   [...new Bun.Glob('{packages,plugins}/*/page/tsconfig.json').scanSync(FORGE)]
     .sort()
     .map(path => ({ name: `Page types ${dirname(path)}`, command: [COMPILER, '-p', dirname(path)] }))
-const CLAUDE_PARTS: Step = { name: 'Claude parts', command: ['bun', 'tools/check-claude-parts.ts'] }
+const CLAUDE_PARTS: Step = { name: 'Claude Code plugins', command: ['bun', 'tools/check-claude-parts.ts'] }
 
 const BOUNDARIES: Step = { name: 'Boundaries', command: ['bun', 'tools/check-boundaries.ts'] }
 

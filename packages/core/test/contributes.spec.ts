@@ -34,21 +34,23 @@ test('accepts a long text field in a command input', () => {
 })
 
 test.each([
-  ['a view with no place', { views: [view] }, 'view list needs "in" or "where", not both'],
-  ['two views with one id', { containers: [side], views: [section, section] }, 'has two views named list'],
-  ['a container that is not there', { ribbon: [{ ...item, left: 'side' }] }, 'names no container side'],
-  ['a page that is not there', { ribbon: [{ ...item, page: 'list' }] }, 'names no page list'],
-  ['a section that is not there', { empty: [{ view: 'list' }] }, 'names no section list'],
+  ['a view with no place', { views: [view] }, 'view list needs exactly one of "in" or "where"'],
+  ['two views with one id', { containers: [side], views: [section, section] }, 'has duplicate ids in views: list'],
+  ['a container that is not there', { ribbon: [{ ...item, left: 'side' }] },
+    'refers to a container that does not exist: side'],
+  ['a page that is not there', { ribbon: [{ ...item, page: 'list' }] }, 'refers to a page that does not exist: list'],
+  ['a section that is not there', { empty: [{ view: 'list' }] }, 'refers to a section that does not exist: list'],
   ['a ribbon item that leads nowhere', { ribbon: [item] }, 'ribbon item notes needs "left" or "page"'],
   ['rows nobody answers', { containers: [side], views: [{ ...section, rows: 'write-note' }] },
     'does not offer the query write-note'],
   ['a command nobody answers', { topActions: [{ title: 'Add', icon: 'open', command: 'list-notes' }] },
     'does not offer the command list-notes'],
   ['sessions nobody answers', { sessions: { facts: 'write-note' } }, 'does not offer the query write-note'],
-  ['an announcement nobody sends', { announce: ['note-added'] }, 'does not send note-added'],
-  ['a refresh on an event nobody sends', { refreshOn: ['note-added'] }, 'does not send note-added'],
+  ['an announcement nobody sends', { announce: ['note-added'] }, 'names the event note-added but does not publish it'],
+  ['a refresh on an event nobody sends', { refreshOn: ['note-added'] },
+    'names the event note-added but does not publish it'],
   ['a page word forge has not', { containers: [side], views: [{ ...section, pages: ['nowhere'] }] },
-    'names no page nowhere'],
+    'refers to a page that does not exist: nowhere'],
   ['shortcuts', { shortcuts: [] }, 'shortcuts: is not a field forge knows'],
   ['a module outside page', { containers: [side], views: [{ ...section, rows: undefined, module: 'a.js' }] },
     'module'],
@@ -78,7 +80,7 @@ test.each([
   ['a widget with nothing to draw', { widgets: [{ ...widget, rows: undefined }] }, 'needs "rows" or "module"'],
   ['a widget three columns wide', { widgets: [{ ...widget, size: 3 }] }, 'size'],
   ['a widget and a view with one id',
-    { widgets: [widget], views: [{ ...view, id: 'count', where: 'page' }] }, 'named count'],
+    { widgets: [widget], views: [{ ...view, id: 'count', where: 'page' }] }, 'duplicate ids in views: count'],
   ['widget rows nobody answers', { widgets: [{ ...widget, rows: 'write-note' }] },
     'does not offer the query write-note'],
 ])('refuses %s', (_, contributes, reason) => {
@@ -88,7 +90,7 @@ test.each([
 test('refuses new work with a required field that has no title', () => {
   const entry = { command: 'add-note', title: 'Add a note', hint: 'A note', yes: 'Add' }
   expect(read({ newWork: [entry] }, { definitions: [...DEFINITIONS, list, untitled] }))
-    .toThrow('needs a title for name of add-note')
+    .toThrow('field name of add-note must be a string with a title')
 })
 
 test('reads every key as it was written', () => {

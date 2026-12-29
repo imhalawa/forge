@@ -62,7 +62,8 @@ const checked = (name: string, given: unknown, schema: Schema): unknown => {
 const readManifest = (folder: string): Manifest => {
   const given = readJson(folder, MANIFEST)
   const newer = needsNewerForge(given)
-  if (newer) throw new Problem('invalid-plugin', `This plugin needs forge ${newer}, this is ${FORGE_VERSION}.`)
+  const tooOld = `This plugin needs Forge ${newer} or newer. You have ${FORGE_VERSION}.`
+  if (newer) throw new Problem('invalid-plugin', tooOld)
   return checked(MANIFEST, given, MANIFEST_SCHEMA) as Manifest
 }
 
@@ -78,6 +79,6 @@ export const readPlugin = (folder: string): PluginPackage => {
   const plugin = { folder, manifest, settings: readSettings(folder), definitions }
 
   const problems = [...problemsOfPlugin(plugin), ...pageFileProblems(plugin)]
-  if (problems.length > 0) throw new Problem('invalid-plugin', `${manifest.id} ${problems.join(', and ')}.`)
+  if (problems.length > 0) throw new Problem('invalid-plugin', `Plugin ${manifest.id}: ${problems.join('; ')}.`)
   return plugin
 }

@@ -22,13 +22,13 @@ const pointsOutside = (entry: string): boolean =>
 const checkEntries = async (zipPath: string): Promise<void> => {
   const listing = await unzip(['-Z1', zipPath])
   const outside = listing.split('\n').find(pointsOutside)
-  if (outside) throw new Problem('invalid-plugin', `The zip holds "${outside}", which points outside its folder.`)
+  if (outside) throw new Problem('invalid-plugin', `The zip contains "${outside}", which points outside its folder.`)
 }
 
 const checkNoLinks = (folder: string): void => {
   const entries = readdirSync(folder, { recursive: true, encoding: 'utf8' })
   const link = entries.find(entry => lstatSync(join(folder, entry)).isSymbolicLink())
-  if (link) throw new Problem('invalid-plugin', `The zip holds the link "${link}", which is not allowed.`)
+  if (link) throw new Problem('invalid-plugin', `The zip contains the symbolic link "${link}". Links are not allowed.`)
 }
 
 export const unpackPlugin = async (zipPath: string, pluginsFolder: string): Promise<PluginPackage> => {

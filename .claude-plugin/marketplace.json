@@ -1,17 +1,17 @@
 {
   "name": "forge",
-  "description": "The two parts of forge that run inside Claude Code. Build them first with: bun run build-claude",
+  "description": "The two Forge plugins for Claude Code. Build them first: bun run build-claude",
   "owner": { "name": "Mohamed Halawa" },
   "plugins": [
     {
       "name": "forge-session",
       "source": "./dist/claude-session",
-      "description": "Tells forge how a session is doing, and gives the session the forge tools."
+      "description": "Reports session status to Forge and gives the session the Forge tools."
     },
     {
       "name": "forge-mod",
       "source": "./dist/claude-mod",
-      "description": "The forge tree in a pane beside the chat."
+      "description": "Shows the Forge tree in a pane beside the chat."
     }
   ]
 }

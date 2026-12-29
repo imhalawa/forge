@@ -34,5 +34,5 @@ if (import.meta.main) {
     process.exit(2)
   }
   const commit = await copyVeneer(tag, veneer)
-  console.log(`Copied Veneer ${tag} (${commit}). Now run: bun run check`)
+  console.log(`Copied Veneer ${tag} (${commit}). Next, run: bun run check`)
 }

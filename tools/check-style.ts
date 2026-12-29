@@ -23,7 +23,7 @@ const lineProblems = (line: string): string[] => {
   if (line.length > LINE_LIMIT) problems.push(`longer than ${LINE_LIMIT} characters`)
   if (line.trimStart().startsWith('//')) problems.push('has a comment')
   if (SHORT_NAME.test(line)) problems.push('has a single-letter name')
-  if (NESTED_CHOICE.test(line)) problems.push('nests one choice in another')
+  if (NESTED_CHOICE.test(line)) problems.push('has a nested ternary')
   if (hasTwoStatements(line)) problems.push('has two statements')
   return problems
 }
@@ -48,6 +48,6 @@ const checkedFiles = (folders: readonly string[]): string[] => {
 if (import.meta.main) {
   const folders = process.argv.length > 2 ? process.argv.slice(2) : ['packages', 'plugins', 'tools', 'test']
   const problems = checkedFiles(folders).flatMap(styleProblems)
-  console.log(problems.length ? problems.join('\n') : 'pass')
+  console.log(problems.length ? problems.join('\n') : 'No style problems.')
   process.exit(problems.length ? 1 : 0)
 }

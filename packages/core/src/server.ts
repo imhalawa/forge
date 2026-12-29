@@ -12,7 +12,7 @@ const BEAT_MILLISECONDS = 4_000
 const stream = (core: Core, query: URLSearchParams): Response => {
   const names = query.get('names')?.split(',').filter(Boolean) ?? []
   if (!query.get('client') || names.length === 0) {
-    return new Response('Say who you are, with "client", and what to follow, with "names".', { status: 400 })
+    return new Response('Set the "client" and "names" query parameters.', { status: 400 })
   }
 
   const encoder = new TextEncoder()
@@ -40,10 +40,10 @@ const answer = async (core: Core, request: globalThis.Request): Promise<Response
   const text = await request.text()
   const message = readMessage(text)
   const reply = await toReply(message?.id, async () => {
-    if (!message?.method) throw new Problem('invalid-input', 'This is not a request.')
+    if (!message?.method) throw new Problem('invalid-input', 'The request has no "method".')
 
     const { client, ...parameters } = message.params ?? {}
-    if (typeof client !== 'string') throw new Problem('invalid-input', 'Say who you are, with "client".')
+    if (typeof client !== 'string') throw new Problem('invalid-input', 'Set "client" to the name of the caller.')
     const caller = { id: `${CLIENT_PREFIX}${client}`, isClient: true }
     return core.call(caller, message.method, parameters)
   })

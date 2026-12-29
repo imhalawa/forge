@@ -21,9 +21,9 @@ export const stopForge = async (folder = forgeFolder()): Promise<string> => {
   process.kill(processId, 'SIGTERM')
   for (let step = 0; step < WAIT_STEPS; step += 1) {
     await Bun.sleep(WAIT_MILLISECONDS)
-    if (isStopped(folder)) return 'Forge has stopped.'
+    if (isStopped(folder)) return 'Forge stopped.'
   }
-  throw new Error(`Forge did not stop. Its process is ${processId}.`)
+  throw new Error(`Forge did not stop. Its process ID is ${processId}.`)
 }
 
 if (import.meta.main) console.log(await stopForge())

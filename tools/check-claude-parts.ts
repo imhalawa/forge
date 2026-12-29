@@ -41,7 +41,7 @@ const checkPart = async ({ tests, build }: Part): Promise<void> => {
 }
 
 if (!Bun.which('claude')) {
-  console.log('Skipped: Claude Code is not installed.')
+  console.log('Skipped Claude Code checks: the claude CLI is not installed.')
   process.exit(0)
 }
 await Promise.all(PARTS.map(checkPart))

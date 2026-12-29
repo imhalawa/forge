@@ -8,7 +8,7 @@ const manifest = (id: string, title: string): object => ({
   id,
   name: title,
   version: '1.0.0',
-  description: `Keeps lines in ${title}.`,
+  description: `Stores lines of text for ${title}.`,
   author: { name: 'Your name' },
   icon: 'story',
   uses: { programs: [], websites: [] },
@@ -66,7 +66,7 @@ test('reads every line', async () => {
 
 const glossaryOf = (title: string): string => `# ${title}
 
-What this plugin is about, in one line.
+Describe the plugin in one line.
 
 ## Language
 
@@ -78,8 +78,11 @@ _Avoid_: Row, entry
 const json = (value: object): string => `${JSON.stringify(value, undefined, 2)}\n`
 
 export const createPlugin = (id: string, folder: string): void => {
-  if (!ID.test(id)) throw new Error('Name a plugin with small letters, numbers and dashes, such as "my-notes".')
-  if (existsSync(folder)) throw new Error(`${folder} exists already.`)
+  if (!ID.test(id)) {
+    const rule = 'Use lowercase letters, numbers and dashes for the plugin name, such as "my-notes".'
+    throw new Error(`${rule} It must start with a letter.`)
+  }
+  if (existsSync(folder)) throw new Error(`${folder} already exists.`)
 
   const title = id.charAt(0).toUpperCase() + id.slice(1).replaceAll('-', ' ')
   const files = {
@@ -102,5 +105,5 @@ if (import.meta.main) {
   const [id = ''] = process.argv.slice(2)
   createPlugin(id, join(FORGE, 'plugins', id))
   await Bun.$`bun install`.cwd(FORGE).quiet()
-  console.log(`Made plugins/${id}. Build it with: bun tools/build-plugins.ts ${id}`)
+  console.log(`Created plugins/${id}. Build it with: bun tools/build-plugins.ts ${id}`)
 }

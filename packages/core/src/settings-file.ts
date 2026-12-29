@@ -8,6 +8,6 @@ export const readSettingsFile = (path: string): Record<string, unknown> => {
   try {
     return JSON.parse(text) as Record<string, unknown>
   } catch {
-    throw new Problem('invalid-input', `${path} is not valid JSON.`, { fix: 'Correct the file, then start again.' })
+    throw new Problem('invalid-input', `${path} is not valid JSON.`, { fix: 'Fix the JSON, then restart Forge.' })
   }
 }

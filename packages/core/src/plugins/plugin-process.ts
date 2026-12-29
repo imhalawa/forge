@@ -121,7 +121,7 @@ export class PluginProcess {
     if (this.program !== program) return
 
     this.program = undefined
-    this.crashed(`stopped by itself with code ${exitCode}`)
+    this.crashed(`exited unexpectedly with code ${exitCode}`)
   }
 
   private crashed(problem: string): void {

@@ -19,7 +19,7 @@ export const clearBuild = (): void => {
 
 export const buildWeb = async (outputFolder = WEB_OUTPUT): Promise<string> => {
   const result = await Bun.build({ entrypoints: [WEB_MAIN], outdir: outputFolder, naming: 'main.js', target: 'bun' })
-  if (!result.success) throw new AggregateError(result.logs, 'The web server could not be bundled.')
+  if (!result.success) throw new AggregateError(result.logs, 'Failed to bundle the web server.')
   await buildPage(outputFolder)
   return outputFolder
 }

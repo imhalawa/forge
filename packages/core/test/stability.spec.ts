@@ -91,7 +91,7 @@ test('a plugin that comes with forge is switched off, not removed, and an added 
   const builtIn = makePlugin(folder, 'notes', ANSWERING)
   const core = startCore(folder)
   core.plugins.addFolder(builtIn)
-  await expect(core.plugins.remove('notes', false)).rejects.toThrow('Switch it off instead')
+  await expect(core.plugins.remove('notes', false)).rejects.toThrow('Disable it instead')
 
   const newer = makePlugin(makeFolder(), 'notes', ANSWERING, { version: '2.0.0' })
   const zip = join(mkdtempSync(join(folder, 'zip-')), 'notes.zip')

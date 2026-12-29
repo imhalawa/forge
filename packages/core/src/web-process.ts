@@ -72,13 +72,13 @@ export class WebProcess {
 
     this.program = undefined
     this.url = undefined
-    this.crashed(`stopped by itself with code ${exitCode}`)
+    this.crashed(`exited unexpectedly with code ${exitCode}`)
   }
 
   private crashed(problem: string): void {
     const { crashes, waitSeconds } = afterCrash(this.crashes)
     this.crashes = crashes
-    logProblem(new Error(`The web page ${problem}.`))
+    logProblem(new Error(`The web server ${problem}.`))
     if (waitSeconds !== undefined) this.timer = setTimeout(() => this.start(), waitSeconds * 1000)
   }
 }

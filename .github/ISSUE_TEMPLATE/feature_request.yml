@@ -1,19 +1,19 @@
 name: Feature request
-description: An idea that would make forge more useful.
+description: An idea that would make Forge more useful.
 labels: [enhancement]
 body:
   - type: textarea
     id: problem
     attributes:
       label: The problem
-      description: What you are trying to do, and what gets in the way today.
+      description: What you want to do, and what blocks you now.
     validations:
       required: true
   - type: textarea
     id: idea
     attributes:
       label: Your idea
-      description: How it could work. Rough is fine.
+      description: How it could work. A rough idea is enough.
   - type: textarea
     id: alternatives
     attributes:

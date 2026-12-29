@@ -27,7 +27,7 @@ export class DocumentStore {
 
     const version = this.get(plugin, collection, key)?.version ?? 0
     if (expects !== undefined && expects !== version) {
-      throw new Problem('changed', `${collection}/${key} changed since you read it.`)
+      throw new Problem('changed', `${collection}/${key} changed after you read it. Read it again.`)
     }
     if (isDelete) return this.delete(plugin, collection, key)
     if (value === undefined) throw new Problem('invalid-input', `${collection}/${key} has no value.`)

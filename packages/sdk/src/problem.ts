@@ -9,7 +9,7 @@ export type ProblemShape = ProblemDetail & {
 }
 
 const UNKNOWN_CODE = 'failed'
-const UNKNOWN_MESSAGE = 'It failed without saying why.'
+const UNKNOWN_MESSAGE = 'Failed with no error message.'
 
 export class Problem extends Error {
   constructor(
