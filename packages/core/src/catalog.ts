@@ -36,7 +36,7 @@ export class Catalog {
   }
 
   checkedEvent(sender: string, name: string, data: unknown): Record<string, unknown> {
-    const definition = this.of(sender, name) ?? this.find(name)
+    const definition = this.of(sender, name) ?? (name === VIEW_UPDATED ? undefined : this.find(name))
     if (!definition && name === VIEW_UPDATED) return {}
     if (definition?.kind !== 'event') throw new Problem('invalid-input', `No plugin describes the event ${name}.`)
     return checkedAgainst(definition.output, data, 'invalid-input', name) as Record<string, unknown>

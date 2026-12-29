@@ -4,13 +4,13 @@ import { dirname, join, resolve } from 'node:path'
 
 import { describePlugin } from '@imhalawa/forge-plugin-builder/describe-plugin'
 import type { Schema } from '@imhalawa/forge-sdk/json-schema'
+import { FORGE_EVENTS } from '@imhalawa/forge-sdk/version'
 import type { Manifest } from '../src/plugins/manifest'
 import { problemsOfPlugin } from '../src/plugins/manifest-checks'
 import { MANIFEST_SCHEMA } from '../src/plugins/manifest-schema'
 import { check } from '../src/schema-checks'
 
 const PLUGINS = resolve(import.meta.dir, '..', '..', '..', 'plugins')
-const SENT_BY_ADDED_PLUGINS = 'view-updated'
 const AGENT_COMMANDS = [
   'change-run',
   'commit-staged-files',
@@ -50,9 +50,9 @@ test.each(paths)('%s is complete, and lets an agent change only what it may', as
 test('whatever a plugin asks or listens to, another one offers or sends', async () => {
   const described = await Promise.all(paths.map(path => describePlugin(join(PLUGINS, dirname(path)))))
   const manifests = described.map(({ manifest }) => manifest)
-  const provided = new Set(manifests.flatMap(({ offers, sends = [] }) => [...offers, ...sends]))
+  const provided = new Set([...FORGE_EVENTS, ...manifests.flatMap(({ offers, sends = [] }) => [...offers, ...sends])])
 
   const needed = manifests.flatMap(({ asks = [], listensTo = [] }) => [...asks, ...listensTo])
-  const missing = needed.filter(name => !provided.has(name) && name !== SENT_BY_ADDED_PLUGINS)
+  const missing = needed.filter(name => !provided.has(name))
   expect(missing).toEqual([])
 })

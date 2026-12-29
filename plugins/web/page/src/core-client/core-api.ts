@@ -1,5 +1,6 @@
 import { createApi } from '@reduxjs/toolkit/query/react'
 
+import { type Changed, isStale } from '../domain/live-changes'
 import { call, type Failure, toFailure } from './core-client'
 import type { AppDispatch, RootState } from './store'
 
@@ -33,7 +34,8 @@ export const refresh = (question: Question) => async (dispatch: AppDispatch, get
   await dispatch(coreApi.endpoints.ask.initiate(question, { forceRefetch: true, subscribe: false }))
 }
 
-export const refreshAll = () => async (dispatch: AppDispatch, getState: () => RootState) => {
-  const asked = Object.values(getState().core.queries)
-  await Promise.all(asked.map(entry => entry && dispatch(refresh(entry.originalArgs as unknown as Question))))
+export const refreshStale = (changed: Changed) => async (dispatch: AppDispatch, getState: () => RootState) => {
+  const asked = Object.values(getState().core.queries).map(entry => entry?.originalArgs as unknown as Question)
+  const stale = asked.filter(question => question && isStale(question.params, changed))
+  await Promise.all(stale.map(question => dispatch(refresh(question))))
 }

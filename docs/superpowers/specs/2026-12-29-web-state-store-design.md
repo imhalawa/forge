@@ -40,8 +40,8 @@ includes the new one.
 - A query built from many addresses (work tree, lists, links): on every event.
 - An event without an address, a reconnect, or the window getting focus: everything, as today.
 
-**Replaced code:** `useAsked`, `useKept`, the `Tick` context and the per-hook copies of fetched data are removed
-in the same change.
+**Replaced code:** the `Tick` context and the per-hook copies of fetched data are removed in the same change.
+`useAsked` and `useKept` stay as thin hooks over the store.
 
 ## Left to the builder
 

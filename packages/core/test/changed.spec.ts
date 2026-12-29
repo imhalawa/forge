@@ -21,3 +21,11 @@ test('any plugin says an address changed without describing an event', async () 
   const [event] = core.store.events.after(['view-updated'], 0)
   expect(event?.address).toBe('acme:widget')
 })
+
+test('what one plugin says about the event does not bind another', () => {
+  const needsId = { type: 'object', required: ['id'], properties: { id: { type: 'string' } } }
+  core.catalog.add('notes', [{ name: 'view-updated', kind: 'event', about: 'Notes changed.', output: needsId }])
+
+  expect(() => core.commit('acme', { events: [{ name: 'view-updated', address: 'acme:1' }] })).not.toThrow()
+  expect(() => core.commit('notes', { events: [{ name: 'view-updated' }] })).toThrow()
+})

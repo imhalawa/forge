@@ -7,7 +7,7 @@ let answer: () => Promise<unknown> = async () => ({ value: 'widget' })
 Object.assign(globalThis, { location: { hash: '' } })
 Object.assign(globalThis, { localStorage: globalThis.localStorage ?? { getItem: () => null, length: 0 } })
 
-const { coreApi, refresh, refreshAll } = await import('../page/src/core-client/core-api')
+const { coreApi, refresh, refreshStale } = await import('../page/src/core-client/core-api')
 const { makeStore } = await import('../page/src/core-client/store')
 const { readKept } = await import('../page/src/core-client/view-slice')
 
@@ -42,7 +42,7 @@ test('asks again after an answer that was on its way when something changed', as
   answer = () => gate.promise
   const first = subscribe(store)
 
-  const changed = store.dispatch(refreshAll())
+  const changed = store.dispatch(refreshStale('everything'))
   answer = async () => ({ value: 'gadget' })
   gate.resolve({ value: 'widget' })
   await Promise.all([first, changed])
