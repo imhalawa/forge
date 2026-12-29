@@ -17,9 +17,10 @@ const MAY_IMPORT: Record<string, readonly string[]> = {
   'pane': ['domain', 'adapters'],
   'core-client': ['domain'],
   'hooks': ['domain', 'core-client'],
+  'ui': ['domain', 'hooks', 'core-client', 'atoms', 'molecules'],
   'atoms': ['domain', 'hooks'],
   'molecules': ['domain', 'hooks', 'core-client', 'atoms'],
-  'organisms': ['domain', 'hooks', 'core-client', 'atoms', 'molecules'],
+  'organisms': ['domain', 'hooks', 'core-client', 'atoms', 'molecules', 'ui'],
   'pages': ['domain', 'hooks', 'core-client', 'atoms', 'molecules', 'organisms'],
 }
 const SETTINGS = 'settings'

@@ -1,16 +1,11 @@
+import { type Failure, NOT_RUNNING } from '../domain/failure'
 import type { PluginPreview } from '../domain/plugin'
 
-export type Failure = { code: string; message: string; fix?: string; url?: string }
+export { type Failure, NOT_RUNNING }
 
 type Answer<Value> = { value?: Value; problem?: Failure }
 
 const ACCESS = 'forge-web-key'
-export const NOT_RUNNING: Failure = {
-  code: 'unavailable',
-  message: 'Forge is not running.',
-  fix: 'Start forge, then this page goes on by itself.',
-}
-
 const readKey = (): string | undefined => {
   if (!globalThis.location) return undefined
   const given = new URLSearchParams(location.hash.slice(1))

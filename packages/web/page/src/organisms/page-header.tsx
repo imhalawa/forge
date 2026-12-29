@@ -1,0 +1,73 @@
+import {
+  Button, Menu, MenuItem, MenuList, MenuPopover, MenuTrigger, ProgressBar, Tooltip,
+} from '@fluentui/react-components'
+import { useSyncExternalStore } from 'react'
+
+import { Tool } from '../atoms/tool'
+import type { HeaderAction, PageHeader as Header } from '../domain/shell'
+import { headers } from '../domain/shell-stores'
+import { PAGE_LAYOUT } from '../hooks/use-shell'
+import { useShared } from '../hooks/use-kept'
+import '../module.css'
+
+const ActionMenu = ({ label, icon, items }: HeaderAction) => (
+  <Menu>
+    <MenuTrigger disableButtonEnhancement>
+      <Tooltip relationship="label" withArrow content={label}>
+        <Button size="small" appearance="subtle" className="press" icon={icon} />
+      </Tooltip>
+    </MenuTrigger>
+    <MenuPopover>
+      <MenuList>
+        {items!.map(item => (
+          <MenuItem key={item.id} icon={item.icon} secondaryContent={item.keys} onClick={item.press}>
+            {item.label}
+          </MenuItem>
+        ))}
+      </MenuList>
+    </MenuPopover>
+  </Menu>
+)
+
+const Action = (action: HeaderAction) => (
+  <>
+    {action.note && <span className="muted">{action.note}</span>}
+    {action.items
+      ? <ActionMenu {...action} />
+      : <Tool icon={action.icon} label={action.label} keys={action.keys} text={action.text} isMain={action.isMain}
+          isDisabled={action.isDisabled} onPress={() => action.press?.()} />}
+  </>
+)
+
+const Title = ({ name, about, tooltip, layout }: Header & { layout: string }) => (
+  <div className="page-title" title={tooltip}>
+    <h1 className={layout === 'page' ? 'sr-only' : 'cut'}>{name}</h1>
+    {about && <span className="muted cut">{about}</span>}
+  </div>
+)
+
+export const PageHeader = ({ view }: { view: string }) => {
+  const header = useSyncExternalStore(headers.subscribe, () => headers.get(view))
+  const [layout] = useShared<string>(PAGE_LAYOUT, 'page')
+  if (!header) return null
+  const { progress, marks = [], actions } = header
+
+  return (
+    <header className="page-bar">
+      {layout !== 'zen' && <Title {...header} layout={layout} />}
+      {progress && (
+        <span className="page-progress">
+          <ProgressBar value={progress.value} max={progress.max} aria-label={progress.text} />
+          <span>{progress.text}</span>
+        </span>
+      )}
+      {marks.map(mark => <span key={mark.text} className="count">{mark.icon}{mark.text}</span>)}
+      <span className="push" />
+      {actions.map((group, index) => (
+        <span key={index} className={index < actions.length - 1 ? 'tool-group' : 'page-actions'}>
+          {group.map(action => <Action key={action.id} {...action} />)}
+        </span>
+      ))}
+    </header>
+  )
+}

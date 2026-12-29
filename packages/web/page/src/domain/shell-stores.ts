@@ -1,0 +1,14 @@
+import { createStore } from './keyed-store'
+import type { PageHeader, Question } from './shell'
+
+export type Asking = Question & { answer: (given?: 'yes' | 'other') => void }
+
+export const headers = createStore<PageHeader>()
+export const titles = createStore<string>()
+export const questions = createStore<Asking>()
+export const unsavedReports = createStore<() => boolean>()
+
+export const hasUnsaved = (plugin?: string): boolean => {
+  const reports = plugin ? [unsavedReports.get(plugin)] : unsavedReports.all()
+  return reports.some(report => report?.() === true)
+}

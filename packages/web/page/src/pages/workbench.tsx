@@ -34,6 +34,7 @@ import { Confirm } from '../molecules/confirm'
 import { ProblemNotice } from '../molecules/problem-notice'
 import { BottomPanel } from '../organisms/bottom-panel'
 import { PageTabs } from '../organisms/page-tabs'
+import { ShellHost } from '../organisms/shell-host'
 import { PaneDivider } from '../atoms/pane-divider'
 import { sideSizes, useLeftPane, usePane } from '../hooks/use-pane'
 import { PlacesBar } from '../organisms/places-bar'
@@ -192,6 +193,7 @@ export const Workbench = () => {
           onClose={() => setSwitching(undefined)} />
       )}
       <Confirm question={actions.question} onClose={actions.close} />
+      <ShellHost />
     </div>
   )
 }

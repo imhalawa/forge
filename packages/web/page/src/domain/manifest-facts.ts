@@ -32,7 +32,8 @@ export const addsOf = (contributes: Contributes = {}): Use[] => {
     ...topActions,
   ]
   const titles = (list: { title: string }[]) => list.map(({ title }) => title)
-  const also = [needsYou && 'Needs you', search && 'Search', announce?.length && 'Announcements']
+  const runs = views.some(view => view.module) && 'Runs code in this page'
+  const also = [needsYou && 'Needs you', search && 'Search', announce?.length && 'Announcements', runs]
   const groups = [
     { label: 'Ribbon', names: titles(ribbon) },
     { label: 'Panes', names: titles(containers) },

@@ -15,6 +15,7 @@ import { EmptyContent } from '../molecules/empty-content'
 import { ProblemNotice } from '../molecules/problem-notice'
 import { RunButtons } from '../molecules/run-buttons'
 import { SectionMenu } from '../molecules/section-menu'
+import { ModuleView } from './module-view'
 import { WorkRow } from './work-row'
 
 export type RowsProps = {
@@ -26,7 +27,13 @@ export type RowsProps = {
   onChat: (address: string) => void
 }
 
-export const SectionBody = ({ view, current, empty, address, reviewer, onChat }: RowsProps) => {
+export const SectionBody = (props: RowsProps) => (
+  props.view.module
+    ? <ModuleView view={props.view} address={props.address} />
+    : <RowsBody {...props} />
+)
+
+const RowsBody = ({ view, current, empty, address, reviewer, onChat }: RowsProps) => {
   const isApplying = appliesTo(view, current)
   const { roots, problem, reload } = useRows(view, address, isApplying)
   const { onRun, problem: runProblem } = useRun(onChat, address, reload)
