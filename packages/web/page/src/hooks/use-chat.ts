@@ -1,6 +1,7 @@
 import { useState } from 'react'
 
 import { act, type Failure, toFailure } from '../core-client/core-client'
+import { withAdded } from '../domain/attachments'
 import { CHAT_QUERY } from '../domain/asking-agents'
 import type { Chat, WaitingMessage } from '../domain/chat'
 import { useAsked } from './use-asked'
@@ -19,6 +20,10 @@ export const useChat = (address: string | undefined, isSubAgent = false) => {
   const draft = address ? drafts[address] ?? '' : ''
   const write = (text: string) => {
     if (address) setDrafts(before => ({ ...before, [address]: text }))
+  }
+
+  const attached = (markdown: string) => {
+    if (address) setDrafts(before => ({ ...before, [address]: withAdded(before[address] ?? '', markdown) }))
   }
 
   const send = async () => {
@@ -44,6 +49,7 @@ export const useChat = (address: string | undefined, isSubAgent = false) => {
     problem: failure?.address === address ? failure?.problem : chat.problem,
     draft,
     write,
+    attached,
     send,
     isSending,
   }

@@ -9,8 +9,10 @@ import { shortPath } from '../domain/chat-thread'
 import { chatKey, withCommandKey } from '../domain/keys'
 import type { Session } from '../domain/session'
 import type { Press } from '../hooks/use-actions'
+import { useAttach } from '../hooks/use-attach'
 import type { OpenChat } from '../hooks/use-chat'
 import { ActionButtons } from '../molecules/action-buttons'
+import { AttachButton } from '../molecules/attach-button'
 import { ChatPlace, NestButton } from '../molecules/chat-place'
 import { ProblemNotice } from '../molecules/problem-notice'
 import { ChatThread } from './chat-thread'
@@ -38,7 +40,8 @@ const STOP_REPLY = { label: 'Stop this reply', command: 'interrupt-session' }
 
 const MessageForm = ({ session, chat, field, press }: FormProps) => {
   const send = () => void chat.send()
-  const canSend = !chat.isSending && chat.draft.trim() !== ''
+  const files = useAttach(chat.attached)
+  const canSend = !chat.isSending && !files.isAttaching && chat.draft.trim() !== ''
   const sendWords = chat.isSending ? 'Sending' : 'Send'
   const sendOnKeys = (event: KeyboardEvent<HTMLTextAreaElement>) => {
     const action = chatKey({
@@ -59,10 +62,12 @@ const MessageForm = ({ session, chat, field, press }: FormProps) => {
     <form className="chat-form" onSubmit={event => event.preventDefault()}>
       <ProblemNotice problem={chat.problem} />
       {session.isGone && <span className="muted">Sending wakes this agent up</span>}
-      <div className="chat-send">
+      {files.problem && <span className="bad">Not attached: {files.problem}</span>}
+      <div className="chat-send" {...files.drops}>
         <Textarea ref={field} className="chat-field" rows={1} aria-label="Your message"
           placeholder={`Message (${withCommandKey('Enter')} for a new line)`}
           value={chat.draft} onKeyDown={sendOnKeys} onChange={(_event, data) => chat.write(data.value)} />
+        <AttachButton isBusy={files.isAttaching} onFiles={chosen => void files.attach(chosen)} />
         {session.standing === 'working' && (
           <IconButton icon={<StopRegular />} label={STOP_REPLY.label}
             onPress={() => press(STOP_REPLY, session.address)} />
