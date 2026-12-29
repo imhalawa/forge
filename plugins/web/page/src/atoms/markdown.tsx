@@ -3,7 +3,8 @@ import { Fragment, type ReactNode } from 'react'
 
 const SAFE_LINK = /^(https?:|mailto:)/iu
 
-const all = (tokens: Token[] = []): ReactNode => tokens.map((token, index) => <Fragment key={index}>{one(token)}</Fragment>)
+const all = (tokens: Token[] = []): ReactNode =>
+  tokens.map((token, index) => <Fragment key={index}>{one(token)}</Fragment>)
 
 const linked = (href: string, words: ReactNode): ReactNode =>
   SAFE_LINK.test(href) ? <a href={href} target="_blank" rel="noreferrer">{words}</a> : words
@@ -20,12 +21,17 @@ const tableOf = ({ header, rows }: Tokens.Table): ReactNode => (
   <table>
     <thead><tr>{header.map((cell, index) => <th key={index}>{all(cell.tokens)}</th>)}</tr></thead>
     <tbody>
-      {rows.map((row, line) => <tr key={line}>{row.map((cell, index) => <td key={index} data-head={plain(header[index]?.tokens ?? [])}>{all(cell.tokens)}</td>)}</tr>)}
+      {rows.map((row, line) => (
+        <tr key={line}>
+          {row.map((cell, index) => (
+            <td key={index} data-head={plain(header[index]?.tokens ?? [])}>{all(cell.tokens)}</td>
+          ))}
+        </tr>
+      ))}
     </tbody>
   </table>
 )
 
-// Every token becomes an element or plain text, so what an agent writes is never read as HTML.
 const one = (token: Token): ReactNode => {
   const { type, tokens, text, raw, href } = token as Tokens.Generic
   switch (type) {

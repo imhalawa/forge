@@ -11,7 +11,6 @@ const byFolderThenName = (one: string, other: string): number =>
 export const sortedByFolder = <File extends { path: string }>(files: File[]): File[] =>
   files.toSorted((one, other) => byFolderThenName(one.path, other.path))
 
-// A folder that holds only one folder shares its row, as on GitHub.
 const folderOf = <File extends { path: string }>(files: File[], above: string, name: string): Folder<File> => {
   const path = `${above}${name}`
   const tree = treeOf(files, `${path}/`)

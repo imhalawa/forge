@@ -31,7 +31,6 @@ const stopsOf = (editor: DiffEditor) => () => {
     top + modified.getTopForLineNumber(Math.max(1, change.modifiedStartLineNumber)))
 }
 
-// Removed lines are drawn once, from the tokens the old text has at that moment: make them first.
 const redrawRemovedWhenColoured = (original: monaco.editor.ITextModel, language: string) => {
   void monaco.editor.colorize(' ', language, {}).then(() => {
     if (original.isDisposed()) return

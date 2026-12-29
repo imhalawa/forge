@@ -37,7 +37,9 @@ type MessageProps = { who: string; at?: string; text: string; isSameTurn: boolea
 
 const Message = ({ who, at, text, isSameTurn }: MessageProps) => (
   <li className="message" data-from={who} data-same-turn={isSameTurn}>
-    <span className={isSameTurn ? 'sr-only' : 'muted message-head'}><span>{who} </span><span>{clockOrDay(at)}</span></span>
+    <span className={isSameTurn ? 'sr-only' : 'muted message-head'}>
+      <span>{who} </span><span>{clockOrDay(at)}</span>
+    </span>
     {who === 'You' ? <p className="lines-kept"><Words text={text} /></p> : <Markdown text={text} />}
   </li>
 )
@@ -57,7 +59,8 @@ const MessageForm = ({ session, chat, field, onSend }: FormProps) => {
       <ProblemNotice problem={chat.problem} />
       {session.isGone && <span className="muted">Sending wakes this agent up</span>}
       <div className="chat-send">
-        <textarea ref={field} className="field" rows={1} aria-label="Your message" placeholder={`Message (${withCommandKey('Enter')} sends)`}
+        <textarea ref={field} className="field" rows={1} aria-label="Your message"
+          placeholder={`Message (${withCommandKey('Enter')} sends)`}
           value={chat.draft} onKeyDown={sendOnKeys} onChange={event => chat.write(event.target.value)} />
         <PressButton isMain isDisabled={chat.isSending || !chat.draft.trim()} onPress={send}>
           {chat.isSending ? 'Sending' : 'Send'}
@@ -88,7 +91,6 @@ export const ChatPane = (props: Props) => {
     if (isFollowing.current) list.current?.scrollTo(0, list.current.scrollHeight)
   }
   useEffect(toEnd, [session?.address, last?.at, last?.text, chat.waiting.length, doing])
-  // A pane that opens, or changes size, has a new end to stay at.
   useEffect(() => {
     if (!list.current) return undefined
     const sizes = new ResizeObserver(toEnd)
@@ -132,7 +134,9 @@ export const ChatPane = (props: Props) => {
         <div className="chat-facts">
           <Standing standing={session.standing} words={session.node.state} />
           {session.folder && (
-            <span className="muted code-text cut chat-folder" title={session.folder}>{shortFolder(session.folder)}</span>
+            <span className="muted code-text cut chat-folder" title={session.folder}>
+              {shortFolder(session.folder)}
+            </span>
           )}
           <ActionButtons actions={session.node.actions} address={session.address} isBusy={isBusy} press={press} />
         </div>
@@ -153,7 +157,9 @@ export const ChatPane = (props: Props) => {
           </li>
         ))}
         {doing !== undefined && (
-          <li className="doing"><StandingIcon standing="working" /><span className="cut" title={doing}>{doing}</span></li>
+          <li className="doing">
+            <StandingIcon standing="working" /><span className="cut" title={doing}>{doing}</span>
+          </li>
         )}
       </ul>
       {session.isSubAgent

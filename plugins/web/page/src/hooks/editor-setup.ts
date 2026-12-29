@@ -29,10 +29,10 @@ import 'monaco-editor/languages/definitions/xml/register.js'
 import 'monaco-editor/languages/definitions/yaml/register.js'
 
 const ALIASES: Record<string, string> = {
-  json: 'javascript', jsonc: 'javascript', csproj: 'xml', props: 'xml', targets: 'xml', slnx: 'xml', sln: 'ini', zsh: 'shell',
+  json: 'javascript', jsonc: 'javascript', csproj: 'xml', props: 'xml', targets: 'xml', slnx: 'xml', sln: 'ini',
+  zsh: 'shell',
 }
 
-// Line backgrounds stay half transparent: Monaco draws them over the selection.
 const themeOf = (base: 'vs' | 'vs-dark', tokens: Record<string, string>, colors: Record<string, string>) =>
   ({ base, inherit: true, rules: Object.entries(tokens).map(([token, foreground]) => ({ token, foreground })), colors })
 
@@ -45,7 +45,6 @@ const syntaxOf = (keyword: string, string: string, constant: string, type: strin
   'string.key.json': constant, 'string.value.json': string, 'string.sql': string, 'string.yaml': string,
 })
 
-// GitHub's high contrast colours.
 monaco.editor.defineTheme('forge-light', themeOf('vs', {
   ...syntaxOf('a0111f', '032563', '023b95', '512598', '055d20'), comment: '4b535d',
 }, {

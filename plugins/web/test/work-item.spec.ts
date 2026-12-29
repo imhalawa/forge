@@ -127,7 +127,8 @@ test('nests sessions and sub-agents under the one they are part of, also when th
 })
 
 test('counts an asking agent once, on the row that needs you or by itself', () => {
-  const asking = (address: string): Session => ({ address, node: { label: address }, standing: 'needsYou', isGone: false })
+  const asking = (address: string): Session =>
+    ({ address, node: { label: address }, standing: 'needsYou', isGone: false })
   const shown = needsOfTask(task)[0]!.item.address
 
   expect(waitingOn([task], [asking(shown), asking('claude:elsewhere')]).amount).toBe(needsOfTask(task).length + 1)

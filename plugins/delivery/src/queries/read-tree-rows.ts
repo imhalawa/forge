@@ -52,7 +52,6 @@ export default async ({ core, settings, address }: Asked<Settings>) => {
   return { rows: rowsOf({ ...run, record }, ticket, settings), ...(label ? { label } : {}) }
 }
 
-// The tree shows this name when no tracker can give one.
 export const labelOf = ({ record }: Run, ticket: string): string | undefined => {
   const { parent, tasks = [], prs = [] } = record.plan ?? {}
   const title = parent?.key === ticket

@@ -77,7 +77,9 @@ export const readNodes = async (core: Core, addresses: string[]): Promise<Map<st
     const shown = shownNodes.get(address)
     const isNameless = shown?.node.label === address
     const isNamed = value && value.label && problemsOf(value, extraRows).length === 0
-    if (shown && isNameless && isNamed) shownNodes.set(address, { ...shown, node: { ...shown.node, label: value.label! } })
+    if (shown && isNameless && isNamed) {
+      shownNodes.set(address, { ...shown, node: { ...shown.node, label: value.label! } })
+    }
   }
 
   for (const answered of extraAnswers) {
