@@ -36,8 +36,8 @@ this plan replaces the design's "plugin code running in the page" out-of-scope l
 Shell rules, all current behaviour:
 - Work opens the last open task page.
 - The left pane keeps its last container when the current ribbon item has none. A page view may hide it (`hides`).
-- The top-bar toggles show and hide each pane; the left toggle is absent under 1100px. A hidden
-  bottom panel takes no space.
+- The top-bar toggles show and hide each pane; under 1100px the left toggle opens the left pane over the page, with a
+  close button, as the chat does. A hidden bottom panel takes no space.
 - The bottom panel opens on Agents when a task is open, else on Activity. A review keeps its own open state, closed at
   first.
 - A review's file list is the `review` plugin's left pane view: the same island, toggle, divider and kept width as

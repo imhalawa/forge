@@ -47,7 +47,7 @@ change it in `plugins/review`, `announce` for `review-sent` and `review-approved
 | 7 | `newWork` "opens the address it returns"; "Create a ticket" shows a link and stays | An answer with `url` keeps "Done. Open it"; else the address is opened |
 | 8 | `newWork` draws from the input schema, which cannot say "long text" and would show `type` | New schema word `format: 'multiline'`; only properties with a `title` are drawn |
 | 9 | A ribbon item with `left` and no `page` has no address | A button that shows its container, `aria-pressed` while shown; under a review or Plugins dock it also goes to Home |
-| 10 | Panes overlay under 1100px, yet the left toggle is absent there, so left containers are unreachable | Decided: kept as today, no left pane under 1100px |
+| 10 | Panes overlay under 1100px, yet the left toggle is absent there, so left containers are unreachable | The left toggle opens the left pane over the page, as the chat does |
 | 11 | `route`, `opens`, `accepts`, `hides`, `tabbed`, `shortcuts` are in no phase's list; `shortcuts.keys` has no format | Not accepted in Phase 2. `route`, `opens`, `accepts`, `hides`, `tabbed` belong to Phase 3 |
 | 12 | Stylesheet checks are "enforced on add" but no phase lists them | They arrive with `module`/`style` in Phase 3; `widgets` in Phase 4 |
 

@@ -11,7 +11,7 @@ import { useActions } from '../hooks/use-actions'
 import { useAsked } from '../hooks/use-asked'
 import { useChatChoice } from '../hooks/use-chat-choice'
 import { useContributions } from '../hooks/use-contributions'
-import { useLeftContainer } from '../hooks/use-left-container'
+import { useLeftSide } from '../hooks/use-left-side'
 import { activeAddressOf } from '../domain/contributions'
 import { useHistory } from '../hooks/use-history'
 import { useKept, useShared } from '../hooks/use-kept'
@@ -37,7 +37,7 @@ import { sideSizes, useLeftPane, usePane } from '../hooks/use-pane'
 import { PlacesBar } from '../organisms/places-bar'
 import { StatusBar } from '../organisms/status-bar'
 import { Switcher, type SwitcherMode } from '../organisms/switcher'
-import { DOCKS, LeftPane } from '../organisms/left-pane'
+import { LeftPane } from '../organisms/left-pane'
 import { Toolbar } from '../organisms/toolbar'
 import { HomePage } from './home-page'
 import { PlaceContent } from './place-content'
@@ -63,8 +63,6 @@ export const Workbench = () => {
   const { task, part } = place
   const { pages, close } = useOpenPages(place.page)
 
-  const leftContainer = useLeftContainer(place.current, added)
-  const [isTreeShown, setIsTreeShown] = useKept('tree-shown', true)
   const [isBottomShown, setIsBottomShown] = useKept('bottom-shown', true)
   const [isReviewBottomShown, setIsReviewBottomShown] = useShared('review-bottom-shown', false)
   const [tab, setTab] = useShared<BottomTab | undefined>('bottom-tab', undefined)
@@ -75,6 +73,7 @@ export const Workbench = () => {
   const [docked, setDocked] = useState<HTMLElement | null>(null)
   const showChat = (isShown: boolean) => {
     setIsChatOpen(isShown)
+    if (isShown) left.hide()
     if (isShown || (layout === 'page' && !isStacked)) chatPane.hide(!isShown)
   }
   const isStacked = useMedia(STACKED)
@@ -82,12 +81,14 @@ export const Workbench = () => {
 
   const isReviewing = place.current === 'review'
   const { layout, toggle } = useReviewLayout(isReviewing)
+  const closeChat = () => setIsChatOpen(false)
+  const left = useLeftSide({ route, place, added }, { layout, isStacked, onOpenOver: closeChat })
   const isChatOver = isStacked || layout !== 'page'
   const isChatShown = isChatOver ? isChatOpen : !chatPane.isHidden
   const { session, choices, ofTask, chat, pick } =
     useChatChoice(route, place, { sessions, everyone, links })
   const { chatSize, chatWidth, leftSize } = sideSizes(treePane, chatPane, {
-    isLeftDocked: isTreeShown && !isStacked && layout === 'page',
+    isLeftDocked: left.isDocked && layout === 'page',
     isChatDocked: layout === 'page' && !isStacked && !chatPane.isHidden,
     hasSession: session !== undefined || !areSessionsRead,
   })
@@ -119,22 +120,14 @@ export const Workbench = () => {
     location.hash = '#/notices'
   }
 
-  const dock = !isStacked && layout === 'page' ? DOCKS[place.current] : undefined
-  const isLeftShown = isTreeShown && (!isReviewing || dock !== undefined)
-  const leftName = dock?.name ?? leftContainer.container?.title
-  const showContainer = (key: string) => {
-    leftContainer.keep(key)
-    setIsTreeShown(true)
-    if (dock) location.hash = '#/home'
-  }
-  const contained = leftContainer.container && {
-    container: leftContainer.container, views: added.views, address: activeAddressOf(route, place),
+  const contained = left.container && {
+    container: left.container, views: added.views, address: activeAddressOf(route, place),
     reviewer: reviewerIn(plugins), onChat: answer,
   }
   const lastWork = pages.findLast(page => page.icon === 'work')?.hash ?? '#/work'
 
   return (
-    <div className="bench" data-tree={isLeftShown} data-chat={isChatOpen}
+    <div className="bench" data-tree={left.isShown} data-left={left.isOver || undefined} data-chat={isChatOpen}
       data-chat-hidden={(layout === 'page' && chatPane.isHidden) || undefined}
       style={{
         '--chat-width': `${chatWidth}px`,
@@ -143,16 +136,16 @@ export const Workbench = () => {
       data-review={isReviewing || undefined} data-layout={layout === 'page' ? undefined : layout}>
       <Toasts announcements={announcements} onOpen={openAnnounced} />
       <Toolbar onSwitch={find} panels={{
-        left: isStacked ? undefined : { isShown: isTreeShown, flip: setIsTreeShown, name: leftName },
+        left: left.toggle,
         bottom: { isShown: isBottomOpen, flip: showBottom },
         right: { isShown: isChatShown, flip: showChat },
       }} />
-      <PlacesBar current={place.current} ribbon={added.ribbon} workHash={lastWork} onContainer={showContainer}
-        shown={isLeftShown && !dock ? leftContainer.shown : undefined} />
-      {isLeftShown
+      <PlacesBar current={place.current} ribbon={added.ribbon} workHash={lastWork} onContainer={left.show}
+        shown={left.ribbonShown} />
+      {left.isShown
         && (
-          <LeftPane pane={leftSize} dock={dock} onDock={setDocked} tasks={tasks} task={task?.address}
-            contained={contained} />
+          <LeftPane pane={leftSize} dock={left.dock} onClose={left.close} onDock={setDocked} tasks={tasks}
+            task={task?.address} contained={contained} />
         )}
       <div className="editor">
         <PageTabs pages={pages} current={place.page?.hash} onClose={close} />
@@ -163,13 +156,13 @@ export const Workbench = () => {
           </div>
           {place.current === 'home'
             ? <HomePage tasks={tasks} isRead={work.isRead || work.problem !== undefined} hasView={hasTree}
-                sessions={sessions} isTreeOpen={isTreeShown && !isStacked}
+                sessions={sessions} isTreeOpen={left.isDocked}
                 weeks={mergedEachWeek(events)} isBusy={actions.isBusy} press={actions.press}
                 onChat={answer} onStart={start} />
             : <PlaceContent route={route} place={place} views={added.views} asked={asked}
                 notices={notices} isWorkRead={work.isRead} isBusy={actions.isBusy} press={actions.press}
                 onStart={start} layout={layout} onLayout={next => { setIsChatOpen(false); toggle(next) }}
-                dock={dock ? docked : undefined} />}
+                dock={left.dock ? docked : undefined} />}
         </div>
       </div>
       <BottomPanel tab={tab ?? (task ? 'Agents' : 'Activity')} isShown={isBottomOpen}

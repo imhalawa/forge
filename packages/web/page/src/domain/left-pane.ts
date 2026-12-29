@@ -14,3 +14,10 @@ export const shownContainer = (kept: string, containers: Added<Container>[]): st
 
 export const sectionsIn = (container: string, views: Added<View>[]): Added<View>[] =>
   views.filter(view => view.in === container)
+
+export type Dock = { name: string; label: string; divider: string }
+
+export const DOCKS: Record<string, Dock> = {
+  review: { name: 'Files', label: 'Changed files', divider: 'Width of the file list' },
+  plugins: { name: 'Plugins', label: 'Plugins', divider: 'Width of the plugin list' },
+}
