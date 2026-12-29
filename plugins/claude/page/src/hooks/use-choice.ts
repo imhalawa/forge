@@ -10,5 +10,6 @@ export const useChoice = (shell: Shell) => {
   const choice = choiceOf({ sessions, everyone, links, here, work, opened, told })
   const pick = (address: string) => setOpened({ address, on: choice.scope })
 
-  return { ...choice, everyone, isRead, isOnAddress: here !== undefined, focus: opened?.focus, pick }
+  const isOnAddress = here !== undefined
+  return { ...choice, everyone, isRead, isOnAddress, focus: opened?.focus, picked: opened?.address, pick }
 }

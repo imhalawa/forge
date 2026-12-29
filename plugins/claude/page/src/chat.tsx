@@ -1,12 +1,16 @@
 import { Confirm, ProblemNotice, useShellActions, type ViewProps } from '@imhalawa/forge-web/ui'
 import { useEffect } from 'react'
 
+import { createHolding } from './domain/held-choice'
 import { drafts, useChat } from './hooks/use-chat'
 import { useChoice } from './hooks/use-choice'
 import { ChatPane } from './organisms/chat-pane'
 
+const hold = createHolding(address => drafts.of(address).trim() !== '')
+
 const Chat = ({ shell }: ViewProps) => {
-  const choice = useChoice(shell)
+  const asked = useChoice(shell)
+  const choice = hold(asked, asked.everyone, asked.picked)
   const { session } = choice
   const chat = useChat(shell, session?.address, session?.isSubAgent)
   const { press, isBusy, failure, question, close } = useShellActions()
