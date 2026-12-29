@@ -32,9 +32,9 @@ cd forge
 bun run start
 ```
 
-The web page is a part of Forge, in `packages/web`, not a plugin.
-
 It installs, builds every plugin and the page, starts the core and prints the address of the web page. Settings are on its Plugins page.
+
+The web page is a part of Forge, in `packages/web`, not a plugin.
 
 | Command | Does |
 |---|---|
