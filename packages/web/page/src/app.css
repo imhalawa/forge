@@ -96,3 +96,4 @@ button.row:hover { background: var(--hover); }
 .vendor-icon > svg { width: 100%; height: 100%; }
 .press { flex: none; min-width: 28px; min-height: 28px; white-space: nowrap; }
 @media (pointer: coarse) { .press { min-width: 40px; min-height: 40px; } }
+.notifications .lines-kept[data-unread='true'] { font-weight: 600; }

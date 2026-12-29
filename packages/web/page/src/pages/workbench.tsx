@@ -16,6 +16,7 @@ import { useHost } from '../hooks/use-host'
 import { useKept, useShared } from '../hooks/use-kept'
 import { useMedia } from '../hooks/use-media'
 import { useNotices } from '../hooks/use-notices'
+import { useOpenAddress } from '../hooks/use-open-address'
 import { useDesktopNotices } from '../hooks/use-desktop-notices'
 import { NotificationBell } from '../organisms/notification-bell'
 import { useTold } from '../hooks/use-told'
@@ -49,7 +50,7 @@ export const Workbench = () => {
   const asked = useAsked<PluginOverview[]>('plugins.list')
   const plugins = asked.value ?? NO_PLUGINS
   const added = useContributions(plugins)
-  const notices = useNotices(added.announce)
+  const { notices, fresh, ...reading } = useNotices(added.announce)
   const events = useHistory(added.announce)
 
   const { sessions, everyone, isRead: areSessionsRead } = useSessions()
@@ -92,7 +93,8 @@ export const Workbench = () => {
   const paneStates = { left: left.isDocked, right: chat.isShown, bottom: isBottomOpen }
   const told = useTold(events)
   const isAgent = (wanted: string) => chat.canTalk(wanted) && everyone.some(one => one.address === wanted)
-  useDesktopNotices(notices, wanted => (wanted && isAgent(wanted) ? chat.talk(wanted) : undefined))
+  const openAddress = useOpenAddress(chat.talk)
+  useDesktopNotices(fresh, wanted => (wanted ? openAddress(wanted) : undefined))
   const { rows, top, reveal, needs } = useContributed(added, {
     current: place.current, address, onChat: answer,
   }, { left: left.show, right: chat.openContainer, bottom: showTab })
@@ -143,7 +145,7 @@ export const Workbench = () => {
       {layout === 'page' && !chat.pane.isHidden && !chat.isSlim && !chat.isMissing
         && <PaneDivider pane={chatSize} edge="left" label="Width of the chat" />}
       <StatusBar plugins={plugins} problem={asked.problem}
-        bell={<NotificationBell notices={notices} canOpen={isAgent} onOpen={chat.talk} />}
+        bell={<NotificationBell notices={notices} {...reading} onOpen={openAddress} />}
         waiting={needs.rows.length} onWaiting={() => showTab(firstBottom)} items={added.status}
         onReveal={reveal} />
       {!chat.isMissing && <ChatDock name={chat.name} onOpen={chat.openLead} />}

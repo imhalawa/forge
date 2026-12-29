@@ -38,6 +38,19 @@ export class EventStore {
     return this.database.query<EventRow, (string | number)[]>(select).all(eventId, ...names).map(toEvent)
   }
 
+  notices(names: string[], limit: number): CoreEvent[] {
+    if (names.length === 0) return []
+
+    const places = names.map(() => '?').join(', ')
+    const select = `
+      select * from events
+      where name in (${places}) and coalesce(json_extract(data, '$.text'), '') <> ''
+        and exists (select 1 from json_each(events.data, '$.show') where value in ('news', 'toast'))
+      order by id desc limit ?
+    `
+    return this.database.query<EventRow, (string | number)[]>(select).all(...names, limit).map(toEvent)
+  }
+
   checkStillKept(eventId: number): void {
     const oldest = this.database.query<IdRow, []>('select min(id) as id from events').get()?.id ?? 0
     if (eventId === 0 || eventId >= oldest - 1) return

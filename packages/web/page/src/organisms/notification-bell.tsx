@@ -6,7 +6,12 @@ import { clockOrDay } from '../domain/clock'
 import type { CoreEvent } from '../domain/core-event'
 import { DesktopAllow } from '../molecules/desktop-allow'
 
-type Props = { notices: CoreEvent[]; canOpen: (address: string) => boolean; onOpen: (address: string) => void }
+type Props = {
+  notices: CoreEvent[]
+  readTo: number
+  read: () => void
+  onOpen: (address: string) => void
+}
 
 const markOf = ({ data }: CoreEvent) => {
   if (data.kind === 'question') return { Icon: QuestionCircleRegular, words: 'Question for you' }
@@ -14,24 +19,31 @@ const markOf = ({ data }: CoreEvent) => {
   return { Icon: InfoRegular, words: 'Notification' }
 }
 
-const Words = ({ notice }: { notice: CoreEvent }) => {
+const Words = ({ notice, isUnread }: { notice: CoreEvent; isUnread: boolean }) => {
   const { Icon, words } = markOf(notice)
   const choices = notice.data.choices?.map(choice => choice.label).join(', ')
   return (
     <>
       <Icon fontSize={16} aria-label={words} />
       <span className="node-text">
-        <span className="lines-kept">{notice.data.text}</span>
+        <span className="lines-kept" data-unread={isUnread}>{notice.data.text}</span>
         {choices && <span className="muted">Choices: {choices}</span>}
-        <span className="muted">{clockOrDay(notice.at)}</span>
+        <span className="muted">{isUnread ? `Unread, ${clockOrDay(notice.at)}` : clockOrDay(notice.at)}</span>
       </span>
     </>
   )
 }
 
-export const NotificationBell = ({ notices, canOpen, onOpen }: Props) => {
+export const NotificationBell = ({ notices, readTo, read, onOpen }: Props) => {
   const [isOpen, setIsOpen] = useState(false)
-  const amount = notices.length
+  const [readBefore, setReadBefore] = useState(readTo)
+  const amount = notices.filter(notice => notice.id > readTo).length
+  const flip = (open: boolean) => {
+    setIsOpen(open)
+    if (!open) return
+    setReadBefore(readTo)
+    read()
+  }
   const label = amount > 0 ? `Notifications, ${amount} unread` : 'Notifications'
   const open = (address: string) => {
     setIsOpen(false)
@@ -39,7 +51,7 @@ export const NotificationBell = ({ notices, canOpen, onOpen }: Props) => {
   }
 
   return (
-    <Popover open={isOpen} onOpenChange={(_, data) => setIsOpen(data.open)} positioning="above-end" trapFocus>
+    <Popover open={isOpen} onOpenChange={(_, data) => flip(data.open)} positioning="above-end" trapFocus>
       <PopoverTrigger disableButtonEnhancement>
         <Button appearance="subtle" size="small" className="press news" aria-label={label} title={label}
           icon={<AlertRegular className={amount > 0 ? 'attention' : undefined} />}>
@@ -48,13 +60,14 @@ export const NotificationBell = ({ notices, canOpen, onOpen }: Props) => {
       </PopoverTrigger>
       <PopoverSurface className="notifications" aria-label="Notifications">
         <DesktopAllow />
-        {amount === 0 && <span className="muted">No notifications since you opened this page.</span>}
+        {notices.length === 0 && <span className="muted">No notifications yet.</span>}
         {notices.map(notice => {
           const { id, address } = notice
-          if (!address || !canOpen(address)) return <div key={id} className="notice"><Words notice={notice} /></div>
+          const words = <Words notice={notice} isUnread={id > readBefore} />
+          if (!address) return <div key={id} className="notice">{words}</div>
           return (
             <Button key={id} appearance="subtle" className="notice" onClick={() => open(address)}>
-              <Words notice={notice} />
+              {words}
             </Button>
           )
         })}

@@ -16,6 +16,7 @@ const ALLOWED_METHODS = new Set([
   'links',
   'events',
   'events.last',
+  'events.notices',
   'plugins.list',
   'plugins.switch',
   'plugins.remove',

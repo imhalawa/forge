@@ -2,10 +2,10 @@ import { createSlice, type PayloadAction } from '@reduxjs/toolkit'
 
 import { call } from './core-client'
 import type { CoreEvent } from '../domain/core-event'
-import { isNotice } from '../domain/history'
 import type { AppDispatch, RootState } from './store'
 
 const MOST_KEPT = 5_000
+const MOST_NOTICES = 50
 
 type Feed = {
   ticks: number
@@ -36,7 +36,7 @@ export const feedSlice = createSlice({
       state.since ??= payload
     },
     noticed: (state, { payload }: PayloadAction<CoreEvent[]>) => {
-      state.notices = payload.toReversed()
+      state.notices = payload
     },
   },
 })
@@ -67,9 +67,7 @@ export const readHistory = (names: string[]) => async (dispatch: AppDispatch, ge
 export const readNotices = (names: string[]) => async (dispatch: AppDispatch, getState: () => RootState) => {
   try {
     if (getState().feed.since === undefined) dispatch(startedAt(await call<number>('events.last')))
-    const after = getState().feed.since
-    const events = await call<CoreEvent[]>('events', { names, after })
-    dispatch(noticed(events.filter(isNotice)))
+    dispatch(noticed(await call<CoreEvent[]>('events.notices', { names, limit: MOST_NOTICES })))
   } catch {
     return
   }

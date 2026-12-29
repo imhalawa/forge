@@ -22,6 +22,8 @@ export class CoreMethods {
       return this.core.store.events.after(names, after)
     },
     'events.last': () => this.core.store.events.lastId(),
+    'events.notices': (_, { names, limit }: { names: string[]; limit: number }) =>
+      this.core.store.events.notices(names, limit),
     'link': ({ id }, link: NewLink) => this.core.commit(id, { links: [link] }),
     'unlink': ({ id }, link: NewLink) => this.core.commit(id, { unlinks: [link] }),
     'links': (_, query: LinkQuery) => this.core.store.links.find(query),
