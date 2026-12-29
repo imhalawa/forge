@@ -68,10 +68,12 @@
 .review .comment.suggested { border-style: dashed; }
 
 @container (max-width: 700px) {
-  .review { height: auto; }
   .review-body { flex-direction: column; }
-  .review-code { overflow: visible; }
   .review :where(.file-state) { display: none; }
+}
+@media (max-width: 759px) {
+  .review { height: auto; }
+  .review-code { overflow: visible; }
 }
 
 .review-code .lines { padding-block: 8px; }
