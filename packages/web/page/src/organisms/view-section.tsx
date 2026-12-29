@@ -1,3 +1,4 @@
+import { Button } from '@fluentui/react-components'
 import type { View } from '@imhalawa/forge-sdk/contributes'
 import { ChevronDownRegular, ChevronRightRegular } from '@fluentui/react-icons'
 import { type DragEvent, type KeyboardEvent, type RefCallback } from 'react'
@@ -94,12 +95,10 @@ export const ViewSection = ({ sections, height, edge, keep, ...rows }: Props) =>
         onDragStart={event => event.dataTransfer.setData(DRAGGED, key)}
         onDragOver={event => event.preventDefault()} onDrop={drop}>
         <h3>
-          <button type="button" className="section-fold" aria-expanded={isOpen} onClick={() => sections.fold(key)}>
-            {isOpen
-              ? <ChevronDownRegular fontSize={16} aria-hidden="true" />
-              : <ChevronRightRegular fontSize={16} aria-hidden="true" />}
+          <Button appearance="transparent" size="small" className="section-fold" aria-expanded={isOpen}
+            icon={isOpen ? <ChevronDownRegular /> : <ChevronRightRegular />} onClick={() => sections.fold(key)}>
             <span className="cut">{title}</span>
-          </button>
+          </Button>
         </h3>
         <RunButtons actions={added} onRun={headRun.onRun} isIconOnly />
         <SectionMenu title={title} entries={entries} />
