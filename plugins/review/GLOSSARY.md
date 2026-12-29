@@ -30,3 +30,6 @@ _Avoid_: Stale
 **Approval**:
 Your yes to the exact versions you looked at.
 _Avoid_: Sign-off
+
+**Review agent**:
+The one agent session that reviews the change of a branch. Asking again goes to it, so it knows what it said before.

@@ -43,3 +43,27 @@ test('comments go to the agent that built the change, not to the one that review
   expect((started.input as { brief: string }).brief).toContain(`git:${FOLDER}`)
   expect(asked.find(({ name }) => name === 'send-session-message')!.address).toBe('claude:builder')
 })
+
+const reviewPrompt = 'send-session-message'
+
+test('asking again goes to the same review session, with what is open and what is resolved', async () => {
+  const { reviewed, asked } = madeUpReview({ files: [widget] })
+  await askForReview(reviewed, 'a')
+  await suggest(reviewed, suggestion)
+
+  expect(await askForReview(reviewed, 'b')).toEqual({ address: 'claude:reviewer' })
+
+  expect(asked.filter(({ name }) => name === 'start-session')).toHaveLength(1)
+  const sent = asked.find(({ name }) => name === reviewPrompt)!
+  expect(sent.address).toBe('claude:reviewer')
+  expect((sent.input as { text: string }).text).toContain('widget.txt:2 (suggested, not decided yet)')
+  expect((sent.input as { text: string }).text).toContain('got worse')
+})
+
+test('a review session that cannot be reached is replaced', async () => {
+  const { reviewed, asked } = madeUpReview({ files: [widget], gone: ['claude:reviewer'] })
+  await askForReview(reviewed, 'a')
+  await askForReview(reviewed, 'b')
+
+  expect(asked.filter(({ name }) => name === 'start-session')).toHaveLength(2)
+})
