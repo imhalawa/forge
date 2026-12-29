@@ -50,7 +50,7 @@ export const useDiffEditor = ({ path, sides, isSplit, isWhole, isDark }: Given) 
       monaco.editor.createModel(text, languageOf(path), monaco.Uri.from({ scheme: side, path: `/${id}/${path}` }))
     const models = { original: modelOf('old', sides.original), modified: modelOf('new', sides.modified) }
     created.setModel(models)
-    redrawRemovedWhenColoured(models.original, languageOf(path) ?? 'plaintext')
+    redrawRemovedWhenColoured(models.original, models.original.getLanguageId())
 
     const fit = () => {
       const editors = [created.getOriginalEditor(), created.getModifiedEditor()]
