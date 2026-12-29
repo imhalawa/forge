@@ -113,3 +113,5 @@ summary { min-height: var(--row); padding: var(--space-tight) 0; cursor: pointer
 .toasts { position: fixed; right: var(--space); bottom: 32px; z-index: 10; display: grid; gap: var(--space); width: min(360px, calc(100vw - 16px)); }
 .toast { display: flex; align-items: flex-start; line-height: 20px; gap: var(--space); padding: var(--space); border: 1px solid var(--edge); border-radius: var(--radius-card); background: var(--sheet); color: var(--text); }
 .toast > .list-row { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.vendor-icon { display: inline-flex; flex: none; width: 1em; height: 1em; }
+.vendor-icon > svg { width: 100%; height: 100%; }

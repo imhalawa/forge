@@ -7,8 +7,10 @@ import {
   PlayCircleRegular, ProhibitedRegular, QuestionCircleRegular, RocketRegular, StopRegular, TaskListSquareLtrRegular,
   TicketDiagonalRegular, WrenchRegular,
 } from '@fluentui/react-icons'
+import { ICONS as VENEER } from '@imhalawa/veneer/icons'
 
 import type { Tone } from '../domain/tree-node'
+import { vendorIcon } from './vendor-icon'
 
 const ICONS: Record<string, FluentIcon> = {
   done: CheckmarkCircleFilled, approved: CheckmarkCircleRegular, fixed: CheckmarkCircleRegular,
@@ -21,6 +23,8 @@ const ICONS: Record<string, FluentIcon> = {
   open: OpenRegular, comment: CommentRegular, agent: BotRegular, branch: BranchForkRegular, tests: BeakerRegular,
   chart: DataTrendingRegular, code: CodeRegular, globe: GlobeRegular, window: WindowRegular,
   'pull-request-draft': BranchRequestRegular,
+  claude: vendorIcon(VENEER.claude), jira: vendorIcon(VENEER.jira), github: vendorIcon(VENEER.github),
+  teamcity: vendorIcon(VENEER.teamcity), datadog: vendorIcon(VENEER.datadog),
 }
 
 export const iconOf = (name: string | undefined): FluentIcon | undefined => ICONS[name ?? '']

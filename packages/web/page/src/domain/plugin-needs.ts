@@ -33,7 +33,15 @@ export const reviewActionOf = (node: RowNode, address: string, reviewer?: string
   return { label: 'Review', request: REVIEW_QUERY }
 }
 
-export const pluginOf = (address: string, plugins: PluginOverview[]): string => {
+const ownerOf = (address: string, plugins: PluginOverview[]) => {
   const [id = ''] = address.split(':')
-  return plugins.find(plugin => plugin.id === id)?.name ?? id
+  return { id, plugin: plugins.find(plugin => plugin.id === id) }
 }
+
+export const pluginOf = (address: string, plugins: PluginOverview[]): string => {
+  const { id, plugin } = ownerOf(address, plugins)
+  return plugin?.name ?? id
+}
+
+export const pluginIconOf = (address: string, plugins: PluginOverview[]): string | undefined =>
+  ownerOf(address, plugins).plugin?.manifest?.icon

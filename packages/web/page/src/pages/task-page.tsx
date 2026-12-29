@@ -1,12 +1,13 @@
 import { OpenRegular } from '@fluentui/react-icons'
 
 import { CountList } from '../atoms/count-list'
+import { pluginIcon } from '../atoms/node-icon'
 import { Standing, StandingIcon } from '../atoms/standing'
 import { Words } from '../atoms/words'
 import { titleIn } from '../domain/item-name'
 import { needsOfPart } from '../domain/needs'
 import { taskHash } from '../domain/open-pages'
-import { pluginOf, reviewActionOf, reviewerIn } from '../domain/plugin-needs'
+import { pluginIconOf, pluginOf, reviewActionOf, reviewerIn } from '../domain/plugin-needs'
 import type { PluginOverview } from '../domain/plugin'
 import type { NodeAction } from '../domain/tree-node'
 import { finishedParts, sentence, standingOf, toldBy, wholeStanding, type WorkItem } from '../domain/work-item'
@@ -40,10 +41,17 @@ const PartRow = ({ task, part, isShown, isBusy, press }: PartProps) => {
   )
 }
 
+const Provider = ({ address, plugins }: { address: string; plugins: PluginOverview[] }) => {
+  const Icon = pluginIcon(pluginIconOf(address, plugins))
+  const name = pluginOf(address, plugins)
+  return <Icon fontSize={16} aria-label={name} title={name} />
+}
+
 const OutsideLink = ({ item, plugins }: { item: WorkItem; plugins: PluginOverview[] }) => {
   if (!item.node.url) return null
   return (
     <a className="with-icon" href={item.node.url} target="_blank" rel="noreferrer">
+      <Provider address={item.address} plugins={plugins} />
       Open in {pluginOf(item.address, plugins)}<OpenRegular fontSize={16} aria-hidden="true" />
     </a>
   )
@@ -81,7 +89,7 @@ const DetailRow = ({ item, level, isAsked, told, plugins, isBusy, press }: Detai
       </span>
       <ActionButtons actions={isAsked ? [] : buttonsOf(item, plugins)} address={address} isBusy={isBusy}
         press={press} />
-      <span className="muted">{item.id === address && pluginOf(address, plugins)}</span>
+      <span className="muted">{item.id === address && <Provider address={address} plugins={plugins} />}</span>
     </div>
   )
 }
@@ -95,7 +103,7 @@ export const TaskPage = ({ task, part, ...doing }: Props) => {
   const unasked = asked === part.id ? [] : buttonsOf(part, doing.plugins)
 
   return (
-    <main className="sheet">
+    <main className={hasParts && isWorthACard(part, unasked) ? 'sheet split' : 'sheet'}>
       <section className="island">
         <header className="section first">
           <h1>{titleIn(task.node.label)}</h1>
