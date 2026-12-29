@@ -70,7 +70,8 @@ const closing = (facts: Facts): HeaderAction[] => {
   const { unsent, suggested, amount, reviewed, threads, isApproved, blocker } = facts
   const approve: HeaderAction = {
     id: 'approve', icon: <CheckmarkRegular />, label: 'Approve this change', text: 'Approve',
-    isMain: amount > 0 && reviewed === amount && unsent === 0 && suggested === 0, isDisabled: !facts.canApprove, press: facts.onApprove,
+    isMain: amount > 0 && reviewed === amount && unsent === 0 && suggested === 0,
+    isDisabled: !facts.canApprove, press: facts.onApprove,
   }
   const toResolve: HeaderAction = {
     id: 'threads', icon: <CommentRegular />, label: `${threads} to resolve: go to the next thread before approving`,

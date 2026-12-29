@@ -107,7 +107,8 @@ export const FileDiff = (props: Props) => {
         {file.state !== 'changed' && <span className="muted file-state">{file.state}</span>}
         <span className="push" />
         {shown.isBehind && (
-          <Tool icon={<ArrowClockwiseRegular />} label="This file changed. Show the new lines" isMain onPress={shown.reload} />
+          <Tool icon={<ArrowClockwiseRegular />} label="This file changed. Show the new lines" isMain
+            onPress={shown.reload} />
         )}
         {file.state === 'changed' && (
           <Tool icon={isWhole ? <TextCollapseRegular /> : <TextExpandRegular />} isPressed={isWhole}
