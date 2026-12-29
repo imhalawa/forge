@@ -14,6 +14,14 @@ test('a failure is shown, also when its error says nothing', () => {
   expect(failed(new Error(''))).toContain('This view failed')
 })
 
+test('a failed header takes one line and leaves the view its room', () => {
+  const { failed: said } = Header({ view: 'acme:all' }).props
+  const shown = renderToStaticMarkup(<>{said!('broke')}</>)
+
+  expect(shown).toContain('The page header failed: broke')
+  expect(shown).not.toContain('This view failed')
+})
+
 test('a page header fails on its own, and anew for another view', () => {
   const header = Header({ view: 'acme:all' })
 
