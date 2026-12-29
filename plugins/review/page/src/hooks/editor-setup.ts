@@ -33,14 +33,6 @@ const ALIASES: Record<string, string> = {
   zsh: 'shell',
 }
 
-const themeOf = (base: 'vs' | 'vs-dark', tokens: Record<string, string>, colors: Record<string, string>) =>
-  ({ base, inherit: true, rules: Object.entries(tokens).map(([token, foreground]) => ({ token, foreground })), colors })
-
-const syntaxOf = (keyword: string, string: string, constant: string, type: string, tag: string) => ({
-  keyword, string, type, tag, number: constant, 'attribute.name': constant, 'attribute.value': string,
-  'string.key.json': constant, 'string.value.json': string, 'string.sql': string, 'string.yaml': string,
-})
-
 let isSetUp = false
 
 export const setUpEditor = (): void => {
@@ -51,23 +43,6 @@ export const setUpEditor = (): void => {
       getWorker: () => new Worker(new URL('./editor.worker.js', import.meta.url), { type: 'module' }),
     },
   })
-  monaco.editor.defineTheme('forge-light', themeOf('vs', {
-    ...syntaxOf('a0111f', '032563', '023b95', '512598', '055d20'), comment: '4b535d',
-  }, {
-    'editor.background': '#ffffff', 'editorBracketHighlight.foreground2': '#055d20',
-    'diffEditor.diagonalFill': '#00000000', 'editorLineNumber.foreground': '#454c54',
-    'diffEditor.insertedLineBackground': '#b5f7c380', 'diffEditor.removedLineBackground': '#ffd7d380',
-    'diffEditor.insertedTextBackground': '#aceebbaa', 'diffEditor.removedTextBackground': '#ffcecbaa',
-    'diffEditorGutter.insertedLineBackground': '#aceebb', 'diffEditorGutter.removedLineBackground': '#ffcecb',
-  }))
-  monaco.editor.defineTheme('forge-dark', themeOf('vs-dark', {
-    ...syntaxOf('ff9492', 'addcff', '91cbff', 'dbb7ff', '72f088'), comment: 'bdc4cc',
-  }, {
-    'editor.background': '#1e1f22', 'diffEditor.diagonalFill': '#00000000', 'editorLineNumber.foreground': '#c3c6cd',
-    'diffEditor.insertedLineBackground': '#2c553280', 'diffEditor.removedLineBackground': '#6c333880',
-    'diffEditor.insertedTextBackground': '#1f5130aa', 'diffEditor.removedTextBackground': '#6b2a30aa',
-    'diffEditorGutter.insertedLineBackground': '#2b5a37', 'diffEditorGutter.removedLineBackground': '#73353c',
-  }))
 }
 
 export const languageOf = (path: string): string | undefined =>

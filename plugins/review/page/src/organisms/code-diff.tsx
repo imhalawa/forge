@@ -1,5 +1,5 @@
+import type { Shell } from '@imhalawa/forge-web/ui'
 import { createPortal } from 'react-dom'
-import { useMedia } from '@imhalawa/forge-web/ui'
 
 import { useDiffEditor } from '../hooks/use-diff-editor'
 import { type Picked, useEditorInput } from '../hooks/use-editor-input'
@@ -17,11 +17,12 @@ type Props = {
   waitingHeight: number
   onComment: (range: LineRange) => void
   onPick: (picked?: Picked) => void
+  theme: ReturnType<Shell['useTheme']>
 }
 
-export const CodeDiff = ({ path, only, sides, isSplit, isWhole, zones, waitingHeight, onComment, onPick }: Props) => {
-  const isDark = useMedia('(prefers-color-scheme: dark)')
-  const { host, editor, computed } = useDiffEditor({ path, sides, isSplit, isWhole, isDark })
+export const CodeDiff = (props: Props) => {
+  const { path, only, sides, isSplit, isWhole, zones, waitingHeight, onComment, onPick, theme } = props
+  const { host, editor, computed } = useDiffEditor({ path, sides, isSplit, isWhole, theme })
   useEditorInput(editor, { onComment, onPick })
   const placed = useViewZones(editor, zones, isSplit, computed)
 

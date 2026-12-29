@@ -1,3 +1,4 @@
+import type { TokenName } from '@imhalawa/forge-sdk/theme-tokens'
 import type { ReactElement, ReactNode } from 'react'
 
 import type { Active } from './active'
@@ -59,6 +60,7 @@ export type Shell = {
   Head: (props: { children: ReactNode }) => ReactNode
   useSlim: (isSlim: boolean) => void
   startWork: () => void
+  useTheme: () => { mode: 'light' | 'dark'; colors: Record<TokenName, string> }
 }
 
 export type ViewProps = { shell: Shell; address?: string; item?: string }

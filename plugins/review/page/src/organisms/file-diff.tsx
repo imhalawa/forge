@@ -86,6 +86,7 @@ export const FileDiff = (props: Props) => {
   const { element, wasNear } = useNearView()
   const input = { path, isWhole: true }
   const asked = wasNear && isOpen && !isBinary ? DIFF_QUERY : undefined
+  const theme = shell.useTheme()
   const whole = shell.useAsk<Diff>(asked, address, input)
   const shown = useHeld(whole.value, file.version, whole.reload)
   useEffect(() => onBehind(path, shown.isBehind), [path, shown.isBehind, onBehind])
@@ -149,7 +150,8 @@ export const FileDiff = (props: Props) => {
           {isDrawn && !isSame && (
             <CodeDiff path={path} waitingHeight={waitingRows * ROW} only={since ? 'changed' : file.state}
               sides={since ?? sides} isWhole={isWhole} isSplit={isSplit && (!!since || file.state === 'changed')}
-              zones={placed!.zones} onComment={range => isHidden(range.side) || onComment({ ...range, path })}
+              zones={placed!.zones} theme={theme}
+              onComment={range => isHidden(range.side) || onComment({ ...range, path })}
               onPick={picked => onPick(picked && !isHidden(picked.side) ? { ...picked, path } : undefined)} />
           )}
         </div>

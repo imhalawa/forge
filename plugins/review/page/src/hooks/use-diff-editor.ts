@@ -1,12 +1,13 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import { CODE_FONT } from '@imhalawa/forge-web/ui'
+import { CODE_FONT, type Shell } from '@imhalawa/forge-web/ui'
 
 import { changeStops } from '../domain/change-stops'
 import type { Sides } from '../domain/diff-sides'
+import { editorThemeOf } from '../domain/editor-theme'
 import { languageOf, monaco, setUpEditor } from './editor-setup'
 
 export type DiffEditor = monaco.editor.IStandaloneDiffEditor
-type Given = { path: string; sides: Sides; isSplit: boolean; isWhole: boolean; isDark: boolean }
+type Given = { path: string; sides: Sides; isSplit: boolean; isWhole: boolean; theme: ReturnType<Shell['useTheme']> }
 
 const OPTIONS: monaco.editor.IStandaloneDiffEditorConstructionOptions = {
   readOnly: true, domReadOnly: true, originalEditable: false, automaticLayout: true,
@@ -46,7 +47,7 @@ const redrawRemovedWhenColoured = (original: monaco.editor.ITextModel, language:
   })
 }
 
-export const useDiffEditor = ({ path, sides, isSplit, isWhole, isDark }: Given) => {
+export const useDiffEditor = ({ path, sides, isSplit, isWhole, theme }: Given) => {
   const host = useRef<HTMLDivElement>(null)
   const id = useId()
   const [editor, setEditor] = useState<DiffEditor>()
@@ -89,7 +90,10 @@ export const useDiffEditor = ({ path, sides, isSplit, isWhole, isDark }: Given) 
     editor?.getOriginalEditor().updateOptions({ wordWrapOverride2: isSplit ? 'on' : 'off' })
   }, [editor, isSplit])
   useEffect(() => editor?.updateOptions({ hideUnchangedRegions: foldedUnless(isWhole) }), [editor, isWhole])
-  useEffect(() => monaco.editor.setTheme(isDark ? 'forge-dark' : 'forge-light'), [isDark])
+  useEffect(() => {
+    monaco.editor.defineTheme('forge', editorThemeOf(theme.mode, theme.colors))
+    monaco.editor.setTheme('forge')
+  }, [theme.mode, theme.colors])
 
   return { host, editor, computed }
 }

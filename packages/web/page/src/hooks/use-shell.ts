@@ -13,6 +13,7 @@ import {
 import { useAsked } from './use-asked'
 import { useKept, useShared } from './use-kept'
 import { useNeedsYou } from './use-needs-you'
+import { useTheme } from './use-theme'
 import { useAdded } from './use-page-views'
 
 export const PAGE_LAYOUT = 'page-layout'
@@ -95,5 +96,6 @@ export const useShell = (plugin: string, view: string, titled: string): Shell =>
       useEffect(() => () => slims.set(view, undefined), [])
     },
     startWork: () => host.startWork?.(),
+    useTheme: () => useTheme(),
   }), [plugin, view, titled, layout, Head])
 }
