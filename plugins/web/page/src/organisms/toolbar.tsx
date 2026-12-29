@@ -30,7 +30,6 @@ export const Toolbar = ({ title, sessions, onSwitch, onStart, onAgents }: Props)
       <ChevronDownRegular fontSize={16} aria-hidden="true" />
       <kbd className="muted wide-only">{SWITCH_KEYS}</kbd>
     </button>
-    <span className="push" />
     <button type="button" className="tool-button wide-only" onClick={onAgents}>
       <BotRegular fontSize={16} aria-hidden="true" />{agentWords(sessions)}
     </button>

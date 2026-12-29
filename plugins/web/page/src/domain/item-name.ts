@@ -13,4 +13,4 @@ export const nameIn = (label: string): ItemName => {
   return title ? { code, title } : { title: plainLabel(label) }
 }
 
-export const titleIn = (label: string): string => nameIn(label).title
+export const titleIn = (label: string): string => plainLabel(label)

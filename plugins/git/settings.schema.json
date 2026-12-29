@@ -17,6 +17,11 @@
       "title": "Default branch",
       "description": "The branch that is never pushed to, when origin does not say which one it is.",
       "type": "string"
+    },
+    "reviewSkill": {
+      "title": "Review skill",
+      "description": "The Claude Code skill that reviews a change, such as code-review or ponytail:ponytail-review.",
+      "type": "string"
     }
   }
 }

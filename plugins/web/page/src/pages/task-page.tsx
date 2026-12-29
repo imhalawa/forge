@@ -93,6 +93,7 @@ export const TaskPage = ({ task, part, ...doing }: Props) => {
 
   return (
     <main className="sheet">
+      <section className="island">
       <header className="section first">
         <h1>{title}</h1>
         {code && <span className="code-text muted">{code}</span>}
@@ -111,7 +112,9 @@ export const TaskPage = ({ task, part, ...doing }: Props) => {
           ))}
         </div>
       )}
-      <header className="section">
+      </section>
+      <section className="island">
+      <header className="section first">
         <h2>{titleIn(part.node.label)}</h2>
         {part.node.state && <span className="muted">{sentence(part.node.state)}</span>}
         <span className="push" />
@@ -123,6 +126,7 @@ export const TaskPage = ({ task, part, ...doing }: Props) => {
             heading={part.node.state} {...doing} />
         ))}
       </div>
+      </section>
     </main>
   )
 }

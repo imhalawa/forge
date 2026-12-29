@@ -55,6 +55,7 @@ export const HomePage = (props: Props) => {
 
   return (
     <main className="sheet">
+      <section className="island">
       <header className="section first"><h1>Needs you</h1><span className="muted">{amount}</span></header>
       <div className="grid-body">
         {asking.map(({ address, node }) => (
@@ -79,7 +80,10 @@ export const HomePage = (props: Props) => {
         {amount === 0 && <p className="row muted">Nothing waits for you.</p>}
       </div>
 
-      <header className="section"><h2>Active work</h2></header>
+      </section>
+
+      <section className="island">
+      <header className="section first"><h2>Active work</h2></header>
       <div className="grid-body">
         {active.length > 0 && (
           <div className="row active-grid row-head">
@@ -97,12 +101,14 @@ export const HomePage = (props: Props) => {
         )}
       </div>
 
+      </section>
+
       <div className="two-columns">
-        <section>
+        <section className="island">
           <h2>Parts of the active work</h2>
           {parts.length > 0 ? <StandingChart amounts={amounts} /> : <p className="muted">No parts yet.</p>}
         </section>
-        <section>
+        <section className="island">
           <h2>Pull requests merged each week</h2>
           {hasMerged ? <WeekChart weeks={weeks} /> : <p className="muted">Forge saw no merge in the last 4 weeks.</p>}
         </section>

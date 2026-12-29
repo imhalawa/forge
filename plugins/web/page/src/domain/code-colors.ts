@@ -22,9 +22,9 @@ const BLUE: BrandVariants = {
 const LIGHT = {
   colorNeutralForeground1: '#1e1f22',
   colorNeutralForeground2: '#5a5d6b',
-  colorNeutralBackground2: '#f2f3f6',
+  colorNeutralBackground2: '#fbfbfc',
   colorNeutralBackground1Hover: '#e1eafe',
-  colorNeutralBackground3: '#f2f3f6',
+  colorNeutralBackground3: '#fbfbfc',
   colorNeutralStroke1: '#7a7e8d',
   colorNeutralStroke2: '#dcdee5',
   colorBrandForeground1: BLUE[70],
