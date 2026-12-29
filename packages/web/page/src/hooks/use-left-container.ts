@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 
 import type { Contributions } from '../domain/contributions'
 import { containerAfter, shownContainer, TASKS } from '../domain/left-pane'
@@ -8,8 +8,11 @@ export const useLeftContainer = (current: string, { ribbon, containers }: Contri
   const [kept, keep] = useKept('ribbon-container', TASKS)
   const left = ribbon.find(item => item.page === current)?.left
 
+  const previous = useRef(current)
+
   useEffect(() => {
-    keep(containerAfter(current, kept, ribbon))
+    if (previous.current !== current || left) keep(containerAfter(current, kept, ribbon))
+    previous.current = current
   }, [current, left])
 
   const shown = shownContainer(kept, containers)

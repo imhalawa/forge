@@ -32,7 +32,7 @@ export const PaneDivider = ({ pane, edge, label }: Props) => {
   return (
     <div className="pane-divider" data-edge={edge} role="separator"
       aria-orientation={isFlat ? 'horizontal' : 'vertical'} tabIndex={0}
-      aria-label={label} aria-valuenow={pane.width} aria-valuemin={isFlat ? PANE_LOWEST : PANE_LEAST}
+      aria-label={label} aria-valuenow={pane.width} aria-valuemin={pane.least ?? (isFlat ? PANE_LOWEST : PANE_LEAST)}
       aria-valuemax={pane.widest}
       title={`${label}: drag, use the arrow keys, or double-click to reset`}
       onPointerDown={drag} onKeyDown={press} onDoubleClick={pane.reset} />

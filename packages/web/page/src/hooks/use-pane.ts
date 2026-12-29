@@ -7,6 +7,7 @@ import { useKept } from './use-kept'
 
 export type PaneSize = {
   width: number
+  least?: number
   widest: number
   resize: (width: number) => void
   reset: () => void
