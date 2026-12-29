@@ -1,4 +1,4 @@
-import { Component, type ComponentType, type ReactNode, useEffect, useState } from 'react'
+import { type ComponentType, useEffect, useState } from 'react'
 
 import { Empty } from '../atoms/empty'
 import { PressButton } from '../atoms/press-button'
@@ -7,7 +7,7 @@ import type { HeaderAction, ViewProps } from '../domain/shell'
 import { loadedUrls } from '../domain/shell-stores'
 import { useShell } from '../hooks/use-shell'
 import { shareWithModules } from '../ui/shared-globals'
-import { PageHeader } from './page-header'
+import { Boundary, Header } from './boundary'
 
 export type Module = { plugin: string; key: string; url?: string; styleUrl?: string; pages?: string[] }
 
@@ -19,18 +19,6 @@ const Rebuilt = () => (
 )
 
 const fileOf = (url: string): string => url.slice(url.lastIndexOf('/') + 1).split('?')[0]!
-
-class Boundary extends Component<{ children: ReactNode }, { problem?: string }> {
-  state: { problem?: string } = {}
-  static getDerivedStateFromError(error: unknown) {
-    return { problem: error instanceof Error ? error.message : String(error) }
-  }
-
-  render() {
-    const { problem } = this.state
-    return problem ? <Empty title="This view failed">{problem}</Empty> : this.props.children
-  }
-}
 
 const useStyle = (url?: string) => {
   useEffect(() => {
@@ -66,7 +54,7 @@ const Loaded = ({ view, address, item, isPage, extra }: Props) => {
 
   return (
     <div className="module-view" data-page={isPage || undefined}>
-      {isPage && <PageHeader view={view.key} extra={extra} />}
+      {isPage && <Header view={view.key} extra={extra} />}
       {isFailed && <Rebuilt />}
       {View && <Boundary><View shell={shell} address={address} item={item} /></Boundary>}
     </div>
