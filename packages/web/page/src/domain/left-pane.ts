@@ -2,15 +2,13 @@ import type { Container, RibbonItem, View } from '@imhalawa/forge-sdk/contribute
 
 import type { Added, Contributions } from './contributions'
 
-export const TASKS = 'tasks'
+export const containerAfter = (current: string, last: string, ribbon: Added<RibbonItem>[]): string =>
+  ribbon.find(item => item.page === current)?.left ?? last
 
-export const containerAfter = (current: string, last: string, ribbon: Added<RibbonItem>[]): string => {
-  if (current === 'work') return TASKS
-  return ribbon.find(item => item.page === current)?.left ?? last
+export const shownContainer = (kept: string, containers: Added<Container>[], ribbon: Added<RibbonItem>[]) => {
+  if (containers.some(one => one.key === kept && one.where === 'left')) return kept
+  return ribbon.find(item => item.left)?.left ?? ''
 }
-
-export const shownContainer = (kept: string, containers: Added<Container>[]): string =>
-  containers.some(one => one.key === kept && one.where === 'left') ? kept : TASKS
 
 export const sectionsIn = (container: string, views: Added<View>[]): Added<View>[] =>
   views.filter(view => view.in === container)

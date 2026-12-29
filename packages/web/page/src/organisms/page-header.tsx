@@ -39,9 +39,14 @@ const Action = (action: HeaderAction) => (
   </>
 )
 
+const headingClass = (isNamed: boolean | undefined, layout: string) => {
+  if (isNamed) return 'wrap'
+  return layout === 'page' ? 'sr-only' : 'cut'
+}
+
 const Title = ({ name, isNamed, about, tooltip, layout }: Header & { layout: string }) => (
-  <div className="page-title" title={tooltip}>
-    <h1 className={layout === 'page' && !isNamed ? 'sr-only' : 'cut'}>{name}</h1>
+  <div className="page-title" data-named={isNamed || undefined} title={tooltip}>
+    <h1 className={headingClass(isNamed, layout)}>{name}</h1>
     {about && <span className="muted cut">{about}</span>}
   </div>
 )

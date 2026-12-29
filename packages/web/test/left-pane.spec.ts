@@ -7,15 +7,14 @@ const ribbon = [{ left: 'notes:side', page: 'notes:all' }] as Contributions['rib
 const containers = [{ key: 'notes:side', where: 'left' }] as Contributions['containers']
 
 test('a change of page picks its container, or keeps the last one', () => {
-  expect(containerAfter('notes:all', 'tasks', ribbon)).toBe('notes:side')
-  expect(containerAfter('work', 'notes:side', ribbon)).toBe('tasks')
-  expect(containerAfter('home', 'notes:side', ribbon)).toBe('notes:side')
-  expect(containerAfter('notices', 'notes:side', ribbon)).toBe('notes:side')
+  expect(containerAfter('notes:all', 'acme:side', ribbon)).toBe('notes:side')
+  expect(containerAfter('home', 'acme:side', ribbon)).toBe('acme:side')
 })
 
-test('a container that is gone leaves the tasks', () => {
-  expect(shownContainer('notes:side', containers)).toBe('notes:side')
-  expect(shownContainer('gone:side', containers)).toBe('tasks')
+test('a container that is gone leaves the one of the first ribbon item', () => {
+  expect(shownContainer('notes:side', containers, ribbon)).toBe('notes:side')
+  expect(shownContainer('gone:side', containers, ribbon)).toBe('notes:side')
+  expect(shownContainer('gone:side', containers, [])).toBe('')
 })
 
 test('a container stacks every section put in it, in order', () => {
@@ -30,7 +29,7 @@ test('a container stacks every section put in it, in order', () => {
 
 test('only the plugin list docks beside its page', () => {
   expect(dockOf('plugins')?.name).toBe('Plugins')
-  expect(dockOf('work')).toBeUndefined()
+  expect(dockOf('acme:work')).toBeUndefined()
 })
 
 test('a page takes the left container holding a section for it', () => {
@@ -38,5 +37,5 @@ test('a page takes the left container holding a section for it', () => {
   const added = { views, containers: [{ key: 'widget:side', where: 'left' }] } as Contributions
 
   expect(pageContainer('widget:all', added)).toBe('widget:side')
-  expect(pageContainer('work', added)).toBeUndefined()
+  expect(pageContainer('acme:work', added)).toBeUndefined()
 })

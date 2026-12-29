@@ -91,7 +91,7 @@ test('reads every key as it was written', () => {
     ribbon: [{ ...item, left: 'side', page: 'all', badge: 'list-notes', order: 1 }],
     containers: [side],
     views: [
-      { ...section, pages: ['work', 'list'], actions: [{ ...run, icon: 'open' }], menu: [run] },
+      { ...section, pages: ['open', 'list'], actions: [{ ...run, icon: 'open' }], menu: [run] },
       { ...view, id: 'all', where: 'page' },
       { ...view, id: 'joined', in: 'other:main' },
     ],

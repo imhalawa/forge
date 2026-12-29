@@ -2,6 +2,7 @@ import type {
   Container, Contributes, Empty, Iconed, NewWorkEntry, QuickAction, RibbonItem, Search, Status, View, Widget,
 } from '@imhalawa/forge-sdk/contributes'
 
+import type { ActiveWork } from './active'
 import { type Served, servedOf } from './module-views'
 import type { Place, Route } from './place'
 import type { PluginOverview } from './plugin'
@@ -23,7 +24,7 @@ export type Contributions = {
   announce: string[]
 }
 
-export const PAGE_WORDS = ['work', 'plugins', 'open']
+export const PAGE_WORDS = ['plugins', 'open']
 
 type Owner = { id: string; name: string; offers: string[]; contributes: Contributes }
 
@@ -101,9 +102,7 @@ export const contributionsOf = (plugins: PluginOverview[]): Contributions => {
   }
 }
 
-export const activeAddressOf = ({ page, name, item }: Route, { task, part, view, address }: Place) => {
-  if (view) return address
-  if (page === 'work') return part?.address ?? task?.address
-  if (page === 'view') return item
-  return undefined
+export const activeAddressOf = ({ page, item }: Route, { view, address }: Place, active?: ActiveWork) => {
+  if (view) return active?.address ?? address
+  return page === 'view' ? item : undefined
 }

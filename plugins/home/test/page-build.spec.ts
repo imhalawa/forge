@@ -9,7 +9,7 @@ const BUILDER = join(import.meta.dir, '../../../packages/plugin-builder/src/buil
 
 test.each([
   ['home', ['home.js', 'needs-you.js', 'styles.css']],
-  ['tree', ['active.js', 'parts.js', 'widgets.css']],
+  ['tree', ['active.js', 'parts.js', 'widgets.css', 'task.js', 'tasks.js', 'work.css']],
   ['github', ['merged.js', 'styles.css']],
 ])('%s builds its page and is accepted', async (name, files) => {
   const output = mkdtempSync(join(tmpdir(), 'acme-widgets-'))

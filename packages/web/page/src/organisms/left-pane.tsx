@@ -1,12 +1,11 @@
-import type { ComponentProps, RefCallback } from 'react'
+import type { RefCallback } from 'react'
 
 import { PaneDivider } from '../atoms/pane-divider'
 import type { Dock } from '../domain/left-pane'
 import type { PaneSize } from '../hooks/use-pane'
-import { TaskTree } from './task-tree'
 import { type ContainerProps, ViewContainer } from './view-container'
 
-type Props = ComponentProps<typeof TaskTree> & {
+type Props = {
   pane: PaneSize
   dock?: Dock
   onDock: RefCallback<HTMLElement>
@@ -14,16 +13,13 @@ type Props = ComponentProps<typeof TaskTree> & {
   onClose?: () => void
 }
 
-export const LeftPane = ({ pane, dock, onDock, contained, onClose, ...tree }: Props) => {
+export const LeftPane = ({ pane, dock, onDock, contained, onClose }: Props) => {
   const title = contained?.container.title
-  const shown = contained
-    ? <ViewContainer {...contained} onClose={onClose} />
-    : <TaskTree {...tree} onClose={onClose} />
   return (
     <>
-      {dock ? <section className="tree-panel" aria-label={dock.label} ref={onDock} /> : shown}
-      <PaneDivider pane={pane} edge="right"
-        label={dock?.divider ?? (title ? `Width of ${title}` : 'Width of the tasks')} />
+      {dock && <section className="tree-panel" aria-label={dock.label} ref={onDock} />}
+      {!dock && contained && <ViewContainer {...contained} onClose={onClose} />}
+      <PaneDivider pane={pane} edge="right" label={dock?.divider ?? `Width of ${title}`} />
     </>
   )
 }

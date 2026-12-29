@@ -4,38 +4,36 @@ import { useState } from 'react'
 import type { DrawnNode } from '@imhalawa/forge-sdk/work/tree-node'
 
 import type { Failure } from '../core-client/core-client'
-import { unreadable } from '../hooks/use-work'
+import { unreadable } from '../domain/drawable-rows'
 import { filterTree } from '../domain/filtered-tree'
 import { useActions } from '../hooks/use-actions'
 import { useAsked } from '../hooks/use-asked'
-import type { PluginOverview } from '../domain/plugin'
 import { Confirm } from '../molecules/confirm'
 import { ProblemNotice } from '../molecules/problem-notice'
-import { WorkRow } from '../organisms/work-row'
+import { WorkRow } from './work-row'
 
-type Props = { address?: string; plugins?: PluginOverview[] }
+type Props = { address?: string }
 
 const UNDER_ONE_THING = 'read-tree'
 
-export const OutlinePage = ({ address, plugins = [] }: Props) => {
+export const OutlinePage = ({ address }: Props) => {
   const tree = useAsked<{ roots: DrawnNode[] }>('request', { name: UNDER_ONE_THING, address })
   const undrawable = tree.value && unreadable(tree.value)
   const roots = tree.value && !undrawable ? tree.value.roots : undefined
   return (
-    <OutlineList title="Work" plugins={plugins} roots={roots} problem={tree.problem ?? undrawable}
+    <OutlineList title="Work" roots={roots} problem={tree.problem ?? undrawable}
       reload={tree.reload} />
   )
 }
 
 type ListProps = {
   title: string
-  plugins: PluginOverview[]
   roots?: DrawnNode[]
   problem?: Failure
   reload: () => Promise<void>
 }
 
-export const OutlineList = ({ title, plugins, roots: read, problem, reload }: ListProps) => {
+export const OutlineList = ({ title, roots: read, problem, reload }: ListProps) => {
   const [filter, setFilter] = useState('')
   const { press, isBusy, failure, question, close } = useActions(reload)
 

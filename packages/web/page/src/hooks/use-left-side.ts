@@ -19,7 +19,7 @@ export const useLeftSide = ({ route, place, added }: Page, { layout, isStacked, 
   const [isOpen, setIsOpen] = useShared('left-open', false)
   const dock = isWide ? dockOf(place.current) : undefined
   const isBeside = isTreeShown && (!isOwnPage || layout === 'page')
-  const isShown = isStacked ? isOpen : isBeside
+  const isShown = (isStacked ? isOpen : isBeside) && (dock !== undefined || container !== undefined)
 
   useEffect(() => setIsOpen(false), [route.page, route.name, route.item, setIsOpen])
 

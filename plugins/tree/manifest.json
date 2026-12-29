@@ -7,6 +7,14 @@
   "icon": "task",
   "uses": { "programs": [], "websites": [] },
   "contributes": {
+    "ribbon": [{ "id": "work", "title": "Work", "icon": "task", "page": "work", "left": "tasks", "order": 0 }],
+    "containers": [{ "id": "tasks", "title": "Work", "icon": "task", "where": "left" }],
+    "views": [
+      { "id": "tasks", "title": "Tasks", "icon": "task", "in": "tasks", "module": "page/tasks.js",
+        "style": "page/work.css" },
+      { "id": "work", "title": "Work", "icon": "task", "where": "page", "route": "work", "tabbed": true,
+        "module": "page/task.js", "style": "page/work.css" }
+    ],
     "needsYou": "list-tree-needs",
     "search": { "query": "search-tasks", "title": "Tasks", "icon": "task" },
     "widgets": [

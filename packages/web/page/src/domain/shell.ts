@@ -49,6 +49,7 @@ export type Shell = {
   unsaved: (report: () => boolean) => void
   useWidgets: () => ShownWidget[]
   Widget: (props: { id: string }) => ReactNode
+  Outline: (props: { address: string }) => ReactNode
   useNeedsYou: () => { rows: ShownNeed[]; isRead: boolean; problem?: Failure }
   useEvents: (names: string[]) => CoreEvent[]
   usePanes: () => Panes

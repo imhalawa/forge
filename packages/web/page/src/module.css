@@ -33,3 +33,5 @@
 .module-page > .pane-divider { flex: none; border-right: 1px solid var(--rule); }
 .module-page[data-narrow] { flex-direction: column; height: auto; }
 .module-page[data-narrow] > .module-side { max-width: none; border-bottom: 1px solid var(--rule); }
+.page-title[data-named] { max-width: 100%; }
+.bench:not([data-layout]):not([data-module-page]) .page-bar { flex: none; border: 0; border-bottom: 1px solid var(--rule); border-radius: 0; }

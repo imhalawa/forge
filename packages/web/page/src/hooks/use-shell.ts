@@ -27,6 +27,8 @@ const NO_PANES: Panes = { left: false, right: false, bottom: false }
 
 const Widget = (props: { id: string }) => createElement(host.Widget!, props)
 
+const Outline = (props: { address: string }) => createElement(host.Outline!, props)
+
 const useWidgets = (): ShownWidget[] => {
   const { widgets } = useAdded()
   const told = useSyncExternalStore(titles.subscribe,
@@ -67,6 +69,7 @@ export const useShell = (plugin: string, view: string, titled: string): Shell =>
     unsaved: report => unsavedReports.set(plugin, report),
     useWidgets,
     Widget,
+    Outline,
     useNeedsYou: () => useNeedsYou(useAdded().needsYou),
     useEvents,
     usePanes: () => useSyncExternalStore(panes.subscribe, () => panes.get('all') ?? NO_PANES),

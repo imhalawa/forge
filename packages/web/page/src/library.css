@@ -1,5 +1,4 @@
 [class*='fui-'], [class*='fui-']::before, [class*='fui-']::after { animation: none !important; transition: none !important; }
-.listed { display: flex; flex: 1; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; text-align: left; }
 .fui-TabList[aria-orientation='vertical'] .fui-Tab, .fui-TabList[aria-orientation='vertical'] .fui-Tab__content { min-width: 0; width: 100%; }
 .sessions-table tbody tr { cursor: pointer; }
 .places .fui-Button { min-width: 0; padding: 0; }
@@ -41,10 +40,4 @@
   .sessions-table :is(th, td):nth-child(2) { width: 45%; min-width: 0; }
 }
 .switcher .choice .choice-name { flex: 1 1 0; min-width: 0; }
-/* the CSS build turns :is() into :-webkit-any(), which weighs more, so the class is tripled */
-@container (max-width: 640px) {
-  .parts-table.parts-table.parts-table td { width: auto; min-height: 0; padding-block: 0; }
-  .parts-table.parts-table tbody tr { padding-block: 8px; }
-  .parts-table.parts-table td:nth-child(3):not(:has(button, a)) { display: none; }
-}
 .log-mark { display: inline-flex; flex: none; width: 16px; height: 16px; }

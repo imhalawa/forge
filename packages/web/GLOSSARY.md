@@ -15,14 +15,6 @@ _Avoid_: Focus mode
 One screen with its own address.
 _Avoid_: Route
 
-**Task**:
-A row at the top of the Tree, with everything under it.
-_Avoid_: Work item, root
-
-**Part**:
-A row right under a task.
-_Avoid_: Child, sub-item
-
 **Needs you**:
 Something that goes on only after you decide.
 _Avoid_: Blocked, pending

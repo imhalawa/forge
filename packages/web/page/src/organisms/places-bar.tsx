@@ -5,12 +5,14 @@ import type { ReactNode } from 'react'
 import { pluginIcon } from '../atoms/node-icon'
 import { PAGE_ICONS } from '../atoms/page-icons'
 import type { Added } from '../domain/contributions'
+import { ribbonHash } from '../domain/module-views'
 import { useCount } from '../hooks/use-count'
 
 type Props = {
   current: string
   ribbon: Added<RibbonItem>[]
-  workHash: string
+  views: Added<View>[]
+  pages: { hash: string }[]
   home?: Added<View>
   shown?: string
   onContainer: (key: string) => void
@@ -26,9 +28,9 @@ const Place = ({ href, isCurrent, icon, name, onPress }: PlaceProps) => (
   </Tooltip>
 )
 
-type PluginProps = Pick<Props, 'current' | 'shown' | 'onContainer'> & { item: Added<RibbonItem> }
+type PluginProps = Pick<Props, 'current' | 'shown' | 'onContainer' | 'views' | 'pages'> & { item: Added<RibbonItem> }
 
-const PluginPlace = ({ item, current, shown, onContainer }: PluginProps) => {
+const PluginPlace = ({ item, current, shown, onContainer, views, pages }: PluginProps) => {
   const { count, isBroken } = useCount(item.badge, item.key)
   const amount = count?.amount ?? 0
   const counted = amount > 0 ? count?.text ?? String(amount) : undefined
@@ -44,8 +46,8 @@ const PluginPlace = ({ item, current, shown, onContainer }: PluginProps) => {
   const open = () => item.left && onContainer(item.left)
   if (item.page) {
     return (
-      <Place href={`#/view/${encodeURIComponent(item.page)}`} isCurrent={current === item.page} name={name}
-        icon={icon} onPress={open} />
+      <Place href={ribbonHash(views.find(view => view.key === item.page), item.page, pages)} name={name} icon={icon}
+        isCurrent={current === item.page} onPress={open} />
     )
   }
   return (
@@ -55,14 +57,12 @@ const PluginPlace = ({ item, current, shown, onContainer }: PluginProps) => {
   )
 }
 
-export const PlacesBar = ({ current, ribbon, workHash, home, ...plugin }: Props) => (
+export const PlacesBar = ({ current, ribbon, home, ...plugin }: Props) => (
   <nav className="places" aria-label="Pages">
     {home && (
       <Place href="#/home" name="Home" isCurrent={current === home.key}
         icon={<PAGE_ICONS.home fontSize={20} aria-hidden="true" />} />
     )}
-    <Place href={workHash} name="Work" isCurrent={current === 'work'}
-      icon={<PAGE_ICONS.work fontSize={20} aria-hidden="true" />} />
     {ribbon.map(item => <PluginPlace key={item.key} item={item} current={current} {...plugin} />)}
     <Place href="#/plugins" name="Plugins" isCurrent={current === 'plugins'}
       icon={<PAGE_ICONS.plugins fontSize={20} aria-hidden="true" />} />

@@ -8,6 +8,14 @@ Everything that is linked, drawn as one tree. It does not know what the things a
 One thing in the tree. The plugin that owns it says how it looks.
 _Avoid_: Item, entity
 
+**Task**:
+A root and everything under it, listed under Work.
+_Avoid_: Work item
+
+**Part**:
+A row right under a task.
+_Avoid_: Child, sub-item
+
 **Root**:
 A node that nothing contains.
 _Avoid_: Top level

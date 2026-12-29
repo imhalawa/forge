@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test'
 import type { View } from '@imhalawa/forge-sdk/contributes'
 
-import type { Added } from '../page/src/domain/contributions'
+import { activeAddressOf, type Added } from '../page/src/domain/contributions'
 import { drawingProblem } from '../page/src/domain/drawable-rows'
 import { foundIn } from '../page/src/domain/find'
 import { filterTree } from '../page/src/domain/filtered-tree'
@@ -100,4 +100,13 @@ test('a routed page keeps the item under its address', () => {
   const views = [{ key: 'acme:work', where: 'page', module: 'page/work.js', route: 'work' }] as Added<View>[]
 
   expect(viewAt(views, 'work', 'acme:1', 'acme:2')).toMatchObject({ address: 'acme:1', item: 'acme:2' })
+})
+
+test('the active work of a page is what commands run on', () => {
+  const route = { page: 'work', name: 'acme:1' }
+  const place = { current: 'acme:work', address: 'acme:1', view: { key: 'acme:work' } } as Place
+  const active = { at: 'acme:1', address: 'acme:2', scope: 'acme:2', all: [], part: [] }
+
+  expect(activeAddressOf(route, place, active)).toBe('acme:2')
+  expect(activeAddressOf(route, place)).toBe('acme:1')
 })

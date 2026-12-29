@@ -1,3 +1,4 @@
+import type { Failure } from './failure'
 import { problemsOf, type Schema } from '@imhalawa/forge-sdk/json-schema'
 import { fields, list, number, text } from '@imhalawa/forge-sdk/shapes'
 
@@ -30,3 +31,8 @@ export const drawingProblem = (answer: unknown): string | undefined => problemsO
 const count: Schema = fields({ amount: number }, { text })
 
 export const countProblem = (answer: unknown): string | undefined => problemsOf(answer, count)[0]
+
+export const unreadable = (answer: unknown): Failure | undefined => {
+  const problem = drawingProblem(answer)
+  return problem ? { code: 'invalid-answer', message: `This page cannot be drawn. ${problem}` } : undefined
+}

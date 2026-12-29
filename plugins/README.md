@@ -123,7 +123,7 @@ A plugin says what it adds under `contributes` in its manifest, and answers with
 
 What runs is `{ "command": "add-note" }` or `{ "address": "notes:1" }`. `actions` of a view are icon buttons in its header, `menu` entries end its menu, and both say a `title` and what runs.
 
-A bare name such as `side` means one of your own. `jira:side` means another plugin's. `pages` also takes the words `work`, `review` and `plugins`. Home is `home:home`.
+A bare name such as `side` means one of your own. `jira:side` means another plugin's. `pages` also takes the words `review` and `plugins`. Home is `home:home`.
 
 A view's `module` draws its page with React, and may import `@imhalawa/forge-web/ui` for what every page shares: its buttons, notices, hooks and the `Shell` it is given. `plugins/review` owns its page this way.
 

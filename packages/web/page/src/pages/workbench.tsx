@@ -1,20 +1,19 @@
 import { type CSSProperties, useCallback, useEffect, useState } from 'react'
-import { everyItem } from '@imhalawa/forge-sdk/work/work-item'
-
 import { nestedUnder } from '../domain/nesting'
 import { type NewWork, newWorkOf } from '../domain/new-work'
 import { closesBottom, isOnAddress, placeAt } from '../domain/place'
 import type { PluginOverview } from '../domain/plugin'
-import { useActions } from '../hooks/use-actions'
 import { useAsked } from '../hooks/use-asked'
 import { useChatChoice } from '../hooks/use-chat-choice'
+import { useActiveWork } from '../hooks/use-active-work'
+import { useShellActions } from '../hooks/use-shell-actions'
 import { useContributions } from '../hooks/use-contributions'
 import { useLeftSide } from '../hooks/use-left-side'
 import { useContributed } from '../hooks/use-contributed'
 import { CHAT, useRightPane } from '../hooks/use-right-pane'
 import { RightPane } from '../organisms/right-pane'
 import { activeAddressOf } from '../domain/contributions'
-import { fallbackHash, homeIn } from '../domain/module-views'
+import { fallbackHash, homeIn, leadView, ribbonHash } from '../domain/module-views'
 import { useHistory } from '../hooks/use-history'
 import { useHost } from '../hooks/use-host'
 import { useKept, useShared } from '../hooks/use-kept'
@@ -24,16 +23,15 @@ import { useDesktopNotices } from '../hooks/use-desktop-notices'
 import { NotificationBell } from '../organisms/notification-bell'
 import { useTold } from '../hooks/use-told'
 import { useOpenPages } from '../hooks/use-open-pages'
-import { isOffered } from '../domain/plugin-needs'
 import { usePageLayout } from '../hooks/use-page-layout'
 import { useRoute } from '../hooks/use-route'
 import { useSessions } from '../hooks/use-sessions'
 import { useSwitchKeys } from '../hooks/use-switch-keys'
-import { useWork } from '../hooks/use-work'
 import { ChatDock } from '../molecules/chat-dock'
 import { Confirm } from '../molecules/confirm'
 import { ProblemNotice } from '../molecules/problem-notice'
 import { BottomPanel } from '../organisms/bottom-panel'
+import { OutlinePage } from '../organisms/outline'
 import { PageTabs } from '../organisms/page-tabs'
 import { ShellHost } from '../organisms/shell-host'
 import { PaneDivider } from '../atoms/pane-divider'
@@ -58,13 +56,10 @@ export const Workbench = () => {
   const added = useContributions(plugins)
   const notices = useNotices(added.announce)
   const events = useHistory(added.announce)
-  const hasTree = asked.value === undefined || isOffered(plugins, 'read-tree')
 
   const { links, sessions, everyone, isRead: areSessionsRead } = useSessions()
-  const work = useWork(asked.value !== undefined && hasTree, sessions, links)
-  const { tasks } = work
-  const place = placeAt(route, tasks, added.views)
-  const { task, part } = place
+  const place = placeAt(route, added.views)
+  const active = useActiveWork(place)
   const { pages, close } = useOpenPages(place.page)
 
   const [isBottomShown, setIsBottomShown] = useKept('bottom-shown', true)
@@ -92,7 +87,7 @@ export const Workbench = () => {
   const isChatOver = isStacked || layout !== 'page'
   const isChatShown = isChatOver ? isChatOpen : !chatPane.isHidden
   const { session, choices, ofTask, chat, pick } =
-    useChatChoice(place, { sessions, everyone, links })
+    useChatChoice(place, active, { sessions, everyone, links })
   const { chatSize, chatWidth, leftSize } = sideSizes(treePane, chatPane, {
     isLeftDocked: left.isDocked && layout === 'page',
     isChatDocked: layout === 'page' && !isStacked && !chatPane.isHidden,
@@ -112,7 +107,7 @@ export const Workbench = () => {
     talk(address)
     setAnswers(count => count + 1)
   }
-  const actions = useActions(work.reload, address => answer(address))
+  const actions = useShellActions()
   const isBottomOpen = hidesBottom ? isModuleBottomShown : isBottomShown
   const showBottom = hidesBottom ? setIsModuleBottomShown : setIsBottomShown
   const showTab = (next: string) => {
@@ -123,17 +118,18 @@ export const Workbench = () => {
   const start = () => setSwitching({ mode: 'Start new work' })
   useSwitchKeys(find)
   const paneStates = { left: left.isDocked, right: isChatShown, bottom: isBottomOpen }
-  useHost({ talk: answer, startWork: start, Widget, panes: paneStates })
+  useHost({ talk: answer, startWork: start, Widget, Outline: OutlinePage, panes: paneStates })
   const told = useTold(events)
   const isAgent = (address: string) => everyone.some(one => one.address === address)
   useDesktopNotices(notices, address => (address && isAgent(address) ? talk(address) : undefined))
   const { rows, top, reveal, needs } = useContributed(added, {
-    current: place.current, address: activeAddressOf(route, place), onChat: answer,
+    current: place.current, address: activeAddressOf(route, place, active), onChat: answer,
   }, { left: left.show, right: openRight, bottom: showTab })
   const contained = left.container && { container: left.container, ...rows }
-  const lastWork = pages.findLast(page => page.icon === 'work')?.hash ?? '#/work'
   const home = homeIn(added.views)
-  const fallback = fallbackHash(place.current, asked.value !== undefined, home !== undefined, hasTree, lastWork)
+  const lead = leadView(added.ribbon, added.views)
+  const fallback = fallbackHash(place.current, asked.value !== undefined, home !== undefined,
+    lead && ribbonHash(lead, lead.key, pages))
   useEffect(() => {
     if (fallback) location.replace(fallback)
   }, [fallback])
@@ -148,28 +144,27 @@ export const Workbench = () => {
         bottom: { isShown: isBottomOpen, flip: showBottom },
         right: { isShown: isChatShown, flip: showChat },
       }} />
-      <PlacesBar current={place.current} ribbon={added.ribbon} workHash={lastWork} onContainer={left.show}
+      <PlacesBar current={place.current} ribbon={added.ribbon} views={added.views} pages={pages} onContainer={left.show}
         shown={left.ribbonShown} home={home} />
       {left.isShown
         && (
-          <LeftPane pane={leftSize} dock={left.dock} onClose={left.close} onDock={setDocked} tasks={tasks}
-            task={task?.address} contained={contained} />
+          <LeftPane pane={leftSize} dock={left.dock} onClose={left.close} onDock={setDocked} contained={contained} />
         )}
       <div className="editor">
         <PageTabs pages={pages} current={place.page?.hash} onClose={close} />
         <div className="pane">
           <div className="problems">
-            <ProblemNotice problem={asked.problem ?? work.problem} />
+            <ProblemNotice problem={asked.problem} />
             <ProblemNotice problem={actions.failure ?? top.problem} />
           </div>
-          <PlaceContent route={route} place={place} views={added.views} asked={asked} isWorkRead={work.isRead}
-            isBusy={actions.isBusy} press={actions.press} onStart={start} dock={left.dock ? docked : undefined} />
+          <PlaceContent route={route} place={place} views={added.views} asked={asked}
+            dock={left.dock ? docked : undefined} />
         </div>
       </div>
-      <BottomPanel tab={tab} usual={task ? 'Agents' : 'Activity'} views={added.views} rows={rows}
+      <BottomPanel tab={tab} usual={active ? 'Agents' : 'Activity'} views={added.views} rows={rows}
         isShown={isBottomOpen}
         agents={nestedUnder(ofTask, everyone)} chat={session} steps={chat.steps} told={told}
-        isToldRead={work.isRead || !hasTree || work.problem !== undefined} onTab={showTab}
+        isToldRead={areSessionsRead} onTab={showTab}
         onChat={talk} />
       <RightPane right={right} contained={rows} asked={answers} sessions={choices}
         everyone={everyone} session={session} chat={chat} isBusy={actions.isBusy} press={actions.press}

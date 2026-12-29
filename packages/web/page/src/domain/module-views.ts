@@ -20,10 +20,17 @@ const isGoneHome = ({ route, isGone }: View & Served): boolean => route === 'hom
 export const homeIn = (views: Added<View & Served>[]) =>
   views.find(view => view.where === 'page' && view.route === 'home' && !view.isGone)
 
-export const fallbackHash = (current: string, isRead: boolean, hasHome: boolean, hasTree: boolean, work: string) => {
+export const fallbackHash = (current: string, isRead: boolean, hasHome: boolean, lead?: string) => {
   if (current !== 'home' || !isRead) return undefined
-  if (hasHome) return '#/home'
-  return hasTree ? work : '#/plugins'
+  return hasHome ? '#/home' : lead ?? '#/plugins'
+}
+
+export const leadView = (ribbon: { page?: string }[], views: Added<View>[]): Added<View> | undefined =>
+  ribbon.map(item => views.find(view => view.key === item.page)).find(view => view !== undefined)
+
+export const ribbonHash = (view: Added<View> | undefined, key: string, pages: { hash: string }[]): string => {
+  const base = view?.route ? `#/${view.route}` : view ? `#/view/${view.key}` : `#/view/${encodeURIComponent(key)}`
+  return pages.findLast(page => page.hash.startsWith(`${base}/`))?.hash ?? base
 }
 
 export const viewAt = (views: Added<View>[], page: string, name?: string, item?: string): PageView | undefined => {

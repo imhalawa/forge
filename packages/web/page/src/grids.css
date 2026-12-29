@@ -1,8 +1,4 @@
 .sheet { display: grid; grid-template-columns: minmax(0, 1200px); align-content: start; gap: var(--indent); padding: var(--indent); }
-.split > .island { container-type: inline-size; }
-@container (min-width: 1100px) {
-  .sheet.split { grid-template-columns: repeat(2, minmax(0, 720px)); align-items: start; }
-}
 .island { overflow: hidden; padding: var(--space); border: 1px solid var(--rule); border-radius: var(--radius-card); background: var(--sheet); }
 .island > .grid-body:first-child { margin-top: calc(-1 * var(--space)); border-top: 0; }
 .island > .grid-body:last-child { margin-bottom: calc(-1 * var(--space)); }
@@ -20,9 +16,6 @@
 button.row { width: 100%; border: 0; border-bottom: 1px solid var(--rule); background: none; color: inherit; cursor: pointer; text-align: left; }
 .row-head { min-height: var(--row); padding-block: 4px; background: var(--chrome); color: var(--quiet); }
 .two-lines { display: grid; gap: 4px; }
-.detail-text { display: grid; gap: 8px; overflow-wrap: anywhere; }
-.detail-facts { display: flex; flex-wrap: wrap; gap: 8px 16px; }
-.detail-facts:empty { display: none; }
 .two-lines-at-most { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 
 
@@ -33,17 +26,3 @@ button.row { width: 100%; border: 0; border-bottom: 1px solid var(--rule); backg
 .log td:first-child { width: 72px; }
 .steps-log td:nth-child(2) { width: 120px; }
 .log-head { margin: 0; padding: var(--space-tight) var(--space); }
-.parts-table :is(th, td):nth-child(2) { width: 30%; }
-.parts-table :is(th, td):nth-child(3) { width: 30%; }
-.parts-table td, .details-table td { height: auto; min-height: 44px; padding-block: 8px; vertical-align: top; }
-.details-table td:last-child { width: 32px; }
-.details-table .fui-TableCellLayout { align-items: flex-start; }
-.details-table .fui-TableCellLayout__media { display: flex; align-items: center; height: 20px; }
-@container (max-width: 640px) {
-  .parts-table thead { display: none; }
-  .parts-table tr, .details-table tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; row-gap: 8px; }
-  .parts-table td:nth-child(3) { grid-column: 1 / -1; }
-  .parts-table td:empty, .details-table td:empty { display: none; }
-  .details-table td:nth-child(2) { grid-column: 1 / -1; grid-row: 2; padding-left: calc(32px + var(--level)); }
-  .details-table td:last-child { grid-column: 2; grid-row: 1; width: auto; }
-}

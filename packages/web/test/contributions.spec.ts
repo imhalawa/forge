@@ -27,10 +27,10 @@ test('widgets come in their order, then by plugin name', () => {
 
 test('a page word stays, and a view id belongs to its plugin', () => {
   const view = { id: 'list', title: 'List', icon: 'story', rows: 'list-notes', in: 'other:side' }
-  const [added] = contributionsOf([running('notes', { views: [{ ...view, pages: ['work', 'all'] }] })]).views
+  const [added] = contributionsOf([running('notes', { views: [{ ...view, pages: ['open', 'all'] }] })]).views
 
   expect(added?.in).toBe('other:side')
-  expect(added?.pages).toEqual(['work', 'notes:all'])
+  expect(added?.pages).toEqual(['open', 'notes:all'])
 })
 
 test('the active address is that of the shown page', () => {

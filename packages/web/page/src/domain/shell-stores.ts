@@ -7,6 +7,7 @@ export const host: {
   talk?: (address: string) => void
   startWork?: () => void
   Widget?: (props: { id: string }) => ReactNode
+  Outline?: (props: { address: string }) => ReactNode
 } = {}
 
 export const panes = createStore<Panes>()

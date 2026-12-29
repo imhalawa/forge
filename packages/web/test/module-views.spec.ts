@@ -3,7 +3,7 @@ import { expect, test } from 'bun:test'
 
 import type { Added, Contributions } from '../page/src/domain/contributions'
 import {
-  fallbackHash, hashOf, heldViews, keptFor, openers, rowActions, servedOf, unloadOf, viewAt,
+  fallbackHash, hashOf, heldViews, keptFor, leadView, openers, ribbonHash, rowActions, servedOf, unloadOf, viewAt,
 } from '../page/src/domain/module-views'
 import type { PluginOverview } from '../page/src/domain/plugin'
 
@@ -70,9 +70,18 @@ test('Home that is switched off leaves its address to Work, or to Plugins', () =
 
   expect(viewAt([home], 'home')?.view).toBe(home)
   expect(viewAt([{ ...home, isGone: true } as Added<View>], 'home')).toBeUndefined()
-  expect(fallbackHash('home', false, false, true, '#/work')).toBeUndefined()
-  expect(fallbackHash('home', true, false, true, '#/work')).toBe('#/work')
-  expect(fallbackHash('home', true, false, false, '#/work')).toBe('#/plugins')
-  expect(fallbackHash('home', true, true, true, '#/work')).toBe('#/home')
-  expect(fallbackHash('home:home', true, true, true, '#/work')).toBeUndefined()
+  expect(fallbackHash('home', false, false, '#/work')).toBeUndefined()
+  expect(fallbackHash('home', true, false, '#/work')).toBe('#/work')
+  expect(fallbackHash('home', true, false)).toBe('#/plugins')
+  expect(fallbackHash('home', true, true, '#/work')).toBe('#/home')
+  expect(fallbackHash('home:home', true, true, '#/work')).toBeUndefined()
+})
+
+test('a ribbon item leads to the last open tab of its page, else to its route', () => {
+  const pages = [{ hash: '#/widget/acme%3A1' }, { hash: '#/view/other%3Aall/x' }, { hash: '#/widget/acme%3A2' }]
+
+  expect(ribbonHash(inspect, 'widget:all', pages)).toBe('#/widget/acme%3A2')
+  expect(ribbonHash(inspect, 'widget:all', [])).toBe('#/widget')
+  expect(ribbonHash({ ...inspect, route: undefined }, 'widget:all', pages)).toBe('#/view/widget:all')
+  expect(leadView([{ page: 'gone:all' }, { page: 'widget:all' }], [inspect])).toBe(inspect)
 })
