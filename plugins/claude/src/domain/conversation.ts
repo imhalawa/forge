@@ -39,6 +39,8 @@ type Block = {
 
 type Entry = {
   type?: string
+  subtype?: string
+  content?: unknown
   uuid?: string
   toolUseResult?: Outcome
   isMeta?: boolean
@@ -61,6 +63,8 @@ const SENT_BY_PLUGIN = new RegExp(
   'u',
 )
 const QUESTION_TOOL = 'AskUserQuestion'
+const COMMAND_OUTPUT = /<local-command-stdout>([\s\S]*?)<\/local-command-stdout>/u
+const TERMINAL_STYLING = /\u001b\[[0-9;]*m/gu
 
 const entryOf = (line: string): Entry | undefined => {
   try {
@@ -99,11 +103,20 @@ export type Teller = 'session' | 'sub-agent'
 const isPartOfChat = ({ isMeta, isSidechain = false, isCompactSummary }: Entry, teller: Teller): boolean =>
   !isMeta && !isCompactSummary && isSidechain === (teller === 'sub-agent')
 
+const commandItems = ({ content, timestamp: at }: Entry, key: string): ChatItem[] => {
+  const line = String(content ?? '')
+  const output = COMMAND_OUTPUT.exec(line)?.[1]?.replace(TERMINAL_STYLING, '').trim()
+  if (output) return [{ id: key, kind: 'agent', text: `\`\`\`\n${output}\n\`\`\``, at }]
+  const typed = COMMAND_NAME.test(line) ? typedIn(line) : ''
+  return typed ? [{ id: key, kind: 'you', text: typed, at }] : []
+}
+
 const itemsIn = (entry: Entry, position: number, calls: Map<string, ChatItem>): ChatItem[] => {
   const at = entry.timestamp
   const key = entry.uuid ?? String(position)
   const handed = handedOver(entry)
   if (handed) return [{ id: key, kind: 'you', text: handed, at }]
+  if (entry.subtype === 'local_command') return commandItems(entry, key)
   if (entry.type !== 'user' && entry.type !== 'assistant') return []
 
   const blocks = blocksOf(entry)

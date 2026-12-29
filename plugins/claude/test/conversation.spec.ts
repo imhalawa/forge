@@ -109,3 +109,16 @@ test('shows each tool call with what came back, in the order it happened', () =>
     ['left', undefined, undefined, undefined, undefined],
   ])
 })
+
+test('shows a slash command that was run and what it printed', () => {
+  const entry = (content: string) => JSON.stringify({ type: 'system', subtype: 'local_command', content })
+  const { items } = conversationIn([
+    entry('<command-name>/context</command-name><command-args></command-args>'),
+    entry('<local-command-stdout>\u001b[1mContext usage\u001b[22m</local-command-stdout>'),
+  ])
+
+  expect(items.map(({ kind, text }) => [kind, text])).toEqual([
+    ['you', '/context'],
+    ['agent', '```\nContext usage\n```'],
+  ])
+})
