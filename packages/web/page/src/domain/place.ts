@@ -14,6 +14,8 @@ export type Place = {
   item?: string
 }
 
+export const NOWHERE = 'nowhere'
+
 export const isOnAddress = ({ address, view }: Place): boolean => address !== undefined && !!view?.hides?.length
 
 export const closesBottom = (place: Place): boolean => place.view?.hides?.includes('bottom') ?? false
@@ -32,5 +34,5 @@ export const placeAt = (route: Route, views: Added<View>[] = []): Place => {
   if (found) return viewPlace(found)
 
   if (page === 'view') return { current: name }
-  return { current: ['plugins', 'open'].includes(page) ? page : 'home' }
+  return { current: ['home', 'plugins', 'open'].includes(page) ? page : NOWHERE }
 }
