@@ -33,7 +33,7 @@ export const ThemePicker = ({ themes, plugins, isRead }: Props) => {
           </Tooltip>
         </MenuTrigger>
         <MenuPopover>
-          <MenuList>
+          <MenuList hasCheckmarks>
             <MenuItemRadio name="theme" value={FORGE}>Forge</MenuItemRadio>
             {themes.map(({ key, title }) => <MenuItemRadio key={key} name="theme" value={key}>{title}</MenuItemRadio>)}
             <MenuDivider />

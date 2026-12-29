@@ -1,0 +1,16 @@
+{
+  "name": "@imhalawa/forge-themes",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "forge-build-plugin",
+    "test": "bun test",
+    "types": "tsc -p ."
+  },
+  "devDependencies": {
+    "@imhalawa/forge-plugin-builder": "workspace:*",
+    "@imhalawa/forge-sdk": "workspace:*",
+    "@types/bun": "1.3.14",
+    "typescript": "6.0.3"
+  }
+}
