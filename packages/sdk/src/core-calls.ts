@@ -2,6 +2,7 @@ import type {
   Answered, Commit, CommitResult, CoreEvent, Link, LinkQuery, NewEvent, NewLink, Request, StoredDocument,
 } from './core-types'
 import type { Parameters } from './message'
+import { VIEW_UPDATED } from './version'
 
 type Call = (method: string, parameters: Parameters) => Promise<unknown>
 type RequestOptions = Pick<Request, 'address' | 'input' | 'commandId'>
@@ -31,6 +32,8 @@ export const coreCalls = (call: Call) => ({
   },
 
   publish: (event: NewEvent) => call('publish', event) as Promise<number>,
+
+  changed: (address: string) => call('publish', { name: VIEW_UPDATED, address }) as Promise<number>,
 
   events: (names: string[], after: number) => call('events', { names, after }) as Promise<CoreEvent[]>,
 

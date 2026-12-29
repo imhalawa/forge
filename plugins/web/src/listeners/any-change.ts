@@ -20,4 +20,4 @@ export const events = [
   'plugin-updated',
 ]
 
-export default ({ name }: CoreEvent): void => runningServer()?.tell(name)
+export default ({ name, address }: CoreEvent): void => runningServer()?.tell(name, address)

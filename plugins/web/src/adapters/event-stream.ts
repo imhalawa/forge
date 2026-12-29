@@ -21,8 +21,8 @@ export const eventStream = () => {
     return new Response(stream, { headers: { ...SAFE_HEADERS, 'content-type': 'text/event-stream' } })
   }
 
-  const tell = (name: string): void => {
-    const message = encoder.encode(`data: ${name}\n\n`)
+  const tell = (name: string, address?: string): void => {
+    const message = encoder.encode(`data: ${JSON.stringify({ name, address })}\n\n`)
     for (const listener of listeners) listener.enqueue(message)
   }
 

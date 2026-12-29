@@ -2,6 +2,7 @@ import { Problem } from '@imhalawa/forge-sdk/problem'
 import type { Definition } from '@imhalawa/forge-sdk/definition'
 import type { Schema } from '@imhalawa/forge-sdk/json-schema'
 import { check } from './schema-checks'
+import { VIEW_UPDATED } from '@imhalawa/forge-sdk/version'
 
 type Definitions = Map<string, Definition>
 
@@ -36,6 +37,7 @@ export class Catalog {
 
   checkedEvent(sender: string, name: string, data: unknown): Record<string, unknown> {
     const definition = this.of(sender, name) ?? this.find(name)
+    if (!definition && name === VIEW_UPDATED) return {}
     if (definition?.kind !== 'event') throw new Problem('invalid-input', `No plugin describes the event ${name}.`)
     return checkedAgainst(definition.output, data, 'invalid-input', name) as Record<string, unknown>
   }

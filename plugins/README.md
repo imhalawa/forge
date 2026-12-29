@@ -115,7 +115,7 @@ A command gets `forAgents` when it is an agent's own work: saving progress, prep
 
 `bun tools/check-style.ts` refuses an import this table does not allow, and a file called `types`, `utils` or `helpers`. The web page has `pages`, `organisms`, `molecules` and `atoms`, each using only the ones after it, with `hooks`, `core-client` and `domain` below them.
 
-A page is asked with `read-view` at `<plugin>:<view id>`, and answers `{ roots: [{ address, node, children }] }`. Send `view-updated` when its rows change, and open pages read it again.
+A page is asked with `read-view` at `<plugin>:<view id>`, and answers `{ roots: [{ address, node, children }] }`. Call `core.changed(address)` when its rows change, and open pages read it again.
 
 - A query or command gets `{ address, input, commandId, core, settings, dataFolder }` and returns the value. `undefined` means "I know nothing about this". A command with nothing to say returns `{}`.
 - A listener gets the event, then `{ core, settings, dataFolder }`. A job gets only the second.
