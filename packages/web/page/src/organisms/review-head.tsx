@@ -1,3 +1,4 @@
+import { ProgressBar } from '@fluentui/react-components'
 import {
   ArrowDownRegular, ArrowUpRegular, BotSparkleRegular, CheckmarkRegular, ChevronLeftRegular,
   ChevronRightRegular, CommentRegular, SendRegular,
@@ -63,10 +64,10 @@ export const ReviewHead = (props: Props) => {
         </div>
       )}
       {amount > 0 && (
-        <label className="review-progress">
-          <progress value={reviewed} max={amount} />
+        <div className="review-progress">
+          <ProgressBar value={reviewed} max={amount} thickness="large" color="success" aria-label="Files reviewed" />
           <span>{isApproved ? 'Approved' : `${amount - reviewed} of ${amount} left to review`}</span>
-        </label>
+        </div>
       )}
       {suggested > 0 && (
         <span className="count"><BotSparkleRegular fontSize={16} aria-hidden="true" />{suggested} to check</span>

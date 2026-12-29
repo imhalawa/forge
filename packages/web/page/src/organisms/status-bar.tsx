@@ -1,3 +1,4 @@
+import { Button, Link } from '@fluentui/react-components'
 import type { Status } from '@imhalawa/forge-sdk/contributes'
 import { BotRegular, ErrorCircleRegular } from '@fluentui/react-icons'
 import type { ReactNode } from 'react'
@@ -32,9 +33,10 @@ export const StatusBar = (props: Props) => {
 
   return (
     <footer className="status-bar">
-      <button type="button" className="with-icon agents" onClick={onAgents}>
-        <BotRegular fontSize={16} aria-hidden="true" />{agentWords(sessions, waiting)}
-      </button>
+      <Button appearance="subtle" size="small" className="press agents" icon={<BotRegular />}
+        onClick={onAgents}>
+        {agentWords(sessions, waiting)}
+      </Button>
       {items.map(item => <StatusItem key={item.key} item={item} onReveal={onReveal} />)}
       {problem
         && (
@@ -44,9 +46,9 @@ export const StatusBar = (props: Props) => {
         )}
       <span className="push" />
       {broken.map(({ id, name }) => (
-        <a key={id} href="#/plugins" className="with-icon bad">
+        <Link key={id} href="#/plugins" className="with-icon bad">
           <ErrorCircleRegular fontSize={16} aria-hidden="true" />{name} failed
-        </a>
+        </Link>
       ))}
       {bell}
     </footer>

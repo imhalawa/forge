@@ -1,4 +1,7 @@
 import {
+  Accordion, AccordionHeader, AccordionItem, AccordionPanel, Button, SearchBox,
+} from '@fluentui/react-components'
+import {
   ArrowExpandAllRegular, ArrowCollapseAllRegular, BotSparkleRegular, CheckmarkRegular, ChevronDownRegular,
   ChevronRightRegular, CommentRegular, DocumentAddRegular, DocumentDismissRegular,
   FolderRegular, TextBulletListTreeRegular,
@@ -8,7 +11,6 @@ import { type ReactNode, useState } from 'react'
 import { Counts } from '../atoms/counts'
 import { FileIcon } from '../atoms/file-icon'
 import { PathName } from '../atoms/path-name'
-import { Summary } from '../atoms/summary'
 import { Tool } from '../atoms/tool'
 import { hintOf, namePartOf, sortedByName, type Tree, treeOf } from '../domain/file-groups'
 import type { ReviewComment, ReviewFile } from '../domain/review'
@@ -40,8 +42,8 @@ const FileRow = ({ file, comments, folder, isShown, onPick }: RowProps) => {
   const State = STATE_ICONS[file.state]
   const Mark = comments.some(comment => comment.isSuggested) ? BotSparkleRegular : CommentRegular
   return (
-    <button type="button" className="list-row" data-reviewed={file.isReviewed} aria-current={isShown} title={file.path}
-      onClick={onPick}>
+    <Button appearance="subtle" className="list-row" data-reviewed={file.isReviewed} aria-current={isShown}
+      title={file.path} onClick={onPick}>
       <FileIcon path={file.path} />
       <span className="file-name">
         <PathName text={namePartOf(file.path)} />
@@ -55,7 +57,7 @@ const FileRow = ({ file, comments, folder, isShown, onPick }: RowProps) => {
       )}
       <Counts additions={file.additions ?? 0} deletions={file.deletions ?? 0} />
       {file.isReviewed && <CheckmarkRegular className="reviewed" fontSize={16} aria-label="Reviewed" />}
-    </button>
+    </Button>
   )
 }
 
@@ -76,11 +78,12 @@ const FileTree = (props: TreeProps) => {
         const Chevron = isOpen ? ChevronDownRegular : ChevronRightRegular
         return (
           <div key={folder.path} className="file-group" role="group" aria-label={folder.path}>
-            <button type="button" className="folder-row" aria-expanded={isOpen} onClick={() => onFlip(folder.path)}>
+            <Button appearance="subtle" className="folder-row" aria-expanded={isOpen}
+              onClick={() => onFlip(folder.path)}>
               <Chevron fontSize={16} aria-hidden="true" />
               <FolderRegular fontSize={16} aria-hidden="true" />
               <span className="file-name"><PathName text={folder.name} /></span>
-            </button>
+            </Button>
             {isOpen && <div className="folder-inside"><FileTree {...props} tree={folder} /></div>}
           </div>
         )
@@ -108,8 +111,8 @@ export const FileList = ({ files, comments, shown, onPick, onFoldAll, isFlat, on
   return (
     <div className="file-list">
       <div className="file-tools">
-        <input type="search" className="field" placeholder="Filter files" aria-label="Filter files" value={filter}
-          onChange={event => setFilter(event.target.value)} />
+        <SearchBox size="small" placeholder="Filter files" aria-label="Filter files" value={filter}
+          onChange={(_event, data) => setFilter(data.value)} />
         <Tool icon={<TextBulletListTreeRegular />} label="Show folders" isPressed={!isFlat}
           onPress={() => onFlat(!isFlat)} />
         <Tool icon={<ArrowExpandAllRegular />} label="Open all files" onPress={() => onFoldAll(true)} />
@@ -118,10 +121,14 @@ export const FileList = ({ files, comments, shown, onPick, onFoldAll, isFlat, on
       <div className="file-group">{listOf(found.filter(file => !file.isReviewed))}</div>
       {found.length === 0 && files.length > 0 && <p className="muted">No file matches.</p>}
       {reviewed.length > 0 && (
-        <details className="reviewed-files" open>
-          <Summary>Reviewed ({reviewed.length})</Summary>
-          <div className="file-group">{listOf(reviewed)}</div>
-        </details>
+        <Accordion collapsible defaultOpenItems="reviewed" className="reviewed-files">
+          <AccordionItem value="reviewed">
+            <AccordionHeader size="small">Reviewed ({reviewed.length})</AccordionHeader>
+            <AccordionPanel collapseMotion={null}>
+              <div className="file-group">{listOf(reviewed)}</div>
+            </AccordionPanel>
+          </AccordionItem>
+        </Accordion>
       )}
     </div>
   )

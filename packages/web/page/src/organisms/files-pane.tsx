@@ -1,8 +1,8 @@
+import { Accordion, AccordionHeader, AccordionItem, AccordionPanel } from '@fluentui/react-components'
 import type { ComponentProps } from 'react'
 import { createPortal } from 'react-dom'
 
 import { PaneDivider } from '../atoms/pane-divider'
-import { Summary } from '../atoms/summary'
 import { useKept } from '../hooks/use-kept'
 import type { PaneSize } from '../hooks/use-pane'
 import { FileList } from './file-list'
@@ -27,13 +27,18 @@ export const FilesPane = ({ dock, pane, isNarrow, ...list }: Props) => {
       dock,
     )
   }
+  const style = { width: isNarrow ? undefined : `min(${pane.width}px, 28vw)` }
+  const folded = (
+    <Accordion collapsible className="review-files" style={style}>
+      <AccordionItem value="files">
+        <AccordionHeader size="small">{title}</AccordionHeader>
+        <AccordionPanel collapseMotion={null}>{files}</AccordionPanel>
+      </AccordionItem>
+    </Accordion>
+  )
   return (
     <>
-      <details className="review-files" open={!isNarrow}
-        style={{ width: isNarrow ? undefined : `min(${pane.width}px, 28vw)` }}>
-        <Summary>{title}</Summary>
-        {files}
-      </details>
+      {isNarrow ? folded : <div className="review-files" style={style}>{files}</div>}
       {!isNarrow && <PaneDivider pane={pane} edge="right" label="Width of the file list" />}
     </>
   )

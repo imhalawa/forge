@@ -1,3 +1,4 @@
+import { Link } from '@fluentui/react-components'
 import { DismissRegular } from '@fluentui/react-icons'
 
 import { IconButton } from '../atoms/press-button'
@@ -18,9 +19,9 @@ export const PageTabs = ({ pages, current, onClose }: Props) => {
         const Icon = PAGE_ICONS[icon]
         return (
           <span key={hash} className="tab" data-current={hash === current}>
-            <a href={hash} aria-current={hash === current ? 'page' : undefined} title={title}>
+            <Link href={hash} appearance="subtle" aria-current={hash === current ? 'page' : undefined} title={title}>
               <Icon fontSize={16} aria-hidden="true" /><span className="cut">{title}</span>
-            </a>
+            </Link>
             <IconButton icon={<DismissRegular fontSize={12} />} label={`Close ${title}`}
               onPress={() => onClose(hash)} />
           </span>

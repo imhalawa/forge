@@ -1,7 +1,6 @@
 export { Empty } from '../atoms/empty'
 export { Markdown } from '../atoms/markdown'
 export { IconButton, PressButton } from '../atoms/press-button'
-export { Summary } from '../atoms/summary'
 export { Tool } from '../atoms/tool'
 export { withAdded } from '../domain/attachments'
 export { CODE_FONT } from '../domain/code-colors'

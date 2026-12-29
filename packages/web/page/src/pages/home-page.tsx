@@ -1,3 +1,4 @@
+import { Link } from '@fluentui/react-components'
 import { Empty } from '../atoms/empty'
 import { PressButton } from '../atoms/press-button'
 import { Standing, StandingIcon } from '../atoms/standing'
@@ -30,7 +31,7 @@ const STANDINGS: StandingName[] = ['failed', 'working', 'waiting']
 
 const ActiveRow = ({ task }: { task: WorkItem }) => (
   <div className="row active-grid">
-    <a href={taskHash(task.address)}>{titleIn(task.node.label)}</a>
+    <Link href={taskHash(task.address)}>{titleIn(task.node.label)}</Link>
     <Standing standing={wholeStanding(task)} reason={toldBy(task)} />
     <span className="muted">{finishedParts(task)} of {task.items.length}</span>
   </div>
@@ -69,7 +70,7 @@ export const HomePage = (props: Props) => {
           <div key={item.id} className="row needs-grid">
             <StandingIcon standing="needsYou" />
             <span className="two-lines">
-              <a href={taskHash(task.address, part.id)}>{title}</a><span className="muted">{why}</span>
+              <Link href={taskHash(task.address, part.id)}>{title}</Link><span className="muted">{why}</span>
             </span>
             <ActionButtons actions={item.node.actions} address={item.address} isBusy={isBusy} press={press}
               isMain={index === 0} />
@@ -79,7 +80,7 @@ export const HomePage = (props: Props) => {
           <div key={address} className="row needs-grid">
             <StandingIcon standing="needsYou" />
             <span className="two-lines">
-              <a href={`#/open/${encodeURIComponent(address)}`}>{title}</a><span className="muted">{why}</span>
+              <Link href={`#/open/${encodeURIComponent(address)}`}>{title}</Link><span className="muted">{why}</span>
             </span>
             <ActionButtons actions={actions} address={address} isBusy={isBusy} press={press}
               isMain={index === 0 && needs.length === 0} />

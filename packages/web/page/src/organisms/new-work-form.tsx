@@ -1,4 +1,4 @@
-import { Button } from '@fluentui/react-components'
+import { Button, Link } from '@fluentui/react-components'
 import type { Schema } from '@imhalawa/forge-sdk/json-schema'
 import { type SyntheticEvent, useState } from 'react'
 
@@ -51,7 +51,7 @@ export const NewWorkForm = ({ kind, onBack, onMade }: Props) => {
   if (made) {
     return (
       <div className="new-work">
-        <p role="status">Done. <a href={made.url} target="_blank" rel="noreferrer">Open it</a></p>
+        <p role="status">Done. <Link href={made.url} target="_blank" rel="noreferrer">Open it</Link></p>
         <span className="buttons"><PressButton onPress={() => onMade(undefined)}>Close</PressButton></span>
       </div>
     )

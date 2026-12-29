@@ -1,4 +1,4 @@
-import { Popover, PopoverSurface, PopoverTrigger } from '@fluentui/react-components'
+import { Popover, PopoverSurface, PopoverTrigger, Button } from '@fluentui/react-components'
 import { AlertRegular, AlertUrgentRegular, InfoRegular, QuestionCircleRegular } from '@fluentui/react-icons'
 import { useState } from 'react'
 
@@ -41,10 +41,10 @@ export const NotificationBell = ({ notices, canOpen, onOpen }: Props) => {
   return (
     <Popover open={isOpen} onOpenChange={(_, data) => setIsOpen(data.open)} positioning="above-end" trapFocus>
       <PopoverTrigger disableButtonEnhancement>
-        <button type="button" className="with-icon news" aria-label={label} title={label}>
-          <AlertRegular className={amount > 0 ? 'attention' : undefined} fontSize={16} aria-hidden="true" />
-          {amount > 0 && <span>{amount}</span>}
-        </button>
+        <Button appearance="subtle" size="small" className="press news" aria-label={label} title={label}
+          icon={<AlertRegular className={amount > 0 ? 'attention' : undefined} />}>
+          {amount > 0 ? amount : undefined}
+        </Button>
       </PopoverTrigger>
       <PopoverSurface className="notifications" aria-label="Notifications">
         <DesktopAllow />
@@ -53,9 +53,9 @@ export const NotificationBell = ({ notices, canOpen, onOpen }: Props) => {
           const { id, address } = notice
           if (!address || !canOpen(address)) return <div key={id} className="notice"><Words notice={notice} /></div>
           return (
-            <button key={id} type="button" className="notice" onClick={() => open(address)}>
+            <Button key={id} appearance="subtle" className="notice" onClick={() => open(address)}>
               <Words notice={notice} />
-            </button>
+            </Button>
           )
         })}
       </PopoverSurface>

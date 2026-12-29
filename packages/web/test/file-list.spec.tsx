@@ -14,7 +14,7 @@ const listOf = (files: ReturnType<typeof file>[], isFlat = false) => renderToSta
 
 test('reviewed files sit in their own section under the files left to review', () => {
   const page = listOf([file('done.ts', true), file('left.ts', false)])
-  const [left, reviewed] = page.split('<details')
+  const [left, reviewed] = page.split('reviewed-files')
 
   expect(left).toContain('left.ts')
   expect(left).not.toContain('done.ts')
@@ -23,7 +23,7 @@ test('reviewed files sit in their own section under the files left to review', (
 })
 
 test('there is no reviewed section before any file is reviewed', () => {
-  expect(listOf([file('left.ts', false)])).not.toContain('<details')
+  expect(listOf([file('left.ts', false)])).not.toContain('reviewed-files')
 })
 
 test('the flat view lists file names without folders, sorted by name', () => {

@@ -22,7 +22,11 @@ const AgentRow = ({ session, level, isChosen, onPick }: Nested & { isChosen: boo
   const Icon = level > 0 ? ArrowTurnDownRightRegular : BotRegular
   return (
     <TableRow aria-selected={isChosen} appearance={isChosen ? 'neutral' : 'none'} tabIndex={0} onClick={onPick}
-      onKeyDown={event => { if (event.key === 'Enter') onPick() }}>
+      onKeyDown={event => {
+        if (event.key !== 'Enter' && event.key !== ' ') return
+        event.preventDefault()
+        onPick()
+      }}>
       <TableCell>
         <span className="with-icon" style={{ paddingLeft: level * LEVEL_PIXELS }}>
           <Icon className="muted" fontSize={16} aria-label={level > 0 ? 'Part of the agent above' : undefined}

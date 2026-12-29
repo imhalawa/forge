@@ -1,3 +1,4 @@
+import { Link } from '@fluentui/react-components'
 import type { Empty, Run } from '@imhalawa/forge-sdk/contributes'
 
 import type { Added } from '../domain/contributions'
@@ -13,9 +14,9 @@ export const EmptyContent = ({ entries, onRun }: { entries: Added<Empty>[]; onRu
           {actions?.map(action => (action.as === 'button'
             ? <PressButton key={action.title} onPress={() => onRun(action)}>{action.title}</PressButton>
             : (
-              <button key={action.title} type="button" className="text-link" onClick={() => onRun(action)}>
+              <Link key={action.title} as="button" className="text-link" onClick={() => onRun(action)}>
                 {action.title}
-              </button>
+              </Link>
             )))}
         </div>
       ))}

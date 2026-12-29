@@ -1,4 +1,4 @@
-import { Textarea } from '@fluentui/react-components'
+import { Textarea, Button } from '@fluentui/react-components'
 import {
   BotSparkleRegular, CheckmarkRegular,
   CheckmarkCircleRegular, ChevronDownRegular, ChevronRightRegular, CommentRegular, DeleteRegular, DismissRegular,
@@ -113,13 +113,13 @@ export const Comment = ({ comment, onEdit, onDelete, onKeep, onReply, onResolve,
   if (isResolved && !isOpened) {
     return (
       <div className="comment folded" data-state={comment.state}>
-        <button type="button" className="comment-head" aria-expanded={false} onClick={() => setIsOpened(true)}>
+        <Button appearance="subtle" className="comment-head" aria-expanded={false} onClick={() => setIsOpened(true)}>
           <ChevronRightRegular fontSize={16} aria-hidden="true" />
           <Icon className="state" fontSize={16} aria-hidden="true" />
           <strong>{where}</strong>
           <span className="said">{words}</span>
           <span className="muted cut">{comment.text.split('\n')[0]}</span>
-        </button>
+        </Button>
       </div>
     )
   }

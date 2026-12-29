@@ -1,3 +1,4 @@
+import { Link } from '@fluentui/react-components'
 import { OpenRegular } from '@fluentui/react-icons'
 
 import { CountList } from '../atoms/count-list'
@@ -36,7 +37,7 @@ const PartRow = ({ task, part, isShown, isBusy, press }: PartProps) => {
   const [only, ...others] = needs
   return (
     <div className="row parts-grid" aria-current={isShown}>
-      <a href={taskHash(task.address, part.id)}>{titleIn(part.node.label)}</a>
+      <Link href={taskHash(task.address, part.id)}>{titleIn(part.node.label)}</Link>
       <Standing standing={wholeStanding(part)} reason={toldBy(part)} />
       {only && !others.length
         ? <ActionButtons actions={only.item.node.actions} address={only.item.address} isMain={isShown}
@@ -56,10 +57,10 @@ const Provider = ({ address, plugins }: { address: string; plugins: PluginOvervi
 const OutsideLink = ({ item, plugins }: { item: WorkItem; plugins: PluginOverview[] }) => {
   if (!item.node.url) return null
   return (
-    <a className="with-icon" href={item.node.url} target="_blank" rel="noreferrer">
+    <Link className="with-icon" href={item.node.url} target="_blank" rel="noreferrer">
       <Provider address={item.address} plugins={plugins} />
       Open in {pluginOf(item.address, plugins)}<OpenRegular fontSize={16} aria-hidden="true" />
-    </a>
+    </Link>
   )
 }
 

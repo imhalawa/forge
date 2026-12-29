@@ -35,7 +35,7 @@ code { font: 13px/20px var(--code); overflow-wrap: anywhere; }
 .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 
 
-a:focus-visible, summary:focus-visible, .list-row:focus-visible { outline: 2px solid var(--colorStrokeFocus2); outline-offset: -2px; }
+a:focus-visible, .list-row:focus-visible { outline: 2px solid var(--colorStrokeFocus2); outline-offset: -2px; }
 
 .page-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: var(--row); }
 .island.page-head { padding: var(--space-tight) var(--space); }
@@ -64,7 +64,7 @@ a:focus-visible, summary:focus-visible, .list-row:focus-visible { outline: 2px s
 .person { gap: 8px; }
 
 .file-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
-.list-row { display: flex; align-items: flex-start; line-height: 20px; gap: 8px; width: 100%; min-height: var(--row); padding: 2px var(--space); border: 0; border-radius: var(--radius); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.list-row.list-row { display: flex; align-items: flex-start; line-height: 20px; gap: 8px; width: 100%; min-height: var(--row); padding: 2px var(--space); border: 0; border-radius: var(--radius); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .list-row > svg { flex: none; margin-block: 2px; }
 .list-row:hover, .folder-row:hover, button.row:hover { background: var(--hover); }
 .list-row[aria-current='true'], .row[aria-current='true'] { background: var(--chosen); box-shadow: inset 3px 0 var(--accent); }
@@ -99,7 +99,6 @@ a:focus-visible, summary:focus-visible, .list-row:focus-visible { outline: 2px s
 .uses dd { margin: 0; }
 .names { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .names code { padding: 0 8px; border-radius: 4px; background: var(--colorNeutralBackground3); color: var(--colorNeutralForeground1); }
-summary { min-height: var(--row); padding: var(--space-tight) 0; cursor: pointer; }
 .form { display: grid; grid-template-columns: minmax(0, 560px); gap: var(--space); padding-top: 8px; }
 .form .fui-Dropdown, .form .fui-Input { min-width: 0; }
 .code textarea { font: 13px/20px var(--code); }
@@ -109,10 +108,9 @@ summary { min-height: var(--row); padding: var(--space-tight) 0; cursor: pointer
   .filter { flex-basis: 100%; }
 }
 .notifications { display: flex; flex-direction: column; gap: 16px; box-sizing: border-box; width: min(360px, calc(100vw - 16px)); max-height: 60vh; overflow: auto; }
-.notifications .notice { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: var(--space); padding: 0; border: 0; background: none; color: var(--text); font: inherit; text-align: left; overflow-wrap: anywhere; }
+.notifications .notice.notice { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: var(--space); padding: 0; border: 0; background: none; color: var(--text); font: inherit; text-align: left; overflow-wrap: anywhere; }
 .notifications .node-text { display: grid; gap: 8px; line-height: 20px; }
 .notifications .notice > svg { margin-top: 2px; }
-button.notice { cursor: pointer; }
 .vendor-icon { display: inline-flex; flex: none; width: 1em; height: 1em; }
 .vendor-icon > svg { width: 100%; height: 100%; }
 .press { flex: none; min-width: 28px; min-height: 28px; white-space: nowrap; }

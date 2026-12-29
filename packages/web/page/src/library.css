@@ -14,3 +14,7 @@
   .sessions-table td:nth-child(2) { grid-column: 1; grid-row: 2; }
   .sessions-table td:nth-child(4) { grid-column: 2; grid-row: 2; justify-content: flex-end; }
 }
+.list-row.list-row, .folder-row.folder-row { justify-content: flex-start; text-align: left; font-weight: 400; }
+.comment-head.fui-Button { justify-content: flex-start; width: 100%; font-weight: 400; }
+.chat-send .chat-field { flex: 1; min-width: 0; }
+.chat-field textarea { max-height: 160px; field-sizing: content; resize: none; }

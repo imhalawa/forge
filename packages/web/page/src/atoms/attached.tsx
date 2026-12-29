@@ -1,3 +1,4 @@
+import { Link } from '@fluentui/react-components'
 import { AttachRegular } from '@fluentui/react-icons'
 
 import { isPicture } from '../domain/attachments'
@@ -7,8 +8,9 @@ export const Attached = ({ file, name }: { file: string; name: string }) => {
   const url = useAttachedUrl(file)
   if (url && isPicture(file)) return <img className="attached" src={url} alt={name} />
   return (
-    <a className="attached with-icon" href={url} download={name}>
-      <AttachRegular fontSize={16} aria-hidden="true" />{name}
-    </a>
+    <span className="attached with-icon">
+      <AttachRegular fontSize={16} aria-hidden="true" />
+      <Link as="a" href={url} download={name}>{name}</Link>
+    </span>
   )
 }

@@ -1,4 +1,4 @@
-import { Dropdown, Option } from '@fluentui/react-components'
+import { Dropdown, Option, Textarea } from '@fluentui/react-components'
 import { DismissRegular } from '@fluentui/react-icons'
 import { type KeyboardEvent, type ReactNode, type RefObject, useEffect, useRef } from 'react'
 
@@ -73,9 +73,9 @@ const MessageForm = ({ session, chat, field, onSend }: FormProps) => {
       <ProblemNotice problem={chat.problem} />
       {session.isGone && <span className="muted">Sending wakes this agent up</span>}
       <div className="chat-send">
-        <textarea ref={field} className="field" rows={1} aria-label="Your message"
+        <Textarea ref={field} className="chat-field" rows={1} aria-label="Your message"
           placeholder={`Message (${withCommandKey('Enter')} for a new line)`}
-          value={chat.draft} onKeyDown={sendOnKeys} onChange={event => chat.write(event.target.value)} />
+          value={chat.draft} onKeyDown={sendOnKeys} onChange={(_event, data) => chat.write(data.value)} />
         <PressButton isMain isDisabled={!canSend} onPress={send}>
           {chat.isSending ? 'Sending' : 'Send'}
         </PressButton>
