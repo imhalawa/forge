@@ -20,8 +20,9 @@ type Rules = {
 }
 
 export const refusalOf = (facts: PullRequest, headCommit: string): string | undefined => {
-  if (facts.state !== 'open') return `It is already ${facts.state}.`
-  if (facts.headCommit !== headCommit) return 'It has another head commit than the one you looked at.'
+  if (facts.state !== 'open') return `This pull request is already ${facts.state}.`
+  if (facts.headCommit !== headCommit) return 'The head commit changed since you last viewed this pull request. '
+    + 'Review it again, then merge.'
   if (facts.missing.length > 0 || !facts.mergeable) return `Not ready to merge. ${facts.missing.join('. ')}.`
   return undefined
 }
@@ -39,18 +40,18 @@ const reviewProblem = (facts: PullRequest, review: string): string | undefined =
       .map(entry => entry.name)
       .join(', ')
 
-  if (review === 'changes') return `Changes were requested by ${named('changes') || 'a reviewer'}`
+  if (review === 'changes') return `Changes requested by ${named('changes') || 'a reviewer'}`
   if (review !== 'required') return undefined
 
   const waitingOn = named('pending')
-  return waitingOn ? `An approval is missing, waiting on ${waitingOn}` : 'An approval is missing'
+  return waitingOn ? `Waiting for approval from ${waitingOn}` : 'An approval is missing'
 }
 
 const threadProblem = (threads: Threads | undefined): string | undefined => {
   if (!threads) return 'The review threads could not be read'
-  if (threads.isCut) return 'There are too many review threads to check them all'
+  if (threads.isCut) return 'More than 100 review threads, so they cannot all be checked'
   if (threads.unresolved === 0) return undefined
-  return `${threads.unresolved} review threads are not resolved`
+  return `Unresolved review threads: ${threads.unresolved}`
 }
 
 export const missingOf = (facts: PullRequest, { meanings, threads, defaultBranch }: Rules): string[] => {
@@ -59,15 +60,16 @@ export const missingOf = (facts: PullRequest, { meanings, threads, defaultBranch
   const { mergeState, mergeable, review, unknownWords } = meanings
 
   const problems = [
-    facts.draft && 'It is a draft',
-    mergeable === 'conflicts' && 'It has conflicts',
+    facts.draft && 'The pull request is a draft',
+    mergeable === 'conflicts' && 'It has merge conflicts',
     reviewProblem(facts, review),
     failed && `Failed checks: ${failed}`,
-    waiting && `Waiting checks: ${waiting}`,
+    waiting && `Unfinished checks: ${waiting}`,
     threadProblem(threads),
     facts.base !== defaultBranch && `It targets ${facts.base}, not the default branch ${defaultBranch}`,
-    unknownWords.length > 0 && `No meaning in the state words for ${unknownWords.join(', ')}`,
-    mergeState !== 'clean' && `GitHub says it is ${mergeState || 'not ready to merge'}`,
+    unknownWords.length > 0 && `Unknown GitHub status: ${unknownWords.join(', ')}. Add it to "Status values" in `
+      + 'the GitHub settings',
+    mergeState !== 'clean' && `GitHub reports this pull request is ${mergeState || 'not ready to merge'}`,
   ]
   return problems.filter(problem => typeof problem === 'string' && problem !== '') as string[]
 }

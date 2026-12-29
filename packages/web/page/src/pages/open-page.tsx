@@ -24,5 +24,5 @@ export const OpenPage = ({ address, plugins }: { address: string; plugins?: Plug
     moduleHash(address, plugins).then(hash => (hash ? location.replace(hash) : setIsUnopened(true)))
   }, [address, plugins !== undefined])
 
-  return isUnopened ? <OutlinePage key={address} address={address} /> : <Empty title="Opening" />
+  return isUnopened ? <OutlinePage key={address} address={address} /> : <Empty title="Loading" />
 }

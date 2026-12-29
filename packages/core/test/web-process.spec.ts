@@ -79,5 +79,5 @@ test('keeps what else core.json holds when the port is saved', async () => {
 })
 
 test.each(['web', 'core'])('refuses a plugin called %s', id => {
-  expect(() => core.plugins.addFolder(makePlugin(folder, id, 'plugin.start()'))).toThrow('name Forge uses itself')
+  expect(() => core.plugins.addFolder(makePlugin(folder, id, 'plugin.start()'))).toThrow('an id reserved by Forge')
 })

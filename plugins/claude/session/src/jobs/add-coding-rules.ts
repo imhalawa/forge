@@ -17,5 +17,5 @@ export async function newRules($: EngineInterface, path: string, content?: strin
 
   for (const rule of fresh) passedOn.add(rule.title)
   const text = fresh.map(rule => `${rule.title}\n${rule.text}`).join('\n\n')
-  return `Rules for ${path}. Follow them in this edit and every later one:\n\n${text}`
+  return `Coding rules for ${path}. Follow them in this edit and all later edits:\n\n${text}`
 }

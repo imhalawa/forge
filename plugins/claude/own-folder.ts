@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path'
 const PLUGIN = {
   name: 'my-forge',
   version: '1.0.0',
-  description: 'Your own skills and hooks. Forge makes this folder once and never changes it again.',
+  description: 'Your own skills and hooks. Forge creates this folder once and never overwrites it.',
 }
 const MARKETPLACE = {
   name: 'my-forge',

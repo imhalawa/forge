@@ -30,7 +30,7 @@ type Props = {
   isOnAddress: boolean
 }
 
-const nameOf = ({ node, isGone }: Session): string => (isGone ? `${node.label} (stopped)` : node.label)
+const nameOf = ({ node, isGone }: Session): string => (isGone ? `${node.label} (inactive)` : node.label)
 
 type FormProps = {
   shell: Shell

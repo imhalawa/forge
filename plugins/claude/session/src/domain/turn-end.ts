@@ -4,7 +4,7 @@ export type TurnEnd = {
 }
 
 const LONGEST_NOTE = 200
-const FAILED = 'Claude stopped without an answer.'
+const FAILED = 'Claude stopped without answering.'
 const FENCED = /^\s*```[\s\S]*?(^\s*```|(?![\s\S]))/gmu
 const LINE_MARK = /^(#{1,6}|>|[-*+]|\d+[.)])\s+/u
 const LIST_ITEM = /^([-*+]|\d+[.)])\s+/u

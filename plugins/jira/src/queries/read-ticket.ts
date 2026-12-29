@@ -8,7 +8,7 @@ import { stage } from '../domain/shapes'
 import type { Settings } from '../settings'
 import { lookUpTicket } from '../store/tickets'
 
-export const about = 'One ticket.'
+export const about = 'The title, status, type and parent of one ticket.'
 export const output = fields({ key: text, title: text, status: text }, { stage, url: text, parent: text, type: text })
 export const forAgents = true
 

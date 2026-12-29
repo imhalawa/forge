@@ -86,6 +86,6 @@ test('a comment on a range quotes every line and the selected part, after add an
   await sendComments({ reviewed, commandId: 'c' })
   const sent = asked.find(({ name }) => name === 'send-session-message')!
   expect((sent.input as { text: string }).text).toContain(
-    '1. widget.txt, lines 1-2\n   > keep\n   > new\n   On this part: ne\n   Why new?',
+    '1. widget.txt, lines 1-2\n   > keep\n   > new\n   Selected text: ne\n   Why new?',
   )
 })

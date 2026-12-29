@@ -29,12 +29,12 @@ export const PluginFacts = ({ manifest, settings, isBuiltIn }: Props) => {
       <p>{description}</p>
       {!isBuiltIn && (
         <p className="muted">
-          Made by {author.url
+          By {author.url
             ? <Link href={author.url} target="_blank" rel="noreferrer">{author.name}</Link>
             : author.name}
         </p>
       )}
-      <Listed title="Says it uses" groups={usesOf(manifest, settings)} />
+      <Listed title="Declared access" groups={usesOf(manifest, settings)} />
       <Listed title="Adds" groups={addsOf(manifest.contributes)} />
     </div>
   )

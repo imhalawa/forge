@@ -11,7 +11,7 @@ type Request = {
   version: string
 }
 
-export const FILE_CHANGED = 'This file changed since you looked. Read it again, then approve it.'
+export const FILE_CHANGED = 'This file changed after you opened it. Reload it, then approve it.'
 
 export const stageFile = async ({ folder, dataFolder, path, version }: Request): Promise<void> => {
   insideFolder(folder, path)

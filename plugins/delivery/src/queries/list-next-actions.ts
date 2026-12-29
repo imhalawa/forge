@@ -8,7 +8,7 @@ import { nextActions } from '../domain/next-actions'
 import type { Settings } from '../settings'
 import { findRun } from '../store/runs'
 
-export const about = 'What happens next, and who does it.'
+export const about = 'The next actions of a delivery, and who does each: Forge, an agent or you.'
 export const output = fields({
   steps: list(fields({ who: oneOf('forge', 'agent', 'you'), about: text }, { part: text, skill: text })),
 })

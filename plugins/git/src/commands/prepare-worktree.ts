@@ -9,8 +9,11 @@ import { git, gitLine } from '../adapters/git-program'
 import { mainFolder } from '../adapters/worktrees'
 import type { Settings } from '../settings'
 
-export const about = 'Makes a worktree on a new branch.'
-export const input = fields({ branch: text, base: text })
+export const about = 'Creates a worktree on a new branch, starting from a base branch or commit.'
+export const input = fields({
+  branch: { ...text, description: 'New branch name.' },
+  base: { ...text, description: 'Branch or commit to start from.' },
+})
 export const output = fields({ address: text, folder: text, baseCommit: text })
 export const forAgents = true
 
@@ -28,7 +31,7 @@ const checkReusable = async (folder: string, branch: string, baseCommit: string)
   if (!(await commitOf(folder, reference))) return
 
   const ahead = await gitLine(folder, ['rev-list', '--count', `${baseCommit}..${reference}`])
-  if (ahead !== '0') throw new Problem('refused', `The branch ${branch} already has work of its own.`)
+  if (ahead !== '0') throw new Problem('refused', `The branch ${branch} already has commits that are not in the base.`)
 }
 
 export const makeWorktree = async ({ folder, worktreeFolder, branch, base }: NewWorktree) => {
@@ -38,7 +41,7 @@ export const makeWorktree = async ({ folder, worktreeFolder, branch, base }: New
 
   const main = await mainFolder(folder)
   const target = insideFolder(main, join(worktreeFolder, branch))
-  if (existsSync(target)) throw new Problem('refused', `${target} is already there.`)
+  if (existsSync(target)) throw new Problem('refused', `${target} already exists.`)
 
   await fetchIfRemote(main, base)
   const baseCommit = await commitOf(main, base)

@@ -23,7 +23,7 @@ test('only files you approved can be committed', async () => {
   write(folder, 'widget.txt', 'two\n')
   await git(folder, ['add', '--', 'widget.txt'])
   const check = () => checkApproved(core, folder, dataFolder)
-  await expect(check()).rejects.toThrow('did not approve')
+  await expect(check()).rejects.toThrow('has not approved')
 
   const { files } = await readDiff({ folder, dataFolder })
   const stale = { 'widget.txt': 'v0' }
@@ -32,7 +32,7 @@ test('only files you approved can be committed', async () => {
   await check()
 
   write(folder, 'widget.txt', 'three\n')
-  await expect(check()).rejects.toThrow('did not approve')
+  await expect(check()).rejects.toThrow('has not approved')
   await git(folder, ['commit', '-am', 'ACME-1 commit'])
   await check()
 })

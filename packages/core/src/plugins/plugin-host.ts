@@ -78,7 +78,7 @@ export class PluginHost {
   async remove(id: string, isDataDeleted: boolean): Promise<void> {
     const installed = this.installed(id)
     if (this.isBuiltIn(installed.folder)) {
-      throw new Problem('refused', `${id} comes with Forge, so it cannot be removed. Switch it off instead.`)
+      throw new Problem('refused', `${id} is built into Forge and cannot be removed. Disable it instead.`)
     }
     await this.stop(id)
     this.options.store.plugins.remove(id)
@@ -93,7 +93,7 @@ export class PluginHost {
   async switch(id: string, isOn: boolean): Promise<PluginOverview> {
     const installed = this.installed(id)
     const runsIn = this.overview(id).manifest?.runsIn
-    if (runsIn) throw new Problem('refused', `${id} runs in ${runsIn}. Switch it on or off there.`)
+    if (runsIn) throw new Problem('refused', `${id} runs in ${runsIn}. Enable or disable it in ${runsIn}.`)
 
     await this.stop(id)
     this.options.store.plugins.save({ ...installed, isOn, problem: undefined })

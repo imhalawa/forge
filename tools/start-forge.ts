@@ -44,13 +44,13 @@ const waitForLink = async (): Promise<string> => {
     if (link) return link
     await Bun.sleep(WAIT_MILLISECONDS)
   }
-  throw new Error(`Forge did not start. Look in ${join(forgeFolder(), 'core', 'logs')}.`)
+  throw new Error(`Forge did not start. Check the logs in ${join(forgeFolder(), 'core', 'logs')}.`)
 }
 
 const folder = forgeFolder()
 const running = await readLink()
 if (running) {
-  console.log(`${running}\nForge was already running. To load changed code: bun run stop, then bun run start.`)
+  console.log(`${running}\nForge is already running. To load code changes, run bun run stop, then bun run start.`)
   process.exit(0)
 }
 

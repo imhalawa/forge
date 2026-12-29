@@ -14,10 +14,10 @@ const isInside = (folder: string, path: string): boolean => {
 
 export const insideFolder = (folder: string, path: string): string => {
   const full = resolve(folder, path)
-  if (!isInside(resolve(folder), full)) throw new Problem('refused', `${path} is not inside ${folder}.`)
+  if (!isInside(resolve(folder), full)) throw new Problem('refused', `${path} is outside ${folder}.`)
 
   if (existsSync(full) && !isInside(realpathSync(folder), realpathSync(full))) {
-    throw new Problem('refused', `${path} leads outside ${folder}.`)
+    throw new Problem('refused', `${path} is a link to a location outside ${folder}.`)
   }
   return full
 }
@@ -42,7 +42,7 @@ export const findFolder = async (address: string): Promise<string | undefined> =
 export const folderOf = async (address: string): Promise<string> => {
   const folder = await findFolder(address)
   if (folder) return folder
-  throw new Problem('refused', `${address} is not the top of a Git working folder.`)
+  throw new Problem('refused', `${address} is not the root of a Git working folder.`)
 }
 
 export const addressOf = (folder: string): string => `${ADDRESS_PREFIX}${folder}`

@@ -13,13 +13,13 @@
     },
     "pipelines": {
       "title": "Pipelines",
-      "description": "Where each repository deploys from, by repository name.",
+      "description": "The TeamCity project that deploys each repository, keyed by repository name.",
       "type": "object",
       "default": {}
     },
     "states": {
-      "title": "States",
-      "description": "What TeamCity's words mean.",
+      "title": "Status values",
+      "description": "Maps TeamCity's status values to Forge states.",
       "type": "object",
       "default": {
         "state": { "queued": "queued", "running": "running", "finished": "finished" },

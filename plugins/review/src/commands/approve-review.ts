@@ -12,7 +12,8 @@ import { APPROVALS } from '../store/approvals'
 import { readComments } from '../store/comments'
 import { markReviewed, readMarks } from '../store/reviewed-marks'
 
-export const about = 'Approves the change and stages it, when nothing is unsent or changed since.'
+export const about = 'Approves and stages the reviewed files. Fails if a comment is unsent, a thread is open, or a '
+  + 'file changed.'
 export const answersFor = ['git']
 export const input = fields({ versions: mapOf(text) })
 export const output = anything

@@ -26,7 +26,7 @@ export const build = async (outputFolder: string): Promise<void> => {
     naming: { chunk: 'chunk-[hash].[ext]' },
     define: { 'process.env.NODE_ENV': '"production"' },
   })
-  if (!result.success) throw new AggregateError(result.logs, 'The web page did not build.')
+  if (!result.success) throw new AggregateError(result.logs, 'Failed to build the web page.')
 
   copyFileSync(join(SOURCE, 'index.html'), join(output, 'index.html'))
 }

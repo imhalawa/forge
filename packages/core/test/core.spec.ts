@@ -123,7 +123,7 @@ test('a write that expects an old version saves nothing', () => {
   const write = { collection: 'pages', key: 'one', value: 1 }
   core.commit('notes', { writes: [write] })
   const late = () => core.commit('notes', { writes: [{ ...write, key: 'two' }, { ...write, expects: 7 }] })
-  expect(late).toThrow('changed since')
+  expect(late).toThrow('changed after')
   expect(core.store.documents.get('notes', 'pages', 'two')).toBeUndefined()
 })
 

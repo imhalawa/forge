@@ -88,8 +88,8 @@ export const Workbench = () => {
     setTab(next)
     showBottom(true)
   }
-  const find = useCallback(() => setSwitching({ mode: 'Everything' }), [])
-  const start = () => setSwitching({ mode: 'Start new work' })
+  const find = useCallback(() => setSwitching({ mode: 'All' }), [])
+  const start = () => setSwitching({ mode: 'New' })
   useSwitchKeys(find)
   const paneStates = { left: left.isDocked, right: chat.isShown, bottom: isBottomOpen }
   const told = useTold(events)
@@ -145,7 +145,7 @@ export const Workbench = () => {
         isShown={isBottomOpen} told={told} isToldRead={areSessionsRead} onTab={showTab} />
       <RightPane right={chat.right} contained={rows} onClose={chat.isOver ? () => chat.show(false) : undefined} />
       {layout === 'page' && !chat.pane.isHidden && !chat.isSlim && !chat.isMissing
-        && <PaneDivider pane={chatSize} edge="left" label="Width of the chat" />}
+        && <PaneDivider pane={chatSize} edge="left" label="Resize chat panel" />}
       <StatusBar plugins={plugins} problem={asked.problem}
         bell={<NotificationBell notices={notices} {...reading} onOpen={openAddress} />}
         waiting={needs.rows.length} onWaiting={() => showTab(firstBottom)} items={added.status}

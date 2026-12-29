@@ -9,6 +9,7 @@ export const about = 'How a metric check looks in the tree.'
 export const output = fields({ label: text }, { state: text, tone: text, url: text })
 
 const TONES: Record<Outcome['outcome'], string> = { 'holds': 'good', 'fails': 'bad', 'no-data': 'attention' }
+const LABELS: Record<Outcome['outcome'], string> = { 'holds': 'Passed', 'fails': 'Failed', 'no-data': 'No data' }
 
 export default async (asked: Asked<Settings>) => {
   const found = checkOf(asked)
@@ -18,7 +19,7 @@ export default async (asked: Asked<Settings>) => {
   const outcome = last?.value.outcome
   return {
     label: found.check.name,
-    state: outcome,
+    state: outcome && LABELS[outcome],
     tone: outcome && TONES[outcome],
     url: last?.value.url,
   }

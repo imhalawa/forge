@@ -7,7 +7,7 @@ import { problemIn, readMessage, type Message } from './message'
 import { Problem } from './problem'
 import { readLines } from './read-lines'
 
-const NOT_RUNNING = 'The forge core is not running.'
+const NOT_RUNNING = 'Forge is not running. Run: bun run start'
 const DATA = 'data: '
 
 export const forgeFolder = (): string => process.env.FORGE_HOME || join(homedir(), '.forge')

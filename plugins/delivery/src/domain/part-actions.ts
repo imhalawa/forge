@@ -32,7 +32,8 @@ const hasNewComments = ({ lane }: Part, facts: ChangeFacts): boolean => {
 }
 
 const startAction = (name: string, hasSlot: boolean, startsByItself: boolean): NextAction => {
-  if (!hasSlot) return { who: 'forge', about: `${name} waits until another change leaves room to build.` }
+  if (!hasSlot) return { who: 'forge', about: `${name} is waiting: too many parts are open. It can start when one `
+    + 'is merged or dropped.' }
   const about = `Start building ${name}.`
   return startsByItself ? { who: 'forge', about } : { who: 'agent', skill: 'implement', about }
 }
@@ -41,37 +42,37 @@ const actionFor = (part: Part, run: Run, state: string, facts: ChangeFacts | und
   const name = nameOf(part, run.key)
   if (state === 'merged') return undefined
   if (facts?.state === 'merged' || facts?.state === 'closed') {
-    return { who: 'forge', about: `Record that ${name} was ${facts.state}.` }
+    return { who: 'forge', about: `Updating ${name}: its pull request was ${facts.state}.` }
   }
   if (answeredParts(run).has(part.pr)) {
     const skill = part.lane?.prUrl ? 'ship' : 'implement'
-    return { who: 'agent', skill, about: `Act on your answer for ${name}.` }
+    return { who: 'agent', skill, about: `Continue ${name} using your answer.` }
   }
   if (state === 'stopped') {
     const why = part.lane?.finding?.summary ?? 'it needs your answer.'
     return { who: 'you', about: `${name} stopped: ${why}` }
   }
   if (hasMergedBase(part, run)) {
-    return { who: 'agent', skill: 'ship', about: `Move ${name} off the change it was built on, which has merged.` }
+    return { who: 'agent', skill: 'ship', about: `Rebase ${name}: the branch it was built on has merged.` }
   }
   if (facts && hasNewComments(part, facts)) {
-    return { who: 'agent', skill: 'ship', about: `Judge the review comments on ${name}.` }
+    return { who: 'agent', skill: 'ship', about: `Handle the review comments on ${name}.` }
   }
   if (isReadyToMerge(state, facts)) {
     const hold = holdOf(part, run)
-    if (hold) return { who: 'forge', about: `${name} is held: ${hold}` }
-    return { who: 'you', skill: 'ship', about: `${name} meets every merge rule: decide whether to merge it.` }
+    if (hold) return { who: 'forge', about: `${name} is on hold: ${hold}` }
+    return { who: 'you', skill: 'ship', about: `${name} is ready to merge. Merge it?` }
   }
   if (state === 'approved' && !part.lane?.prUrl) {
-    return { who: 'agent', skill: 'ship', about: `You approved ${name}: commit it and open its pull request.` }
+    return { who: 'agent', skill: 'ship', about: `${name} is approved: commit it and open its pull request.` }
   }
-  if (state === 'review') return { who: 'you', skill: 'ship', about: `${name} waits for your review.` }
+  if (state === 'review') return { who: 'you', skill: 'ship', about: `${name} is ready for your review.` }
 
   const hasFailed = JUDGED.includes(state) || facts?.checks?.some(check => check.state === 'failed')
   if (hasFailed) {
-    return { who: 'agent', skill: 'ship', about: `Judge the failed checks on ${name}.` }
+    return { who: 'agent', skill: 'ship', about: `Fix the failed checks or requested changes on ${name}.` }
   }
-  if (FOLLOWED.includes(state)) return { who: 'forge', about: `Follow the checks and reviews of ${name}.` }
+  if (FOLLOWED.includes(state)) return { who: 'forge', about: `Waiting for checks and reviews on ${name}.` }
   if (state === BEING_BUILT) return { who: 'forge', about: `${name} is being built.` }
   return undefined
 }
@@ -94,7 +95,8 @@ export const partActions = (
 
     let step = isStart ? startAction(name, slots > 0, startsByItself) : actionFor(part, run, state, facts.get(part.pr))
     if (goneBuilds.has(part.pr)) {
-      step = { who: 'agent', skill: 'implement', about: `The session that built ${name} is gone: continue its work.` }
+      step = { who: 'agent', skill: 'implement', about: `The build session for ${name} is inactive. Continue its `
+        + 'work.' }
     }
     if (isStart) slots -= 1
     if (step) steps.push({ ...step, part: partAddress(run.key, part.pr) })

@@ -11,11 +11,11 @@ const isForeign = (reference: string): boolean => reference.includes(':')
 
 const namesNo = (kind: string, reference: string | undefined, own: { id: string }[]): string | undefined => {
   if (!reference || isForeign(reference) || own.some(({ id }) => id === reference)) return undefined
-  return `names no ${kind} ${reference}`
+  return `refers to a ${kind} that does not exist: ${reference}`
 }
 
 const checkViewPlace: Check = ({ views = [] }) =>
-  views.map(view => (!view.in === !view.where ? `view ${view.id} needs "in" or "where", not both` : undefined))
+  views.map(view => (!view.in === !view.where ? `view ${view.id} needs exactly one of "in" or "where"` : undefined))
 
 const PAGE_ONLY = ['route', 'hides', 'tabbed'] as const
 const OPENING = ['opens', 'accepts'] as const
@@ -60,7 +60,7 @@ const checkUniqueIds: Check = contributes => {
   return Object.entries(lists).flatMap(([kind, list]) => {
     const ids = list.map(({ id }) => id)
     const repeated = ids.filter((id, index) => ids.indexOf(id) !== index)
-    return repeated.map(id => `has two ${kind} named ${id}`)
+    return repeated.map(id => `has duplicate ids in ${kind}: ${id}`)
   })
 }
 
@@ -85,7 +85,8 @@ const checkRibbonLeads: Check = ({ ribbon = [] }) =>
 const checkPageNames: Check = ({ views = [] }) => {
   const known = [...PAGES, ...views.map(view => view.id)]
   const named = views.flatMap(view => view.pages ?? [])
-  return named.filter(page => !isForeign(page) && !known.includes(page)).map(page => `names no page ${page}`)
+  return named.filter(page => !isForeign(page) && !known.includes(page))
+    .map(page => `refers to a page that does not exist: ${page}`)
 }
 
 const runsOf = ({ views = [], empty = [], quickActions = [], topActions = [] }: Contributes): Run[] => [
@@ -116,7 +117,8 @@ const checkCommands: Check = (contributes, plugin) => {
 }
 
 const checkAnnounced: Check = ({ announce = [], refreshOn = [] }, { manifest: { sends = [] } }) =>
-  [...announce, ...refreshOn].map(name => (sends.includes(name) ? undefined : `does not send ${name}`))
+  [...announce, ...refreshOn].map(name =>
+    (sends.includes(name) ? undefined : `names the event ${name} but does not publish it`))
 
 const checkNewWorkFields: Check = ({ newWork = [] }, { definitions }) =>
   newWork.flatMap(({ command }) => {
@@ -125,7 +127,7 @@ const checkNewWorkFields: Check = ({ newWork = [] }, { definitions }) =>
       const field = input?.properties?.[name]
       return !field?.title || field.type !== 'string'
     })
-    return untitled.map(name => `needs a title for ${name} of ${command}`)
+    return untitled.map(name => `field ${name} of ${command} must be a string with a title`)
   })
 
 const CHECKS: Check[] = [

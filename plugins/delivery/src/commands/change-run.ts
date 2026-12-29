@@ -11,7 +11,7 @@ import type { Settings } from '../settings'
 import { syncLinks } from '../store/run-links'
 import { saveAgainWhenChanged, saveRun } from '../store/runs'
 
-export const about = 'Changes the record of one delivery. The address is delivery:<ticket key>.'
+export const about = 'Updates one delivery. The address is delivery:<ticket key>.'
 export const input: Shape<RunChanges> = RUN_CHANGES
 export const output = nothing
 export const forAgents = true

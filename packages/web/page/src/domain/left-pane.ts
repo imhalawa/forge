@@ -21,6 +21,6 @@ export const pageContainer = (current: string, { containers, views }: Contributi
 
 export type Dock = { name: string; label: string; divider: string }
 
-const PLUGIN_LIST: Dock = { name: 'Plugins', label: 'Plugins', divider: 'Width of the plugin list' }
+const PLUGIN_LIST: Dock = { name: 'Plugins', label: 'Plugins', divider: 'Resize plugin list' }
 
 export const dockOf = (current: string): Dock | undefined => (current === 'plugins' ? PLUGIN_LIST : undefined)

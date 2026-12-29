@@ -37,7 +37,7 @@ export const createPeer = (writeLine: (line: string) => void, handle: Handle) =>
       const waiting = waitingCalls.get(id)
       waitingCalls.delete(id)
       send({ jsonrpc: '2.0', method: 'cancel', params: { id } })
-      waiting?.reject(new Problem('timeout', `No answer within ${seconds} seconds.`))
+      waiting?.reject(new Problem('timeout', `No response within ${seconds} seconds.`))
     }, seconds * 1000)
 
   const call = async (method: string, params: Parameters, timeoutSeconds?: number): Promise<unknown> => {

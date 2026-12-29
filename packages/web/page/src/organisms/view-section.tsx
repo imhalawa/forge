@@ -48,7 +48,7 @@ const RowsBody = ({ view, current, empty, address, onChat }: RowsProps) => {
     <div className="section-body">
       <ProblemNotice problem={problem} />
       <ProblemNotice problem={failure ?? runProblem} />
-      {!isEmpty && !roots && !problem && <p className="muted panel-words">Reading</p>}
+      {!isEmpty && !roots && !problem && <p className="muted panel-words">Loading</p>}
       {!isEmpty && roots && (
         <Tree className="run-tree" aria-label="Items">
           {roots.map(root => <WorkRow key={root.address} value={root.address} {...root} actions={rowActions} />)}
@@ -95,7 +95,7 @@ export const ViewSection = ({ sections, height, edge, keep, ...rows }: Props) =>
 
   return (
     <section className="view-section" aria-label={title} ref={keep} style={isOpen ? { height } : undefined}>
-      {isOpen && edge && <PaneDivider pane={edge} edge="top" label={`Height of ${title}`} />}
+      {isOpen && edge && <PaneDivider pane={edge} edge="top" label={`Resize ${title}`} />}
       <Accordion collapsible openItems={isOpen ? [key] : []} onToggle={() => sections.fold(key)}>
         <AccordionItem value={key}>
           <header className="section-head" draggable onKeyDown={move}

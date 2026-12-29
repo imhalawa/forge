@@ -13,7 +13,7 @@ export const output = anything
 
 type Input = ValueOf<typeof input>
 
-const CHANGED = 'This file changed since you looked. Read it again, then mark it.'
+const CHANGED = 'This file changed after you opened it. Reload it, then mark it.'
 
 export const markFile = async (reviewed: ReviewedFolder, { path, version, isReviewed }: Input) => {
   const { core, folder, readFiles } = reviewed

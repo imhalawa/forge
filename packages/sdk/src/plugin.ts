@@ -118,14 +118,14 @@ export class Plugin<Settings = Record<string, unknown>> {
 
   private async answer({ name, addresses = [], input, commandId }: Request): Promise<Answered[]> {
     const answer = this.answers.get(name)
-    if (!answer) throw new Problem('no-answer', `${this.introduction.id} does not answer ${name}.`)
+    if (!answer) throw new Problem('no-answer', `${this.introduction.id} does not handle ${name}.`)
 
     const askedAddresses = addresses.length > 0 ? addresses : ['']
     return inBatches(askedAddresses, async address => {
       try {
         const value = await answer({ ...this.connected(), address, input: input ?? {}, commandId })
         if (value !== undefined) return { value }
-        throw new Problem('no-answer', `${this.introduction.id} knows nothing about ${address || name}.`)
+        throw new Problem('no-answer', `${this.introduction.id} has no data for ${address || name}.`)
       } catch (error) {
         if (!(error instanceof Problem)) logProblem(error)
         return { problem: toProblem(error).toShape() }

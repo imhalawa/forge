@@ -6,7 +6,7 @@ import { addressesWithin, buildForest } from '../domain/forest'
 import { drawnTree } from '../domain/tree-shapes'
 import type { Settings } from '../settings'
 
-export const about = 'The nested rows under one address, or under every root when no address is given.'
+export const about = 'The tree under one address, or the whole tree when no address is given.'
 export const output = drawnTree
 export const timeoutSeconds = 20
 export const answersFor = ['all']

@@ -26,7 +26,7 @@ async function submit($: EngineInterface, text: string): Promise<Outcome> {
     return {}
   }
   const answer = await $.prompt.submit({ text })
-  return 'drop' in answer && answer.drop ? { problem: `The session refused it: ${String(answer.drop)}` } : {}
+  return 'drop' in answer && answer.drop ? { problem: `The session rejected the message: ${String(answer.drop)}` } : {}
 }
 
 async function carryOut($: EngineInterface, message: Message): Promise<void> {

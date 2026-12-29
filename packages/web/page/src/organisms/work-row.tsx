@@ -4,7 +4,7 @@ import { useState, type KeyboardEvent } from 'react'
 import type { DrawnNode, NodeAction, RowNode } from '@imhalawa/forge-sdk/work/tree-node'
 
 import { CountList } from '../atoms/count-list'
-import { NodeIcon } from '../atoms/node-icon'
+import { iconName, NodeIcon } from '../atoms/node-icon'
 import { Words } from '../atoms/words'
 import { rowActions } from '../domain/module-views'
 import { ActionButtons } from '../molecules/action-buttons'
@@ -46,7 +46,7 @@ export const WorkRow = (props: Props) => {
   const enter = (event: KeyboardEvent) => {
     if (isFoldable && event.key === 'Enter' && event.target === event.currentTarget) setChosen(!isOpen)
   }
-  const hint = isOpen ? `Hide what is under ${node.label}` : `Show what is under ${node.label}`
+  const hint = isOpen ? `Collapse ${node.label}` : `Expand ${node.label}`
 
   return (
     <TreeItem itemType={isFoldable ? 'branch' : 'leaf'} value={value} open={isOpen} onOpenChange={flip}
@@ -55,13 +55,13 @@ export const WorkRow = (props: Props) => {
         expandIcon={isFoldable
           ? <span title={hint}>{isOpen ? <ChevronDownRegular /> : <ChevronRightRegular />}</span>
           : undefined}
-        iconBefore={<NodeIcon name={node.icon} tone={node.tone} label={node.state ?? node.icon ?? 'Item'} />}>
+        iconBefore={<NodeIcon name={node.icon} tone={node.tone} label={node.state ?? iconName(node.icon)} />}>
         <div className="node-text">
           <span className="node-title">
             <RowLabel text={node.label} url={node.url} />
             {node.state && <span className={`state ${node.tone ?? 'neutral'}`}>{node.state}</span>}
             {isOld && <LastKnown />}
-            {isReference && <span className="muted">Shown above</span>}
+            {isReference && <span className="muted">Listed above</span>}
             <CountList counts={node.counts} />
           </span>
           {node.note && <span className="muted"><Words text={node.note} /></span>}

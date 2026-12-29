@@ -19,7 +19,7 @@ test('an address nothing shows is said so and keeps its hash', () => {
   const place = placeAt({ page: 'widget' }, [home])
 
   expect(fallbackHash(place.current, true, true)).toBeUndefined()
-  expect(shownFor('widget')).toContain('Nothing shows this page')
+  expect(shownFor('widget')).toContain('This page is not available')
 })
 
 test('only an empty route or home goes home', () => {

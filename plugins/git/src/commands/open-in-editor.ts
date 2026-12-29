@@ -37,7 +37,8 @@ const editorCommand = (path: string, editor: string, line = 1): string[] | undef
 export const openFile = async (folder: string, editor: string, path?: string, line?: number) => {
   const target = path ? insideFolder(folder, path) : folder
   const command = editorCommand(target, editor, line)
-  if (!command) throw new Problem('refused', 'No editor is set that can open this.')
+  if (!command) throw new Problem('refused', 'Cannot open this: the "Editor" setting is "none" or an unknown '
+    + 'editor. Change it in the Git settings.')
 
   const opened = await run(command)
   if (opened.exitCode !== 0) throw new Problem('failed', 'The editor could not be opened.')

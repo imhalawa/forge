@@ -9,7 +9,7 @@ import { placeOf } from '../domain/pull-request-address'
 import type { Settings } from '../settings'
 import { refreshPullRequest } from '../store/pull-requests'
 
-export const about = 'Merges when every rule is met and the head commit is still the one looked at.'
+export const about = 'Merges the pull request if it meets every merge rule and has no new commits.'
 export const input = fields({ headCommit: text }, { method: oneOf('merge', 'squash', 'rebase') })
 export const output = fields({ mergeCommit: text })
 
@@ -33,7 +33,8 @@ export const mergePullRequest = async (
   )
   const mergeCommit = view.mergeCommit?.oid
   if (mergeCommit) return { mergeCommit }
-  throw new Problem('unknown-outcome', 'GitHub accepted the merge, but it is not merged yet.', { url: facts.url })
+  throw new Problem('unknown-outcome', 'GitHub accepted the merge but has not finished it. Check the pull '
+    + 'request.', { url: facts.url })
 }
 
 export default async (asked: Asked<Settings, MergeInput>) => {

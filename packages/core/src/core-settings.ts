@@ -19,7 +19,7 @@ export const CORE_SETTINGS_SCHEMA: Schema = {
   properties: {
     port: {
       title: 'Port',
-      description: 'Used after a restart. A free port is taken when this one is busy.',
+      description: 'If this port is in use, Forge picks a free one. Restart Forge to apply a change.',
       type: 'integer',
       minimum: 1,
       maximum: 65_535,

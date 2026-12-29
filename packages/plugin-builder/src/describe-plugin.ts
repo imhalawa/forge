@@ -17,7 +17,9 @@ export type PluginDescription = {
 const ENTRY = 'src/main.ts'
 
 const entryProblems = (source: string): string[] =>
-  existsSync(join(source, ENTRY)) ? [`${ENTRY}: Forge makes the entry, so move what this does to a job`] : []
+  existsSync(join(source, ENTRY))
+    ? [`${ENTRY} is not allowed: Forge generates the entry file. Move this code to a job in src/jobs/.`]
+    : []
 
 export const describePlugin = async (source: string): Promise<PluginDescription> => {
   const written = readManifest(source)

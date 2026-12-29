@@ -18,7 +18,7 @@ type Props = {
   themes: ComponentProps<typeof ThemePicker>
 }
 
-const SEARCH_HINT = `Find, switch or start work (${withCommandKey('K')})`
+const SEARCH_HINT = `Search tasks and agents, or start something new (${withCommandKey('K')})`
 
 export const Toolbar = ({ panels, onSwitch, actions, onRun, themes }: Props) => (
   <header className="toolbar">

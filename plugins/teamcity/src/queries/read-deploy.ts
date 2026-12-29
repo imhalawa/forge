@@ -7,7 +7,7 @@ import { currentDeploy } from '../store/deploys'
 
 const step = fields({ environment: text, state }, { number: text, at: text, url: text, note: text })
 
-export const about = 'Where one commit is, environment by environment.'
+export const about = 'The deploy state of one commit in each environment.'
 export const output = fields({ track: text, steps: list(step) }, { commit: text, repository: text, url: text })
 export const timeoutSeconds = 30
 export const forAgents = true

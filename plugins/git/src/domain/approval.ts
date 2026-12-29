@@ -2,8 +2,8 @@ import type { ChangedFile } from './changed-file'
 
 export type Versions = Record<string, string>
 
-export const CHANGED_SINCE = 'The change is not the one you looked at. Read it again, then approve it.'
-const NOTHING_TO_APPROVE = 'There is no file to approve.'
+export const CHANGED_SINCE = 'The files changed after you opened them. Review them again, then approve.'
+const NOTHING_TO_APPROVE = 'There are no files to approve.'
 
 export const approvalProblem = (files: ChangedFile[], versions: Versions): string | undefined => {
   const approved = Object.entries(versions)

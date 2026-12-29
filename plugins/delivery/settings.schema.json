@@ -3,19 +3,19 @@
   "properties": {
     "ticketAddress": {
       "title": "Ticket address",
-      "description": "How a ticket key becomes an address.",
+      "description": "Address template for a ticket. {key} is replaced with the ticket key.",
       "type": "string",
       "default": "jira:{key}"
     },
     "changeAddress": {
       "title": "Pull request address",
-      "description": "How a pull request becomes an address.",
+      "description": "Address template for a pull request, with {owner}, {repo} and {number}.",
       "type": "string",
       "default": "github:{owner}/{repo}/{number}"
     },
     "folderAddress": {
       "title": "Folder address",
-      "description": "How a working folder becomes an address.",
+      "description": "Address template for a working folder. {folder} is replaced with its path.",
       "type": "string",
       "default": "git:{folder}"
     },
@@ -34,8 +34,8 @@
       "default": ["Done", "Resolved", "Closed"]
     },
     "startsBuilding": {
-      "title": "Start building by itself",
-      "description": "Starts an agent session for every part that is ready to build. Sessions use tokens.",
+      "title": "Start building automatically",
+      "description": "Starts an agent session for every part that is ready to build. Each session uses tokens.",
       "type": "boolean",
       "default": false
     }

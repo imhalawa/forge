@@ -19,7 +19,7 @@ export const LeftPane = ({ pane, dock, onDock, contained, onClose }: Props) => {
     <>
       {dock && <section className="tree-panel" aria-label={dock.label} ref={onDock} />}
       {!dock && contained && <ViewContainer {...contained} onClose={onClose} />}
-      <PaneDivider pane={pane} edge="right" label={dock?.divider ?? `Width of ${title}`} />
+      <PaneDivider pane={pane} edge="right" label={dock?.divider ?? `Resize ${title}`} />
     </>
   )
 }

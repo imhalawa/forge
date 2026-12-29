@@ -60,7 +60,7 @@ test('a ticket goes from its plan to done, and only you approve and merge', asyn
   const worktree = (await readRun()).record.lanes[0]!.worktree!
   writeFileSync(join(worktree, 'widgets.txt'), 'one\n')
   await change({ changeLane: { id: 'wt-1', changes: { state: 'review' } } })
-  expect(await nextSteps()).toEqual(['you: List widgets waits for your review.'])
+  expect(await nextSteps()).toEqual(['you: List widgets is ready for your review.'])
 
   const message = 'ACME-1 list the widgets'
   const commit = () => callTool(core, 'commit-staged-files', { address: `git:${worktree}`, message })
@@ -86,7 +86,7 @@ test('a ticket goes from its plan to done, and only you approve and merge', asyn
   await forge.waitUntil(isLive)
 
   await change({ verify: { 0: 'passed' } })
-  expect(await nextSteps()).toEqual(['agent: Clean up what the run left behind.'])
+  expect(await nextSteps()).toEqual(['agent: Clean up the worktrees and branches of this delivery.'])
   expect(await callTool(core, 'remove-worktree', { address: `git:${worktree}` })).toEqual({ isRemoved: true })
   await change({ cleanup: { 'ACME-2': { worktrees: true, branches: true, sessions: true, closed: true } } })
   expect(await nextSteps()).toEqual(['forge: The ticket is done.'])

@@ -29,7 +29,7 @@ export const runnerFor = (program: string): Run => async (argumentList, folder) 
     const [exitCode, printed, complained] = await Promise.all([process.exited, output, errorOutput])
     return { exitCode, output: printed, errorOutput: complained }
   } catch (error) {
-    throw new Problem('refused', `${program} could not be run: ${error}`)
+    throw new Problem('refused', `Could not run ${program}: ${error}`)
   }
 }
 

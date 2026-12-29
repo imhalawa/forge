@@ -16,7 +16,7 @@ export type ListedSession = {
 export type SessionGroup = { name: string; sessions: ListedSession[] }
 
 const ICONS: Record<string, FluentIcon> = {
-  'Needs you': PersonQuestionMarkRegular,
+  'Needs input': PersonQuestionMarkRegular,
   'Ready for review': EyeRegular,
   Working: PlayRegular,
   Done: CheckmarkRegular,

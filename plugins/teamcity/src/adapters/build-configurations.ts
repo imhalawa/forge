@@ -74,6 +74,7 @@ export const configurationsOf = async (
   if (Object.keys(ids).length > 0) return { ids, kinds: kindsOf(types, states) }
   if (entry.environments) return { ids: entry.environments, kinds: {} }
 
-  const message = `TeamCity lists no build configuration in ${entry.project}: fix the project in the pipelines.`
+  const message = `TeamCity has no build configuration in project ${entry.project}. Correct it in the TeamCity `
+    + '"Pipelines" setting.'
   throw new Problem('unmapped', message)
 }

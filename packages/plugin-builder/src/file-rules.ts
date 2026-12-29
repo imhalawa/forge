@@ -19,7 +19,7 @@ export const definitionOf = ({ folder, name, exported }: PluginFile): Definition
 
 const aboutProblem = ({ folder, exported }: PluginFile): string | undefined => {
   if (!KINDS[folder] || exported.about) return undefined
-  return 'needs to say what it is, with "about"'
+  return 'needs an "about" export that describes it'
 }
 
 const defaultProblem = ({ folder, exported }: PluginFile): string | undefined => {
@@ -31,7 +31,7 @@ const jobProblem = ({ folder, exported }: PluginFile): string | undefined => {
   if (folder !== 'jobs') return undefined
   const isRepeated = typeof exported.everySeconds === 'number' && exported.everySeconds > 0
   const isAtMoment = MOMENTS.includes(exported.when)
-  return isRepeated === isAtMoment ? 'needs either "everySeconds", or "when" with "start" or "stop"' : undefined
+  return isRepeated === isAtMoment ? 'needs either "everySeconds" or "when" ("start" or "stop"), not both' : undefined
 }
 
 export const heardEvents = ({ name, exported }: PluginFile): string[] =>

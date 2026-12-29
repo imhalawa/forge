@@ -9,7 +9,7 @@ import { unpushedCount } from '../adapters/working-folder'
 import { mainFolder } from '../adapters/worktrees'
 import type { Settings } from '../settings'
 
-export const about = 'Removes a worktree that holds nothing unsaved.'
+export const about = 'Removes a worktree that has no uncommitted changes and no unpushed commits.'
 export const output = fields({ isRemoved: flag }, { reason: text })
 export const forAgents = true
 
@@ -17,10 +17,10 @@ const reasonToKeep = async (folder: string, main: string): Promise<string | unde
   if (realpathSync(folder) === realpathSync(main)) return 'This is the main working folder, which is never removed.'
 
   const status = await readStatus(folder)
-  if (status.length > 0) return `It has ${status.length} changed files.`
+  if (status.length > 0) return `Files with uncommitted changes: ${status.length}.`
 
   const unpushed = await unpushedCount(folder)
-  if (unpushed > 0) return `It has ${unpushed} commits that are not on origin.`
+  if (unpushed > 0) return `Unpushed commits: ${unpushed}.`
   return undefined
 }
 

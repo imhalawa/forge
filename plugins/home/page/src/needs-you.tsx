@@ -15,7 +15,7 @@ const NeedsYou = ({ shell }: ViewProps) => {
   const { press, isBusy, failure, question, close } = useShellActions()
 
   useEffect(() => {
-    if (isRead) shell.title(`Needs you (${rows.length})`)
+    if (isRead) shell.title(`Needs your action (${rows.length})`)
   })
 
   const drawn = rows.map((need, index) => ({

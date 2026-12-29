@@ -44,9 +44,9 @@ test('a session is never part of itself, also not through others', async () => {
   await nest('claude:two', 'claude:one')
   await nest('claude:three', 'claude:two')
 
-  expect(nest('claude:one', 'claude:one')).rejects.toThrow('part of itself')
-  expect(nest('claude:one', 'claude:three')).rejects.toThrow('part of itself')
-  expect(nest('claude:one', 'claude:nobody')).rejects.toThrow('does not know')
+  expect(nest('claude:one', 'claude:one')).rejects.toThrow('placed under itself')
+  expect(nest('claude:one', 'claude:three')).rejects.toThrow('placed under itself')
+  expect(nest('claude:one', 'claude:nobody')).rejects.toThrow('no session with this id')
 })
 
 test('a save that meets a newer version is tried again, so no change is lost', async () => {

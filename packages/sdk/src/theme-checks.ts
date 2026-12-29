@@ -43,7 +43,7 @@ const over = (front: string, back: string): number[] => {
 }
 
 export const contrastOf = (front: string, back: string): number => {
-  const [low, high] = [lightnessOf(over(front, back)), lightnessOf(channelsOf(back))].sort((a, b) => a - b)
+  const [low, high] = [lightnessOf(over(front, back)), lightnessOf(channelsOf(back))].sort((one, other) => one - other)
   return (high! + 0.05) / (low! + 0.05)
 }
 

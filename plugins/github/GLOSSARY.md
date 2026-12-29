@@ -5,7 +5,7 @@ Pull requests, with their checks and reviews.
 ## Language
 
 **Pull request**:
-A change offered for merging on GitHub. Other plugins call it a change.
+Code changes proposed for merging on GitHub. Other plugins call it a change.
 _Avoid_: PR, merge request
 
 **Check**:
@@ -13,11 +13,11 @@ One automatic test or build that GitHub runs on a pull request.
 _Avoid_: Job, build
 
 **Review**:
-What one person decided about a pull request.
+One reviewer's decision on a pull request.
 _Avoid_: Approval
 
-**Missing**:
-What a pull request still needs before it may be merged.
+**Merge requirements**:
+What a pull request still needs before merge.
 _Avoid_: Blockers
 
 **Head commit**:

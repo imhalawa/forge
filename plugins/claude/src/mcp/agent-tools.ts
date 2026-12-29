@@ -38,7 +38,8 @@ const agentQuestions = async (core: Core): Promise<Definition[]> => {
 const withAddress = (input: Schema = {}): Schema => ({
   ...input,
   type: 'object',
-  properties: { ...input.properties, address: { type: 'string' } },
+  properties: { ...input.properties, address: { type: 'string', description: 'What the tool acts on, such as '
+    + 'jira:ACME-1, git:/path/to/folder or github:acme/acme-api/12.' } },
 })
 
 export const listTools = async (core: Core) => {
@@ -53,7 +54,7 @@ export const listTools = async (core: Core) => {
 export const callTool = async (core: Core, name: string, argumentList: Record<string, unknown>): Promise<unknown> => {
   const definitions = await agentQuestions(core)
   const definition = definitions.find(candidate => toolName(candidate.name) === name)
-  if (!definition) throw new Error(`There is no tool ${name}.`)
+  if (!definition) throw new Error(`There is no tool named ${name}.`)
 
   const { address, ...input } = argumentList
   const commandId = definition.kind === 'command' ? crypto.randomUUID() : undefined

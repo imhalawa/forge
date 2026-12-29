@@ -27,5 +27,5 @@ export const readManifest = (source: string): WrittenManifest => {
 
 export const manifestProblems = (written: WrittenManifest): string[] => {
   const needless = WORKED_OUT.filter(field => field in written)
-  return needless.map(field => `manifest.json: "${field}" is worked out from the files, so remove it`)
+  return needless.map(field => `manifest.json: remove "${field}". The build generates it.`)
 }

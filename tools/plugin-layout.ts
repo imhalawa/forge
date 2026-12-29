@@ -41,13 +41,14 @@ const importProblem = (path: string, source: string, imported: string): string |
 export const layoutProblems = (path: string, text: string): string[] => {
   const source = sourceOf(path)
   if (!source) return []
-  if (NOTHING_NAMED.test(basename(path))) return [`${path}: this name does not say what is in the file`]
+  const vague = 'types, utils, helpers, common, misc, shared or index'
+  if (NOTHING_NAMED.test(basename(path))) return [`${path}: use a file name that says what is in it (not ${vague})`]
 
   const inside = path.slice(source.length)
   if (!inside.includes('/')) return []
 
   const [folder = ''] = inside.split('/')
-  if (!MAY_IMPORT[folder]) return [`${path}: ${folder} is not one of the known folders`]
+  if (!MAY_IMPORT[folder]) return [`${path}: ${folder} is not an allowed source folder`]
 
   const imports = [...text.matchAll(IMPORTED)].map(match => match[1]!)
   return imports.flatMap(imported => importProblem(path, source, imported) ?? [])

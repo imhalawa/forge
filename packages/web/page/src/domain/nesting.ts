@@ -12,8 +12,8 @@ export type SubAgentFacts = {
 
 const LOOKS = {
   working: { word: 'Working', standing: 'working', tone: 'active' },
-  finished: { word: 'Finished', standing: 'finished', tone: 'good' },
-  stopped: { word: 'Stopped', standing: 'waiting', tone: 'neutral' },
+  finished: { word: 'Done', standing: 'finished', tone: 'good' },
+  stopped: { word: 'Inactive', standing: 'waiting', tone: 'neutral' },
 } as const
 
 export const subAgentsFrom = (answers: Answered<{ agents: SubAgentFacts[] }>[]): Session[] =>

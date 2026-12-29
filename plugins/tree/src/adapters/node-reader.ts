@@ -32,7 +32,7 @@ const askExtraRows = async (core: Core, addresses: string[]): Promise<Answered<E
 const unreadable = (label: string, problem: string): Row => ({
   label,
   tone: 'attention',
-  note: `This cannot be drawn: ${problem}`,
+  note: `Could not show this row: ${problem}`,
 })
 
 const nodeIn = ({ address = '', value }: Answered<Row>): Row | undefined => {
@@ -44,7 +44,7 @@ const nodeIn = ({ address = '', value }: Answered<Row>): Row | undefined => {
 const rowsIn = ({ by = '', value }: Answered<Extra>): Row[] => {
   if (!value) return []
   const [problem] = problemsOf(value, extraRows)
-  return problem ? [unreadable(`Rows of ${by}`, problem)] : value.rows
+  return problem ? [unreadable(`Rows from ${by}`, problem)] : value.rows
 }
 
 export const readNodes = async (core: Core, addresses: string[]): Promise<Map<string, ShownNode>> => {

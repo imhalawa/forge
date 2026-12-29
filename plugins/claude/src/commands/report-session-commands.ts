@@ -5,7 +5,7 @@ import { checkSessionId } from '../domain/session-address'
 import type { Settings } from '../settings'
 import { keepCommands } from '../store/live'
 
-export const about = 'The session part tells which slash commands a session can run.'
+export const about = 'The Forge session plugin reports which slash commands a session can run.'
 export const input = fields({ session: text, commands: list(fields({ name: text, description: text })) })
 export const output = anything
 

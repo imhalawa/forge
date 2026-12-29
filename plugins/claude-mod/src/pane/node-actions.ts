@@ -9,7 +9,7 @@ const NO = 'No'
 
 async function openUrl($: EngineInterface, url: string): Promise<void> {
   const { exitCode } = await $.process.run(['open', url])
-  if (exitCode !== 0) $.ui.toast(`The browser did not open: ${url}`)
+  if (exitCode !== 0) $.ui.toast(`Could not open the browser. Open this link yourself: ${url}`)
 }
 
 async function toastProblem($: EngineInterface, work: () => Promise<void>): Promise<void> {

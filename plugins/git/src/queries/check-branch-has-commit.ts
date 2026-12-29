@@ -6,7 +6,7 @@ import { checkedName, folderOf } from '../adapters/folder-address'
 import { complaintOf, tryGit } from '../adapters/git-program'
 import type { Settings } from '../settings'
 
-export const about = 'Whether a commit is part of a branch.'
+export const about = 'Checks whether a branch contains a commit.'
 export const input = fields({ commit: text }, { branch: text })
 export const output = fields({ isContained: flag })
 
@@ -18,7 +18,7 @@ export const isContained = async (folder: string, settings: Settings, commit: st
   checkedName(commit)
 
   const wanted = branch ?? (await defaultBranch(folder, settings))
-  if (!wanted) throw new Problem('refused', 'The default branch is unknown. Name a branch.')
+  if (!wanted) throw new Problem('refused', 'Could not find the default branch. Pass a branch name.')
   checkedName(wanted)
 
   const remote = `origin/${wanted}`

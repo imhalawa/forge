@@ -29,5 +29,5 @@ export const PlaceContent = ({ route, place, views, asked, dock }: Props) => {
   if (page === 'open' && name) return <OpenPage address={name} plugins={plugins} />
   if (page === 'plugins') return <PluginsPage asked={asked} selected={name} dock={dock} />
   if (page === 'view') return <RowsPage views={views} address={name} item={route.item} plugins={plugins} />
-  return <Empty title="Opening" />
+  return <Empty title="Loading" />
 }

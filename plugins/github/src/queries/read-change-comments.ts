@@ -11,8 +11,9 @@ const comment = fields(
   { file: text, line: number, url: text, isResolved: flag },
 )
 
-export const about = 'Review comments, newest last.'
-export const input = fields({}, { after: text })
+export const about = 'The comments and reviews of a pull request, oldest first.'
+export const input = fields({}, { after: { ...text, description: 'Only comments written after this time (ISO '
+  + '8601).' } })
 export const output = fields({ comments: list(comment) })
 export const timeoutSeconds = 30
 export const forAgents = true

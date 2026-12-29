@@ -1,6 +1,6 @@
 # Claude mod
 
-Forge beside the chat in Claude Code. It shows the same tree as the browser and owns no data.
+Shows the Forge tree beside the Claude Code chat. Stores no data.
 
 ## Language
 

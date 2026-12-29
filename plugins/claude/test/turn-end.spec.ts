@@ -28,6 +28,6 @@ test('a long last line is cut', () => {
 
 test('a stopped turn says nothing, and a failed one says so', () => {
   expect(turnEnd('aborted', 'Shall I')).toEqual(done())
-  expect(turnEnd('error', 'Shall I?')).toEqual(done('Claude stopped without an answer.'))
-  expect(turnEnd('refusal', '')).toEqual(done('Claude stopped without an answer.'))
+  expect(turnEnd('error', 'Shall I?')).toEqual(done('Claude stopped without answering.'))
+  expect(turnEnd('refusal', '')).toEqual(done('Claude stopped without answering.'))
 })

@@ -1,11 +1,11 @@
 # Contributing
 
-Thanks for helping. forge is young, so bug reports are as welcome as code.
+Forge is new, so bug reports help as much as code.
 
 ## Report a problem
 
 - [Open an issue](https://github.com/imhalawa/forge/issues/new/choose) and pick a template.
-- Include your OS, your Bun version, and the plugin it is about.
+- Include your OS, Bun version and the affected plugin.
 - Remove anything private first: ticket keys, repository names, URLs, code.
 - Report security problems privately. See [SECURITY.md](SECURITY.md).
 
@@ -19,11 +19,11 @@ Thanks for helping. forge is young, so bug reports are as welcome as code.
    ```
 4. Open a pull request against `main` and fill in the template.
 
-## Keep it small
+## Guidelines
 
 - One change per pull request.
 - No new dependencies unless there is no other way. Everything is TypeScript on Bun.
-- Example data stays made up: `acme/*` repositories, `PROJ-123` tickets and plain first names.
+- Use made-up example data: `acme/*` repositories, `PROJ-123` tickets and plain first names.
 
 ## Conduct
 

@@ -7,13 +7,13 @@ export const reviewRequest = (address: string, branch: string, base?: string, sk
     '',
     ...(skill ? [`Use the "${skill}" skill for the review.`] : []),
     '1. Read the change with the forge read-diff tool at that address.',
-    '2. Look for bugs, missed cases, missing tests and needless code.',
+    '2. Look for bugs, unhandled cases, missing tests and unnecessary code.',
     '3. For each finding, call the forge suggest-review-comment tool at that address,',
     '   with the path, the line and one short, plain comment.',
     '4. Call the forge summarize-review tool at that address: what changed, why, and the files in',
     '   named groups in the order to read them, each with one short line.',
     '',
-    'Change no file, and send nothing to anyone.',
+    'Do not change any files or send any messages.',
   ].join('\n')
 
 const statusOf = ({ isSuggested, isSent, state }: Comment): string => {
@@ -36,5 +36,5 @@ export const followUpRequest = (address: string, comments: Comment[], skill?: st
     'Suggest comments for new findings only, never one that you already made.',
     'Write the overview again with the forge summarize-review tool.',
     '',
-    'Change no file, and send nothing to anyone.',
+    'Do not change any files or send any messages.',
   ].join('\n')

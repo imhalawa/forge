@@ -8,32 +8,32 @@ type Check = (plugin: PluginPackage) => string | undefined
 const RESERVED_IDS = ['core', 'web']
 
 const checkOwnId: Check = ({ manifest: { id } }) =>
-  RESERVED_IDS.includes(id) ? `may not be called ${id}, a name Forge uses itself` : undefined
+  RESERVED_IDS.includes(id) ? 'uses an id reserved by Forge. Choose another id' : undefined
 
 const checkSchemaWords: Check = ({ settings, definitions }) => {
   const ofDefinitions = definitions.flatMap(definition => [definition.input, definition.output])
   const schemas = [settings, ...ofDefinitions].filter(schema => schema !== undefined)
   const words = schemas.flatMap(unknownSchemaWords)
-  return words.length > 0 ? `uses schema words forge does not check: ${words.join(', ')}` : undefined
+  return words.length > 0 ? `uses JSON Schema keywords that Forge does not support: ${words.join(', ')}` : undefined
 }
 
 const checkShipsDefinitions: Check = ({ manifest, definitions }) => {
   const shipped = new Set(definitions.map(definition => definition.name))
   const named = [...manifest.offers, ...(manifest.sends ?? [])]
   const missing = named.filter(id => !shipped.has(id))
-  return missing.length > 0 ? `does not describe ${missing.join(', ')}` : undefined
+  return missing.length > 0 ? `does not declare ${missing.join(', ')}` : undefined
 }
 
 const checkSettingsExplained: Check = ({ settings }) => {
   const fields = Object.entries(settings?.properties ?? {})
   const unexplained = fields.filter(([, field]) => !field.title || !field.description).map(([name]) => name)
   if (unexplained.length === 0) return undefined
-  return `needs a title and a description for the settings ${unexplained.join(', ')}`
+  return `needs a title and a description for these settings: ${unexplained.join(', ')}`
 }
 
 const checkAgentTools: Check = ({ manifest: { agentTools = [], offers } }) => {
   const foreign = agentTools.filter(id => !offers.includes(id))
-  return foreign.length > 0 ? `gives agents ${foreign.join(', ')}, which it does not offer` : undefined
+  return foreign.length > 0 ? `lets agents use ${foreign.join(', ')}, which it does not offer` : undefined
 }
 
 const CHECKS = [

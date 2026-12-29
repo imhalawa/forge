@@ -8,7 +8,7 @@ export const ProblemNotice = ({ problem }: { problem?: Failure }) => {
     <MessageBar intent="error" layout="multiline">
       <MessageBarBody className="lines-kept">
         {problem.message}
-        {problem.fix && <span className="fix">What to do: {problem.fix}</span>}
+        {problem.fix && <span className="fix">{problem.fix}</span>}
         {problem.url && <Link className="fix" href={problem.url} target="_blank" rel="noreferrer">{problem.url}</Link>}
       </MessageBarBody>
     </MessageBar>

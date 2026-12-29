@@ -1,6 +1,6 @@
 ## What
 
-<!-- One or two lines on the change. -->
+<!-- Describe the change in one or two lines. -->
 
 ## Why
 
@@ -10,5 +10,5 @@
 
 - [ ] A test covers the change.
 - [ ] `bun run check` passes.
-- [ ] A new word is in the glossary of its plugin.
+- [ ] A new term is in the glossary of its plugin.
 - [ ] No private data: ticket keys, names, URLs or code from real systems.

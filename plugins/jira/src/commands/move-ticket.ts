@@ -7,7 +7,7 @@ import { requiredKey } from '../domain/ticket-key'
 import type { Context, Settings } from '../settings'
 import { keepTicket, TICKETS } from '../store/tickets'
 
-export const about = 'Moves a ticket to a status the user agreed to.'
+export const about = 'Changes a ticket\'s status. userAnswer is the user\'s reply that approves it.'
 export const input = fields({ status: text, userAnswer: text })
 export const output = fields({ status: text })
 
@@ -23,7 +23,8 @@ export const moveInJira = async (
   api?: JiraApi,
 ) => {
   if (!input.userAnswer.trim()) {
-    throw new Problem('refused', 'A ticket only moves when you agreed to it. No answer of yours was passed on.')
+    throw new Problem('refused', 'The ticket was not moved because your approval is missing. Approve the status '
+      + 'change and try again.')
   }
   const tracker = api ?? jiraApi(context.settings)
   const transitions = await listTransitions(tracker, key)
@@ -41,5 +42,5 @@ const transitionTo = (transitions: Transition[], status: string): Transition => 
   if (match) return match
 
   const possible = transitions.map(transition => transition.status).join(', ') || 'none'
-  throw new Problem('refused', `It cannot move to "${status}" now. Possible statuses: ${possible}.`)
+  throw new Problem('refused', `The ticket cannot move to "${status}" from its current status. Available: ${possible}.`)
 }

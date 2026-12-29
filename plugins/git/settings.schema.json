@@ -3,19 +3,19 @@
   "properties": {
     "worktreeFolder": {
       "title": "Worktree folder",
-      "description": "Where new worktrees go, inside the repository.",
+      "description": "Folder inside the repository where new worktrees are created.",
       "type": "string",
       "default": ".worktrees"
     },
     "editor": {
       "title": "Editor",
-      "description": "vscode, cursor, zed, idea, none, or a command with {path} and {line}.",
+      "description": "Use vscode, cursor, zed, idea, none, or your own command with {path} and {line}.",
       "type": "string",
       "default": "vscode"
     },
     "defaultBranch": {
       "title": "Default branch",
-      "description": "The branch that is never pushed to, when origin does not say which one it is.",
+      "description": "The default branch, used when origin does not report one. Forge never pushes to the default branch.",
       "type": "string"
     }
   }

@@ -56,7 +56,10 @@ const MADE_BY_CLAUDE_CODE = /^<[a-z-]+[ >]/u
 const COMMAND_NAME = /<command-name>(.*?)<\/command-name>/u
 const COMMAND_ARGUMENTS = /<command-args>([\s\S]*?)<\/command-args>/u
 const INTERRUPTED = /^\[Request interrupted by user( for tool use)?\]$/u
-const HANDED_OVER = 'This message was sent to you while you were working. Answer it now, then go on:\n\n'
+const HANDED_OVER = [
+  'This message was sent to you while you were working. Answer it now, then continue your task:\n\n',
+  'This message was sent to you while you were working. Answer it now, then go on:\n\n',
+]
 const SENT_BY_PLUGIN = new RegExp(
   '^The [\\w-]+ plugin sent a message:\\n([\\s\\S]*)\\n\\n'
     + 'This is how Claude Code surfaces a prompt a plugin [^\\n]*$',
@@ -94,8 +97,11 @@ const typedIn = (text: string): string => {
 
 const handedOver = ({ attachment }: Entry): string => {
   if (attachment?.type !== 'hook_additional_context' || !Array.isArray(attachment.content)) return ''
-  const texts = attachment.content.map(String).filter(text => text.startsWith(HANDED_OVER))
-  return texts.map(text => text.slice(HANDED_OVER.length)).join('\n\n')
+  const texts = attachment.content.map(String).flatMap(text => {
+    const heading = HANDED_OVER.find(one => text.startsWith(one))
+    return heading ? [text.slice(heading.length)] : []
+  })
+  return texts.join('\n\n')
 }
 
 export type Teller = 'session' | 'sub-agent'

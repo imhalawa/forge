@@ -51,7 +51,9 @@ export const NewWorkForm = ({ kind, onBack, onMade }: Props) => {
   if (made) {
     return (
       <div className="new-work">
-        <p role="status">Done. <Link href={made.url} target="_blank" rel="noreferrer">Open it</Link></p>
+        <p role="status">
+          Ticket created. <Link href={made.url} target="_blank" rel="noreferrer">Open ticket</Link>
+        </p>
         <span className="buttons"><PressButton onPress={() => onMade(undefined)}>Close</PressButton></span>
       </div>
     )

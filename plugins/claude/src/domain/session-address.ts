@@ -15,7 +15,7 @@ export const subAgentAddressOf = (sessionId: string, subAgentId: string): string
 
 export const checkSessionId = (sessionId: string): string => {
   if (ID.test(sessionId)) return sessionId
-  throw new Problem('invalid-input', 'This is not a Claude session id.')
+  throw new Problem('invalid-input', 'This is not a Claude Code session id.')
 }
 
 export const sessionIdOf = (address: string): string => checkSessionId(address.slice(PREFIX.length))

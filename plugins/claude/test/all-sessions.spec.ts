@@ -25,7 +25,7 @@ test('every session is listed once under what it needs from you, with its folder
   const { groups } = await listAll({ core: { ...core, request }, settings } as never)
 
   expect(groups.map(({ name, sessions }) => [name, sessions.map(one => one.title)])).toEqual([
-    ['Needs you', ['asks']],
+    ['Needs input', ['asks']],
     ['Ready for review', ['built']],
     ['Working', ['busy']],
     ['Done', ['quiet', 'stopped']],

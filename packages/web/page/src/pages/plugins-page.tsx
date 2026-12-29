@@ -14,7 +14,8 @@ import { ForgeCard } from '../organisms/forge-card'
 import { PluginCard } from '../organisms/plugin-card'
 import { PluginList } from '../organisms/plugin-list'
 
-const STARTS_AT_ONCE = 'It starts at once, and can do anything a program on this computer can.'
+const STARTS_AT_ONCE =
+  'It starts immediately and has the same access to this computer as any program you run.'
 
 type Props = { asked: Asked<PluginOverview[]>; selected?: string; dock?: HTMLElement | null }
 
@@ -49,7 +50,7 @@ export const PluginsPage = ({ asked: plugins, selected, dock }: Props) => {
         title: `Add ${name} ${version}`,
         about: <PluginFacts manifest={manifest} settings={settings} />,
         text: replaces ? `It replaces ${name} ${replaces}. ${start}` : start,
-        yes: 'Add it',
+        yes: 'Add plugin',
         run: () => void run(),
       })
     } catch (error) {
@@ -60,13 +61,14 @@ export const PluginsPage = ({ asked: plugins, selected, dock }: Props) => {
   const switchPlugin = ({ id, name }: PluginOverview, isOn: boolean) => {
     const run = () => void attempt(() => call('plugins.switch', { plugin: id, isOn }))
     if (isOn) return run()
-    setQuestion({ title: `Switch off ${name}`, text: 'What it offers stops working.', yes: 'Switch off', run })
+    const text = 'Its queries, commands and events will stop working.'
+    setQuestion({ title: `Disable ${name}?`, text, yes: 'Disable', run })
   }
 
   const remove = ({ id, name }: PluginOverview) => {
     setQuestion({
-      title: `Remove ${name}`,
-      text: 'The plugin is removed. Its data is kept.',
+      title: `Remove ${name}?`,
+      text: 'The plugin will be removed. Its data is kept.',
       yes: 'Remove',
       run: () => void attempt(() => call('plugins.remove', { plugin: id })),
     })
@@ -92,7 +94,7 @@ export const PluginsPage = ({ asked: plugins, selected, dock }: Props) => {
           if (file) void add(file)
         }} />
       <ProblemNotice problem={failure} />
-      {!plugins.value && !plugins.problem && <p className="muted panel-words">Reading the plugins</p>}
+      {!plugins.value && !plugins.problem && <p className="muted panel-words">Loading plugins</p>}
       {dock === undefined && selected && (
         <div>
           <IconButton icon={<ArrowLeftRegular fontSize={16} />} label="All plugins"

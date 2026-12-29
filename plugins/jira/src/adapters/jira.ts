@@ -20,7 +20,7 @@ const SEARCH_FIELDS = ['summary', 'status', 'issuetype', 'parent', 'issuelinks']
 const SEARCH_LIMIT = 100
 const BAD_REQUEST = 400
 const SHOWN_LENGTH = 200
-const MISSING = 'Jira needs the settings "site", "email" and "token".'
+const MISSING = 'Jira is not set up: "Site", "Email" or "Token" is empty.'
 
 export const listTransitions = async (api: JiraApi, key: string): Promise<Transition[]> => {
   const answer = await api.transitions(key)
@@ -32,7 +32,7 @@ export const isSetUp = ({ site, email, token }: Settings): boolean => Boolean(si
 export const jiraApi = (settings: Settings, fetcher: Fetcher = fetch): JiraApi => {
   const base = siteUrl(settings.site)
   const { email, token } = settings
-  if (!isSetUp(settings)) throw new Problem('refused', MISSING, { fix: 'Fill them in the Jira settings.' })
+  if (!isSetUp(settings)) throw new Problem('refused', MISSING, { fix: 'Fill them in under Jira settings.' })
 
   const credentials = Buffer.from(`${email}:${token}`).toString('base64')
   const headers = { 'Authorization': `Basic ${credentials}`, 'Content-Type': 'application/json' }
@@ -45,7 +45,7 @@ export const jiraApi = (settings: Settings, fetcher: Fetcher = fetch): JiraApi =
 
     const code = response.status === BAD_REQUEST ? 'invalid-input' : 'failed'
     const shown = text.slice(0, SHOWN_LENGTH)
-    throw new Problem(code, `Jira answered ${response.status}: ${shown}`)
+    throw new Problem(code, `Jira returned HTTP ${response.status}: ${shown}`)
   }
 
   return {

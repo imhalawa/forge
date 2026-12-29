@@ -36,7 +36,11 @@ const App = () => {
     <MotionBehaviourProvider value="skip">
       <FluentProvider theme={THEMES[mode]}>
         <div className="app">
-          {key ? <Live /> : <Empty title="Open this page from forge">Ask forge for the link of this page.</Empty>}
+          {key ? <Live /> : (
+            <Empty title="Open this page from Forge">
+              Ask Forge for the web link, for example in a Claude session, then open it.
+            </Empty>
+          )}
         </div>
       </FluentProvider>
     </MotionBehaviourProvider>

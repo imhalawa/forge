@@ -1,6 +1,6 @@
 # Tests
 
-The last test results of each working folder, whichever test program made them.
+The latest test results of each working folder, whichever test program made them.
 
 ## Language
 

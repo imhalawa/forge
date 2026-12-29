@@ -79,3 +79,4 @@
 .claude .all-group li > .fui-Link { min-height: 24px; font-size: 13px; line-height: 24px; }
 .claude .all-group .all-doing { flex: 1 1 240px; min-width: 0; }
 .claude .tool-card .fui-AccordionPanel { display: grid; gap: 8px; margin-bottom: 8px; }
+.claude .fui-TabList { gap: 8px; }

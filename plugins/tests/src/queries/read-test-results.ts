@@ -11,7 +11,7 @@ const testCase = fields(
   { message: text, seconds: number, file: text, at: number },
 )
 
-export const about = 'The last test results of a working folder.'
+export const about = 'The latest test results of a working folder.'
 export const output = fields({ at: number, cases: list(testCase), ...totals }, { runner: text, isOutdated: flag })
 export const forAgents = true
 

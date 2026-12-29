@@ -1,11 +1,11 @@
 # Review
 
-Your look at a change before it is committed.
+Your review of a change before it is committed.
 
 ## Language
 
 **Reviewed**:
-A file you marked as looked at, in the version you saw. Forge keeps the mark. Marking stages nothing; approving does.
+A file version you marked as reviewed. Forge stores the mark. Marking stages nothing; approving does.
 _Avoid_: Done, checked
 
 **Since your review**:
@@ -21,18 +21,18 @@ A comment you wrote but have not sent yet.
 _Avoid_: Pending, unsaved
 
 **Suggested comment**:
-A comment an agent wrote on your request. It is sent only after you keep it.
+A comment an agent wrote at your request. It is sent only after you accept it.
 _Avoid_: Finding, AI comment
 
 **Reviewing agent**:
 An agent you asked to review a change. It writes suggested comments and changes no file.
 
 **Outdated comment**:
-A comment about a version that has changed since.
+A comment on an older version of a file.
 _Avoid_: Stale
 
 **Approval**:
-Your yes to the exact versions you looked at.
+Your approval of the exact file versions you reviewed.
 _Avoid_: Sign-off
 
 **Review agent**:

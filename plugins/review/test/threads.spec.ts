@@ -133,9 +133,11 @@ test('an agent marks a thread working, then answers it', async () => {
 test('an agent cannot answer without a text, or in a closed or unknown thread', async () => {
   const { reviewed, id } = await threaded()
 
-  await expect(reply(reviewed, { id, state: 'answered' })).rejects.toThrow('An answer needs a text.')
-  await expect(reply(reviewed, { id: 'nope', state: 'working' })).rejects.toThrow('That thread is closed.')
+  await expect(reply(reviewed, { id, state: 'answered' })).rejects.toThrow('An answer needs some text.')
+  await expect(reply(reviewed, { id: 'nope', state: 'working' })).rejects.toThrow('This thread is resolved or no '
+    + 'longer exists.')
   await changeComment(reviewed, { change: 'resolve', id })
-  await expect(reply(reviewed, { id, state: 'working' })).rejects.toThrow('That thread is closed.')
+  await expect(reply(reviewed, { id, state: 'working' })).rejects.toThrow('This thread is resolved or no longer '
+    + 'exists.')
   expect((await reviewOf(reviewed)).comments[0]!.state).toBe('resolved')
 })

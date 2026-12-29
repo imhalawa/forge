@@ -11,8 +11,8 @@ type Props = {
 }
 
 const HINTS = {
-  secret: 'The name of an environment variable that holds the secret, never the secret itself.',
-  json: 'Written as JSON.',
+  secret: 'Enter the name of the environment variable that holds the secret, not the secret.',
+  json: 'Enter valid JSON.',
 }
 
 export const SettingField = ({ name, schema, value, onChange, isFirst }: Props) => {

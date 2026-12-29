@@ -21,7 +21,7 @@ export const OutlinePage = ({ address }: Props) => {
   const undrawable = tree.value && unreadable(tree.value)
   const roots = tree.value && !undrawable ? tree.value.roots : undefined
   return (
-    <OutlineList title="Work" roots={roots} problem={tree.problem ?? undrawable}
+    <OutlineList title="Tasks" roots={roots} problem={tree.problem ?? undrawable}
       reload={tree.reload} />
   )
 }
@@ -40,7 +40,7 @@ export const OutlineList = ({ title, roots: read, problem, reload }: ListProps) 
   const rowActions = { press, isBusy, isFiltering: filter !== '' }
   const isRead = read !== undefined
   const roots = filterTree(read ?? [], filter)
-  const nothing = filter ? 'Nothing matches the filter' : 'Nothing here yet'
+  const nothing = filter ? 'No results match the filter' : 'No items yet'
 
   return (
     <main className="sheet">
@@ -58,7 +58,7 @@ export const OutlineList = ({ title, roots: read, problem, reload }: ListProps) 
       </header>
       <ProblemNotice problem={problem} />
       <ProblemNotice problem={failure} />
-      {!isRead && !problem && <p className="muted panel-words">Reading</p>}
+      {!isRead && !problem && <p className="muted panel-words">Loading</p>}
       {isRead && roots.length === 0 && <p className="muted panel-words">{nothing}</p>}
       {roots.length > 0 && (
         <Tree className="run-tree island" aria-label="Items">

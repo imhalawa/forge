@@ -29,8 +29,8 @@ test.each([
   ['a misspelled field', { agentTool: [] }, 'agentTool: is not a field forge knows'],
   ['a misspelled field inside another', { uses: { programs: [], websites: [], files: [] } }, 'uses.files: is not'],
   ['an author link that is no web address', { author: { name: 'Acme', url: 'javascript:1' } }, 'author.url'],
-  ['a newer forge, before anything else', { minForgeVersion: '99.0.0', later: 1 }, 'needs forge 99.0.0'],
-  ['a setting nobody explained', { settings: UNEXPLAINED }, 'settings size'],
+  ['a newer forge, before anything else', { minForgeVersion: '99.0.0', later: 1 }, 'needs Forge 99.0.0 or newer'],
+  ['a setting nobody explained', { settings: UNEXPLAINED }, 'these settings: size'],
   ['an agent tool of another plugin', { agentTools: ['read-ticket'] }, 'read-ticket, which it does not offer'],
   ['its own start command', { run: ['bun', 'main.js'] }, 'run'],
 ])('refuses %s', (_, extra, reason) => {

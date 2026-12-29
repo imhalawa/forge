@@ -21,7 +21,7 @@ export type ReviewedFolder = {
 
 export const reviewedFolder = async ({ core, address }: Asked<object, unknown>): Promise<ReviewedFolder> => {
   const working = await core.request<Working>('read-working-folder', { address })
-  if (!working) throw new Problem('refused', `${address} is not the top of a Git working folder.`)
+  if (!working) throw new Problem('refused', `${address} is not the root of a Git working folder.`)
 
   const { folder, branch, base } = working
   const readDiff = async (input: object) => {

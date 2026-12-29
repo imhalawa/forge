@@ -1,3 +1,5 @@
 import { Empty } from '../atoms/empty'
 
-export const NoPage = () => <Empty title="Nothing shows this page">Switch on the plugin it belongs to.</Empty>
+export const NoPage = () => (
+  <Empty title="This page is not available">Enable the plugin that provides it on the Plugins page.</Empty>
+)

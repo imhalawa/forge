@@ -19,7 +19,7 @@ export const ghOf = ({ program, host }: Settings): Gh => async args => {
   if (exitCode === 0) return stdout
 
   const [firstLine] = stderr.trim().split('\n')
-  const message = firstLine || `gh ended with code ${exitCode}.`
+  const message = firstLine || `gh exited with code ${exitCode}.`
   throw new Problem('failed', message, { fix: 'Check that gh is installed and signed in: gh auth status' })
 }
 

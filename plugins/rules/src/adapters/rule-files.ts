@@ -12,7 +12,7 @@ const readRule = (folder: string, name: string): Rule | undefined => {
   try {
     return parseRule(name.slice(0, -ENDING.length), readFileSync(path, 'utf8'))
   } catch (error) {
-    logProblem(new Error(`The rule ${path} cannot be read: ${(error as Error).message}`))
+    logProblem(new Error(`Could not read the rule file ${path}: ${(error as Error).message}`))
     return undefined
   }
 }

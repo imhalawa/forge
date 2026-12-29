@@ -54,7 +54,7 @@ export class EventStore {
   checkStillKept(eventId: number): void {
     const oldest = this.database.query<IdRow, []>('select min(id) as id from events').get()?.id ?? 0
     if (eventId === 0 || eventId >= oldest - 1) return
-    throw new Problem('too-old', 'Those events are gone. Read everything again.')
+    throw new Problem('too-old', 'Events this old are deleted. Reload all data.')
   }
 
   lastId(): number {

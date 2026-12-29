@@ -10,7 +10,7 @@ import { state } from '../domain/shapes'
 import type { Settings } from '../settings'
 import { refreshDeploy, storedDeploy } from '../store/deploys'
 
-export const about = 'Starts one environment, never the next one.'
+export const about = 'Starts the deploy to one environment. Later environments are not started.'
 export const input = fields({ environment: text })
 export const output = fields({ state }, { url: text, number: text })
 
@@ -33,12 +33,13 @@ const queue = async (
   const step = facts.steps[position]
   if (!step) throw new Problem('refused', `There is no environment called ${environment}.`)
   if (step.state !== 'waiting') {
-    throw new Problem('refused', `${environment} is ${step.state}, only a waiting environment can be started.`)
+    throw new Problem('refused', `Cannot start ${environment}: it is ${step.state}. Only a waiting environment can `
+      + 'be started.')
   }
 
   const unfinished = facts.steps.slice(0, position).find(earlier => earlier.state !== 'done')
   if (unfinished) {
-    throw new Problem('refused', `${unfinished.environment} is not done yet, so ${environment} cannot start.`)
+    throw new Problem('refused', `Cannot start ${environment} until the deploy to ${unfinished.environment} succeeds.`)
   }
 
   const body = { buildType: { id: ids[environment] } }

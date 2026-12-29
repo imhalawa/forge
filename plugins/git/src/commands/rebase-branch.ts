@@ -7,8 +7,11 @@ import { checkedName, folderOf } from '../adapters/folder-address'
 import { complaintOf, git, gitLine, nulList, tryGit } from '../adapters/git-program'
 import type { Settings } from '../settings'
 
-export const about = 'Rebases, and undoes itself at the first conflict.'
-export const input = fields({ onto: text }, { from: text })
+export const about = 'Rebases the branch. On a conflict it aborts and returns the conflicted files.'
+export const input = fields(
+  { onto: { ...text, description: 'Branch or commit to rebase onto, such as origin/main.' } },
+  { from: { ...text, description: 'Only move the commits after this commit or branch.' } },
+)
 export const output = fields({ isDone: flag }, { commit: text, conflicts: list(text) })
 export const forAgents = true
 
@@ -40,8 +43,10 @@ const undoStashConflict = async (folder: string, before: string): Promise<void> 
 
 export const rebaseOnto = async (folder: string, onto: string, from?: string) => {
   checkedName(onto)
-  if (await isRebasing(folder)) throw new Problem('refused', 'A rebase is already under way here. Finish it first.')
-  if ((await conflictsIn(folder)).length > 0) throw new Problem('refused', 'Resolve the conflicts here first.')
+  if (await isRebasing(folder)) throw new Problem('refused', 'A rebase is already in progress in this folder. '
+    + 'Finish or abort it first.')
+  if ((await conflictsIn(folder)).length > 0) throw new Problem('refused', 'This folder has unresolved conflicts. '
+    + 'Resolve them first.')
 
   await fetchIfRemote(folder, onto)
   await checkedCommit(folder, onto)

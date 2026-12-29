@@ -27,7 +27,7 @@ export const undescribedEvents = (source: string, definitions: Definition[]): st
   const events = new Set(definitions.filter(({ kind }) => kind === 'event').map(({ name }) => name))
   const sent = sentIn(readAllCode(source).join('\n'))
   const undescribed = sorted(sent).filter(name => !events.has(name))
-  return undescribed.map(name => `sends ${name} without describing it. Add src/events/${name}.ts`)
+  return undescribed.map(name => `publishes ${name} but does not declare it. Add src/events/${name}.ts`)
 }
 
 export const connectionsOf = (

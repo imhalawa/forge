@@ -73,7 +73,7 @@ const fieldProblems = (field: string, value: unknown, schema: Schema, root: Sche
   if (known) return problemsOf(value, known, root, at)
 
   if (schema.propertyNames && problemsOf(field, schema.propertyNames, root, at).length > 0) {
-    return [`${at}: ${show(field)} is not an allowed key`]
+    return [`${at}: ${show(field)} is not an allowed field name`]
   }
   const { additionalProperties } = schema
   if (additionalProperties === false) return [`${at}: is not a field forge knows`]
@@ -95,7 +95,7 @@ export const problemsOf = (value: unknown, given: Schema, root: Schema = given, 
   const schema = resolve(given, root)
   if (schema.anyOf) {
     const fits = schema.anyOf.some(choice => problemsOf(value, choice, root, at).length === 0)
-    return fits ? [] : [`${at}: ${show(value)} matches none of the allowed shapes`]
+    return fits ? [] : [`${at}: ${show(value)} does not match any allowed type`]
   }
 
   const types = [schema.type ?? []].flat()

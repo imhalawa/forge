@@ -48,7 +48,7 @@ const ViewSide = ({ view, address, isFolded }: SectionProps) => {
 
 export const toggleOf = (isShown: boolean, press: () => void): HeaderAction => ({
   id: 'side',
-  label: isShown ? 'Hide the side panel' : 'Show the side panel',
+  label: isShown ? 'Hide side panel' : 'Show side panel',
   icon: isShown ? <PanelLeftContractRegular /> : <PanelLeftExpandRegular />,
   press,
 })
@@ -74,7 +74,7 @@ export const ModulePage = ({ view, address, item }: PageProps) => {
           {sections.map(one => <ViewSide key={one.key} view={one} address={address} isFolded={isNarrow} />)}
         </div>
       )}
-      {isOpen && !isNarrow && <PaneDivider pane={pane} edge="right" label="Width of the side panel" />}
+      {isOpen && !isNarrow && <PaneDivider pane={pane} edge="right" label="Resize side panel" />}
       <ModuleView key={view.key} view={view} address={address} item={item} isPage
         extra={isBeside && !isNarrow ? toggleOf(isShown, () => setIsShown(!isShown)) : undefined} />
     </div>

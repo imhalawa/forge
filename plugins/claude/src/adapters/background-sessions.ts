@@ -12,14 +12,14 @@ export type ListedSession = {
 
 type Resumed = 'resumed' | 'was-running'
 
-const NO_ID = 'The session started, but its id could not be read. Look in `claude agents`.'
+const NO_ID = 'The session started, but Forge could not read its id. Run `claude agents` to find it.'
 
 export const isFolder = (path: string): boolean => statSync(path, { throwIfNoEntry: false })?.isDirectory() ?? false
 
 const checked = (ran: Ran): Ran => {
   if (ran.exitCode === 0) return ran
   const why = ran.errorOutput.trim() || ran.output.trim()
-  throw new Problem('refused', `Claude refused: ${why}`)
+  throw new Problem('refused', `Claude Code failed: ${why}`)
 }
 
 const asPrompt = (text: string): string => (text.startsWith('-') ? ` ${text}` : text)
@@ -29,7 +29,7 @@ const listSessions = async (run: Run): Promise<ListedSession[]> => {
   try {
     return JSON.parse(output) as ListedSession[]
   } catch {
-    throw new Problem('failed', 'The list of Claude sessions could not be read.')
+    throw new Problem('failed', 'Could not read the list of Claude Code sessions.')
   }
 }
 
@@ -74,7 +74,8 @@ export const resumeSession = async (run: Run, sessionId: string, folder: string,
 export const stopSession = async (run: Run, sessionId: string): Promise<void> => {
   const sessions = await listSessions(run)
   const listed = sessions.find(session => session.sessionId === sessionId)
-  if (!listed?.id) throw new Problem('refused', 'Only a background session can be stopped from here.')
+  if (!listed?.id) throw new Problem('refused', 'Forge can only stop background sessions. Stop this one where it '
+    + 'is running.')
 
   checked(await run(['stop', listed.id]))
 }

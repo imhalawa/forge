@@ -8,7 +8,8 @@ import { commit } from '../domain/shapes'
 import type { Settings } from '../settings'
 
 export const about = 'Pushes the branch to origin.'
-export const input = fields({}, { isRebased: flag })
+export const input = fields({}, { isRebased: { ...flag, description: 'Set to true after a rebase. Pushes with '
+  + '--force-with-lease.' } })
 export const output = commit
 export const forAgents = true
 
@@ -16,14 +17,15 @@ type Input = ValueOf<typeof input>
 
 export const pushFrom = async (folder: string, settings: Settings, isRebased: boolean) => {
   const branch = await currentBranch(folder)
-  if (!branch) throw new Problem('refused', 'No branch is checked out, so there is nothing to push.')
+  if (!branch) throw new Problem('refused', 'No branch is checked out (detached HEAD). Check out a branch, then push.')
   checkedName(branch)
 
   const onRemote = await remoteDefaultBranch(folder)
   const isUnknown = !onRemote && !settings.defaultBranch
-  if (isUnknown) throw new Problem('refused', 'The default branch of origin is unknown, so nothing is pushed.')
+  if (isUnknown) throw new Problem('refused', 'Could not find the default branch of origin, so nothing was pushed. '
+    + 'Set "Default branch" in the Git settings.')
   if (branch === onRemote || branch === settings.defaultBranch) {
-    throw new Problem('refused', `${branch} is the default branch, which is never pushed to.`)
+    throw new Problem('refused', `${branch} is the default branch. Forge never pushes to it.`)
   }
 
   const lease = isRebased ? ['--force-with-lease'] : []

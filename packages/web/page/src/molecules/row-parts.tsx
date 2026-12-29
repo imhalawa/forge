@@ -9,7 +9,7 @@ export const RowLabel = ({ text, url }: { text: string; url?: string }) =>
   url ? <Link href={url} target="_blank" rel="noreferrer">{text}</Link> : <span><Words text={text} /></span>
 
 export const LastKnown = () => (
-  <span className="old"><HistoryRegular fontSize={16} aria-hidden="true" />Last known</span>
+  <span className="old"><HistoryRegular fontSize={16} aria-hidden="true" />Not up to date</span>
 )
 
 export const People = ({ people }: { people?: Person[] }) => {

@@ -33,9 +33,9 @@ type Props = {
 }
 
 const NOTHING_YET: Record<string, string> = {
-  'Everything': 'No tasks or agents yet, and no plugin that starts work. Switch one on at the Plugins page.',
+  'All': 'No tasks or agents yet. On the Plugins page, enable a plugin that creates them.',
   'Agents': 'No agents yet.',
-  'Start new work': 'No plugin that starts work is on. Switch one on at the Plugins page.',
+  'New': 'To create tasks or agents, enable a plugin for them on the Plugins page.',
 }
 
 type GroupProps = { title: SwitcherMode; mode: SwitcherMode; amount: number; children: ReactNode }
@@ -70,11 +70,11 @@ export const Switcher = (props: Props) => {
     return () => cancelAnimationFrame(frame)
   }, [mode, kind])
 
-  const shows = (one: SwitcherMode) => mode === 'Everything' || mode === one
+  const shows = (one: SwitcherMode) => mode === 'All' || mode === one
   const foundAgents = shows('Agents') ? sessionsMatching(sessions, text) : []
   const stopped = text ? 0 : foundAgents.filter(agent => agent.isGone).length
   const listedAgents = foundAgents.filter(agent => text || showsStopped || !agent.isGone)
-  const foundKinds = shows('Start new work') ? titlesMatching(kinds, text) : []
+  const foundKinds = shows('New') ? titlesMatching(kinds, text) : []
   const { found, isPending } = useSearch(props.searches.filter(search => shows(search.title)), text)
   const isEmpty = !isPending && foundAgents.length + foundKinds.length + found.length === 0
 
@@ -91,7 +91,7 @@ export const Switcher = (props: Props) => {
     location.hash = url
     onClose()
   }
-  const modes = ['Everything', ...props.searches.map(search => search.title), 'Agents', 'Start new work']
+  const modes = ['All', ...props.searches.map(search => search.title), 'Agents', 'New']
   const nothing = NOTHING_YET[mode] ?? `No ${mode.toLowerCase()} yet.`
   const enterList = (event: KeyboardEvent) => {
     if (event.key !== 'Enter' && event.key !== 'ArrowDown') return
@@ -104,7 +104,7 @@ export const Switcher = (props: Props) => {
   const lists = (
     <div ref={body}>
       <Input ref={search} aria-label="Search" value={text}
-        placeholder="Type a task, an agent or what you want to start"
+        placeholder="Search tasks, agents and actions"
         onKeyDown={enterList}
         onChange={(_event, data) => {
           isEnterHeld.current = false
@@ -120,11 +120,11 @@ export const Switcher = (props: Props) => {
         ))}
         {stopped > 0 && (
           <MenuItem persistOnClick onClick={() => setShowsStopped(!showsStopped)}>
-            {showsStopped ? 'Hide stopped agents' : `Show stopped agents (${stopped})`}
+            {showsStopped ? 'Hide inactive agents' : `Show inactive agents (${stopped})`}
           </MenuItem>
         )}
       </Group>
-      <Group title="Start new work" mode={mode} amount={foundKinds.length}>
+      <Group title="New" mode={mode} amount={foundKinds.length}>
         {foundKinds.map(one => (
           <MenuItem key={one.key} className="choice" onClick={() => onKind(one)}>
             <Named icon={pluginIcon(one.icon)} name={one.title} /><span className="muted">{one.pluginName}</span>
@@ -133,13 +133,13 @@ export const Switcher = (props: Props) => {
         ))}
       </Group>
       </MenuList>
-      {isEmpty && <p className="muted panel-words">{text ? 'Nothing has this name.' : nothing}</p>}
+      {isEmpty && <p className="muted panel-words">{text ? 'No results.' : nothing}</p>}
     </div>
   )
 
   return (
     <Dialog open onOpenChange={(_event, data) => { if (!data.open) onClose() }}>
-      <DialogSurface className="switcher" aria-label="Find or start work">
+      <DialogSurface className="switcher" aria-label="Search or create">
         <header className="tabs">
           <TabList size="small" selectedValue={mode}
             onTabSelect={(_event, { value }) => onMode(value as SwitcherMode)}>

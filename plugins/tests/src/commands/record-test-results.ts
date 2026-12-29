@@ -5,7 +5,7 @@ import { totals } from '../domain/shapes'
 import type { Settings } from '../settings'
 import { recordRun, type Run } from '../store/test-runs'
 
-export const about = 'Reads a result file, or the output of a test command, and keeps the results.'
+export const about = 'Saves test results from a result file or from a test command\'s output.'
 export const input = fields({ folder: text }, { file: text, command: text, output: text })
 export const output = fields(totals)
 

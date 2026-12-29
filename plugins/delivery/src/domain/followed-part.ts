@@ -2,7 +2,7 @@ import { type ChangeFacts, commentCounts } from './change'
 import type { Lane } from './run'
 
 const OWNED_BY_AN_AGENT: readonly string[] = ['building', 'review', 'changes', 'stopped']
-const CLOSED = { summary: 'The pull request was closed without merging.', options: ['Drop it'] }
+const CLOSED = { summary: 'The pull request was closed without merging.', options: ['Drop this part'] }
 const NO_FINDING = { finding: null, stoppedFrom: null }
 
 const openState = ({ checks = [], reviews = [], mergeable, missing }: ChangeFacts): string => {

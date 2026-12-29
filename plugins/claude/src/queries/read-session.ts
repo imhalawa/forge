@@ -7,7 +7,7 @@ import { state } from '../domain/shapes'
 import type { Settings } from '../settings'
 import { readSession as readStoredSession } from '../store/sessions'
 
-export const about = 'What one agent session is doing.'
+export const about = 'The state of one agent session, with its title, folder and note.'
 export const output = fields({ state }, {
   since: number, note: text, title: text, folder: text, partOf: text, context: number, tokens: number,
 })

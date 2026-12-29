@@ -65,13 +65,15 @@ export class CoreMethods {
   async call(caller: Caller, name: string, parameters: Parameters): Promise<unknown> {
     const own = caller.isClient ? this.forClients : this.forPlugins
     const method = this.forEveryone[name] ?? own[name]
-    if (!method) throw new Problem('invalid-input', `${caller.id} cannot call "${name}".`)
+    const refusal = `${caller.id} cannot call "${name}": there is no such method for it.`
+    if (!method) throw new Problem('invalid-input', refusal)
     return method(caller, parameters)
   }
 
   private connect(id: string, introduction: Parameters) {
     if (introduction.id !== id) {
-      throw new Problem('invalid-input', `This program was started as ${id}, not as ${introduction.id}.`)
+      const mismatch = `This process was started as plugin ${id}, but connected as ${introduction.id}.`
+      throw new Problem('invalid-input', mismatch)
     }
     const settings = this.core.settings.resolved(id, this.core.plugins.settingsSchema(id))
     this.core.plugins.process(id).connected()
@@ -85,7 +87,7 @@ export class CoreMethods {
   private readerOf(caller: Caller, plugin?: string): string {
     if (!caller.isClient) return caller.id
     if (plugin) return plugin
-    throw new Problem('invalid-input', 'Say whose documents to read, with "plugin".')
+    throw new Problem('invalid-input', 'Set "plugin" to choose whose documents to read.')
   }
 
   private write(id: string, write: Write): number | undefined {
@@ -94,7 +96,7 @@ export class CoreMethods {
 
   private webLink(about?: string): { url: string } {
     const url = this.core.web?.link(about)
-    if (!url) throw new Problem('unavailable', 'The web page is not ready yet.')
+    if (!url) throw new Problem('unavailable', 'The web server has not started yet. Try again in a few seconds.')
     return { url }
   }
 

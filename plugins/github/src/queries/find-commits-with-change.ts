@@ -6,7 +6,7 @@ import type { Settings } from '../settings'
 import { carriedBy } from '../store/carrying-commits'
 import { currentPullRequest } from '../store/pull-requests'
 
-export const about = 'Which of these commits contain the merge of this pull request.'
+export const about = 'Returns which of the given commits include this pull request\'s merge commit.'
 export const input = fields({ commits: list(text) })
 export const output = fields({ carriedBy: list(text) })
 export const timeoutSeconds = 120

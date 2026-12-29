@@ -1,6 +1,6 @@
 # Tree
 
-Everything that is linked, drawn as one tree. It does not know what the things are.
+All linked items shown as one tree. It does not depend on what the items are.
 
 ## Language
 
@@ -29,5 +29,5 @@ A node drawn again somewhere else, without its children.
 _Avoid_: Duplicate, alias
 
 **Old**:
-Said of a node drawn from memory, because its plugin did not answer.
+A node shown from saved data because its plugin did not answer.
 _Avoid_: Stale, cached

@@ -56,13 +56,13 @@ describe('deploy.start', () => {
 
   test('refuses an environment a later commit already carried', async () => {
     const { fetch, posted } = fakeFetch({ Acme_Testing: [passed('bbb')] })
-    await expect(start('testing', fetch, ['bbb'])).rejects.toThrow('testing is done')
+    await expect(start('testing', fetch, ['bbb'])).rejects.toThrow('testing: it is done')
     expect(posted).toEqual([])
   })
 
   test('refuses to skip an environment that is not done', async () => {
     const { fetch, posted } = fakeFetch()
-    await expect(start('production', fetch)).rejects.toThrow('testing is not done yet')
+    await expect(start('production', fetch)).rejects.toThrow('until the deploy to testing succeeds')
     expect(posted).toEqual([])
   })
 

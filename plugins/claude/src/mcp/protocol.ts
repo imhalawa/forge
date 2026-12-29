@@ -54,13 +54,13 @@ export const replyTo = async (core: Core, line: string) => {
   try {
     message = JSON.parse(line) as Message
   } catch {
-    return failure(null, PARSE_ERROR, 'parse error')
+    return failure(null, PARSE_ERROR, 'Parse error: the message is not valid JSON.')
   }
 
   const { id, method = '', params = {} } = message ?? {}
   if (id === undefined || id === null) return undefined
 
   const result = await resultOf(core, method, params)
-  if (result === undefined) return failure(id, NOT_FOUND, `no method ${method}`)
+  if (result === undefined) return failure(id, NOT_FOUND, `Method not found: ${method}`)
   return { jsonrpc: '2.0', id, result }
 }

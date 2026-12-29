@@ -47,6 +47,6 @@ export const askForReview = async (reviewed: ReviewedFolder, commandId: string, 
 
 export default async (asked: Asked<Settings>) => {
   const { commandId } = asked
-  if (!commandId) throw new Problem('invalid-input', 'This changes something, so it needs a commandId.')
+  if (!commandId) throw new Problem('invalid-input', 'This command needs a commandId.')
   return askForReview(await reviewedFolder(asked), commandId, asked.settings.reviewSkill)
 }

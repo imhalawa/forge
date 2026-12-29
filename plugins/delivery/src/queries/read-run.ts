@@ -6,7 +6,7 @@ import { question } from '../domain/shapes'
 import type { Settings } from '../settings'
 import { findRun } from '../store/runs'
 
-export const about = 'The record of one ticket.'
+export const about = 'The delivery of one ticket: its plan, parts and open questions.'
 export const output = fields({ key: text, record: anything }, { questions: list(question) })
 export const forAgents = true
 

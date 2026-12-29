@@ -34,5 +34,6 @@ export const countProblem = (answer: unknown): string | undefined => problemsOf(
 
 export const unreadable = (answer: unknown): Failure | undefined => {
   const problem = drawingProblem(answer)
-  return problem ? { code: 'invalid-answer', message: `This page cannot be drawn. ${problem}` } : undefined
+  if (!problem) return undefined
+  return { code: 'invalid-answer', message: `Could not display this page: a plugin sent invalid data. ${problem}` }
 }

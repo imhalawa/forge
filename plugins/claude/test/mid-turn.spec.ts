@@ -6,7 +6,8 @@ import { conversationIn } from '../src/domain/conversation'
 test('waiting messages are framed without claiming who sent them', () => {
   expect(midTurnText([])).toBeUndefined()
   expect(midTurnText([{ id: 1, text: 'Why new?' }, { id: 2, text: 'And this?' }])).toBe(
-    'This message was sent to you while you were working. Answer it now, then go on:\n\nWhy new?\n\nAnd this?',
+    'This message was sent to you while you were working. Answer it now, then continue your task:\n\nWhy '
+      + 'new?\n\nAnd this?',
   )
 })
 

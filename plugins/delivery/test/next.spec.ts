@@ -11,7 +11,7 @@ test('a ticket without sub-tasks is planned', () => {
   expect(steps({ key: 'ACME-1', record: { lanes: [] } })).toEqual([['agent', 'plan']])
 })
 
-test('a built change waits for your review', () => {
+test('a built change is ready for your review', () => {
   expect(steps(run({ state: 'review' }))).toEqual([['you', 'ship']])
 })
 

@@ -25,7 +25,7 @@ export const connectionTo = (settings: Settings, name: string, fetch: Fetch): Co
   const { url, token } = serverOf(settings, name)
   if (token) return { name, url, token, fetch }
 
-  const fix = `In the TeamCity plugin's settings, save servers["${name}"].token as {"env": "TEAMCITY_TOKEN"}`
+  const fix = `In the TeamCity plugin's settings, set servers["${name}"].token to {"env": "TEAMCITY_TOKEN"}`
   throw new Problem('notoken', `There is no TeamCity token for ${name}.`, { fix, url: tokenPage(url) })
 }
 
@@ -41,17 +41,18 @@ const call = async <Value>(
     body: JSON.stringify(body),
   }
   const response = await fetch(`${url}/app/rest/${path}`, body ? posted : { headers }).catch(() => {
-    throw new Problem('unreachable', `${name} did not answer.`)
+    throw new Problem('unreachable', `Could not reach ${name}.`)
   })
 
   if (REFUSED_STATUSES.includes(response.status)) {
-    throw new Problem('unauthorised', `${name} refused the token.`, { url: tokenPage(url) })
+    throw new Problem('unauthorised', `${name} rejected the token. Create a new one and save it in the TeamCity `
+      + 'settings.', { url: tokenPage(url) })
   }
-  if (response.status === NOT_FOUND) throw new Problem('not-found', `${name} has nothing at ${path}.`)
-  if (!response.ok) throw new Problem('unreachable', `${name} answered ${response.status}.`)
+  if (response.status === NOT_FOUND) throw new Problem('not-found', `${name} returned HTTP 404 for ${path}.`)
+  if (!response.ok) throw new Problem('unreachable', `${name} returned HTTP ${response.status}.`)
 
   return response.json().catch(() => {
-    throw new Problem('failed', `${name} sent something that is not JSON.`)
+    throw new Problem('failed', `${name} returned a response that is not JSON.`)
   }) as Promise<Value>
 }
 

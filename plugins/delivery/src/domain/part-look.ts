@@ -8,7 +8,7 @@ const PENDING: Look = { state: 'Not started', icon: 'pending', tone: 'neutral' }
 
 const LOOKS: Record<string, Look> = {
   pending: PENDING,
-  waits: { state: 'Waits for another change', icon: 'waiting', tone: 'neutral' },
+  waits: { state: 'Waiting for another part', icon: 'waiting', tone: 'neutral' },
   queue: { state: 'Ready to build', icon: 'queue', tone: 'neutral' },
   building: { state: 'Being built', icon: 'progress', tone: 'active' },
   stopped: { state: 'Stopped, needs your answer', icon: 'you', tone: 'attention' },
@@ -18,8 +18,8 @@ const LOOKS: Record<string, Look> = {
   ci: { state: 'Checks running', icon: 'ci', tone: 'active' },
   passed: { state: 'Checks passed', icon: 'done', tone: 'good' },
   failed: { state: 'Checks failed', icon: 'fail', tone: 'bad' },
-  changes: { state: 'Changes asked', icon: 'fail', tone: 'bad' },
-  fixed: { state: 'Fixed', icon: 'progress', tone: 'active' },
+  changes: { state: 'Changes requested', icon: 'fail', tone: 'bad' },
+  fixed: { state: 'Fix pushed', icon: 'progress', tone: 'active' },
   approved: { state: 'Approved', icon: 'done', tone: 'good' },
   merged: { state: 'Merged', icon: 'merged', tone: 'active' },
   rebased: { state: 'Rebased', icon: 'progress', tone: 'active' },

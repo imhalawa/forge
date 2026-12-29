@@ -39,20 +39,21 @@ const remapVerify = (registry: Registry, before: JsonObject[], after: JsonObject
 }
 
 const checkPlan = (plan: unknown): JsonObject => {
-  if (!isObject(plan) || !Array.isArray(plan.prs)) throw new RegistryError('a plan is an object with a prs list')
+  if (!isObject(plan) || !Array.isArray(plan.prs)) throw new RegistryError('The plan must be an object with a prs '
+    + 'list.')
 
   const { parent, done, trackerUrl, prs } = plan
   if (isPresent(parent) && !(isObject(parent) && isText(parent.key))) {
-    throw new RegistryError("a plan's parent is an object with a key")
+    throw new RegistryError("The plan's parent must be an object with a key.")
   }
-  if (isPresent(trackerUrl) && !isText(trackerUrl)) throw new RegistryError("a plan's trackerUrl is a string")
+  if (isPresent(trackerUrl) && !isText(trackerUrl)) throw new RegistryError("The plan's trackerUrl must be a string.")
 
   const hasBadTitle = prs.some(row => isObject(row) && Object.hasOwn(row, 'title') && !isText(row.title))
-  if (hasBadTitle) throw new RegistryError("a row's title is a string")
+  if (hasBadTitle) throw new RegistryError("The title of each part must be a string.")
 
   const isDoneList = Array.isArray(done) && done.every(item => isObject(item) && isText(item.criterion))
   if (isPresent(done) && !isDoneList) {
-    throw new RegistryError("a plan's done is a list of {criterion, by, source, how}")
+    throw new RegistryError("The plan's done must be a list of {criterion, by, source, how}.")
   }
   return plan
 }

@@ -37,7 +37,7 @@ export const BottomPanel = (props: Props) => {
   return (
     <section className="bottom" aria-label="Bottom panel"
       style={{ '--bottom-height': `${pane.width}px` } as CSSProperties}>
-      <PaneDivider pane={pane} edge="top" label="Height of the bottom panel" />
+      <PaneDivider pane={pane} edge="top" label="Resize bottom panel" />
       <TabRow tabs={tabs} chosen={tab} onTab={onTab} />
       <div className="bottom-body">
         {tab === ACTIVITY && isToldRead && <Activity told={told} />}

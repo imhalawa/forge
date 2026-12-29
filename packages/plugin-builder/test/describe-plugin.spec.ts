@@ -44,11 +44,11 @@ test('works out from the files what a plugin offers, asks, sends and hears', asy
 })
 
 test.each([
-  ['a query that does not say what it is', { 'src/queries/read-widget.ts': FUNCTION }, 'with "about"'],
+  ['a query that does not say what it is', { 'src/queries/read-widget.ts': FUNCTION }, 'needs an "about" export'],
   ['an event that is sent and not described', { 'src/domain/tell.ts': SENDING }, 'Add src/events/widget-updated.ts'],
   ['a file without a default export', { 'src/queries/read-ticket.ts': "export const about = 'It.'" }, 'default export'],
   ['a job without a moment', { 'src/jobs/refresh.ts': FUNCTION }, 'everySeconds'],
-  ['a main file', { 'src/main.ts': '' }, 'Forge makes the entry'],
+  ['a main file', { 'src/main.ts': '' }, 'Forge generates the entry file'],
 ])('refuses %s', async (_, files, reason) => {
   await expect(describePlugin(makePlugin(files as Record<string, string>))).rejects.toThrow(reason)
 })
@@ -57,7 +57,7 @@ test('a manifest repeats nothing, but may name what the build cannot find', asyn
   const { manifest } = await describePlugin(makePlugin({}, { asks: ['read-tree'], listensTo: ['widget-updated'] }))
 
   expect(manifest).toMatchObject({ asks: ['read-tree'], listensTo: ['widget-updated'] })
-  await expect(describePlugin(makePlugin({}, { offers: [] }))).rejects.toThrow('"offers" is worked out')
+  await expect(describePlugin(makePlugin({}, { offers: [] }))).rejects.toThrow('remove "offers"')
 })
 
 test('wires every file by its folder', async () => {

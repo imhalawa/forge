@@ -11,7 +11,7 @@ import type { Settings } from '../settings'
 import { readComments, sendingFolders } from '../store/comments'
 import { updateComment } from '../store/threads'
 
-export const about = 'Sends every unsent comment to the agent that built it.'
+export const about = 'Sends all unsent comments to the agent session that built the change.'
 export const answersFor = ['git']
 export const input = fields({}, { agent: text, asThreads: flag })
 export const output = fields({ sent: number })
@@ -67,7 +67,7 @@ const deliver = async ({ reviewed, commandId, agent, asThreads, only }: Request)
 
 export const sendComments = async (request: Request) => {
   const { folder } = request.reviewed
-  if (sendingFolders.has(folder)) throw new Problem('running', 'These comments are being sent now.')
+  if (sendingFolders.has(folder)) throw new Problem('running', 'These comments are already being sent.')
 
   sendingFolders.add(folder)
   try {
@@ -79,7 +79,7 @@ export const sendComments = async (request: Request) => {
 
 export default async (asked: Asked<Settings, Input>) => {
   const { commandId, input } = asked
-  if (!commandId) throw new Problem('invalid-input', 'This changes something, so it needs a commandId.')
+  if (!commandId) throw new Problem('invalid-input', 'This command needs a commandId.')
   const reviewed = await reviewedFolder(asked)
   return sendComments({ reviewed, commandId, agent: input.agent, asThreads: input.asThreads })
 }
