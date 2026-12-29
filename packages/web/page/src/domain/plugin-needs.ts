@@ -13,12 +13,6 @@ export const unansweredAsks = (plugin: PluginOverview, plugins: PluginOverview[]
   return needs.filter(name => !FORGE_EVENTS.includes(name) && !provided.has(name))
 }
 
-const offering = (plugins: PluginOverview[], name: string): string | undefined =>
-  running(plugins).find(({ manifest }) => manifest?.offers.includes(name))?.id
-
-export const isOffered = (plugins: PluginOverview[], name: string): boolean =>
-  offering(plugins, name) !== undefined
-
 const ownerOf = (address: string, plugins: PluginOverview[]) => {
   const [id = ''] = address.split(':')
   return { id, plugin: plugins.find(plugin => plugin.id === id) }

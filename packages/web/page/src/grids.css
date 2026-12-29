@@ -14,13 +14,8 @@
 .row { display: grid; align-items: flex-start; line-height: 20px; gap: 0 16px; min-height: var(--row); padding: var(--space-tight) var(--space); border-bottom: 1px solid var(--rule); }
 .row > svg { margin-block: 2px; }
 button.row { width: 100%; border: 0; border-bottom: 1px solid var(--rule); background: none; color: inherit; cursor: pointer; text-align: left; }
-.row-head { min-height: var(--row); padding-block: 4px; background: var(--chrome); color: var(--quiet); }
 .two-lines { display: grid; gap: 4px; }
 .two-lines-at-most { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 
-
-@container (max-width: 640px) {
-  .row-head:not(:only-child) { display: none; }
-}
 /* the tables of the bottom panel */
 .log td:first-child { width: 72px; }

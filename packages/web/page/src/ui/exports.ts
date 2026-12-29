@@ -9,7 +9,6 @@ export { clockOrDay } from '../domain/clock'
 export { CODE_FONT } from '../domain/code-colors'
 export type { CoreEvent } from '../domain/core-event'
 export { type Failure, toFailure } from '../domain/failure'
-export { WORD_START } from '@imhalawa/forge-sdk/work/item-name'
 export { withCommandKey } from '../domain/keys'
 export type {
   HeaderAction, HeaderItem, Layout, PageHeader, Shell, ShownWidget, ViewProps,
