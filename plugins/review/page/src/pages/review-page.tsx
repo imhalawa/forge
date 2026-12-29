@@ -1,10 +1,11 @@
 import { CommentRegular } from '@fluentui/react-icons'
 import { useCallback, useEffect, useState } from 'react'
 import { flushSync } from 'react-dom'
-import { Empty, type Layout, ProblemNotice, Tool, type ViewProps } from '@imhalawa/forge-web/ui'
+import { Announce, Empty, type Layout, ProblemNotice, Tool, type ViewProps } from '@imhalawa/forge-web/ui'
 
 import { folderOf } from '../domain/address'
 import { inReadingOrder } from '../domain/reading-order'
+import { threadNews } from '../domain/thread-news'
 import { approvable, nextToReview } from '../domain/review-rules'
 import type { Folding, LineRange, Picking, ReviewFile, Shown } from '../domain/review'
 import { useApprove } from '../hooks/use-approve'
@@ -153,6 +154,7 @@ const ReviewPage = ({ shell, address = '' }: ViewProps) => {
 
   return (
     <main className="review" data-layout={layout}>
+      <Announce key={address} entries={review && threadNews(comments)} />
       <div className="review-body">
         <div className="review-code" ref={measure} onScroll={event => {
           setPicked(undefined)

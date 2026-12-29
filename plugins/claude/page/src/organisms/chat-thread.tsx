@@ -4,10 +4,10 @@ import {
 } from '@assistant-ui/react'
 import { Accordion, AccordionHeader, AccordionItem, AccordionPanel, Button } from '@fluentui/react-components'
 import { ArrowDownRegular, CopyRegular, DeleteRegular, EditRegular } from '@fluentui/react-icons'
-import { clockOrDay, IconButton, Markdown, StandingIcon, Words } from '@imhalawa/forge-web/ui'
+import { Announce, clockOrDay, IconButton, Markdown, StandingIcon, Words } from '@imhalawa/forge-web/ui'
 import { type PropsWithChildren, useEffect, useMemo, useRef } from 'react'
 
-import { type ShownCall, threadOf, withPartial } from '../domain/chat-thread'
+import { saidNews, type ShownCall, threadOf, withPartial } from '../domain/chat-thread'
 import type { OpenChat } from '../hooks/use-chat'
 import { ToolCard } from '../molecules/tool-card'
 
@@ -114,8 +114,10 @@ export const ChatThread = ({ chat, isWorking, doing, asker }: Props) => {
   })
   const message = ({ message: { role } }: { message: { role: string } }) =>
     role === 'user' ? <YourMessage asker={asker} chat={chat} /> : <AgentMessage />
+  const news = useMemo(() => (chat.isRead ? saidNews(chat.items) : undefined), [chat.isRead, chat.items])
   return (
     <AssistantRuntimeProvider runtime={runtime}>
+      <Announce entries={news} />
       <ThreadPrimitive.Root className="thread">
         <ThreadPrimitive.Viewport ref={view} className="messages" tabIndex={0} aria-label="Messages">
           {chat.isRead && chat.items.length === 0 && chat.waiting.length === 0 && (

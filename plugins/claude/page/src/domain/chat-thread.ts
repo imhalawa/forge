@@ -44,6 +44,10 @@ const partOf = (item: ChatItem, isLive: boolean): Part => {
   }
 }
 
+export const saidNews = (items: ChatItem[]) => items
+  .filter(item => item.kind === 'agent')
+  .map(({ id, text }) => ({ id, words: `Agent: ${text}` }))
+
 const dateOf = (at: string | undefined): Date | undefined => (at ? new Date(at) : undefined)
 
 export const withPartial = (items: ChatItem[], partial?: string): ChatItem[] => {
