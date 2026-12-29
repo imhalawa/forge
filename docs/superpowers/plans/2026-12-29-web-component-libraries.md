@@ -48,4 +48,7 @@ One commit per step, each replaced file deleted in the same commit.
 - Both bar charts are Fluent ProgressBar rows; `@fluentui/react-charts` is removed.
 - Line breaks in Markdown come from `domain/markdown-shape.ts`.
 - Native on purpose: the hidden file pickers, Markdown output, Monaco comment slots.
-- Open: `work-row.tsx`, `task-page.tsx`, pane sizing (`PaneDivider`).
+- The work item tree is a Fluent Tree, the task page Fluent Tables, view sections a Fluent Accordion.
+- Pane dividers drag and step with `useMove` from `@react-aria/interactions`; the layout stays CSS.
+- `react-resizable-panels` is not used: it needs the shell rebuilt around its groups.
+- Counts stay icon with words: a Fluent Badge draws 12px text, under the 13px floor.
