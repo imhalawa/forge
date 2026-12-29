@@ -9,7 +9,7 @@
   --edge: light-dark(#7a7e8d, #8f939c); --link: light-dark(#2b5fc9, #7fb0ff);
   --accent: #2f68db; --accent-hover: #2453ad;
   --chosen: light-dark(#e1eafe, #27395d); --hover: light-dark(#f2f3f6, #35373b);
-  --row: 24px; --space: 8px; --space-tight: 4px; --indent: 16px; --radius: 6px; --radius-card: 10px;
+  --row: 24px; --rail: 42px; --space: 8px; --space-tight: 4px; --indent: 16px; --radius: 6px; --radius-card: 10px;
   color-scheme: light dark;
 }
 * { box-sizing: border-box; }

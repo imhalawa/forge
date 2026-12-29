@@ -143,9 +143,7 @@ export const Workbench = () => {
       } as CSSProperties}
       data-review={isReviewing || undefined} data-layout={layout === 'page' ? undefined : layout}>
       <Toasts announcements={announcements} onOpen={openAnnounced} />
-      <Toolbar title={taskTitle} sessions={sessions} waiting={waitingOn(tasks, sessions).amount}
-        onSwitch={find} onStart={start}
-        onAgents={() => showTab('Agents')} />
+      <Toolbar title={taskTitle} onSwitch={find} />
       <PlacesBar current={place.current} views={views.filter(view => view.address !== HOME_VIEW)}
         workHash={lastWork} />
       {isTreeShown && !isReviewing && (
@@ -181,7 +179,8 @@ export const Workbench = () => {
       {layout === 'page' && !chatPane.isHidden && session
         && <PaneDivider pane={chatPane} edge="left" label="Width of the chat" />}
       <StatusBar plugins={plugins} problem={asked.problem} newsAmount={notices.length}
-        isNewsShown={place.current === 'notices'} />
+        isNewsShown={place.current === 'notices'} sessions={sessions}
+        waiting={waitingOn(tasks, sessions).amount} onAgents={() => showTab('Agents')} />
       <ChatDock name={session?.node.label} onOpen={() => showChat(true)} />
       {switching && (
         <Switcher {...switching} tasks={tasks} sessions={sessions} kinds={newWorkFrom(plugins)}

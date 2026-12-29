@@ -1,17 +1,37 @@
-import { ErrorCircleRegular } from '@fluentui/react-icons'
+import { BotRegular, ErrorCircleRegular } from '@fluentui/react-icons'
 
 import { PAGE_ICONS } from '../atoms/page-icons'
 import type { Failure } from '../core-client/core-client'
 import type { PluginOverview } from '../domain/plugin'
+import type { Session } from '../domain/session'
 
-type Props = { plugins: PluginOverview[]; problem?: Failure; newsAmount: number; isNewsShown: boolean }
+type Props = {
+  plugins: PluginOverview[]
+  problem?: Failure
+  newsAmount: number
+  isNewsShown: boolean
+  sessions: Session[]
+  waiting: number
+  onAgents: () => void
+}
 
-export const StatusBar = ({ plugins, problem, newsAmount, isNewsShown }: Props) => {
+const agentWords = (sessions: Session[], waiting: number): string => {
+  const working = sessions.filter(session => session.standing === 'working').length
+  const words = working === 1 ? '1 agent working' : `${working || 'No'} agents working`
+  if (waiting === 0) return words
+  return waiting === 1 ? `${words}, 1 needs you` : `${words}, ${waiting} need you`
+}
+
+export const StatusBar = (props: Props) => {
+  const { plugins, problem, newsAmount, isNewsShown, sessions, waiting, onAgents } = props
   const broken = plugins.filter(plugin => plugin.state === 'failed')
   const newsLabel = newsAmount > 0 ? `News, ${newsAmount} unread` : 'News'
 
   return (
     <footer className="status-bar">
+      <button type="button" className="with-icon agents" onClick={onAgents}>
+        <BotRegular fontSize={16} aria-hidden="true" />{agentWords(sessions, waiting)}
+      </button>
       {problem
         && (
           <span className="with-icon bad down" role="alert">
