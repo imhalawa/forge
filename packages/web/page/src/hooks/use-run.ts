@@ -12,7 +12,7 @@ export const useRun = (talk: (address: string) => void, address?: string, after?
   const perform = async (run: Run) => {
     const running = runAt(run, address)
     if (running.method === 'open') return openAddress(running.address)
-    await act(running.name, running.address)
+    await act(running.name, running.address, undefined, running.provider)
     await after?.()
   }
   const onRun = (run: Run) => {

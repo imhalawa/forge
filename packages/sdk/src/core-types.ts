@@ -73,4 +73,5 @@ export type Request = {
   input?: unknown
   commandId?: string
   everyone?: boolean
+  provider?: string
 }

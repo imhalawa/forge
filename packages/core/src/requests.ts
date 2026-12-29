@@ -4,7 +4,7 @@ import { fromShape, Problem, toProblem } from '@imhalawa/forge-sdk/problem'
 import { checkAddress, ownerOf } from './address'
 import { addressesOrNone, checkedAnswer, failedFor } from './answers'
 import { checkedAgainst, type Catalog } from './catalog'
-import type { PluginHost } from './plugins/plugin-host'
+import { ANY_OWNER, type PluginHost } from './plugins/plugin-host'
 import type { CommandStore } from './store/command-store'
 
 type Options = {
@@ -19,6 +19,7 @@ type Question = {
   addresses: string[]
   input: unknown
   commandId?: string
+  provider?: string
 }
 
 const ADDRESS_LIMIT = 200
@@ -40,7 +41,7 @@ export class Requests {
     return answered?.value
   }
 
-  private toQuestion({ name, address, addresses, input, commandId }: Request): Question {
+  private toQuestion({ name, address, addresses, input, commandId, provider }: Request): Question {
     const definition = this.options.catalog.find(name)
     if (!definition) throw new Problem('no-answer', `No plugin offers ${name}.`)
     if (definition.kind === 'event') throw new Problem('invalid-input', `${name} is an event, it cannot be asked.`)
@@ -53,7 +54,7 @@ export class Requests {
       throw new Problem('invalid-input', `Ask for at most ${ADDRESS_LIMIT} addresses at once.`)
     }
     askedAddresses.forEach(checkAddress)
-    return { definition, addresses: askedAddresses, input, commandId }
+    return { definition, addresses: askedAddresses, input, commandId, provider }
   }
 
   private async askEveryone(question: Question): Promise<Answered[]> {
@@ -91,6 +92,13 @@ export class Requests {
       }
     }
     return { found, unanswered }
+  }
+
+  private namedProvider(name: string, provider: string, address?: string): string {
+    const owners = address === undefined ? [provider] : [ownerOf(address), ANY_OWNER]
+    const isAnswering = owners.some(owner => owner === provider || this.options.plugins.answers(provider, name, owner))
+    if (isAnswering && this.options.plugins.offering(name).includes(provider)) return provider
+    throw new Problem('no-answer', `${provider} does not answer ${name} for ${address}.`)
   }
 
   private providerOf(name: string, address?: string): string {
@@ -158,7 +166,9 @@ export class Requests {
     const known = this.options.commands.get(commandId)
     if (known) return this.knownOutcome(known, asked)
 
-    const provider = this.providerOf(name, addresses[0])
+    const provider = question.provider === undefined
+      ? this.providerOf(name, addresses[0])
+      : this.namedProvider(name, question.provider, addresses[0])
     this.options.plugins.process(provider)
     const described = this.asDescribedBy(provider, question)
     this.options.commands.begin(commandId, asked)

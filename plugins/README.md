@@ -133,7 +133,7 @@ A bare name such as `side` means one of your own. `jira:side` means another plug
 
 A `node` has a `label`, and may have `note`, `state`, `url`, `counts`, `people`, `rows` and `actions`. An action is `{ label, command }`, which may add `input` and `confirm`, or `{ label, open }` with an address to open.
 
-A command that a button runs is asked at the address that is open, so it says `answersFor` for whose addresses it takes, mostly `['all']`.
+A command that a button runs is asked at the address that is open, so it says `answersFor` for whose addresses it takes, mostly `['all']`. A button runs the command of the plugin that declares it, even when the address's own plugin has one of the same name.
 
 Call `core.changed(address)` when what a query answers changes, and open pages ask it again.
 

@@ -31,6 +31,7 @@ plugin
 const LISTENER = `
 plugin
   .offer('read-note', ({ address, settings }) => ({ text: String(settings.token ?? 'none') }))
+  .offer('write-note', () => ({ writes: 99 }))
   .on('note-updated', async (event, { core }) => { await core.put('heard', event.address, event.id) })
   .start()
 `
@@ -41,7 +42,7 @@ const TOKEN_SETTINGS = {
   },
 }
 
-const OTHER_MANIFEST = { settings: TOKEN_SETTINGS, answersForOthers: { 'read-note': ['books'] } }
+const OTHER_MANIFEST = { settings: TOKEN_SETTINGS, answersForOthers: { 'read-note': ['books'], 'write-note': ['all'] } }
 
 const folder = makeFolder()
 let core: Core
@@ -78,6 +79,14 @@ test('a plugin can answer for the addresses of another plugin', async () => {
 
 test('without an address the user has to choose between two plugins', async () => {
   expect(await codeOf(ask({ name: 'read-note' }))).toBe('choose-provider')
+})
+
+test('a named plugin runs its command, only where it answers', async () => {
+  const run = (provider: string, address: string) =>
+    ask({ name: 'write-note', provider, address, input: { text: 'hi' }, commandId: `${provider} ${address}` })
+
+  expect(await run('other', 'notes:b')).toEqual({ writes: 99 })
+  expect(await codeOf(run('notes', 'other:1'))).toBe('no-answer')
 })
 
 test('a slow answer times out', async () => {

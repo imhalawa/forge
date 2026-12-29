@@ -20,7 +20,7 @@ type Options = {
   changed: (plugin: string, state: ProcessState) => void
 }
 
-const ANY_OWNER = 'all'
+export const ANY_OWNER = 'all'
 
 export class PluginHost {
   private readonly loaded = new Map<string, LoadedPlugin>()
@@ -113,13 +113,13 @@ export class PluginHost {
     return running.filter(([, { plugin }]) => plugin.manifest.offers.includes(name)).map(([id]) => id)
   }
 
+  answers(id: string, name: string, owner: string): boolean {
+    return this.loaded.get(id)?.plugin.manifest.answersForOthers?.[name]?.includes(owner) ?? false
+  }
+
   answeringFor(name: string, owner: string): string | undefined {
-    const running = [...this.loaded.entries()]
-    const answersFor = ({ plugin }: LoadedPlugin, wanted: string) =>
-      plugin.manifest.answersForOthers?.[name]?.includes(wanted)
-    const forOwner = running.find(([, loaded]) => answersFor(loaded, owner))
-    const forAnyone = running.find(([, loaded]) => answersFor(loaded, ANY_OWNER))
-    return (forOwner ?? forAnyone)?.[0]
+    const answering = (wanted: string) => [...this.loaded.keys()].find(id => this.answers(id, name, wanted))
+    return answering(owner) ?? answering(ANY_OWNER)
   }
 
   settingsSchema(id: string): Schema | undefined {

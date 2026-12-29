@@ -42,8 +42,8 @@ export const call = <Value>(method: string, params: object = {}): Promise<Value>
 export const request = <Value>(name: string, address?: string, input?: unknown): Promise<Value> =>
   call<Value>('request', { name, address, input })
 
-export const act = <Value>(name: string, address?: string, input?: unknown): Promise<Value> =>
-  call<Value>('request', { name, address, input, commandId: crypto.randomUUID() })
+export const act = <Value>(name: string, address?: string, input?: unknown, provider?: string) =>
+  call<Value>('request', { name, address, input, provider, commandId: crypto.randomUUID() })
 
 export const inspect = (file: File): Promise<PluginPreview> => send('/api/plugins/inspect', file)
 
