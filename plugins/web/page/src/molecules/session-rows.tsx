@@ -13,6 +13,7 @@ type Props = {
 }
 
 const LEVEL_PIXELS = 24
+const MARKS = /\*\*|`|^#+ /gmu
 
 const AgentRow = ({ session, level, isChosen, onPick }: Nested & { isChosen: boolean; onPick: () => void }) => {
   const { node, standing, since, isSubAgent } = session
@@ -25,7 +26,7 @@ const AgentRow = ({ session, level, isChosen, onPick }: Nested & { isChosen: boo
         <span className="cut" title={node.label}>{node.label}</span>
       </span>
       <span className="muted">{isSubAgent ? 'Sub-agent' : 'Session'}</span>
-      <span className="muted wrap two-lines-at-most">{node.note ?? 'Nothing yet'}</span>
+      <span className="muted wrap two-lines-at-most">{node.note?.replace(MARKS, '') ?? 'Nothing yet'}</span>
       <Standing standing={standing} words={node.state} />
       <span className="muted">{timeSince(since)}</span>
     </button>

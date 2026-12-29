@@ -66,13 +66,14 @@ export const HomePage = (props: Props) => {
             <PressButton onPress={() => onChat(address)}>Answer</PressButton>
           </div>
         ))}
-        {needs.map(({ task, part, item, title, why }) => (
+        {needs.map(({ task, part, item, title, why }, index) => (
           <div key={item.id} className="row needs-grid">
             <StandingIcon standing="needsYou" />
             <span className="two-lines">
               <a href={taskHash(task.address, part.id)}>{title}</a><span className="muted">{why}</span>
             </span>
-            <ActionButtons actions={item.node.actions} address={item.address} isBusy={isBusy} press={press} />
+            <ActionButtons actions={item.node.actions} address={item.address} isBusy={isBusy} press={press}
+              isMain={index === 0 && asking.length === 0} />
           </div>
         ))}
         {amount === 0 && <p className="row muted">Nothing waits for you.</p>}

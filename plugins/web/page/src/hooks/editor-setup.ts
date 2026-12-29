@@ -49,7 +49,8 @@ const syntaxOf = (keyword: string, string: string, constant: string, type: strin
 monaco.editor.defineTheme('forge-light', themeOf('vs', {
   ...syntaxOf('a0111f', '032563', '023b95', '512598', '055d20'), comment: '4b535d',
 }, {
-  'editor.background': '#ffffff', 'diffEditor.diagonalFill': '#00000000', 'editorLineNumber.foreground': '#454c54',
+  'editor.background': '#ffffff', 'editorBracketHighlight.foreground2': '#055d20',
+  'diffEditor.diagonalFill': '#00000000', 'editorLineNumber.foreground': '#454c54',
   'diffEditor.insertedLineBackground': '#b5f7c380', 'diffEditor.removedLineBackground': '#ffd7d380',
   'diffEditor.insertedTextBackground': '#aceebbaa', 'diffEditor.removedTextBackground': '#ffcecbaa',
   'diffEditorGutter.insertedLineBackground': '#aceebb', 'diffEditorGutter.removedLineBackground': '#ffcecb',

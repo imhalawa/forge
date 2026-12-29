@@ -127,6 +127,8 @@ export const ReviewPage = ({ address, layout, onLayout }: Props) => {
       <ReviewHead name={folder.split('/').findLast(Boolean) ?? folder} folder={folder} branch={review?.branch}
         base={review?.base} staged={staged.length} amount={files.length} unsent={unsent} suggested={suggested}
         isApproved={isDone} isBusy={isBusy} canSend={unsent > 0 && !isBusy && !writing} canApprove={!isBlocked}
+        blocker={isDone ? undefined : writing !== undefined ? 'Finish your comment first'
+          : unsent > 0 ? 'Send your comments first' : undefined}
         columns={canSplit ? (isSplit ? 'two' : 'one') : undefined} layout={layout} onLayout={onLayout}
         onColumns={() => setIsSplitWanted(!isSplit)} onChange={scroll.goToChange}
         onAsk={ask} onSend={send} onApprove={approve}

@@ -1,4 +1,6 @@
 .sheet { padding: 12px 16px 20px; }
+.sheet > * { max-width: 1168px; }
+.sheet > .grid-body { max-width: 1200px; }
 .section { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 20px 0 8px; }
 .section.first { min-height: 32px; margin-top: 0; }
 .grid-body { margin: 0 -16px; border-top: 1px solid var(--rule); }

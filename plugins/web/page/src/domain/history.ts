@@ -13,7 +13,7 @@ const DAY = 24 * 60 * 60 * 1000
 const WEEK = 7 * DAY
 const WEEKS_SHOWN = 4
 
-type Facts = { state?: string; environment?: string; text?: string; title?: string; failed?: number }
+type Facts = { state?: string; environment?: string; text?: string; title?: string; passed?: number; failed?: number }
 
 const sayings: Record<string, (label: string, facts: Facts) => string> = {
   'change-updated': (label, { state }) => `${label} is ${state ?? 'different'}`,
@@ -22,7 +22,8 @@ const sayings: Record<string, (label: string, facts: Facts) => string> = {
   'question-asked': (_label, { text }) => text ?? 'A question for you',
   'review-sent': label => `Your comments on ${label} were sent`,
   'review-approved': label => `You approved ${label}`,
-  'tests-finished': label => `Tests finished in ${label}`,
+  'tests-finished': (label, { passed = 0, failed = 0 }) =>
+    `Tests ${failed > 0 ? 'failed' : 'passed'} in ${label}: ${passed} passed, ${failed} failed`,
   'session-updated': label => `${label} waits for you`,
   'notice-raised': (_label, { text }) => text ?? 'A notice',
 }

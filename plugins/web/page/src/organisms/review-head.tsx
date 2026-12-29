@@ -20,6 +20,7 @@ type Props = {
   isBusy: boolean
   canSend: boolean
   canApprove: boolean
+  blocker?: string
   columns?: 'one' | 'two'
   layout: ReviewLayout
   onLayout: (next: ReviewLayout) => void
@@ -79,6 +80,7 @@ export const ReviewHead = (props: Props) => {
       <Tool icon={<SendRegular />} label="Send the comments to the agent that built this" keys="Ctrl or ⌘ Enter"
         text={unsent > 0 ? `Send ${unsent}` : undefined} isMain={unsent > 0} isDisabled={!props.canSend}
         onPress={props.onSend} />
+      {props.blocker && <span className="muted">{props.blocker}</span>}
       <Tool icon={<CheckmarkRegular />} label="Approve this change" text="Approve" isMain={isAllStaged && unsent === 0}
         isDisabled={!props.canApprove} onPress={props.onApprove} />
     </header>

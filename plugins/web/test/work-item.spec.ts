@@ -103,7 +103,7 @@ test('a question of an agent shows at the part it works on, with a way to answer
   const [need, ...others] = needsOfTask(asked!)
 
   expect(others).toEqual([])
-  expect(`${need?.title}, ${need?.why}`).toBe('List widgets, Which one? In “jira:3”')
+  expect(`${need?.title}, ${need?.why}`).toBe('List widgets, Which one? In “3”')
   expect(need?.part.address).toBe('jira:3')
   expect(need?.item.node.actions?.map(({ label }) => label)).toEqual(['Answer'])
 })

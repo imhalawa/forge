@@ -4,7 +4,7 @@ import { CountList } from '../atoms/count-list'
 import { PersonChip } from '../atoms/person-chip'
 import { Standing, StandingIcon } from '../atoms/standing'
 import { Words } from '../atoms/words'
-import { nameIn, titleIn } from '../domain/item-name'
+import { nameIn, plainLabel, titleIn } from '../domain/item-name'
 import { needsOfPart } from '../domain/needs'
 import { taskHash } from '../domain/open-pages'
 import { pluginOf, reviewActionOf, reviewerIn } from '../domain/plugin-needs'
@@ -64,8 +64,8 @@ const DetailRow = ({ item, level, isAsked, heading, plugins, isBusy, press }: De
       <span className="detail-text">
         <span>
           {node.url
-            ? <a href={node.url} target="_blank" rel="noreferrer">{node.label}</a>
-            : <Words text={node.label} />}
+            ? <a href={node.url} target="_blank" rel="noreferrer">{plainLabel(node.label)}</a>
+            : <Words text={plainLabel(node.label)} />}
         </span>
         <span className="detail-facts muted">
           {facts.map(fact => <span key={fact}><Words text={fact!} /></span>)}
