@@ -6,7 +6,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 
 import { startServer } from '../src/adapters/web-server'
 import { Markdown } from '../page/src/atoms/markdown'
-import { attachmentOf, markdownFor } from '../page/src/domain/attachments'
+import { attachmentOf, markdownFor, withAdded } from '../page/src/domain/attachments'
 
 const dataFolder = mkdtempSync(join(tmpdir(), 'forge-attach-'))
 const server = startServer({ port: 0, dataFolder, pageFolder: dataFolder, call: async () => undefined })
@@ -55,4 +55,9 @@ test('markdown shows attached files and never loads a picture from outside', () 
   expect(page).toContain('class="attached ')
   expect(page).toContain('a.png')
   expect(outside).not.toContain('<img')
+})
+
+test('a task list has no bullet, and a file added after text starts a new block', () => {
+  expect(renderToStaticMarkup(<Markdown text="- [x] done" />)).toContain('<li class="task">')
+  expect(withAdded('- item', '![a](<b>)')).toBe('- item\n\n![a](<b>)\n')
 })

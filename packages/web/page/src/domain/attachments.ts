@@ -12,4 +12,4 @@ export const markdownFor = (name: string, path: string): string => {
 }
 
 export const withAdded = (text: string, markdown: string): string =>
-  text.trim() ? `${text.trimEnd()}\n${markdown}\n` : `${markdown}\n`
+  text.trim() ? `${text.trimEnd()}\n\n${markdown}\n` : `${markdown}\n`
