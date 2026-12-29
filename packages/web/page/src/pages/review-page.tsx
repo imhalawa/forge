@@ -1,5 +1,6 @@
 import { CommentRegular } from '@fluentui/react-icons'
 import { useCallback, useState } from 'react'
+import { flushSync } from 'react-dom'
 
 import { Empty } from '../atoms/empty'
 import { Tool } from '../atoms/tool'
@@ -86,11 +87,10 @@ export const ReviewPage = ({ address, layout, onLayout, dock }: Props) => {
     if (next) show(next.path)
   }
   const marked = (file: ReviewFile, isReviewed: boolean) => {
-    setFolded(({ [file.path]: _, ...others }) => others)
-    if (!isReviewed || writing) return
-    const next = nextToReview(files, file.path)
-    if (next) show(next.path)
-    else scroll.stayAt(file.path, file.path)
+    const next = isReviewed && !writing ? nextToReview(files, file.path) : undefined
+    flushSync(() => setFolded(({ [file.path]: _, ...others }) => next ? { ...others, [next.path]: false } : others))
+    if (next) scroll.goTo(next.path)
+    else if (isReviewed && !writing) scroll.stayAt(file.path, file.path)
   }
   const begin = (range: LineRange & { path: string; selected?: string }) => {
     const { path, side, line, endLine, code, selected } = range
