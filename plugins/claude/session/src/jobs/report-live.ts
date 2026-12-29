@@ -8,7 +8,7 @@ let written = ''
 let toldAt = 0
 let telling: Promise<unknown> = Promise.resolve()
 
-const tell = ($: EngineInterface, text: string): void => {
+function tell($: EngineInterface, text: string): void {
   telling = telling
     .then(async () => {
       const session = await $.session.id()
@@ -17,14 +17,14 @@ const tell = ($: EngineInterface, text: string): void => {
     .catch(() => undefined)
 }
 
-export const wrote = ($: EngineInterface, text: string): void => {
+export function wrote($: EngineInterface, text: string): void {
   written += text
   if (Date.now() - toldAt < EVERY_MILLISECONDS) return
   toldAt = Date.now()
   tell($, written)
 }
 
-export const wroteAll = ($: EngineInterface): void => {
+export function wroteAll($: EngineInterface): void {
   if (!written) return
   written = ''
   toldAt = 0
