@@ -1,3 +1,4 @@
+import { paneWidth } from '../domain/pane-width'
 import { useKept } from './use-kept'
 
 export type Pane = {
@@ -8,12 +9,10 @@ export type Pane = {
   hide: (isHidden: boolean) => void
 }
 
-export const PANE_LEAST = 200
-export const PANE_MOST = 640
-
 export const usePane = (name: string, usual: number): Pane => {
-  const [width, setWidth] = useKept(`${name}-width`, usual)
+  const [kept, setWidth] = useKept(`${name}-width`, usual)
   const [isHidden, hide] = useKept(`${name}-hidden`, false)
-  const resize = (next: number) => setWidth(Math.round(Math.min(PANE_MOST, Math.max(PANE_LEAST, next))))
+  const resize = (next: number) => setWidth(paneWidth(next, innerWidth))
+  const width = paneWidth(kept, innerWidth)
   return { width, isHidden, resize, reset: () => setWidth(usual), hide }
 }

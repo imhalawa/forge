@@ -15,6 +15,7 @@ import { useAsked } from '../hooks/use-asked'
 import { useChat } from '../hooks/use-chat'
 import { useHistory } from '../hooks/use-history'
 import { useKept } from '../hooks/use-kept'
+import { useMedia } from '../hooks/use-media'
 import { useNotices } from '../hooks/use-notices'
 import { useOpenPages } from '../hooks/use-open-pages'
 import { useReviewLayout } from '../hooks/use-review-layout'
@@ -41,6 +42,7 @@ const CHAT_WIDTH = 320
 const TREE_WIDTH = 320
 const NO_PLUGINS: PluginOverview[] = []
 const MOST_TOLD = 60
+const STACKED = '(max-width: 1099px)'
 
 type Switching = { mode: SwitcherMode; kind?: NewWork }
 
@@ -70,8 +72,9 @@ export const Workbench = () => {
   const treePane = usePane('tree', TREE_WIDTH)
   const showChat = (isShown: boolean) => {
     setIsChatOpen(isShown)
-    chatPane.hide(!isShown)
+    if (isShown || (layout === 'page' && !isStacked)) chatPane.hide(!isShown)
   }
+  const isStacked = useMedia(STACKED)
   const [answers, setAnswers] = useState(0)
   const [picked, setPicked] = useState<{ on?: string; address: string }>()
 
@@ -125,7 +128,7 @@ export const Workbench = () => {
 
   return (
     <div className="bench" data-tree={isTreeShown && !isReviewing} data-chat={isChatOpen}
-      data-chat-hidden={chatPane.isHidden || undefined}
+      data-chat-hidden={(layout === 'page' && chatPane.isHidden) || undefined}
       style={{
         '--chat-width': `min(${chatPane.width}px, 28vw)`, '--tree-width': `min(${treePane.width}px, 28vw)`,
       } as CSSProperties}
@@ -162,7 +165,7 @@ export const Workbench = () => {
       <ChatPane asked={answers} sessions={sessions} everyone={everyone} session={session} chat={chat}
         isBusy={actions.isBusy} press={actions.press} onPick={talk} onStart={start} isReviewing={isReviewing}
         onClose={() => showChat(false)} />
-      {!chatPane.isHidden && <PaneDivider pane={chatPane} edge="left" label="Width of the chat" />}
+      {layout === 'page' && !chatPane.isHidden && <PaneDivider pane={chatPane} edge="left" label="Width of the chat" />}
       <StatusBar plugins={plugins} problem={asked.problem} />
       <div className="chat-dock">
         <button type="button" className="button" onClick={() => showChat(true)}

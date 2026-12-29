@@ -5,7 +5,7 @@ export type Failure = { code: string; message: string; fix?: string; url?: strin
 type Answer<Value> = { value?: Value; problem?: Failure }
 
 const ACCESS = 'forge-web-key'
-const NOT_RUNNING: Failure = {
+export const NOT_RUNNING: Failure = {
   code: 'unavailable',
   message: 'Forge is not running.',
   fix: 'Start forge, then this page goes on by itself.',

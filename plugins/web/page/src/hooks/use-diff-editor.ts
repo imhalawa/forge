@@ -27,12 +27,17 @@ const stopsOf = (editor: DiffEditor) => () => {
     top + modified.getTopForLineNumber(Math.max(1, change.modifiedStartLineNumber)))
 }
 
-const redrawRemovedWhenColoured = (original: monaco.editor.ITextModel, language: string) =>
+const coloured = new Set<string>()
+
+const redrawRemovedWhenColoured = (original: monaco.editor.ITextModel, language: string) => {
+  if (coloured.has(language)) return
   void monaco.editor.colorize(' ', language, {}).then(() => {
+    coloured.add(language)
     if (!original.isDisposed()) original.setValue(original.getValue())
   })
+}
 
-export const useDiffEditor =({ path, sides, isSplit, isWhole, isDark }: Given) => {
+export const useDiffEditor = ({ path, sides, isSplit, isWhole, isDark }: Given) => {
   const host = useRef<HTMLDivElement>(null)
   const id = useId()
   const [editor, setEditor] = useState<DiffEditor>()
