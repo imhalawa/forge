@@ -27,6 +27,7 @@ type Props = {
   onStart: () => void
   layout: ReviewLayout
   onLayout: (next: ReviewLayout) => void
+  dock?: HTMLElement | null
 }
 
 const NoTask = ({ onStart }: { onStart: () => void }) => (
@@ -34,13 +35,15 @@ const NoTask = ({ onStart }: { onStart: () => void }) => (
 )
 
 export const PlaceContent = (props: Props) => {
-  const { route, place, views, asked, notices, isWorkRead, onStart, layout, onLayout, ...doing } = props
+  const { route, place, views, asked, notices, isWorkRead, onStart, layout, onLayout, dock, ...doing } = props
   const { page, name } = route
   const { task, part } = place
   const plugins = asked.value
 
   if (page === 'review' && name) {
-    return <ReviewRoute plugins={plugins} address={name} layout={layout} onLayout={onLayout} key={name} />
+    return (
+      <ReviewRoute plugins={plugins} address={name} layout={layout} onLayout={onLayout} dock={dock} key={name} />
+    )
   }
   if (page === 'open' && name) return <OpenPage address={name} plugins={plugins} />
   if (page === 'plugins') return <PluginsPage asked={asked} />

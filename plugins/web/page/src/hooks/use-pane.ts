@@ -39,6 +39,9 @@ export const usePane = (name: string, usual: number, side: 'width' | 'height' = 
 }
 
 const NO_SESSION_WIDTH = 220
+const LEFT_WIDTH = 320
+
+export const useLeftPane = (): Pane => usePane('tree', LEFT_WIDTH)
 
 type Docking = { isLeftDocked: boolean; isChatDocked: boolean; hasSession: boolean }
 

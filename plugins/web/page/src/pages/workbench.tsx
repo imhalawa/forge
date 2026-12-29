@@ -33,17 +33,16 @@ import { BottomPanel, type BottomTab } from '../organisms/bottom-panel'
 import { ChatPane } from '../organisms/chat-pane'
 import { PageTabs } from '../organisms/page-tabs'
 import { PaneDivider } from '../atoms/pane-divider'
-import { sideSizes, usePane } from '../hooks/use-pane'
+import { sideSizes, useLeftPane, usePane } from '../hooks/use-pane'
 import { PlacesBar } from '../organisms/places-bar'
 import { StatusBar } from '../organisms/status-bar'
 import { Switcher, type SwitcherMode } from '../organisms/switcher'
-import { TaskTree } from '../organisms/task-tree'
+import { LeftPane } from '../organisms/left-pane'
 import { Toolbar } from '../organisms/toolbar'
 import { HomePage } from './home-page'
 import { PlaceContent } from './place-content'
 
 const CHAT_WIDTH = 420
-const TREE_WIDTH = 320
 const NO_PLUGINS: PluginOverview[] = []
 const STACKED = '(max-width: 1099px)'
 type Switching = { mode: SwitcherMode; kind?: NewWork }
@@ -71,7 +70,8 @@ export const Workbench = () => {
   const [switching, setSwitching] = useState<Switching>()
   const [isChatOpen, setIsChatOpen] = useShared('chat-open', false)
   const chatPane = usePane('chat', CHAT_WIDTH)
-  const treePane = usePane('tree', TREE_WIDTH)
+  const treePane = useLeftPane()
+  const [filesDock, setFilesDock] = useState<HTMLElement | null>(null)
   const showChat = (isShown: boolean) => {
     setIsChatOpen(isShown)
     if (isShown || (layout === 'page' && !isStacked)) chatPane.hide(!isShown)
@@ -99,7 +99,7 @@ export const Workbench = () => {
   const choices = session && !isListed ? [session, ...ofTask] : ofTask
   const chat = useChat(session?.address, session?.isSubAgent)
   const { chatSize, chatWidth, leftSize } = sideSizes(treePane, chatPane, {
-    isLeftDocked: isTreeShown && !isReviewing && !isStacked,
+    isLeftDocked: isTreeShown && !isStacked && layout === 'page',
     isChatDocked: layout === 'page' && !isStacked && !chatPane.isHidden,
     hasSession: session !== undefined || !areSessionsRead,
   })
@@ -131,14 +131,13 @@ export const Workbench = () => {
     location.hash = '#/notices'
   }
 
-  useEffect(() => {
-    document.title = notices.length > 0 ? `(${notices.length}) Forge` : 'Forge'
-  }, [notices.length])
-
+  const isFiles = isReviewing && !isStacked && layout === 'page'
+  const isLeftShown = isTreeShown && (!isReviewing || isFiles)
+  const leftName = isFiles ? 'Files' : undefined
   const lastWork = pages.findLast(page => page.icon === 'work')?.hash ?? '#/work'
 
   return (
-    <div className="bench" data-tree={isTreeShown && !isReviewing} data-chat={isChatOpen}
+    <div className="bench" data-tree={isLeftShown} data-chat={isChatOpen}
       data-chat-hidden={(layout === 'page' && chatPane.isHidden) || undefined}
       style={{
         '--chat-width': `${chatWidth}px`,
@@ -147,16 +146,14 @@ export const Workbench = () => {
       data-review={isReviewing || undefined} data-layout={layout === 'page' ? undefined : layout}>
       <Toasts announcements={announcements} onOpen={openAnnounced} />
       <Toolbar onSwitch={find} panels={{
-        left: isReviewing || isStacked ? undefined : { isShown: isTreeShown, flip: setIsTreeShown },
+        left: isStacked ? undefined : { isShown: isTreeShown, flip: setIsTreeShown, name: leftName },
         bottom: { isShown: isBottomOpen, flip: showBottom },
         right: { isShown: isChatShown, flip: showChat },
       }} />
       <PlacesBar current={place.current} views={views.filter(view => view.address !== HOME_VIEW)}
         workHash={lastWork} />
-      {isTreeShown && !isReviewing && (
-        <TaskTree tasks={tasks} task={task?.address} />
-      )}
-      {isTreeShown && !isReviewing && <PaneDivider pane={leftSize} edge="right" label="Width of the tasks" />}
+      {isLeftShown
+        && <LeftPane pane={leftSize} isFiles={isFiles} onFiles={setFilesDock} tasks={tasks} task={task?.address} />}
       <div className="editor">
         <PageTabs pages={pages} current={place.page?.hash} onClose={close} />
         <div className="pane">
@@ -171,7 +168,8 @@ export const Workbench = () => {
                 onChat={answer} onStart={start} />
             : <PlaceContent route={route} place={place} views={asked.value && views} asked={asked}
                 notices={notices} isWorkRead={work.isRead} isBusy={actions.isBusy} press={actions.press}
-                onStart={start} layout={layout} onLayout={next => { setIsChatOpen(false); toggle(next) }} />}
+                onStart={start} layout={layout} onLayout={next => { setIsChatOpen(false); toggle(next) }}
+                dock={isFiles ? filesDock : undefined} />}
         </div>
       </div>
       <BottomPanel tab={tab ?? (task ? 'Agents' : 'Activity')} isShown={isBottomOpen}

@@ -31,7 +31,7 @@ type Props = {
   onSend: () => void
   onApprove: () => void
   isListShown: boolean
-  onList: () => void
+  onList?: () => void
 }
 
 const describe = (name: string, branch: string, base?: string): string => {
@@ -49,9 +49,8 @@ export const ReviewHead = (props: Props) => {
 
   return (
     <header className="review-head">
-      {!isZen && (
-        <Tool {...(props.isListShown ? HIDE_LIST : SHOW_LIST)}
-          onPress={props.onList} />
+      {!isZen && props.onList && (
+        <Tool {...(props.isListShown ? HIDE_LIST : SHOW_LIST)} onPress={props.onList} />
       )}
       {!isZen && (
         <div className="review-title" title={folder}>

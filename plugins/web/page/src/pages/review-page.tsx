@@ -10,7 +10,8 @@ import { isOpenThread } from '../domain/thread-mark'
 import type { LineRange, ReviewFile } from '../domain/review'
 import { useDraft } from '../hooks/use-draft'
 import { useMedia } from '../hooks/use-media'
-import { usePane } from '../hooks/use-pane'
+import { useKept } from '../hooks/use-kept'
+import { useLeftPane } from '../hooks/use-pane'
 import type { Picked } from '../hooks/use-editor-input'
 import { useReview } from '../hooks/use-review'
 import { reviewActions } from '../hooks/use-review-actions'
@@ -25,19 +26,23 @@ import { FilesPane } from '../organisms/files-pane'
 import { ReviewHead } from '../organisms/review-head'
 
 const ROOM_FOR_TWO = 1400
-const FILES_WIDTH = 380
 const LEAST_FOR_TWO = 640
 const NARROW = '(max-width: 759px)'
 const PICKED_WIDTH = 130
 const PICKED_HEIGHT = 48
 const WRITING_FIRST = { code: 'writing', message: 'Save or cancel the comment you are writing first.' }
 
-type Props = { address: string; layout: ReviewLayout; onLayout: (next: ReviewLayout) => void }
+type Props = {
+  address: string
+  layout: ReviewLayout
+  onLayout: (next: ReviewLayout) => void
+  dock?: HTMLElement | null
+}
 
 const versionsOf = (files: ReviewFile[]) =>
   Object.fromEntries(files.map(file => [file.path, file.version ?? '']))
 
-export const ReviewPage = ({ address, layout, onLayout }: Props) => {
+export const ReviewPage = ({ address, layout, onLayout, dock }: Props) => {
   const used = useReview(address)
   const { review, diff, problem, isBusy, change } = used
   const [picked, setPicked] = useState<Picked & { path: string }>()
@@ -49,8 +54,8 @@ export const ReviewPage = ({ address, layout, onLayout }: Props) => {
   const [isSplitWanted, setIsSplitWanted] = useState<boolean>()
   const [width, measure] = useWidth()
   const isNarrow = useMedia(NARROW)
-  const filesPane = usePane('files', FILES_WIDTH)
-  const filesSize = filesPane.sized()
+  const leftPane = useLeftPane()
+  const [isListShown, setIsListShown] = useKept('tree-shown', true)
 
   const files = sortedByFolder(review?.files ?? [])
   const comments = review?.comments ?? []
@@ -137,11 +142,11 @@ export const ReviewPage = ({ address, layout, onLayout }: Props) => {
         columns={canSplit ? (isSplit ? 'two' : 'one') : undefined} layout={layout} onLayout={onLayout}
         onColumns={() => setIsSplitWanted(!isSplit)} onChange={scroll.goToChange}
         onAsk={ask} onSend={send} onApprove={approve}
-        isListShown={!filesPane.isHidden} onList={() => filesPane.hide(!filesPane.isHidden)} />
+        isListShown={isListShown} onList={dock === undefined ? () => setIsListShown(!isListShown) : undefined} />
       <div className="review-body">
-        {(current || !review) && layout !== 'zen' && (isNarrow || !filesPane.isHidden) && (
-          <FilesPane pane={filesSize} isNarrow={isNarrow} files={files} comments={comments} shown={current?.path ?? ''}
-            onPick={show} onFoldAll={foldAll} />
+        {(dock !== undefined || (current || !review) && layout !== 'zen' && (isNarrow || isListShown)) && (
+          <FilesPane dock={dock} pane={leftPane.sized()} isNarrow={isNarrow} files={files} comments={comments}
+            shown={current?.path ?? ''} onPick={show} onFoldAll={foldAll} />
         )}
         <div className="review-code" ref={measure} onScroll={event => {
           setPicked(undefined)

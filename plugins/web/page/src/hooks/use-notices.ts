@@ -12,5 +12,9 @@ export const useNotices = (): CoreEvent[] => {
     void dispatch(readNotices())
   }, [ticks, dispatch])
 
-  return useAppSelector(state => state.feed.notices)
+  const notices = useAppSelector(state => state.feed.notices)
+  useEffect(() => {
+    document.title = notices.length > 0 ? `(${notices.length}) Forge` : 'Forge'
+  }, [notices.length])
+  return notices
 }

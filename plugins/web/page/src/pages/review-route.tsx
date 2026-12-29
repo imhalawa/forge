@@ -12,12 +12,12 @@ const ReviewPage = lazy(async () => {
   return { default: page?.ReviewPage ?? Outdated }
 })
 
-export const ReviewRoute = ({ address, layout, onLayout, plugins }: Props) => {
+export const ReviewRoute = ({ plugins, ...page }: Props) => {
   if (!plugins) return null
   if (!reviewerIn(plugins)) return <Empty title="No review here">No running plugin offers a review.</Empty>
   return (
     <Suspense fallback={<Empty title="Reading the change" />}>
-      <ReviewPage key={address} address={address} layout={layout} onLayout={onLayout} />
+      <ReviewPage key={page.address} {...page} />
     </Suspense>
   )
 }

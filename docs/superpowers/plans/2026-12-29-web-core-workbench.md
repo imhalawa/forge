@@ -36,10 +36,12 @@ this plan replaces the design's "plugin code running in the page" out-of-scope l
 Shell rules, all current behaviour:
 - Work opens the last open task page.
 - The left pane keeps its last container when the current ribbon item has none. A page view may hide it (`hides`).
-- The top-bar toggles show and hide each pane; the left toggle is absent on a review and under 1100px. A hidden
+- The top-bar toggles show and hide each pane; the left toggle is absent under 1100px. A hidden
   bottom panel takes no space.
 - The bottom panel opens on Agents when a task is open, else on Activity. A review keeps its own open state, closed at
   first.
+- A review's file list is the `review` plugin's left pane view: the same island, toggle, divider and kept width as
+  the Tasks list. Full layout and under 1100px keep it beside the diff; zen hides it.
 - The chat pane is 220px wide while there is no session. Under 1100px it overlays the page and has a close button.
 - In a review's full and zen layouts the chat is reached by a round button, and Escape leaves the layout.
 - Several containers in the right pane, and several views in the bottom panel, are tabs, ordered by `order`, then
@@ -64,7 +66,6 @@ The model is VS Code's Explorer: several plugins share one pane.
 | Left pane, right pane | 200px to the smaller of 45% of the window, 1200px, and what leaves the centre 480px |
 | Sections in a side pane | their header to what leaves the other open sections their headers |
 | Bottom panel | 96px to 60% of the window height |
-| Review file list | 200px to what leaves the diff 480px |
 | `home` widgets | one or two columns wide; one column only under 1100px |
 
 The centre takes what is left. Dividers work by pointer and by arrow keys, and double-click restores the usual size.
@@ -190,8 +191,8 @@ export type ViewProps = { shell: Shell; address?: string }
 - `useContext` is the one way views of different plugins share state: the review's attached session, the selected file
   and lines.
 - `useKept` keys are `forge-web-<plugin>:<key>`. Views moved out of the shell keep their old keys: `tree-shown`,
-  `bottom-shown`, `bottom-height`, `chat-width`, `chat-hidden`, `tree-width`, `tree-hidden`, `files-width`,
-  `files-hidden`, `open-pages`. No plugin can write `forge-web-key`.
+  `bottom-shown`, `bottom-height`, `chat-width`, `chat-hidden`, `tree-width`, `tree-hidden`,
+  `open-pages`. No plugin can write `forge-web-key`.
 - The stream tells `{ name, address }`, never a whole event. A plugin refreshes its own rows with
   `core.changed(address)`; only the names in `told-events.ts` reach the page otherwise.
 - `confirm` keeps today's title, button label and second choice ("Approve all" beside "Approve the staged").
@@ -223,7 +224,7 @@ serves the whole page. There is no sandbox, by decision: the plugins are our own
 | Home page, widget grid, Needs you | `home` (new) |
 | Tasks list, task page, Active work and Parts widgets | `tree` |
 | Chat pane, Agents tab, Steps tab, new-session form, attach a session under another, agents count in the status bar | `claude` |
-| Review page, diff editor, threads, approvals, asking an agent to review, Review buttons on task and row pages | `review` (new) |
+| Review page, file list (left pane view), diff editor, threads, approvals, asking an agent to review, Review buttons on task and row pages | `review` (new) |
 | Working folders, changed files, reading a diff, staging, commit, push, rebase, worktrees | `git` |
 | "Create a ticket" form | `jira` |
 | Merged-each-week widget | `github` |
