@@ -63,7 +63,6 @@
 .panel-head h2 { flex: 1; }
 .panel-words { padding: var(--space); }
 .tree-row { display: flex; align-items: flex-start; line-height: 20px; gap: 8px; min-height: var(--row); padding: 0 var(--space-tight); border-radius: var(--radius); }
-.tree-row::before { content: ''; align-self: stretch; width: calc(var(--level) * var(--indent)); margin: -4px -8px -4px 0; background: repeating-linear-gradient(90deg, transparent 0 7px, var(--rule) 7px 8px, transparent 8px var(--indent)); }
 .tree-panel .panel-head { padding-right: var(--space); }
 .tree-name { display: flex; flex: 1; align-items: flex-start; gap: 8px; min-height: var(--row); padding: 2px 0; border: 0; background: none; color: inherit; cursor: pointer; text-align: left; }
 .tree-name > svg { flex: none; margin-block: 2px; }

@@ -82,7 +82,6 @@ export const Workbench = () => {
   const [picked, setPicked] = useShared<{ on?: string; address: string } | undefined>('picked', undefined)
 
   const sessionsOf = (addresses: string[]) => sessionsFor(sessions, links, addresses)
-  const agentsOf = (addresses: string[]) => nestedUnder(sessionsOf(addresses), everyone)
   const isReviewing = place.current === 'review'
   const { layout, toggle } = useReviewLayout(isReviewing)
   const isChatOver = isStacked || layout !== 'page'
@@ -151,8 +150,7 @@ export const Workbench = () => {
       <PlacesBar current={place.current} views={views.filter(view => view.address !== HOME_VIEW)}
         workHash={lastWork} />
       {isTreeShown && !isReviewing && (
-        <TaskTree tasks={tasks} agentsOf={agentsOf} task={task?.address} part={part?.id}
-          onChat={talk} />
+        <TaskTree tasks={tasks} task={task?.address} />
       )}
       {isTreeShown && !isReviewing && <PaneDivider pane={treePane} edge="right" label="Width of the tasks" />}
       <div className="editor">
