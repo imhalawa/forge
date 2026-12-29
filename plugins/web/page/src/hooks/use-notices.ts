@@ -1,26 +1,16 @@
-import { useContext, useEffect, useState } from 'react'
+import { useEffect } from 'react'
 
-import { call } from '../core-client/core-client'
-import { Tick } from './use-asked'
 import type { CoreEvent } from '../domain/core-event'
-
-const NAMES = ['notice-raised', 'question-asked']
+import { readNotices } from '../core-client/feed-slice'
+import { useAppDispatch, useAppSelector } from '../core-client/store'
 
 export const useNotices = (): CoreEvent[] => {
-  const tick = useContext(Tick)
-  const [first, setFirst] = useState<number>()
-  const [notices, setNotices] = useState<CoreEvent[]>([])
+  const dispatch = useAppDispatch()
+  const ticks = useAppSelector(state => state.feed.ticks)
 
   useEffect(() => {
-    if (first !== undefined) return
-    call<number>('events.last').then(setFirst, () => undefined)
-  }, [first, tick])
+    void dispatch(readNotices())
+  }, [ticks, dispatch])
 
-  useEffect(() => {
-    if (first === undefined) return
-    const newestFirst = (events: CoreEvent[]) => setNotices(events.toReversed())
-    call<CoreEvent[]>('events', { names: NAMES, after: first }).then(newestFirst, () => undefined)
-  }, [first, tick])
-
-  return notices
+  return useAppSelector(state => state.feed.notices)
 }

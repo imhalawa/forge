@@ -14,7 +14,7 @@ import { useActions } from '../hooks/use-actions'
 import { useAsked } from '../hooks/use-asked'
 import { useChat } from '../hooks/use-chat'
 import { useHistory } from '../hooks/use-history'
-import { useKept } from '../hooks/use-kept'
+import { useKept, useShared } from '../hooks/use-kept'
 import { useMedia } from '../hooks/use-media'
 import { useNotices } from '../hooks/use-notices'
 import { Toasts } from '../organisms/toasts'
@@ -68,10 +68,10 @@ export const Workbench = () => {
 
   const [isTreeShown, setIsTreeShown] = useKept('tree-shown', true)
   const [isBottomShown, setIsBottomShown] = useKept('bottom-shown', true)
-  const [isReviewBottomShown, setIsReviewBottomShown] = useState(false)
-  const [tab, setTab] = useState<BottomTab>()
+  const [isReviewBottomShown, setIsReviewBottomShown] = useShared('review-bottom-shown', false)
+  const [tab, setTab] = useShared<BottomTab | undefined>('bottom-tab', undefined)
   const [switching, setSwitching] = useState<Switching>()
-  const [isChatOpen, setIsChatOpen] = useState(false)
+  const [isChatOpen, setIsChatOpen] = useShared('chat-open', false)
   const chatPane = usePane('chat', CHAT_WIDTH)
   const treePane = usePane('tree', TREE_WIDTH)
   const showChat = (isShown: boolean) => {
@@ -80,7 +80,7 @@ export const Workbench = () => {
   }
   const isStacked = useMedia(STACKED)
   const [answers, setAnswers] = useState(0)
-  const [picked, setPicked] = useState<{ on?: string; address: string }>()
+  const [picked, setPicked] = useShared<{ on?: string; address: string } | undefined>('picked', undefined)
 
   const sessionsOf = (addresses: string[]) => sessionsFor(sessions, links, addresses)
   const agentsOf = (addresses: string[]) => nestedUnder(sessionsOf(addresses), everyone)

@@ -1,12 +1,15 @@
 import { FluentProvider } from '@fluentui/react-components'
+import { useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
+import { Provider } from 'react-redux'
 
 import { Empty } from './atoms/empty'
 import { key } from './core-client/core-client'
 import { THEMES } from './domain/code-colors'
-import { Tick, useEventTick } from './hooks/use-asked'
 import { useMedia } from './hooks/use-media'
 import { Workbench } from './pages/workbench'
+import { followCore } from './core-client/live-events'
+import { makeStore } from './core-client/store'
 import './app.css'
 import './workbench.css'
 import './chat.css'
@@ -15,12 +18,14 @@ import './review.css'
 
 const DARK_QUERY = '(prefers-color-scheme: dark)'
 
+const store = makeStore()
+
 const Live = () => {
-  const tick = useEventTick()
+  useEffect(() => followCore(store.dispatch), [])
   return (
-    <Tick.Provider value={tick}>
+    <Provider store={store}>
       <Workbench />
-    </Tick.Provider>
+    </Provider>
   )
 }
 

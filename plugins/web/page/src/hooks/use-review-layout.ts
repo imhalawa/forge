@@ -1,13 +1,15 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
+
+import { useShared } from './use-kept'
 
 export type ReviewLayout = 'page' | 'full' | 'zen'
 
 export const useReviewLayout = (isReviewing: boolean) => {
-  const [wanted, setWanted] = useState<ReviewLayout>('page')
+  const [wanted, setWanted] = useShared<ReviewLayout>('review-layout', 'page')
 
   useEffect(() => {
     if (!isReviewing) setWanted('page')
-  }, [isReviewing])
+  }, [isReviewing, setWanted])
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -16,8 +18,8 @@ export const useReviewLayout = (isReviewing: boolean) => {
     }
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
-  }, [])
+  }, [setWanted])
 
-  const toggle = (next: ReviewLayout) => setWanted(before => (before === next ? 'page' : next))
+  const toggle = (next: ReviewLayout) => setWanted(wanted === next ? 'page' : next)
   return { layout: isReviewing ? wanted : ('page' as const), toggle }
 }

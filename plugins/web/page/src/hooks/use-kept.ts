@@ -1,22 +1,20 @@
-import { useState } from 'react'
+import { useCallback } from 'react'
 
-const PREFIX = 'forge-web-'
+import { useAppDispatch, useAppSelector } from '../core-client/store'
+import { KEPT_PREFIX, shared } from '../core-client/view-slice'
 
-const read = <Value>(name: string, first: Value): Value => {
-  try {
-    const kept = localStorage.getItem(PREFIX + name)
-    return kept === null ? first : (JSON.parse(kept) as Value)
-  } catch {
-    return first
-  }
+export const useShared = <Value>(name: string, first: Value) => {
+  const dispatch = useAppDispatch()
+  const held = useAppSelector(state => state.view[name]) as Value | undefined
+  const share = useCallback((next: Value) => void dispatch(shared({ name, value: next })), [name, dispatch])
+  return [held === undefined ? first : held, share] as const
 }
 
 export const useKept = <Value>(name: string, first: Value) => {
-  const [value, setValue] = useState(() => read(name, first))
-
+  const [value, share] = useShared(name, first)
   const keep = (next: Value) => {
-    localStorage.setItem(PREFIX + name, JSON.stringify(next))
-    setValue(next)
+    localStorage.setItem(KEPT_PREFIX + name, JSON.stringify(next))
+    share(next)
   }
   return [value, keep] as const
 }
