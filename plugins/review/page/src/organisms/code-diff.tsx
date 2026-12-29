@@ -18,11 +18,13 @@ type Props = {
   onComment: (range: LineRange) => void
   onPick: (picked?: Picked) => void
   theme: ReturnType<Shell['useTheme']>
+  isSpaceHidden: boolean
 }
 
 export const CodeDiff = (props: Props) => {
   const { path, only, sides, isSplit, isWhole, zones, waitingHeight, onComment, onPick, theme } = props
-  const { host, editor, computed } = useDiffEditor({ path, sides, isSplit, isWhole, theme })
+  const { isSpaceHidden } = props
+  const { host, editor, computed } = useDiffEditor({ path, sides, isSplit, isWhole, theme, isSpaceHidden })
   useEditorInput(editor, { onComment, onPick })
   const placed = useViewZones(editor, zones, isSplit, computed)
 

@@ -1,7 +1,7 @@
 import {
   ArrowDownRegular, ArrowUpRegular, BookOpenRegular, BotSparkleRegular, CheckmarkCircleRegular, CheckmarkRegular,
   CommentRegular, DismissCircleRegular, FullScreenMaximizeRegular, FullScreenMinimizeRegular,
-  LayoutColumnTwoRegular, LayoutRowTwoRegular, LightbulbRegular, OptionsRegular, SendRegular,
+  LayoutColumnTwoRegular, LayoutRowTwoRegular, LightbulbRegular, OptionsRegular, SendRegular, TextWrapOffRegular,
 } from '@fluentui/react-icons'
 import { type HeaderAction, type Layout, type Shell, withCommandKey } from '@imhalawa/forge-web/ui'
 
@@ -28,6 +28,8 @@ type Facts = {
   onThread: () => void
   onSuggested: () => void
   onResolved: () => void
+  isSpaceHidden: boolean
+  onSpaces: () => void
   onLayout: (next: Layout) => void
   onColumns: () => void
   onChange: (by: 1 | -1) => void
@@ -61,6 +63,10 @@ const viewMenu = (facts: Facts): HeaderAction => {
     {
       id: 'resolved', icon: <CheckmarkCircleRegular />, press: onResolved,
       label: isResolvedHidden ? 'Show resolved comments' : 'Hide resolved comments',
+    },
+    {
+      id: 'spaces', icon: <TextWrapOffRegular />, press: facts.onSpaces,
+      label: facts.isSpaceHidden ? 'Show whitespace changes' : 'Hide whitespace changes',
     },
     {
       id: 'full', keys: 'f', press: () => onLayout('full'),

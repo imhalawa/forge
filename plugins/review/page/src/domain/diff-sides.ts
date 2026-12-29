@@ -25,3 +25,8 @@ export const sidesOf = (patch: string): Sides => {
 
 export const isShownFolded = ({ changed }: Sides, side: Side, line: number): boolean =>
   changed[side].some(at => Math.abs(at - line) <= CONTEXT_LINES)
+
+const trimmed = (text: string): string => text.split('\n').map(line => line.trim()).join('\n')
+
+export const isOnlySpacing = ({ original, modified }: Pick<Sides, 'original' | 'modified'>): boolean =>
+  original !== modified && trimmed(original) === trimmed(modified)
