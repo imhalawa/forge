@@ -27,6 +27,7 @@ export type ReviewComment = {
   isSuggested?: boolean
   state?: ThreadState
   replies?: Reply[]
+  problem?: string
 }
 
 export type Review = {
@@ -58,7 +59,7 @@ export type LineRange = { side: Side; line: number; endLine: number; code: strin
 export type FileActions = {
   write: (writing?: Writing) => void
   type: (text: string) => void
-  save: (writing: Writing, text: string) => void
+  save: (writing: Writing, text: string) => Promise<void>
   remove: (comment: ReviewComment) => void
   keep: (comment: ReviewComment) => void
   reply: (comment: ReviewComment, text: string) => Promise<boolean>

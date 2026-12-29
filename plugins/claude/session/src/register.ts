@@ -1,6 +1,6 @@
 import type { Register } from 'claude-code'
 
-import { deliver, handOver } from './jobs/deliver-messages'
+import { deliver, giveBack, handedOver, handOver, wasRead } from './jobs/deliver-messages'
 import { newRules } from './jobs/add-coding-rules'
 import { nestStarted } from './jobs/nest-started-session'
 import { report, reportAgain, stateNow, turnRuns } from './jobs/report-state'
@@ -42,9 +42,17 @@ export const register: Register = on => {
     return next(event)
   })
 
+  on('turn.step', async function* ($, event, next) {
+    const handed = event.agentId === undefined ? handedOver() : []
+    const response = yield* next(event)
+    wasRead(handed)
+    return response
+  })
+
   on('turn.complete', ($, event, next) => {
     if (event.agentId === undefined) {
       turnRuns(false)
+      giveBack()
       const isExpected = event.reason === 'answer' || event.reason === 'aborted'
       report($, 'idle', isExpected ? undefined : 'Claude stopped without an answer.')
     }

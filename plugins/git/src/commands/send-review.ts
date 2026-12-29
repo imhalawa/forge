@@ -1,14 +1,15 @@
 import { type Asked, Problem } from '@imhalawa/forge-sdk'
 import { fields, flag, number, text, type ValueOf } from '@imhalawa/forge-sdk/shapes'
 
-import { attachedSession } from '../store/attached-sessions'
+import { sendToAttached } from '../store/attached-sessions'
 import { addressOf } from '../adapters/folder-address'
 import { type ReviewedFolder, reviewedFolder } from '../adapters/reviewed-folder'
-import { isToSend } from '../domain/comment'
+import { isToSend, type KeptComment } from '../domain/comment'
 import { reviewPrompt } from '../domain/review-prompt'
 import { threadInstruction } from '../domain/thread'
 import type { Settings } from '../settings'
-import { readComments, saveComment, sendingFolders } from '../store/comments'
+import { readComments, sendingFolders } from '../store/comments'
+import { updateComment } from '../store/threads'
 
 export const about = 'Sends every unsent comment to the agent that built it.'
 export const input = fields({}, { agent: text, asThreads: flag })
@@ -28,6 +29,13 @@ export { NO_SESSION } from '../store/attached-sessions'
 
 const NO_COMMENTS = 'There are no comments to send.'
 
+const unmarked = (comment: KeptComment): KeptComment =>
+  comment.state === 'waiting' ? { ...comment, state: undefined } : comment
+
+const markAll = async (reviewed: ReviewedFolder, ids: string[], change: (comment: KeptComment) => KeptComment) => {
+  for (const id of ids) await updateComment(reviewed, id, change)
+}
+
 const deliver = async ({ reviewed, commandId, agent, asThreads, only }: Request) => {
   const { core, folder } = reviewed
   const comments = await readComments(core, folder)
@@ -35,16 +43,20 @@ const deliver = async ({ reviewed, commandId, agent, asThreads, only }: Request)
   if (unsent.length === 0) throw new Problem('refused', NO_COMMENTS)
 
   const { branch } = await reviewed.readBranch()
-  const address = agent ?? (await attachedSession(core, folder, branch))
   const prompt = reviewPrompt(folder, branch, unsent)
   const ids = unsent.map(comment => comment.id)
   const text = asThreads ? `${prompt}\n\n${threadInstruction(folder, ids)}` : prompt
-  await core.request('send-session-message', { address, input: { text }, commandId: `${commandId}:send` })
-
-  for (const comment of unsent) {
-    const state = asThreads ? 'waiting' as const : undefined
-    await saveComment(core, folder, { ...comment, isSent: true, state })
+  const send = async () => {
+    if (!agent) return sendToAttached(reviewed, branch, `${commandId}:send`, text)
+    await core.request('send-session-message', { address: agent, input: { text }, commandId: `${commandId}:send` })
   }
+
+  if (asThreads) await markAll(reviewed, ids, comment => ({ ...comment, state: 'waiting' }))
+  await send().catch(async error => {
+    if (asThreads) await markAll(reviewed, ids, unmarked)
+    throw error
+  })
+  await markAll(reviewed, ids, comment => ({ ...comment, isSent: true, problem: undefined }))
   await core.publish({ name: 'review-sent', address: addressOf(folder), data: { sent: unsent.length } })
   return { sent: unsent.length }
 }

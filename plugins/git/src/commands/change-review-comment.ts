@@ -2,7 +2,7 @@ import { type Asked, Problem } from '@imhalawa/forge-sdk'
 import { fields, flag, list, number, oneOf, text, type ValueOf } from '@imhalawa/forge-sdk/shapes'
 
 import { type ReviewedFolder, reviewedFolder } from '../adapters/reviewed-folder'
-import { replyInThread, saveThread, threadOf } from '../store/threads'
+import { replyInThread, updateComment, updateThread } from '../store/threads'
 import type { KeptComment, Side } from '../domain/comment'
 import { anchored } from '../domain/comment-anchor'
 import { comment } from '../domain/shapes'
@@ -92,7 +92,10 @@ const editComment = async (reviewed: ReviewedFolder, comment: KeptComment, reque
 }
 
 const sendAsThread = async (reviewed: ReviewedFolder, commandId: string, id: string) => {
-  await sendComments({ reviewed, commandId, asThreads: true, only: id }).catch(() => undefined)
+  await sendComments({ reviewed, commandId, asThreads: true, only: id }).catch(async (error: unknown) => {
+    const problem = error instanceof Error ? error.message : String(error)
+    await updateComment(reviewed, id, comment => ({ ...comment, problem }))
+  })
 }
 
 const changeUnsent = async (reviewed: ReviewedFolder, request: CommentChange, commandId: string) => {
@@ -117,8 +120,7 @@ export const changeComment = async (
   } else if (request.change === 'reply') {
     await replyInThread(reviewed, commandId, request.id, request.text)
   } else if (request.change === 'resolve') {
-    const thread = await threadOf(reviewed, request.id)
-    await saveThread(reviewed, { ...thread, state: 'resolved' })
+    await updateThread(reviewed, request.id ?? '', thread => ({ ...thread, state: 'resolved' }))
   } else {
     await changeUnsent(reviewed, request, commandId)
   }

@@ -13,7 +13,7 @@ type Outcome = {
   problem?: string
 }
 
-const outcomes = new Map<number, Outcome | 'running'>()
+const outcomes = new Map<number, Outcome | 'running' | 'handed'>()
 
 const problemOf = (error: unknown): string => (error instanceof Error ? error.message : String(error))
 
@@ -41,11 +41,21 @@ async function confirm($: EngineInterface, session: string, id: number, outcome:
 }
 
 export async function handOver($: EngineInterface): Promise<string | undefined> {
-  const { session, messages } = await waitingFor($)
+  const { messages } = await waitingFor($)
   const fresh = messages.filter(message => !outcomes.has(message.id))
-  for (const message of fresh) outcomes.set(message.id, {})
-  for (const message of fresh) await confirm($, session, message.id, {}).catch(() => undefined)
+  for (const message of fresh) outcomes.set(message.id, 'handed')
   return midTurnText(fresh)
+}
+
+export const handedOver = (): number[] =>
+  [...outcomes].filter(([, outcome]) => outcome === 'handed').map(([id]) => id)
+
+export const wasRead = (ids: number[]): void => {
+  for (const id of ids) outcomes.set(id, {})
+}
+
+export const giveBack = (): void => {
+  for (const id of handedOver()) outcomes.delete(id)
 }
 
 export async function deliver($: EngineInterface): Promise<void> {
@@ -55,7 +65,7 @@ export async function deliver($: EngineInterface): Promise<void> {
     const outcome = outcomes.get(message.id)
     if (outcome === undefined) {
       if (!isInTurn()) void carryOut($, message)
-    } else if (outcome !== 'running') {
+    } else if (outcome !== 'running' && outcome !== 'handed') {
       await confirm($, session, message.id, outcome)
     }
   }

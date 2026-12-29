@@ -1,33 +1,14 @@
 import { problemsOf } from '../../../packages/sdk/src/json-schema'
 import { expect, test } from 'bun:test'
 
-
 import { approve } from '../src/commands/approve-review'
 import { addComment, changeComment, input } from '../src/commands/change-review-comment'
 import { reply } from '../src/commands/reply-review-comment'
 import { sendComments } from '../src/commands/send-review'
 import { THREADS_OPEN } from '../src/domain/approval'
-import type { ChangedFile } from '../src/domain/changed-file'
 import { output, reviewOf } from '../src/queries/read-review'
 import { FOLDER, madeUpReview } from './made-up-review'
-
-const PATCH = '@@ -1,2 +1,2 @@\n keep\n-old\n+new\n'
-const widget: ChangedFile = {
-  path: 'widget.txt', state: 'changed', isStaged: false, version: 'v1', patch: PATCH,
-  additions: 1, deletions: 1, isBinary: false,
-}
-const linkOf = (from: string, at: number) =>
-  ({ from, name: 'agent.works-on', to: `git:${FOLDER}`, by: 'claude', at })
-const comment = { change: 'add' as const, path: 'widget.txt', line: 2, side: 'new' as const, text: 'Why new?' }
-const sentTo = (asked: { name: string; address?: string; input?: unknown }[]) =>
-  asked.filter(({ name }) => name === 'send-session-message')
-    .map(({ address, input }) => ({ address, text: (input as { text: string }).text }))
-
-const threaded = async () => {
-  const made = madeUpReview({ files: [widget], links: [linkOf('claude:abc', 1)] })
-  const { comments } = await changeComment(made.reviewed, { ...comment, send: true })
-  return { ...made, id: comments[0]!.id }
-}
+import { comment, linkOf, sentTo, threaded, widget } from './made-up-thread'
 
 test('a comment saved with send reaches the attached session as a waiting thread', async () => {
   const { reviewed, asked, events, id } = await threaded()

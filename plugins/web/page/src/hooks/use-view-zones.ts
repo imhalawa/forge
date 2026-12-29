@@ -8,6 +8,16 @@ export type Zone = { key: string; side: Side; line: number; node: ReactNode }
 
 const KEPT_FROM_EDITOR = ['keydown', 'keypress', 'keyup', 'mousedown', 'pointerdown', 'contextmenu']
 
+let held: HTMLElement | undefined
+const hold = (event: Event) => { held = event.target as HTMLElement }
+document.addEventListener('focusin', hold)
+document.addEventListener('pointerdown', hold, true)
+
+const refocus = (nodes: HTMLElement[]) => {
+  if (document.activeElement !== document.body) return
+  if (nodes.some(node => node.contains(held!))) held!.focus({ preventScroll: true })
+}
+
 const newNodes = () => {
   const outer = document.createElement('div')
   const inner = document.createElement('div')
@@ -63,7 +73,12 @@ export const useViewZones = (editor: DiffEditor | undefined, zones: Zone[], isSp
         one.changeViewZones(accessor => accessor.removeZone(id))
       }
     })
-    return () => added.forEach(remove => remove())
+    const inners = [...nodes.current.values()].map(({ inner }) => inner)
+    let frame = requestAnimationFrame(() => { frame = requestAnimationFrame(() => refocus(inners)) })
+    return () => {
+      cancelAnimationFrame(frame)
+      added.forEach(remove => remove())
+    }
   }, [editor, places, isSplit, computed])
 
   return zones.map(zone => ({ ...zone, target: nodes.current.get(zone.key)!.inner }))

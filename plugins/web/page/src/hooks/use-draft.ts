@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 
+import { replyTexts } from '../domain/kept-texts'
 import type { Writing } from '../domain/review'
 
 export const useDraft = () => {
@@ -9,7 +10,7 @@ export const useDraft = () => {
 
   useEffect(() => {
     const onLeave = (event: BeforeUnloadEvent) => {
-      if (typed.current.trim()) event.preventDefault()
+      if (typed.current.trim() || replyTexts.hasAny()) event.preventDefault()
     }
     addEventListener('beforeunload', onLeave)
     return () => removeEventListener('beforeunload', onLeave)

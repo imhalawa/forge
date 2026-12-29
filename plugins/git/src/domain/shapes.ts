@@ -15,5 +15,6 @@ export const comment = fields(
     isSuggested: flag,
     state: oneOf('waiting', 'working', 'answered', 'resolved'),
     replies: list(fields({ id: text, from: oneOf('you', 'agent'), text, at: number })),
+    problem: text,
   },
 )

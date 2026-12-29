@@ -28,6 +28,7 @@ type Entry = {
   isSidechain?: boolean
   isCompactSummary?: boolean
   timestamp?: string
+  attachment?: { type?: string; content?: unknown }
   message?: { content?: string | Block[] }
 }
 
@@ -36,6 +37,7 @@ const MADE_BY_CLAUDE_CODE = /^<[a-z-]+[ >]/u
 const COMMAND_NAME = /<command-name>(.*?)<\/command-name>/u
 const COMMAND_ARGUMENTS = /<command-args>([\s\S]*?)<\/command-args>/u
 const INTERRUPTED = /^\[Request interrupted by user( for tool use)?\]$/u
+const HANDED_OVER = 'This message was sent to you while you were working. Answer it now, then go on:\n\n'
 const QUESTION_TOOL = 'AskUserQuestion'
 const LONGEST_ABOUT = 200
 const TELLING_INPUTS = ['file_path', 'notebook_path', 'description', 'command', 'pattern', 'query', 'url', 'skill']
@@ -76,6 +78,12 @@ const askedIn = (blocks: Block[]): string => {
   return questions.map(({ question }) => question ?? '').join('\n')
 }
 
+const handedOver = ({ attachment }: Entry): string => {
+  if (attachment?.type !== 'hook_additional_context' || !Array.isArray(attachment.content)) return ''
+  const texts = attachment.content.map(String).filter(text => text.startsWith(HANDED_OVER))
+  return texts.map(text => text.slice(HANDED_OVER.length)).join('\n\n')
+}
+
 export type Teller = 'session' | 'sub-agent'
 
 const isPartOfChat = ({ isMeta, isSidechain = false, isCompactSummary }: Entry, teller: Teller): boolean =>
@@ -87,6 +95,8 @@ export const conversationIn = (lines: string[], teller: Teller = 'session'): Con
   for (const line of lines) {
     const entry = entryOf(line)
     if (!entry || !isPartOfChat(entry, teller)) continue
+    const handed = handedOver(entry)
+    if (handed) conversation.messages.push({ from: 'you', text: handed, at: entry.timestamp })
     if (entry.type !== 'user' && entry.type !== 'assistant') continue
 
     const blocks = blocksOf(entry)

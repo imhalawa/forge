@@ -4,22 +4,25 @@ import { anything, fields, oneOf, text, type ValueOf } from '@imhalawa/forge-sdk
 import { type ReviewedFolder, reviewedFolder } from '../adapters/reviewed-folder'
 import { newReply, THREAD_CLOSED } from '../domain/thread'
 import type { Settings } from '../settings'
-import { saveThread, threadOf } from '../store/threads'
+import { updateThread } from '../store/threads'
 
 export const about = 'Answers a review comment thread, or says you are working on it.'
-export const input = fields({ id: text, state: oneOf('working', 'answered') }, { text })
+export const input = fields({ id: text, state: oneOf('working', 'answered') }, { text, to: text })
 export const output = anything
 export const forAgents = true
 
 type Input = ValueOf<typeof input>
 
-export const reply = async (reviewed: ReviewedFolder, { id, state, text: said }: Input) => {
+export const reply = async (reviewed: ReviewedFolder, { id, state, text: said, to }: Input) => {
   if (state === 'answered' && !said?.trim()) throw new Problem('invalid-input', 'An answer needs a text.')
-  const thread = await threadOf(reviewed, id)
-  if (thread.state === 'resolved') throw new Problem('refused', THREAD_CLOSED)
 
-  const replies = said?.trim() ? [...(thread.replies ?? []), newReply('agent', said)] : thread.replies
-  await saveThread(reviewed, { ...thread, state, replies })
+  await updateThread(reviewed, id, thread => {
+    if (thread.state === 'resolved') throw new Problem('refused', THREAD_CLOSED)
+    const newest = thread.replies?.findLast(one => one.from === 'you')
+    const isUnread = state === 'answered' && newest !== undefined && newest.id !== to
+    const replies = said?.trim() ? [...(thread.replies ?? []), newReply('agent', said)] : thread.replies
+    return { ...thread, state: isUnread ? 'waiting' : state, replies }
+  })
   return {}
 }
 

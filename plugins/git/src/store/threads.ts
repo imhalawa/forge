@@ -1,11 +1,13 @@
 import { Problem } from '@imhalawa/forge-sdk'
 
-import type { KeptComment } from '../domain/comment'
+import type { KeptComment, Reply } from '../domain/comment'
 import { newReply, replyPrompt, THREAD_CLOSED } from '../domain/thread'
 import { readComments, saveComment } from './comments'
 import { addressOf } from '../adapters/folder-address'
 import type { ReviewedFolder } from '../adapters/reviewed-folder'
-import { attachedSession } from './attached-sessions'
+import { sendToAttached } from './attached-sessions'
+
+const writes = new Map<string, Promise<unknown>>()
 
 export const threadOf = async (reviewed: ReviewedFolder, id?: string): Promise<KeptComment> => {
   const comments = await readComments(reviewed.core, reviewed.folder)
@@ -14,23 +16,57 @@ export const threadOf = async (reviewed: ReviewedFolder, id?: string): Promise<K
   return thread
 }
 
-export const saveThread = async (reviewed: ReviewedFolder, thread: KeptComment): Promise<void> => {
+const write = async (reviewed: ReviewedFolder, id: string, change: (current: KeptComment) => KeptComment) => {
   const { core, folder } = reviewed
-  await saveComment(core, folder, thread)
-  await core.publish({ name: 'review-thread-changed', address: addressOf(folder), data: { id: thread.id } })
+  const comments = await readComments(core, folder)
+  const current = comments.find(candidate => candidate.id === id)
+  if (!current) throw new Problem('refused', THREAD_CLOSED)
+  const next = change(current)
+  await saveComment(core, folder, next)
+  if (!current.state && !next.state) return
+  await core.publish({ name: 'review-thread-changed', address: addressOf(folder), data: { id } })
+}
+
+export const updateComment = (
+  reviewed: ReviewedFolder,
+  id: string,
+  change: (current: KeptComment) => KeptComment,
+): Promise<void> => {
+  const key = `${reviewed.folder}\n${id}`
+  const done = (writes.get(key) ?? Promise.resolve()).then(() => write(reviewed, id, change))
+  writes.set(key, done.catch(() => undefined))
+  return done
+}
+
+export const updateThread = (
+  reviewed: ReviewedFolder,
+  id: string,
+  change: (current: KeptComment) => KeptComment,
+): Promise<void> =>
+  updateComment(reviewed, id, current => {
+    if (!current.state) throw new Problem('refused', THREAD_CLOSED)
+    return change(current)
+  })
+
+const withoutReply = (thread: KeptComment, reply: Reply, before: KeptComment): KeptComment => {
+  const replies = (thread.replies ?? []).filter(one => one.id !== reply.id)
+  const state = thread.state === 'waiting' ? before.state : thread.state
+  return { ...thread, state, replies: replies.length > 0 ? replies : undefined }
 }
 
 export const replyInThread = async (reviewed: ReviewedFolder, commandId: string, id?: string, text?: string) => {
   if (!text?.trim()) throw new Problem('invalid-input', 'A reply needs a text.')
-  const { core, folder } = reviewed
-  const thread = await threadOf(reviewed, id)
-
+  const before = await threadOf(reviewed, id)
+  const reply = newReply('you', text)
   const { branch } = await reviewed.readBranch()
-  const address = await attachedSession(core, folder, branch)
-  const input = { text: replyPrompt(folder, thread, text) }
-  await core.request('send-session-message', { address, input, commandId: `${commandId}:reply` })
 
-  const current = await threadOf(reviewed, id)
-  const replies = [...(current.replies ?? []), newReply('you', text)]
-  await saveThread(reviewed, { ...current, state: 'waiting', replies })
+  await updateThread(reviewed, before.id, thread =>
+    ({ ...thread, state: 'waiting', replies: [...(thread.replies ?? []), reply] }))
+  try {
+    const prompt = replyPrompt(reviewed.folder, before, reply)
+    await sendToAttached(reviewed, branch, `${commandId}:reply`, prompt)
+  } catch (error) {
+    await updateThread(reviewed, before.id, thread => withoutReply(thread, reply, before))
+    throw error
+  }
 }

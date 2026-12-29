@@ -30,9 +30,25 @@ const newestBuilder = async (core: Core, folder: string): Promise<string | undef
 export const findSession = async (core: Core, folder: string, branch: string): Promise<string | undefined> =>
   (await readAttached(core, folder, branch)) ?? newestBuilder(core, folder)
 
-export const attachedSession = async (core: Core, folder: string, branch: string): Promise<string> => {
-  const session = await findSession(core, folder, branch)
-  if (!session) throw new Problem('refused', NO_SESSION)
-  await saveAttached(core, folder, branch, session)
-  return session
+const mayHaveArrived = (error: unknown): boolean => error instanceof Problem && error.code === 'timeout'
+
+export const sendToAttached = async (
+  { core, folder }: { core: Core; folder: string },
+  branch: string,
+  commandId: string,
+  text: string,
+): Promise<void> => {
+  const attached = await readAttached(core, folder, branch)
+  const newest = await newestBuilder(core, folder)
+  const [first, second] = [...new Set([attached, newest])].filter(session => session !== undefined)
+  if (!first) throw new Problem('refused', NO_SESSION)
+
+  const sendTo = async (address: string, id: string) => {
+    await core.request('send-session-message', { address, input: { text }, commandId: id })
+    await saveAttached(core, folder, branch, address)
+  }
+  await sendTo(first, commandId).catch(error => {
+    if (!second || mayHaveArrived(error)) throw error
+    return sendTo(second, `${commandId}:next`)
+  })
 }

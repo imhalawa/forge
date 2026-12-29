@@ -8,6 +8,7 @@ import { Counts } from '../atoms/counts'
 import { PathName } from '../atoms/path-name'
 import { Tool } from '../atoms/tool'
 import { isShownFolded, type Sides, sidesOf } from '../domain/diff-sides'
+import { noteOf, placeAbove } from '../domain/review-rules'
 import { DIFF_QUERY } from '../domain/plugin-needs'
 import type { Diff, FileActions, LineRange, ReviewComment, ReviewFile, Writing } from '../domain/review'
 import { useAsked } from '../hooks/use-asked'
@@ -34,17 +35,17 @@ type Props = {
 
 const ROW = 24
 
-const placedOf = ({ comments, writing, actions }: Props, sides: Sides) => {
+const placedOf = ({ comments, writing, actions }: Props, sides?: Sides) => {
   const zones: Zone[] = []
   const above: ReactNode[] = []
   const hidden: boolean[] = []
-  const lastLine = { old: sides.original.split('\n').length, new: sides.modified.split('\n').length }
+  const lastLine = sides && { old: sides.original.split('\n').length, new: sides.modified.split('\n').length }
   const place = (key: string, range: { side?: 'old' | 'new'; line?: number; endLine?: number }, node: ReactNode) => {
     const side = range.side ?? 'new'
     const line = range.endLine ?? range.line
-    if (line === undefined || line > lastLine[side]) return above.push(<div key={key}>{node}</div>)
-    hidden.push(!isShownFolded(sides, side, line))
-    zones.push({ key, side, line, node })
+    if (placeAbove(lastLine, side, line)) return above.push(<div key={key}>{node}</div>)
+    hidden.push(!isShownFolded(sides!, side, line!))
+    zones.push({ key, side, line: line!, node })
   }
   for (const comment of comments.filter(candidate => candidate.id !== writing?.id)) {
     const edit = () => actions.write({ ...comment, side: comment.side ?? 'new' })
@@ -73,7 +74,10 @@ export const FileDiff = (props: Props) => {
   const whole = useAsked<Diff>(asked, { name: DIFF_QUERY, address, input })
   const patch = whole.value?.files[0]?.patch
   const sides = useMemo(() => (patch === undefined ? undefined : sidesOf(patch)), [patch])
-  const placed = sides && placedOf(props, sides)
+  const isDrawn = sides !== undefined && patch !== ''
+  const isRead = isBinary || whole.value !== undefined
+  const placed = isRead ? placedOf(props, isDrawn ? sides : undefined) : undefined
+  const note = noteOf({ isBinary, files: whole.value?.files })
   const isWhole = isWholeWanted || placed?.isHiding === true
   const waitingRows = (file.additions ?? 0) + (file.deletions ?? 0) + 6
 
@@ -100,18 +104,16 @@ export const FileDiff = (props: Props) => {
           keys="s"
           label={file.isStaged ? 'Unstage this file' : 'Stage this file'}
           isPressed={file.isStaged === true}
-          isDisabled={isBusy}
+          isDisabled={isBusy || file.version === undefined}
           onPress={() => actions.stage(file)}
         />
       </header>
       {isOpen && (
         <div className="lines">
           {placed?.above}
-          {isBinary && <p className="note">A binary file has no lines to show.</p>}
-          {!isBinary && patch === '' && <p className="note">There are no changed lines to show.</p>}
-          {whole.value && patch === undefined && <p className="note">This file is too large to show.</p>}
+          {note && <p className="note">{note}</p>}
           {!isBinary && !whole.value && <div style={{ height: waitingRows * ROW }} />}
-          {sides && patch !== '' && (
+          {isDrawn && (
             <CodeDiff path={path} waitingHeight={waitingRows * ROW} only={file.state} sides={sides} isWhole={isWhole}
               isSplit={isSplit && file.state === 'changed'}
               zones={placed!.zones} onComment={range => onComment({ ...range, path })}

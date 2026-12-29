@@ -5,6 +5,7 @@ import { Empty } from '../atoms/empty'
 import { Tool } from '../atoms/tool'
 import { sortedByFolder } from '../domain/file-groups'
 import { folderOf } from '../domain/plugin-needs'
+import { approvable } from '../domain/review-rules'
 import { isOpenThread } from '../domain/thread-mark'
 import type { LineRange, ReviewFile } from '../domain/review'
 import { useDraft } from '../hooks/use-draft'
@@ -83,9 +84,10 @@ export const ReviewPage = ({ address, layout, onLayout }: Props) => {
   }
   const actions = reviewActions({ review: used, draft, onStaged: staging })
 
-  const staged = files.filter(file => file.isStaged)
+  const changed = approvable(files)
+  const staged = changed.filter(file => file.isStaged)
   const isDone = review?.isApproved === true
-  const isBlocked = isDone || isBusy || unsent > 0 || threads > 0 || writing !== undefined || files.length === 0
+  const isBlocked = isDone || isBusy || unsent > 0 || threads > 0 || writing !== undefined || changed.length === 0
   const send = () => {
     if (unsent > 0 && !writing && !isBusy) void change('send-review', { asThreads: true })
   }
@@ -94,13 +96,13 @@ export const ReviewPage = ({ address, layout, onLayout }: Props) => {
   }
   const approve = () => {
     const approveFiles = (chosen: ReviewFile[]) => void change('approve-review', { versions: versionsOf(chosen) })
-    const isPart = staged.length > 0 && staged.length < files.length
-    const all = { label: `Approve all ${files.length} files`, run: () => approveFiles(files) }
+    const isPart = staged.length > 0 && staged.length < changed.length
+    const all = { label: `Approve all ${changed.length} files`, run: () => approveFiles(changed) }
     setQuestion({
       title: 'Approve this change',
       text: 'The approved files are staged, as they are shown here.',
       yes: isPart ? `Approve the ${staged.length} staged` : all.label,
-      run: () => approveFiles(isPart ? staged : files),
+      run: () => approveFiles(isPart ? staged : changed),
       other: isPart ? all : undefined,
     })
   }
@@ -126,7 +128,7 @@ export const ReviewPage = ({ address, layout, onLayout }: Props) => {
   return (
     <main className="review" data-layout={layout}>
       <ReviewHead name={folder.split('/').findLast(Boolean) ?? folder} folder={folder} branch={review?.branch}
-        base={review?.base} staged={staged.length} amount={files.length} unsent={unsent} suggested={suggested}
+        base={review?.base} staged={staged.length} amount={changed.length} unsent={unsent} suggested={suggested}
         isApproved={isDone} isBusy={isBusy} canSend={unsent > 0 && !isBusy && !writing} canApprove={!isBlocked}
         blocker={isDone ? undefined : writing !== undefined ? 'Finish your comment first'
           : unsent > 0 ? 'Send your comments first'

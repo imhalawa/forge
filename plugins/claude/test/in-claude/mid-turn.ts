@@ -2,27 +2,44 @@ import { expect, mock, test } from 'claude-code/testing'
 
 type Asked = { name: string }
 
-test('a busy session gets a waiting message once, on its own tool result', async ($, on) => {
-  let waiting = [{ id: 1, text: 'Why new?' }]
-  const submitted: unknown[] = []
+type State = {
+  waiting: { id: number; text: string }[]
+  submitted: unknown[]
+}
+
+type Step = {
+  turnId: string
+  index: number
+}
+
+const busy = (on: never, state: State) => {
+  const hook = on as unknown as (name: string, handler: unknown) => void
+  hook('session.start', (_: unknown, event: { cwd: string }) => ({ cwd: event.cwd }))
+  hook('turn.start', (_: unknown, event: unknown) => event)
+  hook('turn.complete', () => ({ text: '' }))
+  hook('turn.step', async function* (_: unknown, step: Step) {
+    return { turnId: step.turnId, index: step.index, answer: '', toolUses: [] }
+  })
+  hook('prompt.submit', (_: unknown, event: unknown) => {
+    state.submitted.push(event)
+    return { text: '' }
+  })
+  hook('tool.call', () => ({ result: 'done', text: 'done' }))
+  hook('session.id', () => ({ value: 'one' }))
+  hook('session.cwd', () => ({ value: '/work/acme' }))
+  hook('http.fetch', (_: unknown, event: { init: { body: string } }) => {
+    const { params } = JSON.parse(event.init.body) as { params: Asked }
+    if (params.name === 'confirm-message-handled') state.waiting = []
+    const result = params.name === 'read-session-messages' ? { messages: state.waiting } : {}
+    return { value: { text: JSON.stringify({ result }) } }
+  })
+}
+
+test('a busy session gets a waiting message once, confirmed only when the model has it', async ($, on) => {
+  const state = { waiting: [{ id: 1, text: 'Why new?' }], submitted: [] as unknown[] }
   const clock = mock.clock(on)
   mock.env(on, { HOME: '/home/acme' })
-  on('session.start', (_, event) => ({ cwd: (event as { cwd: string }).cwd }) as never)
-  on('turn.start', (_, event) => event as never)
-  on('prompt.submit', (_, event) => {
-    submitted.push(event)
-    return { text: '' } as never
-  })
-  on('tool.call', () => ({ result: 'done', text: 'done' }) as never)
-  on('session.id', () => ({ value: 'one' }) as never)
-  on('session.cwd', () => ({ value: '/work/acme' }) as never)
-  on('http.fetch', (_, event) => {
-    const { init } = event as { init: { body: string } }
-    const { params } = JSON.parse(init.body) as { params: Asked }
-    if (params.name === 'confirm-message-handled') waiting = []
-    const result = params.name === 'read-session-messages' ? { messages: waiting } : {}
-    return { value: { text: JSON.stringify({ result }) } } as never
-  })
+  busy(on as never, state)
 
   await $.session.start({ cwd: '/work/acme' } as never)
   await $.turn.start({ turnId: 'first' } as never)
@@ -30,11 +47,33 @@ test('a busy session gets a waiting message once, on its own tool result', async
   const inSubAgent = await $.tool.call({ tool: 'Read', file_path: '/a', agentId: 'helper' } as never)
   const first = await $.tool.call({ tool: 'Read', file_path: '/a' } as never)
   const second = await $.tool.call({ tool: 'Read', file_path: '/a' } as never)
+  await clock.advance(1_500)
+  const beforeTheModel = state.waiting.length
+  const step = { turnId: 'first', index: 1, model: 'made-up', messageCount: 1 }
+  for await (const _chunk of $.turn.step(step as never)) continue
+  await clock.advance(1_500)
 
-  expect(submitted).toHaveLength(0)
+  expect(state.submitted).toHaveLength(0)
   expect(JSON.stringify(inSubAgent)).not.toContain('Why new?')
   expect(JSON.stringify(first)).toContain('Why new?')
   expect(JSON.stringify(second)).not.toContain('Why new?')
+  expect(beforeTheModel).toBe(1)
+  expect(state.waiting).toHaveLength(0)
+})
+
+test('a message the model never got is submitted after the turn stops', async ($, on) => {
+  const state = { waiting: [{ id: 3, text: 'Stop there?' }], submitted: [] as unknown[] }
+  const clock = mock.clock(on)
+  mock.env(on, { HOME: '/home/acme' })
+  busy(on as never, state)
+
+  await $.session.start({ cwd: '/work/acme' } as never)
+  await $.turn.start({ turnId: 'first' } as never)
+  await $.tool.call({ tool: 'Read', file_path: '/a' } as never)
+  await $.turn.complete({ turnId: 'first', reason: 'aborted', answer: '' } as never)
+  await clock.advance(1_500)
+
+  expect(state.submitted.length).toBeGreaterThan(0)
 })
 
 test('a message is submitted when no turn runs, even if a prompt never started one', async ($, on) => {

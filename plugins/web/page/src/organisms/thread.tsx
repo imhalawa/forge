@@ -1,9 +1,10 @@
 import { Textarea } from '@fluentui/react-components'
 import { ArrowReplyRegular, BotRegular, CheckmarkCircleRegular, PersonRegular } from '@fluentui/react-icons'
-import { useState } from 'react'
+import { useState, useSyncExternalStore } from 'react'
 
 import { Markdown } from '../atoms/markdown'
 import { Tool } from '../atoms/tool'
+import { replyTexts } from '../domain/kept-texts'
 import type { Reply, ReviewComment } from '../domain/review'
 
 type Props = {
@@ -31,14 +32,16 @@ const Said = ({ reply }: { reply: Reply }) => {
 }
 
 export const Thread = ({ comment, onReply, onResolve }: Props) => {
-  const [text, setText] = useState('')
+  const { id } = comment
+  const text = useSyncExternalStore(replyTexts.subscribe, () => replyTexts.of(id))
   const [isReopening, setIsReopening] = useState(false)
   const isResolved = comment.state === 'resolved'
-  const send = async () => {
-    if (!text.trim() || !(await onReply(text.trim()))) return
-    setText('')
+  const send = () => replyTexts.once(id, async () => {
+    const sent = text.trim()
+    if (!sent || !(await onReply(sent))) return
+    replyTexts.sent(id, sent)
     setIsReopening(false)
-  }
+  })
   return (
     <>
       {comment.replies && !isResolved && (
@@ -48,7 +51,7 @@ export const Thread = ({ comment, onReply, onResolve }: Props) => {
       )}
       {(!isResolved || isReopening) && (
         <Textarea value={text} rows={1} resize="vertical" aria-label="Reply in this thread"
-          placeholder="Reply, then press Enter" onChange={(_event, data) => setText(data.value)}
+          placeholder="Reply, then press Enter" onChange={(_event, data) => replyTexts.keep(id, data.value)}
           onKeyDown={event => {
             if (event.key !== 'Enter' || event.shiftKey || event.nativeEvent.isComposing) return
             event.preventDefault()

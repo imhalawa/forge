@@ -23,6 +23,7 @@ export type Comment = {
   isSuggested?: boolean
   state?: ThreadState
   replies?: Reply[]
+  problem?: string
 }
 
 export const isToSend = ({ isSent, isSuggested }: Comment): boolean => !isSent && !isSuggested

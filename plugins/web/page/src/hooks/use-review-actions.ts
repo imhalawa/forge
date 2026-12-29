@@ -13,6 +13,7 @@ export const reviewActions = ({ review: { review, change }, draft, onStaged }: G
   type: draft.type,
   open: file => void change('open-in-editor', { path: file.path }),
   stage: async file => {
+    if (file.version === undefined) return
     const input = { path: file.path, version: file.version ?? '', isStaged: !file.isStaged }
     const isDone = await change('stage-file', input)
     if (isDone && !file.isStaged) onStaged(file)

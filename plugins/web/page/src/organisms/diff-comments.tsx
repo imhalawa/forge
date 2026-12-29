@@ -22,14 +22,17 @@ export const placeOf = ({ line, endLine = line, side }: Range): string => {
 type BoxProps = {
   writing: Writing
   onType: (text: string) => void
-  onSave: (text: string) => void
+  onSave: (text: string) => Promise<void>
   onCancel: () => void
 }
 
 export const CommentBox = ({ writing, onType, onSave, onCancel }: BoxProps) => {
   const [text, setText] = useState(writing.text)
+  const [isSaving, setIsSaving] = useState(false)
   const save = () => {
-    if (text.trim()) onSave(text.trim())
+    if (!text.trim() || isSaving) return
+    setIsSaving(true)
+    void onSave(text.trim()).finally(() => setIsSaving(false))
   }
   return (
     <div className="comment">
@@ -43,6 +46,7 @@ export const CommentBox = ({ writing, onType, onSave, onCancel }: BoxProps) => {
       {writing.code && <code className="quote">{writing.code}</code>}
       <Textarea
         autoFocus
+        readOnly={isSaving}
         value={text}
         rows={2}
         resize="vertical"
@@ -108,6 +112,7 @@ export const Comment = ({ comment, onEdit, onDelete, onKeep, onReply, onResolve 
       </div>
       {quotes(comment) && <code className="quote">{comment.code}</code>}
       <p className="lines-kept">{comment.text}</p>
+      {comment.problem && <p className="note">Not sent: {comment.problem}</p>}
       {comment.state && <Thread comment={comment} onReply={onReply} onResolve={onResolve} />}
     </div>
   )

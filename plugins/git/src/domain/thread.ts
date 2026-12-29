@@ -15,11 +15,12 @@ export const threadInstruction = (folder: string, ids: string[]): string =>
     'Hand code changes to a background sub-agent, one at a time.',
   ].join(' ')
 
-export const replyPrompt = (folder: string, comment: KeptComment, text: string): string => {
+export const replyPrompt = (folder: string, comment: KeptComment, reply: Reply): string => {
   const place = comment.line === undefined ? comment.path : `${comment.path}, line ${comment.line}`
   return [
     `My reply in the review thread on ${place}, where I wrote: ${comment.text}`,
-    text,
+    reply.text,
     threadInstruction(folder, [comment.id]),
+    `Pass to "${reply.id}" with your answer.`,
   ].join('\n\n')
 }
