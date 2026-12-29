@@ -10,7 +10,7 @@
 .section.first { min-height: var(--row); margin-top: 0; }
 .grid-body { margin: 0 calc(-1 * var(--space)); border-top: 1px solid var(--rule); }
 .standing { display: inline-flex; align-items: flex-start; gap: 8px; }
-.standing-words { display: grid; }
+.standing-words { display: flex; flex-wrap: wrap; column-gap: 8px; }
 .standing-icon { margin: 2px 0; }
 .standing-icon.muted, .muted { color: var(--quiet, var(--colorNeutralForeground2)); }
 
@@ -20,9 +20,10 @@ button.row { width: 100%; border: 0; border-bottom: 1px solid var(--rule); backg
 .row-head { min-height: var(--row); padding-block: 4px; background: var(--chrome); color: var(--quiet); }
 .needs-grid { grid-template-columns: 16px minmax(0, 1fr) auto; }
 .two-lines { display: grid; gap: 4px; }
-.active-grid { grid-template-columns: minmax(0, 1fr) 210px 60px; }
+.active-grid { grid-template-columns: minmax(0, 1fr) 280px 60px; }
 .nothing-active { grid-template-columns: minmax(0, 1fr) auto; padding-block: var(--space-tight); }
-.parts-grid { grid-template-columns: minmax(0, 1fr) 190px 180px; }
+.parts-grid { grid-template-columns: minmax(0, 1fr) 280px 180px; }
+.parts-grid:not(.row-head) { min-height: 37px; }
 .details-grid { grid-template-columns: 16px minmax(0, 1fr) minmax(0, auto) 84px; align-items: start; }
 .details-grid > :last-child { text-align: right; }
 .detail-text { display: grid; gap: 8px; overflow-wrap: anywhere; }
