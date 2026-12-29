@@ -19,7 +19,9 @@ const plain = (tokens: Token[]): string =>
   tokens.map(token => ('tokens' in token && token.tokens ? plain(token.tokens) : (token as Tokens.Text).text)).join('')
 
 const listOf = ({ ordered, start, items }: Tokens.List): ReactNode => {
-  const rows = items.map((item, index) => <li key={index} className={item.task ? 'task' : undefined}>{all(item.tokens)}</li>)
+  const rows = items.map(({ task, tokens }, index) => (
+    <li key={index} className={task ? 'task' : undefined}>{all(tokens)}</li>
+  ))
   return ordered ? <ol start={start || 1}>{rows}</ol> : <ul>{rows}</ul>
 }
 
