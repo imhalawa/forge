@@ -18,6 +18,10 @@ export type Place = {
   address?: string
 }
 
+export const isOnAddress = (place: Place): boolean => place.address !== undefined
+
+export const closesBottom = (place: Place): boolean => place.view?.hides?.includes('bottom') ?? false
+
 const workPlace = ({ name, item }: Route, tasks: WorkItem[]): Place => {
   const task = name === undefined ? tasks[0] : taskWith(tasks, name)
   if (!task) {

@@ -6,6 +6,7 @@ import { filterTree } from '../page/src/domain/filtered-tree'
 import { unansweredAsks } from '../page/src/domain/plugin-needs'
 import { toDraft, toValues, type Fields } from '../page/src/domain/settings-fields'
 import type { Manifest, PluginOverview } from '../page/src/domain/plugin'
+import { closesBottom, isOnAddress, type Place } from '../page/src/domain/place'
 
 const plugin = (id: string, manifest: Partial<Manifest>, state: PluginOverview['state'] = 'running') =>
   ({ id, name: id, version: '1.0.0', isOn: true, state, manifest }) as PluginOverview
@@ -75,4 +76,12 @@ test('keeps only the search answers that can be drawn and found something', () =
   ]
 
   expect(foundIn(answers)).toEqual([{ plugin: 'notes', pluginName: 'Notes', roots }])
+})
+
+test('only a page on an address takes the whole bench, and only one that says so closes the bottom panel', () => {
+  const home = { current: 'home:home', view: { key: 'home:home' } } as Place
+  const review = { current: 'acme:all', address: 'acme:1', view: { hides: ['bottom'] } } as unknown as Place
+
+  expect([isOnAddress(home), closesBottom(home)]).toEqual([false, false])
+  expect([isOnAddress(review), closesBottom(review)]).toEqual([true, true])
 })

@@ -4,7 +4,7 @@ import { everyItem } from '@imhalawa/forge-sdk/work/work-item'
 import { mergedEachWeek } from '../domain/history'
 import { nestedUnder } from '../domain/nesting'
 import { type NewWork, newWorkOf } from '../domain/new-work'
-import { placeAt } from '../domain/place'
+import { closesBottom, isOnAddress, placeAt } from '../domain/place'
 import type { PluginOverview } from '../domain/plugin'
 import { useActions } from '../hooks/use-actions'
 import { useAsked } from '../hooks/use-asked'
@@ -86,8 +86,8 @@ export const Workbench = () => {
   const right = useRightPane(added.containers)
   const [answers, setAnswers] = useState(0)
 
-  const isOnModulePage = place.view !== undefined
-  const hidesBottom = place.view?.hides?.includes('bottom') === true
+  const isOnModulePage = isOnAddress(place)
+  const hidesBottom = closesBottom(place)
   const layout = usePageLayout(isOnModulePage)
   const closeChat = () => setIsChatOpen(false)
   const left = useLeftSide({ route, place, added }, { layout, isStacked, onOpenOver: closeChat })
@@ -176,7 +176,7 @@ export const Workbench = () => {
         onChat={talk} />
       <RightPane right={right} contained={rows} asked={answers} sessions={choices}
         everyone={everyone} session={session} chat={chat} isBusy={actions.isBusy} press={actions.press}
-        onPick={talk} onStart={start} isOnAddress={place.address !== undefined}
+        onPick={talk} onStart={start} isOnAddress={isOnModulePage}
         onClose={isChatOver ? () => showChat(false) : undefined} />
       {layout === 'page' && !chatPane.isHidden && (session || right.container)
         && <PaneDivider pane={chatSize} edge="left" label="Width of the chat" />}

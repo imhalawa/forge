@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 
 import type { Contributions } from '../domain/contributions'
 import { dockOf, pageContainer } from '../domain/left-pane'
-import type { Place, Route } from '../domain/place'
+import { isOnAddress, type Place, type Route } from '../domain/place'
 import { useKept, useShared } from './use-kept'
 import { useLeftContainer } from './use-left-container'
 import type { Layout } from '../domain/shell'
@@ -14,7 +14,7 @@ export const useLeftSide = ({ route, place, added }: Page, { layout, isStacked, 
   const isWide = !isStacked && layout === 'page'
   const owned = isWide ? pageContainer(place.current, added) : undefined
   const { shown, container, keep } = useLeftContainer(place.current, added, owned)
-  const isOwnPage = place.view !== undefined
+  const isOwnPage = isOnAddress(place)
   const [isTreeShown, setIsTreeShown] = useKept('tree-shown', true)
   const [isOpen, setIsOpen] = useShared('left-open', false)
   const dock = isWide ? dockOf(place.current) : undefined
