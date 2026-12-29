@@ -161,7 +161,8 @@ export type ViewProps = { shell: Shell; address?: string }
 - `notify` is for feedback on a user action; anything the plugin wants to announce goes through `announce`.
 
 A module view can call every method the page may call; the manifest's `asks` is not enforced, because one access key
-serves the whole page. There is no sandbox: install only plugins you trust (open choice 2).
+serves the whole page. There is no sandbox, by decision: the plugins are our own code. A plugin uses the manifest and
+`Shell` only, never the page's internals; when it needs more, the API is extended.
 
 ### Loading a module
 - The shell imports `/plugins/<id>/<version>/<file>.js?v=<build stamp>` and links the view's stylesheet. The route
@@ -233,9 +234,6 @@ task page, as today. Saved tabs in `open-pages` keep working.
 ### Open choices
 1. **Where the server runs.** Inside the core process (recommended: least code, no second protocol) or as a supervised
    child (a page-server crash then cannot stop agents).
-2. **How strict "controlled" is.** Manifest and `Shell` API (recommended) or each module in a sandboxed frame with a
-   message API (enforces `asks`, but no shared React, slower, much more code).
-
 ## Global Constraints
 - Every current behaviour stays, except what "Tasks list: parent tasks only" removes.
 - Each phase deletes what it replaces. Never two live ways.
