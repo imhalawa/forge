@@ -92,7 +92,9 @@ const asIs = (message: ThreadMessageLike): ThreadMessageLike => message
 export const ChatThread = ({ chat, isWorking, doing, asker }: Props) => {
   const view = useRef<HTMLDivElement>(null)
   const messages = useMemo(() => threadOf(chat.items, chat.waiting, isWorking), [chat.items, chat.waiting, isWorking])
-  useEffect(() => view.current?.scrollTo(0, view.current.scrollHeight), [chat.waiting.length])
+  useEffect(() => {
+    view.current?.scrollTo(0, view.current.scrollHeight)
+  }, [chat.waiting.length])
   const runtime = useExternalStoreRuntime({
     messages,
     convertMessage: asIs,
