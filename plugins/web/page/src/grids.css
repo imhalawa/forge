@@ -1,4 +1,7 @@
 .sheet { display: grid; grid-template-columns: minmax(0, 1200px); align-content: start; gap: 8px; padding: 0 0 8px; }
+@media (max-width: 1099px) {
+  .sheet { padding: var(--space); }
+}
 .island { overflow: hidden; padding: var(--space); border: 1px solid var(--rule); border-radius: var(--radius-card); background: var(--sheet); }
 .island > .grid-body:first-child { margin-top: calc(-1 * var(--space)); border-top: 0; }
 .island > .grid-body:last-child { margin-bottom: calc(-1 * var(--space)); }
