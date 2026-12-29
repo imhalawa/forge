@@ -17,7 +17,9 @@ const toldFor = (sessionId: string, { state, title, folder, note }: Session) => 
     const text = note ? `${name} waits for you: ${note}` : `${name} waits for you`
     return { text, show: ['activity', 'toast'] }
   }
-  return state === 'idle' ? { text: note ? `${name}: ${note}` : `${name} is done`, show: ['toast'] } : {}
+  if (state !== 'idle') return {}
+  const text = note ? `${name}: ${note}` : `${name} is done`
+  return { text, show: ['toast'] }
 }
 
 type Change = (before: Session | undefined) => { session: Session; events: NewEvent[] }
