@@ -87,13 +87,13 @@
 .bench > .pane-divider { grid-row: 2 / 4; align-self: stretch; }
 .bench > .pane-divider[data-edge='right'] { grid-row: 2; grid-column: tree; justify-self: end; }
 .bench > .pane-divider[data-edge='left'] { grid-column: chat; justify-self: start; }
-@media (min-width: 1100px) {
+@media (min-width: 1101px) {
   .bench[data-chat-hidden] { grid-template-columns: var(--rail) 0 minmax(0, 1fr) 0; }
   .bench[data-chat-hidden][data-tree='true'] { grid-template-columns: var(--rail) var(--tree-width, 320px) minmax(0, 1fr) 0; }
   .bench[data-chat-hidden] > .chat { display: none; }
 }
 /* Islands: each part is its own rounded card on the canvas, 8px apart. */
-@media (min-width: 1100px) {
+@media (min-width: 1101px) {
   .bench:not([data-layout]) { column-gap: 8px; row-gap: 8px; padding: 0 8px 8px; }
   .bench:not([data-layout]) > :is(.places, .tree-panel, .bottom, .chat, .status-bar), .bench:not([data-layout]):not([data-module-page]) > .editor, .bench:not([data-layout]) .page-bar, .bench:not([data-layout])[data-module-page] .page-tabs { overflow: hidden; border: 1px solid var(--rule); border-radius: var(--radius-card); background: var(--sheet); }
   .bench:not([data-layout]) > .tree-panel { overflow: auto; }
@@ -122,7 +122,7 @@
 .choice-name > svg { margin-block: 2px; }
 .new-work { display: grid; justify-items: stretch; gap: var(--space); }
 
-@media (max-width: 1099px) {
+@media (max-width: 1100px) {
   .bench, .bench[data-tree='true'] {
     height: auto; min-height: 100vh; grid-template-columns: var(--rail) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto auto;
     grid-template-areas: 'toolbar toolbar' 'places editor' 'places bottom' 'status status';
@@ -136,7 +136,7 @@
   .bench[data-chat='true'] .chat { display: flex; position: fixed; z-index: 5; top: 0; right: 0; width: 420px; max-width: 100%; height: 100dvh; }
   .bench > .pane-divider, .bottom > .pane-divider { display: none; }
 }
-@media (min-width: 760px) and (max-width: 1099px) {
+@media (min-width: 760px) and (max-width: 1100px) {
   .bench[data-module-page] { height: 100dvh; min-height: 0; }
   .bench[data-module-page] .pane { min-height: 0; overflow: auto; }
 }
@@ -165,7 +165,7 @@
 .bench[data-layout] > .chat-dock .chat-bubble { display: block; }
 .bench[data-chat='true'][data-layout] > .chat-dock { display: none; }
 .chat-bubble { display: none; }
-@media (max-width: 1099px) {
+@media (max-width: 1100px) {
   .bench[data-module-page] { grid-template-columns: var(--rail) minmax(0, 1fr); }
   .bench[data-layout='full'], .bench[data-layout='zen'] { grid-template-columns: minmax(0, 1fr); }
 }

@@ -42,7 +42,7 @@ import { Widget } from '../organisms/widget'
 import { PlaceContent } from './place-content'
 
 const NO_PLUGINS: PluginOverview[] = []
-const STACKED = '(max-width: 1099px)'
+const STACKED = '(max-width: 1100px)'
 type Switching = { mode: SwitcherMode; kind?: NewWork }
 
 export const Workbench = () => {
@@ -79,6 +79,7 @@ export const Workbench = () => {
     isLeftDocked: left.isDocked && layout === 'page',
     isChatDocked: chat.isDocked,
     hasSession: !chat.isSlim,
+    isWide: isOnModulePage,
   })
   const answer = (wanted: string) => chat.talk(wanted, Date.now())
   const isBottomOpen = hidesBottom ? isModuleBottomShown : isBottomShown

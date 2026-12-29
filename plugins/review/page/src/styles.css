@@ -120,7 +120,7 @@
 .review :where(.file-icon) { flex: none; width: 20px; }
 .review-files :where(.file-icon) { flex: none; width: 20px; }
 .review[data-layout='zen'] .review-code { padding-inline: max(16px, calc((100% - 1200px) / 2)); }
-@media (min-width: 1100px) {
+@media (min-width: 1101px) {
   .review[data-layout='page'] .review-code { padding: 0; gap: 0; border: 1px solid var(--rule); border-radius: var(--radius-card); background: var(--sheet); }
   .review[data-layout='page'] .review-code > :first-child { margin-top: 0; }
   .review[data-layout='page'] .review-code .file { border: 0; border-bottom: 1px solid var(--rule); border-radius: 0; background: var(--sheet); }

@@ -2,6 +2,7 @@ export const PANE_LEAST = 200
 export const PANE_MOST = 1200
 export const PANE_SHARE = 0.45
 export const CENTRE_LEAST = 480
+export const WIDE_CENTRE = 720
 export const FRAME = 82
 
 export const takenBeside = (otherPane: number): number => FRAME + otherPane

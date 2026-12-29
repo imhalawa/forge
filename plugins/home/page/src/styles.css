@@ -7,7 +7,7 @@
 .home-cell:has(.module-view:empty) { display: none; }
 .home-needs td:first-child { width: 32px; }
 .home-needs td:last-child { width: 200px; }
-@media (max-width: 1099px) {
+@media (max-width: 1100px) {
   .home-grid { grid-template-columns: minmax(0, 1fr); }
   .home-widen { display: none; }
 }

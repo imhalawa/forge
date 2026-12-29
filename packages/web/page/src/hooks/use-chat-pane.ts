@@ -12,7 +12,7 @@ import { useRightPane } from './use-right-pane'
 import { useToldTitle } from './use-told-title'
 
 const WIDTH = 420
-const STACKED = '(max-width: 1099px)'
+const STACKED = '(max-width: 1100px)'
 
 type Opened = { address: string; on?: string; focus?: number }
 type Here = { layout: Layout; scope?: string; address?: string; isRead: boolean }

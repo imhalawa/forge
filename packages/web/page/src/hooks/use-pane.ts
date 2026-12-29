@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react'
 
 import {
-  PANE_LEAST, paneHeight, paneWidth, takenBeside, tallestPane, widestPane,
+  CENTRE_LEAST, PANE_LEAST, paneHeight, paneWidth, takenBeside, tallestPane, WIDE_CENTRE, widestPane,
 } from '../domain/pane-width'
 import { useKept } from './use-kept'
 
@@ -44,10 +44,12 @@ const LEFT_WIDTH = 320
 
 export const useLeftPane = (): Pane => usePane('tree', LEFT_WIDTH)
 
-type Docking = { isLeftDocked: boolean; isChatDocked: boolean; hasSession: boolean }
+type Docking = { isLeftDocked: boolean; isChatDocked: boolean; hasSession: boolean; isWide?: boolean }
 
-export const sideSizes = (left: Pane, chat: Pane, { isLeftDocked, isChatDocked, hasSession }: Docking) => {
-  const chatSize = chat.sized(takenBeside(isLeftDocked ? PANE_LEAST : 0))
+export const sideSizes = (left: Pane, chat: Pane, { isLeftDocked, isChatDocked, hasSession, isWide }: Docking) => {
+  const extra = isWide ? WIDE_CENTRE - CENTRE_LEAST : 0
+  const beside = isWide ? left.sized().width : PANE_LEAST
+  const chatSize = chat.sized(takenBeside(isLeftDocked ? beside : 0) + extra)
   const chatWidth = hasSession ? chatSize.width : NO_SESSION_WIDTH
-  return { chatSize, chatWidth, leftSize: left.sized(takenBeside(isChatDocked ? chatWidth : 0)) }
+  return { chatSize, chatWidth, leftSize: left.sized(takenBeside(isChatDocked ? chatWidth : 0) + extra) }
 }

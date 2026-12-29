@@ -58,7 +58,7 @@ type PageProps = { view: Added<View>; address?: string; item?: string }
 export const ModulePage = ({ view, address, item }: PageProps) => {
   const added = useAdded()
   const [layout] = useShared<Layout>(PAGE_LAYOUT, 'page')
-  const isStacked = useMedia('(max-width: 1099px)')
+  const isStacked = useMedia('(max-width: 1100px)')
   const isNarrow = useMedia('(max-width: 759px)')
   const [isShown, setIsShown] = useKept('side-shown', true)
   const pane = useLeftPane().sized()

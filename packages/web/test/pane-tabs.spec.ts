@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test'
 
 import { chosenTab } from '../page/src/domain/pane-tabs'
+import { paneWidth } from '../page/src/domain/pane-width'
 import { sideSizes } from '../page/src/hooks/use-pane'
 
 test('keeps a chosen tab while it is there', () => {
@@ -18,4 +19,18 @@ test('a side pane with a session is as wide as sized', () => {
 
   expect(sideSizes(pane, pane, { ...docking, hasSession: true }).chatWidth).toBe(480)
   expect(sideSizes(pane, pane, { ...docking, hasSession: false }).chatWidth).toBe(220)
+})
+
+test('a module page leaves its centre 720px without changing what was saved', () => {
+  const sized = (wanted: number) => (taken = 0) => {
+    const width = paneWidth(wanted, 1440, taken)
+    return { width, widest: width, resize: () => {}, reset: () => {} }
+  }
+  const pane = (wanted: number) => ({ isHidden: false, hide: () => {}, sized: sized(wanted) })
+  const docking = { isLeftDocked: true, isChatDocked: true, hasSession: true, isWide: true }
+  const { chatWidth, leftSize } = sideSizes(pane(230), pane(648), docking)
+
+  expect(leftSize.width).toBe(230)
+  expect(chatWidth).toBe(408)
+  expect(1440 - 82 - leftSize.width - chatWidth).toBe(720)
 })
