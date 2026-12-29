@@ -73,7 +73,7 @@ export const HomePage = (props: Props) => {
               <a href={taskHash(task.address, part.id)}>{title}</a><span className="muted">{why}</span>
             </span>
             <ActionButtons actions={item.node.actions} address={item.address} isBusy={isBusy} press={press}
-              isMain={index === 0 && asking.length === 0} />
+              isMain={index === 0} />
           </div>
         ))}
         {amount === 0 && <p className="row muted">Nothing waits for you.</p>}
