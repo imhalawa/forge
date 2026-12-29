@@ -16,9 +16,10 @@ export type Place = {
   page?: OpenPage
   view?: Added<View>
   address?: string
+  item?: string
 }
 
-export const isOnAddress = (place: Place): boolean => place.address !== undefined
+export const isOnAddress = ({ address, view }: Place): boolean => address !== undefined && !!view?.hides?.length
 
 export const closesBottom = (place: Place): boolean => place.view?.hides?.includes('bottom') ?? false
 
@@ -33,12 +34,12 @@ const workPlace = ({ name, item }: Route, tasks: WorkItem[]): Place => {
   return { current: 'work', task, part: partShown(task, item ?? name), page }
 }
 
-const viewPlace = ({ view, address }: PageView): Place => {
+const viewPlace = ({ view, address, item }: PageView): Place => {
   const { key, title, icon, tabbed } = view
   const tab = tabbed && address
     ? { hash: hashOf(view, address), title, icon, titleKey: titleKey(key, address) }
     : undefined
-  return { current: key, view, address, page: tab }
+  return { current: key, view, address, item, page: tab }
 }
 
 export const placeAt = (route: Route, tasks: WorkItem[], views: Added<View>[] = []): Place => {

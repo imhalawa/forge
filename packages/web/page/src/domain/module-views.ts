@@ -13,7 +13,7 @@ export const servedOf = ({ id, version, built }: PluginOverview, { module, style
   return { ...(module && { url: urlOf(module) }), ...(style && { styleUrl: urlOf(style) }) }
 }
 
-export type PageView = { view: Added<View>; address?: string }
+export type PageView = { view: Added<View>; address?: string; item?: string }
 
 const isGoneHome = ({ route, isGone }: View & Served): boolean => route === 'home' && isGone === true
 
@@ -29,7 +29,7 @@ export const fallbackHash = (current: string, isRead: boolean, hasHome: boolean,
 export const viewAt = (views: Added<View>[], page: string, name?: string, item?: string): PageView | undefined => {
   const pages = views.filter(view => view.where === 'page' && view.module && !isGoneHome(view))
   const view = pages.find(one => (page === 'view' ? one.key === name : one.route === page))
-  return view && { view, address: page === 'view' ? item : name }
+  return view && { view, ...(page === 'view' ? { address: item } : { address: name, item }) }
 }
 
 export const openers = (views: Added<View>[], address: string): Added<View>[] =>

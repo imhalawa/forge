@@ -6,13 +6,15 @@ type ToolProps = {
   label: string
   keys?: string
   text?: string
+  href?: string
   isMain?: boolean
   isPressed?: boolean
   isDisabled?: boolean
   onPress: () => void
 }
 
-export const Tool = ({ icon, label, keys, text, isMain, isPressed, isDisabled, onPress }: ToolProps) => {
+export const Tool = (props: ToolProps) => {
+  const { icon, label, keys, text, href, isMain, isPressed, isDisabled, onPress } = props
   const looks = {
     size: 'small',
     className: 'press',
@@ -23,9 +25,11 @@ export const Tool = ({ icon, label, keys, text, isMain, isPressed, isDisabled, o
   } as const
   return (
     <Tooltip relationship="label" withArrow content={keys ? `${label} (${keys})` : label}>
-      {isPressed === undefined
-        ? <Button {...looks}>{text}</Button>
-        : <ToggleButton {...looks} checked={isPressed}>{text}</ToggleButton>}
+      {href
+        ? <Button {...looks} as="a" href={href} target="_blank" rel="noreferrer">{text}</Button>
+        : isPressed === undefined
+          ? <Button {...looks}>{text}</Button>
+          : <ToggleButton {...looks} checked={isPressed}>{text}</ToggleButton>}
     </Tooltip>
   )
 }

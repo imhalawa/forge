@@ -53,7 +53,9 @@ export const toggleOf = (isShown: boolean, press: () => void): HeaderAction => (
   press,
 })
 
-export const ModulePage = ({ view, address }: { view: Added<View>; address?: string }) => {
+type PageProps = { view: Added<View>; address?: string; item?: string }
+
+export const ModulePage = ({ view, address, item }: PageProps) => {
   const added = useAdded()
   const [layout] = useShared<Layout>(PAGE_LAYOUT, 'page')
   const isStacked = useMedia('(max-width: 1099px)')
@@ -73,7 +75,7 @@ export const ModulePage = ({ view, address }: { view: Added<View>; address?: str
         </div>
       )}
       {isOpen && !isNarrow && <PaneDivider pane={pane} edge="right" label="Width of the side panel" />}
-      <ModuleView key={view.key} view={view} address={address} isPage
+      <ModuleView key={view.key} view={view} address={address} item={item} isPage
         extra={isBeside && !isNarrow ? toggleOf(isShown, () => setIsShown(!isShown)) : undefined} />
     </div>
   )

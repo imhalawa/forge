@@ -9,7 +9,7 @@ import { useShell } from '../hooks/use-shell'
 import { shareWithModules } from '../ui/shared-globals'
 import { PageHeader } from './page-header'
 
-export type Module = { plugin: string; key: string; url?: string; styleUrl?: string }
+export type Module = { plugin: string; key: string; url?: string; styleUrl?: string; pages?: string[] }
 
 const Rebuilt = () => (
   <Empty title="Reload this page">
@@ -57,9 +57,9 @@ const useModule = (plugin: string, url: string) => {
   return loaded
 }
 
-type Props = { view: Module; address?: string; isPage?: boolean; extra?: HeaderAction }
+type Props = { view: Module; address?: string; item?: string; isPage?: boolean; extra?: HeaderAction }
 
-const Loaded = ({ view, address, isPage, extra }: Props) => {
+const Loaded = ({ view, address, item, isPage, extra }: Props) => {
   const shell = useShell(view.plugin, view.key, titleKey(view.key, address))
   const { View, isFailed } = useModule(view.plugin, view.url!)
   useStyle(view.styleUrl)
@@ -68,13 +68,14 @@ const Loaded = ({ view, address, isPage, extra }: Props) => {
     <div className="module-view" data-page={isPage || undefined}>
       {isPage && <PageHeader view={view.key} extra={extra} />}
       {isFailed && <Rebuilt />}
-      {View && <Boundary><View shell={shell} address={address} /></Boundary>}
+      {View && <Boundary><View shell={shell} address={address} item={item} /></Boundary>}
     </div>
   )
 }
 
-export const ModuleView = (props: Props) => (
-  props.view.url
-    ? <Loaded key={`${props.view.url} ${props.address ?? ''}`} {...props} />
-    : <Rebuilt />
-)
+export const ModuleView = (props: Props) => {
+  const { view, address, isPage } = props
+  if (!view.url) return <Rebuilt />
+  const isOfAddress = isPage || view.pages !== undefined
+  return <Loaded key={`${view.url} ${isOfAddress ? address ?? '' : ''}`} {...props} />
+}

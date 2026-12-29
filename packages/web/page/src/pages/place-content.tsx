@@ -34,7 +34,7 @@ export const PlaceContent = (props: Props) => {
   const { task, part } = place
   const plugins = asked.value
 
-  if (place.view) return <ModulePage key={place.view.key} view={place.view} address={place.address} />
+  if (place.view) return <ModulePage key={place.view.key} view={place.view} address={place.address} item={place.item} />
   if (place.current === 'home') return <Empty title="Opening" />
   if (!plugins && !['work', 'view', 'open', 'plugins'].includes(page)) return <Empty title="Opening" />
   if (page === 'open' && name) return <OpenPage address={name} plugins={plugins} />

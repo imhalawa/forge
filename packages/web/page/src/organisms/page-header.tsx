@@ -35,13 +35,13 @@ const Action = (action: HeaderAction) => (
     {action.items
       ? <ActionMenu {...action} />
       : <Tool icon={action.icon} label={action.label} keys={action.keys} text={action.text} isMain={action.isMain}
-          isDisabled={action.isDisabled} onPress={() => action.press?.()} />}
+          href={action.href} isDisabled={action.isDisabled} onPress={() => action.press?.()} />}
   </>
 )
 
-const Title = ({ name, about, tooltip, layout }: Header & { layout: string }) => (
+const Title = ({ name, isNamed, about, tooltip, layout }: Header & { layout: string }) => (
   <div className="page-title" title={tooltip}>
-    <h1 className={layout === 'page' ? 'sr-only' : 'cut'}>{name}</h1>
+    <h1 className={layout === 'page' && !isNamed ? 'sr-only' : 'cut'}>{name}</h1>
     {about && <span className="muted cut">{about}</span>}
   </div>
 )

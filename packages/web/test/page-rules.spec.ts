@@ -1,8 +1,11 @@
 import { expect, test } from 'bun:test'
+import type { View } from '@imhalawa/forge-sdk/contributes'
 
+import type { Added } from '../page/src/domain/contributions'
 import { drawingProblem } from '../page/src/domain/drawable-rows'
 import { foundIn } from '../page/src/domain/find'
 import { filterTree } from '../page/src/domain/filtered-tree'
+import { viewAt } from '../page/src/domain/module-views'
 import { unansweredAsks } from '../page/src/domain/plugin-needs'
 import { toDraft, toValues, type Fields } from '../page/src/domain/settings-fields'
 import type { Manifest, PluginOverview } from '../page/src/domain/plugin'
@@ -84,4 +87,16 @@ test('only a page on an address takes the whole bench, and only one that says so
 
   expect([isOnAddress(home), closesBottom(home)]).toEqual([false, false])
   expect([isOnAddress(review), closesBottom(review)]).toEqual([true, true])
+})
+
+test('a page with an address that hides nothing stays an ordinary page', () => {
+  const task = { current: 'acme:work', address: 'acme:1', view: { key: 'acme:work' } } as Place
+
+  expect(isOnAddress(task)).toBe(false)
+})
+
+test('a routed page keeps the item under its address', () => {
+  const views = [{ key: 'acme:work', where: 'page', module: 'page/work.js', route: 'work' }] as Added<View>[]
+
+  expect(viewAt(views, 'work', 'acme:1', 'acme:2')).toMatchObject({ address: 'acme:1', item: 'acme:2' })
 })

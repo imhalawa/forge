@@ -8,7 +8,8 @@ export const useOpenPages = (current: OpenPage | undefined) => {
   const [kept, setPages] = useKept<OpenPage[]>('open-pages', [])
   const pages = tabbed(kept)
   const { hash, icon, titleKey } = current ?? {}
-  const title = useToldTitle(titleKey, current?.title ?? '')
+  const told = useToldTitle(titleKey, '')
+  const title = titleKey ? told : current?.title
 
   useEffect(() => {
     if (hash && title && icon) setPages(withPage(pages, { hash, title, icon, titleKey }))

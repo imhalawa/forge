@@ -12,6 +12,7 @@ export type HeaderAction = HeaderItem & {
   text?: string
   isMain?: boolean
   isDisabled?: boolean
+  href?: string
   note?: string
   press?: () => void
   items?: (HeaderItem & { press: () => void })[]
@@ -19,6 +20,7 @@ export type HeaderAction = HeaderItem & {
 
 export type PageHeader = {
   name: string
+  isNamed?: boolean
   about?: string
   tooltip?: string
   progress?: { value: number; max: number; text: string; label?: string }
@@ -53,4 +55,4 @@ export type Shell = {
   startWork: () => void
 }
 
-export type ViewProps = { shell: Shell; address?: string }
+export type ViewProps = { shell: Shell; address?: string; item?: string }
