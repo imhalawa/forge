@@ -19,6 +19,7 @@ test('a failed header takes one line and leaves the view its room', () => {
   const shown = renderToStaticMarkup(<>{said!('broke')}</>)
 
   expect(shown).toContain('The page header failed: broke')
+  expect(shown).toStartWith('<div class="page-bar">')
   expect(shown).not.toContain('This view failed')
 })
 

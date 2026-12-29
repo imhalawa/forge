@@ -10,7 +10,9 @@ type Props = { children: ReactNode; failed?: (problem: string) => ReactNode }
 const viewFailed = (problem: string) => <Empty title="This view failed">{problem}</Empty>
 
 const headerFailed = (problem: string) => (
-  <ProblemNotice problem={{ code: 'header', message: `The page header failed: ${problem}` }} />
+  <div className="page-bar">
+    <ProblemNotice problem={{ code: 'header', message: `The page header failed: ${problem}` }} />
+  </div>
 )
 
 export class Boundary extends Component<Props, { problem?: string }> {
