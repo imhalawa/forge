@@ -9,7 +9,7 @@
 .thread { display: flex; flex: 1; flex-direction: column; min-height: 0; }
 .message.yours { justify-self: end; width: fit-content; max-width: min(100%, 520px); margin-inline-start: auto; padding: 8px 12px; border: 1px solid var(--edge); border-radius: var(--radius-card); background: var(--colorNeutralBackground3); }
 .message.yours .message-head:not(.sr-only) { display: block; }
-.message-actions { display: flex; justify-content: flex-start; }
+.message-actions { display: flex; justify-content: flex-start; gap: 8px; }
 .thought { color: var(--colorNeutralForeground2); }
 .tool-card { min-width: 0; border: 1px solid var(--rule); border-radius: var(--radius); font: 13px/20px var(--fontFamilyBase); }
 .tool-card .fui-AccordionHeader__button { gap: 8px; min-width: 0; font-size: 13px; }

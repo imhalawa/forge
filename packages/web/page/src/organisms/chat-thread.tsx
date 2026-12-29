@@ -3,10 +3,11 @@ import {
   useAuiState, type ThreadMessageLike,
 } from '@assistant-ui/react'
 import { Accordion, AccordionHeader, AccordionItem, AccordionPanel, Button } from '@fluentui/react-components'
-import { ArrowDownRegular, CopyRegular } from '@fluentui/react-icons'
+import { ArrowDownRegular, CopyRegular, DeleteRegular, EditRegular } from '@fluentui/react-icons'
 import { type PropsWithChildren, useEffect, useMemo, useRef } from 'react'
 
 import { Markdown } from '../atoms/markdown'
+import { IconButton } from '../atoms/press-button'
 import { StandingIcon } from '../atoms/standing'
 import { Words } from '../atoms/words'
 import { clockOrDay } from '../domain/chat'
@@ -29,7 +30,9 @@ const Thought = ({ text }: { text: string }) => (
   </Accordion>
 )
 
-const YourMessage = ({ asker }: { asker: string }) => {
+const YourMessage = ({ asker, chat }: { asker: string; chat: OpenChat }) => {
+  const id = useAuiState(state => state.message.id)
+  const unread = chat.waiting.find(one => `waiting-${one.id}` === id)
   const isWaiting = useAuiState(state => state.message.metadata.custom.isWaiting === true)
   const at = useAuiState(state => state.message.createdAt)
   const words = isWaiting ? `${asker}, not read by the agent yet` : `${asker} ${clockOrDay(at?.toISOString())}`
@@ -37,6 +40,13 @@ const YourMessage = ({ asker }: { asker: string }) => {
     <MessagePrimitive.Root className="message yours">
       <span className={isWaiting ? 'muted message-head' : 'sr-only'}>{words}</span>
       <MessagePrimitive.Parts components={{ Text: YourWords }} />
+      {unread && (
+        <span className="message-actions">
+          <IconButton icon={<EditRegular />} label="Edit this message" onPress={() => void chat.editWaiting(unread)} />
+          <IconButton icon={<DeleteRegular />} label="Take this message back"
+            onPress={() => void chat.takeBack(unread.id)} />
+        </span>
+      )}
     </MessagePrimitive.Root>
   )
 }
@@ -103,7 +113,7 @@ export const ChatThread = ({ chat, isWorking, doing, asker }: Props) => {
     onNew: async () => {},
   })
   const message = ({ message: { role } }: { message: { role: string } }) =>
-    role === 'user' ? <YourMessage asker={asker} /> : <AgentMessage />
+    role === 'user' ? <YourMessage asker={asker} chat={chat} /> : <AgentMessage />
   return (
     <AssistantRuntimeProvider runtime={runtime}>
       <ThreadPrimitive.Root className="thread">

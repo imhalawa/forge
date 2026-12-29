@@ -41,6 +41,23 @@ export const useChat = (address: string | undefined, isSubAgent = false) => {
     }
   }
 
+  const takeBack = async (id: number): Promise<boolean> => {
+    if (!address) return false
+    setFailure(undefined)
+    try {
+      await act('withdraw-waiting-message', address, { message: id })
+      await waiting.reload()
+      return true
+    } catch (error) {
+      setFailure({ address, problem: toFailure(error) })
+      return false
+    }
+  }
+
+  const editWaiting = async ({ id, text }: WaitingMessage) => {
+    if (await takeBack(id)) attached(text)
+  }
+
   return {
     isRead: chat.value !== undefined,
     items: chat.value?.items ?? [],
@@ -52,6 +69,8 @@ export const useChat = (address: string | undefined, isSubAgent = false) => {
     write,
     attached,
     send,
+    takeBack,
+    editWaiting,
     isSending,
   }
 }
