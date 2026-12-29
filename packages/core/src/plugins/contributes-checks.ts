@@ -1,5 +1,6 @@
 import type { Contributes, Run, View } from '@imhalawa/forge-sdk/contributes'
 import type { Definition } from '@imhalawa/forge-sdk/definition'
+import { themeProblems } from '@imhalawa/forge-sdk/theme-checks'
 import type { PluginPackage } from './manifest'
 
 type Check = (contributes: Contributes, plugin: PluginPackage) => (string | undefined)[]
@@ -51,9 +52,11 @@ const checkAccepted: Check = ({ views = [] }, { manifest: { offers, asks = [] } 
   views.map(({ accepts }) =>
     (accepts && !offers.includes(accepts) && !asks.includes(accepts) ? `does not offer or ask ${accepts}` : undefined))
 
+const checkThemes: Check = ({ themes = [] }) => themes.flatMap(themeProblems)
+
 const checkUniqueIds: Check = contributes => {
-  const { ribbon = [], containers = [], status = [] } = contributes
-  const lists = { 'ribbon items': ribbon, containers, views: drawnBy(contributes), 'status items': status }
+  const { ribbon = [], containers = [], status = [], themes = [] } = contributes
+  const lists = { 'ribbon items': ribbon, containers, views: drawnBy(contributes), 'status items': status, themes }
   return Object.entries(lists).flatMap(([kind, list]) => {
     const ids = list.map(({ id }) => id)
     const repeated = ids.filter((id, index) => ids.indexOf(id) !== index)
@@ -139,6 +142,7 @@ const CHECKS: Check[] = [
   checkCommands,
   checkAnnounced,
   checkNewWorkFields,
+  checkThemes,
 ]
 
 export const contributionProblems = (plugin: PluginPackage): string[] => {

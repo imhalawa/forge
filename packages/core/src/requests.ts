@@ -4,7 +4,8 @@ import { fromShape, Problem, toProblem } from '@imhalawa/forge-sdk/problem'
 import { checkAddress, ownerOf } from './address'
 import { addressesOrNone, checkedAnswer, failedFor } from './answers'
 import { checkedAgainst, type Catalog } from './catalog'
-import { ANY_OWNER, type PluginHost } from './plugins/plugin-host'
+import { ANY_OWNER } from './plugins/answering'
+import type { PluginHost } from './plugins/plugin-host'
 import type { CommandStore } from './store/command-store'
 
 type Options = {

@@ -46,6 +46,8 @@ const WIDGET = onlyFields(
 const EMPTY_ACTION = running({ title: TEXT, as: { enum: ['link', 'button'] } })
 const EMPTY = onlyFields({ view: REFERENCE }, { text: TEXT, actions: listOf(EMPTY_ACTION) })
 
+const THEME = onlyFields({ id: NAME, title: TEXT }, { light: { type: 'object' }, dark: { type: 'object' } })
+
 export const CONTRIBUTES_SCHEMA: Schema = onlyFields(
   {},
   {
@@ -63,5 +65,6 @@ export const CONTRIBUTES_SCHEMA: Schema = onlyFields(
     sessions: onlyFields({ facts: NAME }, { agents: NAME }),
     announce: listOf(NAME),
     refreshOn: listOf(NAME),
+    themes: listOf(THEME),
   },
 )

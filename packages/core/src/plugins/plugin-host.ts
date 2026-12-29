@@ -6,22 +6,14 @@ import type { Parameters } from '@imhalawa/forge-sdk/message'
 import { Problem, toProblem } from '@imhalawa/forge-sdk/problem'
 import type { Catalog } from '../catalog'
 import type { Store } from '../store/store'
+import { answeringIn, answersIn, offeringIn } from './answering'
 import { readPlugin, type PluginPackage } from './manifest'
 import { unpackPlugin } from './plugin-installer'
 import { overviewOf, type LoadedPlugin, type PluginOverview, type PluginPreview } from './plugin-overview'
-import type { PluginProcess, ProcessState } from './plugin-process'
-import { processFor } from './plugin-start'
+import type { PluginProcess } from './plugin-process'
+import { processFor, type Starting } from './plugin-start'
 
-type Options = {
-  folder: string
-  environment: Record<string, string>
-  store: Store
-  catalog: Catalog
-  handle: (plugin: string, method: string, parameters: Parameters) => Promise<unknown>
-  changed: (plugin: string, state: ProcessState) => void
-}
-
-export const ANY_OWNER = 'all'
+type Options = Starting & { store: Store; catalog: Catalog }
 
 export class PluginHost {
   private readonly loaded = new Map<string, LoadedPlugin>()
@@ -76,6 +68,7 @@ export class PluginHost {
     await this.stop(id)
     this.options.store.plugins.save({ id, version, folder: plugin.folder, isOn: true })
     this.start(plugin)
+    this.announce(id)
     if (before) this.deleteUnpacked(before.folder)
     return this.overview(id)
   }
@@ -88,10 +81,11 @@ export class PluginHost {
     await this.stop(id)
     this.options.store.plugins.remove(id)
     this.deleteUnpacked(installed.folder)
-    if (!isDataDeleted) return
-
-    this.options.store.forgetPlugin(id)
-    rmSync(this.dataFolder(id), { recursive: true, force: true })
+    if (isDataDeleted) {
+      this.options.store.forgetPlugin(id)
+      rmSync(this.dataFolder(id), { recursive: true, force: true })
+    }
+    this.announce(id)
   }
 
   async switch(id: string, isOn: boolean): Promise<PluginOverview> {
@@ -102,6 +96,7 @@ export class PluginHost {
     await this.stop(id)
     this.options.store.plugins.save({ ...installed, isOn, problem: undefined })
     if (isOn) this.start(readPlugin(installed.folder))
+    this.announce(id)
     return this.overview(id)
   }
 
@@ -110,17 +105,15 @@ export class PluginHost {
   }
 
   offering(name: string): string[] {
-    const running = [...this.loaded.entries()]
-    return running.filter(([, { plugin }]) => plugin.manifest.offers.includes(name)).map(([id]) => id)
+    return offeringIn(this.loaded, name)
   }
 
   answers(id: string, name: string, owner: string): boolean {
-    return this.loaded.get(id)?.plugin.manifest.answersForOthers?.[name]?.includes(owner) ?? false
+    return answersIn(this.loaded, id, name, owner)
   }
 
   answeringFor(name: string, owner: string): string | undefined {
-    const answering = (wanted: string) => [...this.loaded.keys()].find(id => this.answers(id, name, wanted))
-    return answering(owner) ?? answering(ANY_OWNER)
+    return answeringIn(this.loaded, name, owner)
   }
 
   folderOf(id: string): { folder: string; version: string } | undefined {
@@ -171,6 +164,10 @@ export class PluginHost {
     await this.loaded.get(id)?.process?.stop()
     this.loaded.delete(id)
     this.options.catalog.remove(id)
+  }
+
+  private announce(id: string): void {
+    if (!this.hasProcess(id)) this.options.changed(id, this.loaded.has(id) ? 'running' : 'stopped')
   }
 
   private overview(id: string): PluginOverview {

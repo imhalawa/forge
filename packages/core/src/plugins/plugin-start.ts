@@ -5,7 +5,7 @@ import type { Parameters } from '@imhalawa/forge-sdk/message'
 import type { PluginPackage } from './manifest'
 import { PluginProcess, type ProcessState } from './plugin-process'
 
-type Core = {
+export type Starting = {
   folder: string
   environment: Record<string, string>
   handle: (plugin: string, method: string, parameters: Parameters) => Promise<unknown>
@@ -14,7 +14,7 @@ type Core = {
 
 export const processFor = (
   plugin: PluginPackage,
-  { folder, environment, handle, changed }: Core,
+  { folder, environment, handle, changed }: Starting,
   noted: (problem?: string) => void,
 ): PluginProcess | undefined => {
   const { id } = plugin.manifest
