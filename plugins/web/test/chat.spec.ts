@@ -1,0 +1,11 @@
+import { expect, test } from 'bun:test'
+
+import { doingNow } from '../page/src/domain/chat'
+
+test('says what a working agent does since it last wrote', () => {
+  const steps = [{ tool: 'Read', about: 'widget.ts', at: '2026-12-28T10:01:00Z' }]
+
+  expect(doingNow(steps, '2026-12-28T10:00:00Z')).toBe('Read: widget.ts')
+  expect(doingNow(steps, '2026-12-28T10:02:00Z')).toBe('Working')
+  expect(doingNow([])).toBe('Working')
+})

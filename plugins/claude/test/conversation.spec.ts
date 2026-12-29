@@ -39,6 +39,8 @@ test('shows a command you typed, and a question the agent asks you', () => {
 test('leaves out what nobody wrote', () => {
   const { messages } = conversationIn([
     said('user', '<local-command-stdout>Cleared</local-command-stdout>'),
+    said('user', [{ type: 'text', text: '[Request interrupted by user]' }]),
+    said('user', [{ type: 'text', text: '[Request interrupted by user for tool use]' }]),
     said('user', 'Extra', { isMeta: true }),
     said('user', 'Summary', { isCompactSummary: true }),
     said('assistant', [{ type: 'text', text: 'From a sub-agent' }], { isSidechain: true }),

@@ -2,10 +2,10 @@ import { Dropdown, Option } from '@fluentui/react-components'
 import { DismissRegular } from '@fluentui/react-icons'
 import { type KeyboardEvent, type RefObject, useEffect, useRef } from 'react'
 
+import { Markdown } from '../atoms/markdown'
 import { IconButton, PressButton } from '../atoms/press-button'
-import { Standing } from '../atoms/standing'
-import { Words } from '../atoms/words'
-import { clockOrDay } from '../domain/chat'
+import { Standing, StandingIcon } from '../atoms/standing'
+import { clockOrDay, doingNow } from '../domain/chat'
 import type { Session } from '../domain/session'
 import type { Press } from '../hooks/use-actions'
 import type { OpenChat } from '../hooks/use-chat'
@@ -31,28 +31,33 @@ const shortFolder = (folder: string): string => folder.split('/').filter(Boolean
 
 const nameOf = ({ node, isGone }: Session): string => (isGone ? `${node.label} (stopped)` : node.label)
 
-const Message = ({ who, at, text }: { who: string; at?: string; text: string }) => (
-  <li className="message" data-from={who}>
-    <span className="muted message-head"><span>{who}</span><span>{clockOrDay(at)}</span></span>
-    <p className="lines-kept"><Words text={text} /></p>
+type MessageProps = { who: string; at?: string; text: string; isSameTurn: boolean }
+
+const Message = ({ who, at, text, isSameTurn }: MessageProps) => (
+  <li className="message" data-from={who} data-same-turn={isSameTurn}>
+    <span className={isSameTurn ? 'sr-only' : 'muted message-head'}><span>{who} </span><span>{clockOrDay(at)}</span></span>
+    {who === 'Agent' ? <Markdown text={text} /> : <p className="lines-kept">{text}</p>}
   </li>
 )
 
-type FormProps = { session: Session; chat: OpenChat; field: RefObject<HTMLTextAreaElement | null> }
+type FormProps = { session: Session; chat: OpenChat; field: RefObject<HTMLTextAreaElement | null>; onSend: () => void }
 
-const MessageForm = ({ session, chat, field }: FormProps) => {
+const MessageForm = ({ session, chat, field, onSend }: FormProps) => {
+  const send = () => {
+    onSend()
+    void chat.send()
+  }
   const sendOnKeys = (event: KeyboardEvent) => {
-    if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) void chat.send()
+    if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) send()
   }
   return (
     <form className="chat-form" onSubmit={event => event.preventDefault()}>
       <ProblemNotice problem={chat.problem} />
-      <label htmlFor="message">Your message</label>
-      <textarea id="message" ref={field} className="field" rows={3} value={chat.draft} onKeyDown={sendOnKeys}
-        onChange={event => chat.write(event.target.value)} />
+      {session.isGone && <span className="muted">Sending wakes this agent up</span>}
       <div className="chat-send">
-        {session.isGone && <span className="muted">Sending wakes this agent up</span>}
-        <PressButton isMain isDisabled={chat.isSending || !chat.draft.trim()} onPress={() => void chat.send()}>
+        <textarea ref={field} className="field" rows={1} aria-label="Your message" placeholder="Message (⌘/Ctrl Enter sends)"
+          value={chat.draft} onKeyDown={sendOnKeys} onChange={event => chat.write(event.target.value)} />
+        <PressButton isMain isDisabled={chat.isSending || !chat.draft.trim()} onPress={send}>
           {chat.isSending ? 'Sending' : 'Send'}
         </PressButton>
       </div>
@@ -60,14 +65,34 @@ const MessageForm = ({ session, chat, field }: FormProps) => {
   )
 }
 
+const NEAR_END = 48
+
 export const ChatPane = (props: Props) => {
   const { asked, sessions, everyone, session, chat, isBusy, press, onPick, onStart, onClose, isReviewing } = props
   const field = useRef<HTMLTextAreaElement>(null)
   const list = useRef<HTMLUListElement>(null)
-  const amount = chat.messages.length + chat.waiting.length
+  const isFollowing = useRef(true)
+  const last = chat.messages.at(-1)
+  const doing = session?.standing === 'working' ? doingNow(chat.steps, last?.at) : undefined
+  const follow = () => {
+    isFollowing.current = true
+  }
+  const noteScroll = () => {
+    const shown = list.current
+    if (shown) isFollowing.current = shown.scrollHeight - shown.scrollTop - shown.clientHeight < NEAR_END
+  }
+  useEffect(follow, [session?.address])
+  const toEnd = () => {
+    if (isFollowing.current) list.current?.scrollTo(0, list.current.scrollHeight)
+  }
+  useEffect(toEnd, [session?.address, last?.at, last?.text, chat.waiting.length, doing])
+  // A pane that opens, or changes size, has a new end to stay at.
   useEffect(() => {
-    list.current?.scrollTo(0, list.current.scrollHeight)
-  }, [session?.address, amount])
+    if (!list.current) return undefined
+    const sizes = new ResizeObserver(toEnd)
+    sizes.observe(list.current)
+    return () => sizes.disconnect()
+  }, [session?.address])
 
   useEffect(() => {
     if (asked > 0) field.current?.focus()
@@ -102,28 +127,34 @@ export const ChatPane = (props: Props) => {
         </div>
         <div className="chat-facts">
           <Standing standing={session.standing} words={session.node.state} />
+          {session.folder && (
+            <span className="muted code-text cut chat-folder" title={session.folder}>{shortFolder(session.folder)}</span>
+          )}
           <ActionButtons actions={session.node.actions} address={session.address} isBusy={isBusy} press={press} />
         </div>
         <ChatPlace session={session} everyone={everyone} press={press} onPick={onPick} />
-        {session.folder && (
-          <p className="muted code-text cut" title={session.folder}>{shortFolder(session.folder)}</p>
-        )}
       </header>
-      <ul className="messages" ref={list} tabIndex={0} aria-label="Messages">
-        {chat.messages.map(({ from, text, at }, index) => (
-          <Message key={index} who={from === 'you' ? asker : 'Agent'} at={at} text={text} />
-        ))}
-        {chat.isRead && amount === 0 && <li className="muted">No messages yet.</li>}
+      <ul className="messages" ref={list} tabIndex={0} aria-label="Messages" onScroll={noteScroll}>
+        {chat.messages.map(({ from, text, at }, index) => {
+          const before = chat.messages[index - 1]
+          const isSameTurn = before?.from === from && clockOrDay(before.at) === clockOrDay(at)
+          const who = from === 'you' ? asker : 'Agent'
+          return <Message key={index} who={who} at={at} text={text} isSameTurn={isSameTurn} />
+        })}
+        {chat.isRead && !last && chat.waiting.length === 0 && <li className="muted">No messages yet.</li>}
         {chat.waiting.map(({ id, text }) => (
           <li key={`waiting-${id}`} className="message" data-from="You">
             <span className="muted">You, not read by the agent yet</span>
             <p className="lines-kept">{text}</p>
           </li>
         ))}
+        {doing !== undefined && (
+          <li className="doing"><StandingIcon standing="working" /><span className="cut" title={doing}>{doing}</span></li>
+        )}
       </ul>
       {session.isSubAgent
         ? <p className="chat-form muted">A sub-agent takes no messages. Write to the agent it is part of.</p>
-        : <MessageForm session={session} chat={chat} field={field} />}
+        : <MessageForm session={session} chat={chat} field={field} onSend={follow} />}
     </aside>
   )
 }

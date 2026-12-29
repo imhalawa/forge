@@ -17,3 +17,9 @@ export const clockOrDay = (at: string | number | undefined, now = new Date()): s
   if (moment.toDateString() === now.toDateString()) return clock(at)
   return moment.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
 }
+
+export const doingNow = (steps: ChatStep[], lastSaidAt = ''): string => {
+  const step = steps.at(-1)
+  if (!step?.at || step.at <= lastSaidAt) return 'Working'
+  return [step.tool, step.about].filter(Boolean).join(': ')
+}

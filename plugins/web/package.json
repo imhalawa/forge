@@ -12,6 +12,7 @@
     "@fluentui/react-icons": "2.0.348",
     "@imhalawa/forge-sdk": "workspace:*",
     "@imhalawa/veneer": "workspace:*",
+    "marked": "18.4.5",
     "monaco-editor": "0.58.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"

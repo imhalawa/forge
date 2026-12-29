@@ -35,6 +35,7 @@ const REMINDER = /<system-reminder>[\s\S]*?<\/system-reminder>/gu
 const MADE_BY_CLAUDE_CODE = /^<[a-z-]+[ >]/u
 const COMMAND_NAME = /<command-name>(.*?)<\/command-name>/u
 const COMMAND_ARGUMENTS = /<command-args>([\s\S]*?)<\/command-args>/u
+const INTERRUPTED = /^\[Request interrupted by user( for tool use)?\]$/u
 const QUESTION_TOOL = 'AskUserQuestion'
 const LONGEST_ABOUT = 200
 const TELLING_INPUTS = ['file_path', 'notebook_path', 'description', 'command', 'pattern', 'query', 'url', 'skill']
@@ -66,7 +67,7 @@ const aboutOf = (input: Record<string, unknown> = {}): string => {
 const typedIn = (text: string): string => {
   const command = text.match(COMMAND_NAME)?.[1]
   if (command) return [command, text.match(COMMAND_ARGUMENTS)?.[1]?.trim()].filter(Boolean).join(' ')
-  return MADE_BY_CLAUDE_CODE.test(text) ? '' : text
+  return MADE_BY_CLAUDE_CODE.test(text) || INTERRUPTED.test(text) ? '' : text
 }
 
 const askedIn = (blocks: Block[]): string => {

@@ -9,6 +9,7 @@ import { useMedia } from './hooks/use-media'
 import { Workbench } from './pages/workbench'
 import './app.css'
 import './workbench.css'
+import './chat.css'
 import './grids.css'
 import './review.css'
 
