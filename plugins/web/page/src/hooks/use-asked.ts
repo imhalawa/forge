@@ -47,6 +47,8 @@ export const useEventTick = (): number => {
   return tick
 }
 
+export type Asked<Value> = { value?: Value; problem?: Failure; reload: () => Promise<void> }
+
 export const useAsked = <Value>(method: string | undefined, params: object = {}) => {
   const tick = useContext(Tick)
   const asked = JSON.stringify([method, params])

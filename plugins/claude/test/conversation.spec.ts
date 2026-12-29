@@ -81,3 +81,11 @@ test('a session is named by what it is about, and tells what it does or said las
   expect(idle.note).toBe('There are two.')
   expect(toNode('one', { ...session, title: 'Mine' }, { title: 'Theirs' }, 1).label).toBe('Mine')
 })
+
+test('a message a plugin sent shows without the words Claude Code puts around it', () => {
+  const wrapped = 'The acme-api plugin sent a message:\nList the widgets\n\nThis is how Claude Code surfaces a prompt '
+    + 'a plugin submits between turns. Address the message above.'
+  const { messages } = conversationIn([said('user', wrapped)])
+
+  expect(messages.map(({ text }) => text)).toEqual(['List the widgets'])
+})

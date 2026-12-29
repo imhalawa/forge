@@ -1,12 +1,12 @@
 import { expect, test } from 'bun:test'
 
 import { toldOf } from '../page/src/domain/history'
-import { nameIn, WORD_START } from '../page/src/domain/item-name'
+import { titleIn, WORD_START } from '../page/src/domain/item-name'
 
 test('a label that is only an address loses the plugin name', () => {
-  expect(nameIn('jira:ACME-1')).toEqual({ title: 'ACME-1' })
-  expect(nameIn('ACME-1 Add widgets')).toEqual({ code: 'ACME-1', title: 'Add widgets' })
-  expect(nameIn('Note: widgets')).toEqual({ title: 'Note: widgets' })
+  expect(titleIn('jira:ACME-1')).toBe('ACME-1')
+  expect(titleIn('ACME-1 Add widgets')).toBe('ACME-1 Add widgets')
+  expect(titleIn('Note: widgets')).toBe('Note: widgets')
 })
 
 test('a finished test run tells whether it passed', () => {

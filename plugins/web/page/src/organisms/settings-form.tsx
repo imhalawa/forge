@@ -1,7 +1,7 @@
-import { Button } from '@fluentui/react-components'
 import { SaveRegular } from '@fluentui/react-icons'
 import { useState } from 'react'
 
+import { PressButton } from '../atoms/press-button'
 import { call, type Failure, toFailure } from '../core-client/core-client'
 import { useAsked } from '../hooks/use-asked'
 import { type Draft, type Fields, toDraft, toValues } from '../domain/settings-fields'
@@ -50,7 +50,9 @@ export const SettingsForm = ({ plugin }: { plugin: string }) => {
       ))}
       <ProblemNotice problem={failure} />
       <div className="bar">
-        <Button appearance="primary" icon={<SaveRegular />} onClick={() => void save()}>Save the settings</Button>
+        <PressButton isMain icon={<SaveRegular fontSize={16} aria-hidden="true" />} onPress={() => void save()}>
+          Save the settings
+        </PressButton>
         <span role="status">{isSaved && 'Saved'}</span>
       </div>
     </form>

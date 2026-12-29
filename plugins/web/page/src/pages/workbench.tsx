@@ -1,9 +1,9 @@
-import { ChatRegular } from '@fluentui/react-icons'
 import { type CSSProperties, useCallback, useEffect, useMemo, useState } from 'react'
 
 import { mergedEachWeek, type Told } from '../domain/history'
 import { homeFirst, HOME_VIEW, viewTabs } from '../domain/manifest-facts'
 import { titleIn } from '../domain/item-name'
+import { waitingOn } from '../domain/needs'
 import { nestedUnder } from '../domain/nesting'
 import { type NewWork, newWorkFrom } from '../domain/new-work'
 import { placeAt } from '../domain/place'
@@ -27,6 +27,7 @@ import { useRoute } from '../hooks/use-route'
 import { useSessions } from '../hooks/use-sessions'
 import { useSwitchKeys } from '../hooks/use-switch-keys'
 import { useWork } from '../hooks/use-work'
+import { ChatDock } from '../molecules/chat-dock'
 import { Confirm } from '../molecules/confirm'
 import { ProblemNotice } from '../molecules/problem-notice'
 import { BottomPanel, type BottomTab } from '../organisms/bottom-panel'
@@ -61,7 +62,7 @@ export const Workbench = () => {
   const { links, sessions, everyone, isRead: areSessionsRead } = useSessions()
   const work = useWork(asked.value && hasView ? HOME_VIEW : undefined, sessions, links)
   const { tasks } = work
-  const place = placeAt(route, tasks, views)
+  const place = placeAt(route, tasks)
   const { task, part } = place
   const { pages, close } = useOpenPages(place.page)
 
@@ -137,11 +138,13 @@ export const Workbench = () => {
     <div className="bench" data-tree={isTreeShown && !isReviewing} data-chat={isChatOpen}
       data-chat-hidden={(layout === 'page' && chatPane.isHidden) || undefined}
       style={{
-        '--chat-width': session || !areSessionsRead ? `min(${chatPane.width}px, 45vw)` : '220px', '--tree-width': `min(${treePane.width}px, 28vw)`,
+        '--chat-width': session || !areSessionsRead ? `min(${chatPane.width}px, 45vw)` : '220px',
+        '--tree-width': `min(${treePane.width}px, 28vw)`,
       } as CSSProperties}
       data-review={isReviewing || undefined} data-layout={layout === 'page' ? undefined : layout}>
       <Toasts announcements={announcements} onOpen={openAnnounced} />
-      <Toolbar title={taskTitle} sessions={sessions} onSwitch={find} onStart={start}
+      <Toolbar title={taskTitle} sessions={sessions} waiting={waitingOn(tasks, sessions).amount}
+        onSwitch={find} onStart={start}
         onAgents={() => showTab('Agents')} />
       <PlacesBar current={place.current} views={views.filter(view => view.address !== HOME_VIEW)}
         workHash={lastWork} newsAmount={notices.length} />
@@ -160,28 +163,25 @@ export const Workbench = () => {
           </div>
           {place.current === 'home'
             ? <HomePage tasks={tasks} isRead={work.isRead || work.problem !== undefined} hasView={hasView}
-                sessions={sessions} weeks={mergedEachWeek(events)} isBusy={actions.isBusy} press={actions.press}
+                sessions={sessions} isTreeOpen={isTreeShown && !isStacked}
+                weeks={mergedEachWeek(events)} isBusy={actions.isBusy} press={actions.press}
                 onChat={answer} onStart={start} />
-            : <PlaceContent route={route} place={place} views={asked.value && views} plugins={plugins}
+            : <PlaceContent route={route} place={place} views={asked.value && views} asked={asked}
                 notices={notices} isWorkRead={work.isRead} isBusy={actions.isBusy} press={actions.press}
                 onStart={start} layout={layout} onLayout={next => { setIsChatOpen(false); toggle(next) }} />}
         </div>
       </div>
       <BottomPanel tab={tab ?? (task ? 'Agents' : 'Activity')} isShown={isBottomOpen}
-        agents={nestedUnder(ofTask, everyone)} chat={session} steps={chat.steps} told={told} plugins={plugins}
-        isToldRead={work.isRead || !hasView || work.problem !== undefined} onTab={showTab} onFlip={() => showBottom(!isBottomOpen)} onChat={talk} />
+        agents={nestedUnder(ofTask, everyone)} chat={session} steps={chat.steps} told={told}
+        isToldRead={work.isRead || !hasView || work.problem !== undefined} onTab={showTab}
+        onFlip={() => showBottom(!isBottomOpen)} onChat={talk} />
       <ChatPane asked={answers} sessions={choices} everyone={everyone} session={session} chat={chat}
         isBusy={actions.isBusy} press={actions.press} onPick={talk} onStart={start} isReviewing={isReviewing}
         onClose={() => showChat(false)} />
-      {layout === 'page' && !chatPane.isHidden && session && <PaneDivider pane={chatPane} edge="left" label="Width of the chat" />}
+      {layout === 'page' && !chatPane.isHidden && session
+        && <PaneDivider pane={chatPane} edge="left" label="Width of the chat" />}
       <StatusBar plugins={plugins} problem={asked.problem} />
-      <div className="chat-dock">
-        <button type="button" className="button" onClick={() => showChat(true)}
-          aria-label={session ? `Open chat: ${session.node.label}` : 'Open chat'}>
-          <ChatRegular className="chat-bubble" fontSize={24} aria-hidden="true" />
-          <span className="cut">{session ? `Open chat: ${session.node.label}` : 'Open chat'}</span>
-        </button>
-      </div>
+      <ChatDock name={session?.node.label} onOpen={() => showChat(true)} />
       {switching && (
         <Switcher {...switching} tasks={tasks} sessions={sessions} kinds={newWorkFrom(plugins)}
           onMode={mode => setSwitching({ mode })} onKind={kind => setSwitching({ ...switching, kind })}

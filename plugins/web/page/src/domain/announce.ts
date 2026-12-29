@@ -1,11 +1,9 @@
+import { millisecondsOf } from './chat'
 import type { CoreEvent } from './core-event'
 import { type Told, toldOf } from './history'
 
 const ALWAYS = ['question-asked', 'notice-raised', 'deploy-updated']
 const SESSION_STATES = ['waiting', 'idle']
-const SECONDS_LIMIT = 100_000_000_000
-
-const millisecondsOf = (at: number): number => at < SECONDS_LIMIT ? at * 1000 : at
 
 const stateOf = ({ data }: CoreEvent): string => (data as { state?: string }).state ?? ''
 

@@ -31,6 +31,10 @@ _Avoid_: Blocked, pending
 A page that another plugin adds.
 _Avoid_: Tab, extension
 
+**Agent**:
+Something that works for you in a session of its own.
+_Avoid_: Session, bot
+
 **Chat**:
 What you and one agent session wrote to each other.
 _Avoid_: Thread, conversation

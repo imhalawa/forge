@@ -24,8 +24,8 @@ const AgentRow = ({ session, level, isChosen, onPick }: Nested & { isChosen: boo
         <Icon className="muted" fontSize={16} aria-label={level > 0 ? 'Part of the agent above' : undefined}
           aria-hidden={level === 0} />
         <span className="cut" title={node.label}>{node.label}</span>
+        {isSubAgent && <span className="muted">Sub-agent</span>}
       </span>
-      <span className="muted">{isSubAgent ? 'Sub-agent' : 'Session'}</span>
       <span className="muted wrap two-lines-at-most">{node.note?.replace(MARKS, '') ?? 'Nothing yet'}</span>
       <Standing standing={standing} words={node.state} />
       <span className="muted">{timeSince(since)}</span>
@@ -41,7 +41,7 @@ export const SessionRows = ({ agents, chosen, onPick }: Props) => {
   return (
     <>
       <div className="row sessions-grid row-head">
-        <span>Agent</span><span>Kind</span><span>What it does now</span><span>Status</span><span>For</span>
+        <span>Agent</span><span>What it does now</span><span>Status</span><span>For</span>
       </div>
       {shown.map(({ session, level }) => (
         <AgentRow key={session.address} session={session} level={level} isChosen={session.address === chosen}

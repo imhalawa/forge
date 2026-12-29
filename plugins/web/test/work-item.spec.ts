@@ -84,11 +84,11 @@ test('offers only new work that a running plugin can do', () => {
 
 test('a page opens once, and closing it shows its neighbour', () => {
   const work = { hash: '#/work/one', title: 'One', icon: 'work' } as const
-  const plugins = { hash: '#/plugins', title: 'Plugins', icon: 'plugins' } as const
-  const pages = withPage(withPage(withPage([], work), plugins), { ...work, title: 'New name' })
+  const review = { hash: '#/review/two', title: 'Two', icon: 'review' } as const
+  const pages = withPage(withPage(withPage([], work), review), { ...work, title: 'New name' })
 
-  expect(pages.map(({ title }) => title)).toEqual(['New name', 'Plugins'])
-  expect(pageAfterClosing(pages, plugins.hash)).toBe(work.hash)
+  expect(pages.map(({ title }) => title)).toEqual(['New name', 'Two'])
+  expect(pageAfterClosing(pages, review.hash)).toBe(work.hash)
   expect(pageAfterClosing([work], work.hash)).toBe('#/home')
 })
 

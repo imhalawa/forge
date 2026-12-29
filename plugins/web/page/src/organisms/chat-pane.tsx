@@ -7,6 +7,7 @@ import { IconButton, PressButton } from '../atoms/press-button'
 import { Standing, StandingIcon } from '../atoms/standing'
 import { Words } from '../atoms/words'
 import { clockOrDay, doingNow } from '../domain/chat'
+import { withCommandKey } from '../domain/keys'
 import type { Session } from '../domain/session'
 import type { Press } from '../hooks/use-actions'
 import type { OpenChat } from '../hooks/use-chat'
@@ -56,7 +57,7 @@ const MessageForm = ({ session, chat, field, onSend }: FormProps) => {
       <ProblemNotice problem={chat.problem} />
       {session.isGone && <span className="muted">Sending wakes this agent up</span>}
       <div className="chat-send">
-        <textarea ref={field} className="field" rows={1} aria-label="Your message" placeholder="Message (⌘/Ctrl Enter sends)"
+        <textarea ref={field} className="field" rows={1} aria-label="Your message" placeholder={`Message (${withCommandKey('Enter')} sends)`}
           value={chat.draft} onKeyDown={sendOnKeys} onChange={event => chat.write(event.target.value)} />
         <PressButton isMain isDisabled={chat.isSending || !chat.draft.trim()} onPress={send}>
           {chat.isSending ? 'Sending' : 'Send'}
@@ -109,7 +110,7 @@ export const ChatPane = (props: Props) => {
           <p className="muted">
             {isReviewing ? 'No agent works in this folder.' : 'There is no agent to talk to yet.'}
           </p>
-          <PressButton onPress={onStart}>Start an agent</PressButton>
+          <PressButton onPress={onStart}>Start new work</PressButton>
         </div>
       </aside>
     )

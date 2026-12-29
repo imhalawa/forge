@@ -1,4 +1,4 @@
-import { Button, Menu, MenuItem, MenuList, MenuPopover, MenuTrigger, Tooltip } from '@fluentui/react-components'
+import { Menu, MenuItem, MenuList, MenuPopover, MenuTrigger, Tooltip } from '@fluentui/react-components'
 import {
   BookOpenRegular, FullScreenMaximizeRegular, FullScreenMinimizeRegular, LayoutColumnTwoRegular,
   LayoutRowTwoRegular, OptionsRegular,
@@ -17,7 +17,7 @@ export const ViewMenu = ({ columns, layout, onColumns, onLayout }: Props) => (
   <Menu>
     <MenuTrigger disableButtonEnhancement>
       <Tooltip relationship="label" withArrow content="View">
-        <Button size="small" appearance="subtle" icon={<OptionsRegular />} />
+        <button type="button" className="button quiet icon-only"><OptionsRegular /></button>
       </Tooltip>
     </MenuTrigger>
     <MenuPopover>

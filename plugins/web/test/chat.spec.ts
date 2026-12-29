@@ -8,4 +8,6 @@ test('says what a working agent does since it last wrote', () => {
   expect(doingNow(steps, '2026-12-28T10:00:00Z')).toBe('Read: widget.ts')
   expect(doingNow(steps, '2026-12-28T10:02:00Z')).toBe('Working')
   expect(doingNow([])).toBe('Working')
+  expect(doingNow([{ tool: 'mcp__plugin_acme__read-widget', about: '', at: '2026-12-28T10:01:00Z' }]))
+    .toBe('read-widget')
 })

@@ -1,10 +1,11 @@
 import { useEffect } from 'react'
 
-import { type OpenPage, pageAfterClosing, withoutPage, withPage } from '../domain/open-pages'
+import { type OpenPage, pageAfterClosing, tabbed, withoutPage, withPage } from '../domain/open-pages'
 import { useKept } from './use-kept'
 
 export const useOpenPages = (current: OpenPage | undefined) => {
-  const [pages, setPages] = useKept<OpenPage[]>('open-pages', [])
+  const [kept, setPages] = useKept<OpenPage[]>('open-pages', [])
+  const pages = tabbed(kept)
   const { hash, title, icon } = current ?? {}
 
   useEffect(() => {

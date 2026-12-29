@@ -3,20 +3,22 @@ import { Link } from '@fluentui/react-components'
 import { usesOf } from '../domain/manifest-facts'
 import type { Manifest, SettingSchema } from '../domain/plugin'
 
-type Props = { manifest: Manifest; settings?: SettingSchema }
+type Props = { manifest: Manifest; settings?: SettingSchema; isBuiltIn?: boolean }
 
-export const PluginFacts = ({ manifest, settings }: Props) => {
+export const PluginFacts = ({ manifest, settings, isBuiltIn }: Props) => {
   const { description, author } = manifest
   const uses = usesOf(manifest, settings)
 
   return (
     <div className="facts">
       <p>{description}</p>
-      <p className="muted">
-        Made by {author.url
-          ? <Link href={author.url} target="_blank" rel="noreferrer">{author.name}</Link>
-          : author.name}
-      </p>
+      {!isBuiltIn && (
+        <p className="muted">
+          Made by {author.url
+            ? <Link href={author.url} target="_blank" rel="noreferrer">{author.name}</Link>
+            : author.name}
+        </p>
+      )}
       {uses.length > 0 && (
         <div className="uses">
           <span>Says it uses</span>

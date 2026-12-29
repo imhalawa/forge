@@ -1,11 +1,9 @@
 import { ChevronDownRegular, ChevronUpRegular } from '@fluentui/react-icons'
 
 import { IconButton } from '../atoms/press-button'
-import { type ChatStep, clockOrDay } from '../domain/chat'
+import { type ChatStep, clockOrDay, toolName } from '../domain/chat'
 import type { Told } from '../domain/history'
 import type { Nested } from '../domain/nesting'
-import { pluginOf } from '../domain/plugin-needs'
-import type { PluginOverview } from '../domain/plugin'
 import type { Session } from '../domain/session'
 import { SessionRows } from '../molecules/session-rows'
 
@@ -19,7 +17,6 @@ type Props = {
   steps: ChatStep[]
   told: Told[]
   isToldRead: boolean
-  plugins: PluginOverview[]
   onTab: (tab: BottomTab) => void
   onFlip: () => void
   onChat: (address: string) => void
@@ -33,7 +30,7 @@ const Steps = ({ chat, steps }: { chat?: Session; steps: ChatStep[] }) => (
     {steps.toReversed().map(({ at, tool, about }, index) => (
       <div key={index} className="row steps-grid">
         <span className="code-text muted">{clockOrDay(at)}</span>
-        <span>{tool}</span>
+        <span>{toolName(tool)}</span>
         <span className="code-text wrap">{about}</span>
       </div>
     ))}
@@ -41,12 +38,11 @@ const Steps = ({ chat, steps }: { chat?: Session; steps: ChatStep[] }) => (
   </>
 )
 
-const Activity = ({ told, plugins }: { told: Told[]; plugins: PluginOverview[] }) => (
+const Activity = ({ told }: { told: Told[] }) => (
   <>
-    {told.map(({ id, at, address, text }) => (
+    {told.map(({ id, at, text }) => (
       <div key={id} className="row activity-grid">
         <span className="code-text muted">{clockOrDay(at)}</span>
-        <span className="muted">{address && pluginOf(address, plugins)}</span>
         <span className="wrap">{text}</span>
       </div>
     ))}
@@ -55,7 +51,7 @@ const Activity = ({ told, plugins }: { told: Told[]; plugins: PluginOverview[] }
 )
 
 export const BottomPanel = (props: Props) => {
-  const { tab, isShown, agents, chat, steps, told, isToldRead, plugins, onTab, onFlip, onChat } = props
+  const { tab, isShown, agents, chat, steps, told, isToldRead, onTab, onFlip, onChat } = props
   const flipLabel = isShown ? 'Hide this panel' : 'Show this panel'
 
   return (
@@ -78,7 +74,7 @@ export const BottomPanel = (props: Props) => {
           )}
           {tab === 'Agents' && agents.length === 0 && <p className="muted panel-words">No agent works on this.</p>}
           {tab === 'Steps' && <Steps chat={chat} steps={steps} />}
-          {tab === 'Activity' && isToldRead && <Activity told={told} plugins={plugins} />}
+          {tab === 'Activity' && isToldRead && <Activity told={told} />}
         </div>
       )}
     </section>

@@ -1,7 +1,9 @@
-import { Button, Dialog, DialogActions, DialogBody, DialogContent, DialogSurface } from '@fluentui/react-components'
+import { Dialog, DialogActions, DialogBody, DialogContent, DialogSurface } from '@fluentui/react-components'
 import { DialogTitle } from '@fluentui/react-components'
 
 import type { ReactNode } from 'react'
+
+import { PressButton } from '../atoms/press-button'
 
 type Choice = { label: string; run: () => void }
 
@@ -24,27 +26,21 @@ export const Confirm = ({ question, onClose }: { question?: Question; onClose: (
           <p className="lines-kept">{question?.text}</p>
         </DialogContent>
         <DialogActions>
-          <Button appearance="secondary" onClick={onClose}>Cancel</Button>
+          <PressButton onPress={onClose}>Cancel</PressButton>
           {question?.other && (
-            <Button
-              appearance="secondary"
-              onClick={() => {
-                question.other?.run()
-                onClose()
-              }}
-            >
-              {question.other.label}
-            </Button>
-          )}
-          <Button
-            appearance="primary"
-            onClick={() => {
-              question?.run()
+            <PressButton onPress={() => {
+              question.other?.run()
               onClose()
-            }}
-          >
+            }}>
+              {question.other.label}
+            </PressButton>
+          )}
+          <PressButton isMain onPress={() => {
+            question?.run()
+            onClose()
+          }}>
             {question?.yes}
-          </Button>
+          </PressButton>
         </DialogActions>
       </DialogBody>
     </DialogSurface>

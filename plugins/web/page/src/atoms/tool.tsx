@@ -1,4 +1,4 @@
-import { Button, Tooltip } from '@fluentui/react-components'
+import { Tooltip } from '@fluentui/react-components'
 import type { ReactElement } from 'react'
 
 type ToolProps = {
@@ -12,9 +12,16 @@ type ToolProps = {
   onPress: () => void
 }
 
+const looksOf = (text?: string, isMain?: boolean): string => {
+  const tone = isMain ? 'main' : 'quiet'
+  return text ? `button ${tone}` : `button ${tone} icon-only`
+}
+
 export const Tool = ({ icon, label, keys, text, isMain, isPressed, isDisabled, onPress }: ToolProps) => (
   <Tooltip relationship="label" withArrow content={keys ? `${label} (${keys})` : label}>
-    <Button size="small" appearance={isMain ? 'primary' : 'subtle'} icon={icon} aria-pressed={isPressed}
-      disabledFocusable={isDisabled} onClick={onPress}>{text}</Button>
+    <button type="button" className={looksOf(text, isMain)} aria-pressed={isPressed} aria-disabled={isDisabled}
+      onClick={() => { if (!isDisabled) onPress() }}>
+      {icon}{text}
+    </button>
   </Tooltip>
 )

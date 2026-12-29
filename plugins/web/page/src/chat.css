@@ -38,10 +38,6 @@
 
 .chat-send { align-items: flex-end; gap: 8px; }
 .chat-send textarea { flex: 1; min-width: 0; max-height: 160px; field-sizing: content; resize: none; }
-/* Below this width the workbench gives both their larger touch size. */
-@media (min-width: 760px) {
-  .chat-send .button, .chat-send textarea { min-height: 32px; }
-}
 @media (max-width: 1099px) {
   /* The open chat covers the button that opens it, or the button hides the message box. */
   .bench[data-chat='true'] > .chat { z-index: 5; }

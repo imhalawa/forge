@@ -5,14 +5,14 @@ import { type KeyboardEvent, type ReactNode, useEffect, useRef, useState } from 
 import { IconButton } from '../atoms/press-button'
 import { Standing } from '../atoms/standing'
 import { partMatching, sessionsMatching, tasksMatching, titlesMatching } from '../domain/find'
-import { nameIn, titleIn } from '../domain/item-name'
+import { titleIn } from '../domain/item-name'
 import type { newWorkFrom, NewWork } from '../domain/new-work'
 import { taskHash } from '../domain/open-pages'
 import type { Session } from '../domain/session'
 import { toldBy, wholeStanding, type WorkItem } from '../domain/work-item'
 import { NewWorkForm } from './new-work-form'
 
-export type SwitcherMode = 'Everything' | 'Tasks' | 'Chats' | 'Start new work'
+export type SwitcherMode = 'Everything' | 'Tasks' | 'Agents' | 'Start new work'
 
 type Props = {
   mode: SwitcherMode
@@ -27,19 +27,20 @@ type Props = {
   onClose: () => void
 }
 
-const MODES: SwitcherMode[] = ['Everything', 'Tasks', 'Chats', 'Start new work']
+const MODES: SwitcherMode[] = ['Everything', 'Tasks', 'Agents', 'Start new work']
 
 const NOTHING_YET: Record<SwitcherMode, string> = {
-  'Everything': 'No tasks or chats yet, and no plugin that starts work. Switch one on at the Plugins page.',
+  'Everything': 'No tasks or agents yet, and no plugin that starts work. Switch one on at the Plugins page.',
   'Tasks': 'No tasks yet.',
-  'Chats': 'No chats yet.',
+  'Agents': 'No agents yet.',
   'Start new work': 'No plugin that starts work is on. Switch on Claude Code or Jira at the Plugins page.',
 }
 
-type GroupProps = { title: string; amount: number; children: ReactNode }
+type GroupProps = { title: SwitcherMode; mode: SwitcherMode; amount: number; children: ReactNode }
 
-const Group = ({ title, amount, children }: GroupProps) =>
-  amount > 0 && <section className="found"><h2>{title}</h2>{children}</section>
+const Group = ({ title, mode, amount, children }: GroupProps) => amount > 0 && (
+  <section className="found"><h2 className={title === mode ? 'sr-only' : undefined}>{title}</h2>{children}</section>
+)
 
 export const Switcher = (props: Props) => {
   const { mode, kind, tasks, sessions, kinds, onMode, onKind, onChat, onMade, onClose } = props
@@ -53,9 +54,9 @@ export const Switcher = (props: Props) => {
 
   const shows = (one: SwitcherMode) => mode === 'Everything' || mode === one
   const foundTasks = shows('Tasks') ? tasksMatching(tasks, text) : []
-  const foundChats = shows('Chats') ? sessionsMatching(sessions, text) : []
+  const foundAgents = shows('Agents') ? sessionsMatching(sessions, text) : []
   const foundKinds = shows('Start new work') ? titlesMatching(kinds, text) : []
-  const isEmpty = foundTasks.length + foundChats.length + foundKinds.length === 0
+  const isEmpty = foundTasks.length + foundAgents.length + foundKinds.length === 0
 
   const open = (task: WorkItem) => {
     location.hash = taskHash(task.address, partMatching(task, text)?.id)
@@ -76,28 +77,27 @@ export const Switcher = (props: Props) => {
   const lists = (
     <div ref={body} onKeyDown={move}>
       <input ref={search} className="field" aria-label="Search" value={text}
-        placeholder="Type a task, a chat or what you want to start" onChange={event => setText(event.target.value)} />
-      <Group title="Tasks" amount={foundTasks.length}>
+        placeholder="Type a task, an agent or what you want to start" onChange={event => setText(event.target.value)} />
+      <Group title="Tasks" mode={mode} amount={foundTasks.length}>
         {foundTasks.map(task => {
           const part = partMatching(task, text)
-          const { code, title } = nameIn(task.node.label)
           return (
             <button key={task.id} type="button" className="choice" onClick={() => open(task)}>
-              <span>{title}{code && <span className="code-text muted after">{code}</span>}</span>
-              <Standing standing={wholeStanding(task)} words={toldBy(task)} />
+              <span>{titleIn(task.node.label)}</span>
+              <Standing standing={wholeStanding(task)} reason={toldBy(task)} />
               {part && <span className="muted choice-more">{titleIn(part.node.label)}</span>}
             </button>
           )
         })}
       </Group>
-      <Group title="Chats" amount={foundChats.length}>
-        {foundChats.map(({ address, node, standing }) => (
+      <Group title="Agents" mode={mode} amount={foundAgents.length}>
+        {foundAgents.map(({ address, node, standing }) => (
           <button key={address} type="button" className="choice" onClick={() => onChat(address)}>
             <span>{node.label}</span><Standing standing={standing} words={node.state} />
           </button>
         ))}
       </Group>
-      <Group title="Start new work" amount={foundKinds.length}>
+      <Group title="Start new work" mode={mode} amount={foundKinds.length}>
         {foundKinds.map(one => (
           <button key={one.command} type="button" className="choice" onClick={() => onKind(one)}>
             <span>{one.title}</span><span className="muted">{one.from}</span>

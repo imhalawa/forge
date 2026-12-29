@@ -4,6 +4,7 @@ import type { CoreEvent } from '../domain/core-event'
 import type { ViewTab } from '../domain/manifest-facts'
 import type { Place, Route } from '../domain/place'
 import type { PluginOverview } from '../domain/plugin'
+import type { Asked } from '../hooks/use-asked'
 import type { Press } from '../hooks/use-actions'
 import type { ReviewLayout } from '../hooks/use-review-layout'
 import { NoticesPage } from './notices-page'
@@ -18,7 +19,7 @@ type Props = {
   route: Route
   place: Place
   views?: ViewTab[]
-  plugins: PluginOverview[]
+  asked: Asked<PluginOverview[]>
   notices: CoreEvent[]
   isWorkRead: boolean
   isBusy: boolean
@@ -33,19 +34,20 @@ const NoTask = ({ onStart }: { onStart: () => void }) => (
 )
 
 export const PlaceContent = (props: Props) => {
-  const { route, place, views, plugins, notices, isWorkRead, onStart, layout, onLayout, ...doing } = props
+  const { route, place, views, asked, notices, isWorkRead, onStart, layout, onLayout, ...doing } = props
   const { page, name } = route
   const { task, part } = place
+  const plugins = asked.value
 
   if (page === 'review' && name) {
-    return <ReviewRoute address={name} layout={layout} onLayout={onLayout} key={name} />
+    return <ReviewRoute plugins={plugins} address={name} layout={layout} onLayout={onLayout} key={name} />
   }
-  if (page === 'open' && name) return <OpenPage address={name} />
-  if (page === 'plugins') return <PluginsPage />
+  if (page === 'open' && name) return <OpenPage address={name} plugins={plugins} />
+  if (page === 'plugins') return <PluginsPage asked={asked} />
   if (page === 'notices') return <NoticesPage notices={notices} />
-  if (page === 'view') return <ViewPage views={views} address={name} />
+  if (page === 'view') return <ViewPage views={views} address={name} plugins={plugins} />
 
-  if (task && part) return <TaskPage task={task} part={part} plugins={plugins} {...doing} />
-  if (name) return <OutlinePage key={name} address={name} />
+  if (task && part) return <TaskPage task={task} part={part} plugins={plugins ?? []} {...doing} />
+  if (name) return <OutlinePage key={name} address={name} plugins={plugins} />
   return isWorkRead ? <NoTask onStart={onStart} /> : <Empty title="Reading your work" />
 }

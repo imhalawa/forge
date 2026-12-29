@@ -1,7 +1,7 @@
-import { AlertRegular, HomeRegular, PlugConnectedRegular, TaskListSquareLtrRegular } from '@fluentui/react-icons'
 import type { ReactNode } from 'react'
 
 import { pluginIcon } from '../atoms/node-icon'
+import { PAGE_ICONS } from '../atoms/page-icons'
 import type { ViewTab } from '../domain/manifest-facts'
 
 type Props = {
@@ -19,11 +19,11 @@ const Place = ({ href, isCurrent, icon, children }: PlaceProps) => (
 
 export const PlacesBar = ({ current, views, workHash, newsAmount }: Props) => (
   <nav className="places" aria-label="Pages">
-    <Place href="#/home" isCurrent={current === 'home'} icon={<HomeRegular fontSize={20} aria-hidden="true" />}>
+    <Place href="#/home" isCurrent={current === 'home'} icon={<PAGE_ICONS.home fontSize={20} aria-hidden="true" />}>
       Home
     </Place>
     <Place href={workHash} isCurrent={current === 'work'}
-      icon={<TaskListSquareLtrRegular fontSize={20} aria-hidden="true" />}>
+      icon={<PAGE_ICONS.work fontSize={20} aria-hidden="true" />}>
       Work
     </Place>
     {views.map(({ address, title, icon }) => {
@@ -36,11 +36,13 @@ export const PlacesBar = ({ current, views, workHash, newsAmount }: Props) => (
       )
     })}
     <Place href="#/plugins" isCurrent={current === 'plugins'}
-      icon={<PlugConnectedRegular fontSize={20} aria-hidden="true" />}>
+      icon={<PAGE_ICONS.plugins fontSize={20} aria-hidden="true" />}>
       Plugins
     </Place>
     <Place href="#/notices" isCurrent={current === 'notices'}
-      icon={<AlertRegular className={newsAmount > 0 ? 'attention' : undefined} fontSize={20} aria-hidden="true" />}>
+      icon={
+        <PAGE_ICONS.notices className={newsAmount > 0 ? 'attention' : undefined} fontSize={20} aria-hidden="true" />
+      }>
       News{newsAmount > 0 && ` (${newsAmount})`}
     </Place>
   </nav>

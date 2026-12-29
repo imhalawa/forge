@@ -6,6 +6,7 @@ import {
 import { useState } from 'react'
 
 import { pluginIcon } from '../atoms/node-icon'
+import { Summary } from '../atoms/summary'
 import { Tool } from '../atoms/tool'
 import { unansweredAsks } from '../domain/plugin-needs'
 import type { PluginOverview } from '../domain/plugin'
@@ -44,16 +45,20 @@ export const PluginCard = ({ plugin, plugins, onSwitch, onRemove }: Props) => {
   ].filter(({ names }) => names.length > 0)
   const problem = plugin.problem ? { code: 'plugin', message: plugin.problem } : undefined
 
+  const isStateTold = plugin.state === 'elsewhere' || (plugin.isOn && plugin.state !== 'running')
+
   return (
-    <article className="card plugin">
+    <article className="island plugin">
       <header className="bar">
         <PluginIcon fontSize={20} aria-hidden="true" />
         <span className="bar plugin-name">
           <h2>{plugin.name}</h2>
           <span className="muted">{plugin.version}</span>
-          <span className={`count state ${tone}`}>
-            <Icon fontSize={16} aria-hidden="true" />{words} {manifest?.runsIn}
-          </span>
+          {isStateTold && (
+            <span className={`count state ${tone}`}>
+              <Icon fontSize={16} aria-hidden="true" />{words} {manifest?.runsIn}
+            </span>
+          )}
         </span>
         {!manifest?.runsIn && (
           <Switch checked={plugin.isOn} label={plugin.isOn ? 'On' : 'Off'} aria-label={`Use ${plugin.name}`}
@@ -64,7 +69,7 @@ export const PluginCard = ({ plugin, plugins, onSwitch, onRemove }: Props) => {
         )}
       </header>
       <ProblemNotice problem={problem} />
-      {manifest && <PluginFacts manifest={manifest} settings={settings} />}
+      {manifest && <PluginFacts manifest={manifest} settings={settings} isBuiltIn={plugin.isBuiltIn} />}
       {unanswered.length > 0 && (
         <div className="names attention">
           <span className="count"><WarningRegular fontSize={16} aria-hidden="true" />Needs, but nobody offers</span>
@@ -73,7 +78,7 @@ export const PluginCard = ({ plugin, plugins, onSwitch, onRemove }: Props) => {
       )}
       {connections.length > 0 && (
         <details>
-          <summary>Connections</summary>
+          <Summary>Connections</Summary>
           <div className="facts">
             {connections.map(({ label, names }) => (
               <div key={label} className="names">
@@ -86,7 +91,7 @@ export const PluginCard = ({ plugin, plugins, onSwitch, onRemove }: Props) => {
       )}
       {settings !== undefined && (
         <details onToggle={event => setIsSettingsOpen(event.currentTarget.open)}>
-          <summary>Settings</summary>
+          <Summary>Settings</Summary>
           {isSettingsOpen && <SettingsForm plugin={plugin.id} />}
         </details>
       )}

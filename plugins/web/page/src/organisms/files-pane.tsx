@@ -1,3 +1,4 @@
+import { Summary } from '../atoms/summary'
 import { PaneDivider } from '../atoms/pane-divider'
 import type { Pane } from '../hooks/use-pane'
 import { FileList } from './file-list'
@@ -9,7 +10,7 @@ export const FilesPane = ({ pane, isNarrow, ...list }: Props) => (
   <>
     <details className="review-files" open={!isNarrow}
       style={{ width: isNarrow ? undefined : `min(${pane.width}px, 28vw)` }}>
-      <summary>Changed files ({list.files.length})</summary>
+      <Summary>Changed files ({list.files.length})</Summary>
       <nav aria-label="Changed files">
         <FileList {...list} />
       </nav>

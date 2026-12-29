@@ -1,9 +1,10 @@
 import {
-  ArrowDownRegular, ArrowLeftRegular, ArrowUpRegular, BotSparkleRegular, CheckmarkRegular,
-  PanelLeftRegular, SendRegular,
+  ArrowDownRegular, ArrowUpRegular, BotSparkleRegular, CheckmarkRegular, ChevronLeftRegular,
+  ChevronRightRegular, SendRegular,
 } from '@fluentui/react-icons'
 
 import { Tool } from '../atoms/tool'
+import { withCommandKey } from '../domain/keys'
 import type { ReviewLayout } from '../hooks/use-review-layout'
 import { ViewMenu } from '../molecules/view-menu'
 
@@ -38,6 +39,9 @@ const describe = (name: string, branch: string, base?: string): string => {
   return branch === name ? `Compared with ${base}` : `${branch}, compared with ${base}`
 }
 
+const HIDE_LIST = { icon: <ChevronLeftRegular />, label: 'Hide the file list' }
+const SHOW_LIST = { icon: <ChevronRightRegular />, label: 'Show the file list' }
+
 export const ReviewHead = (props: Props) => {
   const { name, folder, branch, base, staged, amount, unsent, suggested, isApproved, columns, layout } = props
   const isAllStaged = amount > 0 && staged === amount
@@ -45,11 +49,8 @@ export const ReviewHead = (props: Props) => {
 
   return (
     <header className="review-head">
-      {layout === 'page' && (
-        <Tool icon={<ArrowLeftRegular />} label="Back to Home" onPress={() => { location.hash = '#/home' }} />
-      )}
       {!isZen && (
-        <Tool icon={<PanelLeftRegular />} label={props.isListShown ? 'Hide the file list' : 'Show the file list'}
+        <Tool {...(props.isListShown ? HIDE_LIST : SHOW_LIST)}
           isPressed={props.isListShown} onPress={props.onList} />
       )}
       {!isZen && (
@@ -61,7 +62,7 @@ export const ReviewHead = (props: Props) => {
       {amount > 0 && (
         <label className="review-progress">
           <progress value={staged} max={amount} />
-          <span>{isApproved ? 'Approved' : `${staged}/${amount} staged`}</span>
+          <span>{isApproved ? 'Approved' : `${staged} of ${amount} staged`}</span>
         </label>
       )}
       {suggested > 0 && (
@@ -77,7 +78,7 @@ export const ReviewHead = (props: Props) => {
       </span>
       <Tool icon={<BotSparkleRegular />} label="Ask an agent to review this change" keys="a"
         isDisabled={props.isBusy || amount === 0} onPress={props.onAsk} />
-      <Tool icon={<SendRegular />} label="Send the comments to the agent that built this" keys="Ctrl or ⌘ Enter"
+      <Tool icon={<SendRegular />} label="Send the comments to the agent that built this" keys={withCommandKey('Enter')}
         text={unsent > 0 ? `Send ${unsent}` : undefined} isMain={unsent > 0} isDisabled={!props.canSend}
         onPress={props.onSend} />
       {props.blocker && <span className="muted">{props.blocker}</span>}

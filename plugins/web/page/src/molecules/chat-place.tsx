@@ -58,7 +58,7 @@ export const ChatPlace = ({ session, everyone, onPick }: Place) => {
   return (
     <div className="chat-place">
       <span className="muted">Part of</span>
-      <button type="button" className="tool-button" onClick={() => above && onPick(above.address)}>
+      <button type="button" className="button quiet" onClick={() => above && onPick(above.address)}>
         <span className="cut">{above?.node.label ?? 'An agent that stopped'}</span>
       </button>
     </div>
