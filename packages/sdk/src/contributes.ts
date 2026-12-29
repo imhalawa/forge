@@ -34,6 +34,17 @@ export type View = {
   tabbed?: boolean
 }
 
+export type Widget = {
+  id: string
+  title: string
+  icon: string
+  size: 1 | 2
+  rows?: string
+  module?: string
+  style?: string
+  order?: number
+}
+
 export type Empty = {
   view: string
   text?: string
@@ -47,6 +58,7 @@ export type Contributes = {
   ribbon?: RibbonItem[]
   containers?: Container[]
   views?: View[]
+  widgets?: Widget[]
   empty?: Empty[]
   quickActions?: QuickAction[]
   topActions?: Iconed[]

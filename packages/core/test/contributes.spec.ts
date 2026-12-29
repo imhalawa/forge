@@ -47,7 +47,6 @@ test.each([
   ['an announcement nobody sends', { announce: ['note-added'] }, 'does not send note-added'],
   ['a page word forge has not', { containers: [side], views: [{ ...section, pages: ['nowhere'] }] },
     'names no page nowhere'],
-  ['a key of a later phase', { widgets: [] }, 'widgets: is not a field forge knows'],
   ['shortcuts', { shortcuts: [] }, 'shortcuts: is not a field forge knows'],
   ['a module outside page', { containers: [side], views: [{ ...section, rows: undefined, module: 'a.js' }] },
     'module'],
@@ -63,6 +62,19 @@ test.each([
   ['a style a module would overwrite',
     { views: [{ ...view, rows: undefined, where: 'page', module: 'page/a.js', style: 'page/a.css' }] },
     'would be overwritten'],
+])('refuses %s', (_, contributes, reason) => {
+  expect(read(contributes)).toThrow(reason)
+})
+
+const widget = { id: 'count', title: 'Count', icon: 'story', size: 1, rows: 'list-notes' }
+
+test.each([
+  ['a widget with nothing to draw', { widgets: [{ ...widget, rows: undefined }] }, 'needs "rows" or "module"'],
+  ['a widget three columns wide', { widgets: [{ ...widget, size: 3 }] }, 'size'],
+  ['a widget and a view with one id',
+    { widgets: [widget], views: [{ ...view, id: 'count', where: 'page' }] }, 'named count'],
+  ['widget rows nobody answers', { widgets: [{ ...widget, rows: 'write-note' }] },
+    'does not offer the query write-note'],
 ])('refuses %s', (_, contributes, reason) => {
   expect(read(contributes)).toThrow(reason)
 })
@@ -86,6 +98,7 @@ test('reads every key as it was written', () => {
     empty: [{ view: 'list', text: 'None', actions: [{ title: 'Open', address: 'acme:1', as: 'link' }] }],
     quickActions: [{ ...run, icon: 'open', container: 'side' }],
     topActions: [{ ...run, icon: 'open' }],
+    widgets: [{ id: 'count', title: 'Count', icon: 'story', size: 2, rows: 'list-notes', order: 0 }],
     status: [{ id: 'waiting', query: 'list-notes', view: 'list' }],
     newWork: [{ command: 'add-note', title: 'Add a note', hint: 'A note', yes: 'Add' }],
     needsYou: 'list-notes',

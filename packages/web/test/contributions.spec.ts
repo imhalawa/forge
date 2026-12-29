@@ -17,6 +17,14 @@ test('orders what running plugins add, and names whose each reference is', () =>
   expect(contributionsOf(plugins).ribbon[0]?.page).toBe('late:all')
 })
 
+test('widgets come in their order, then by plugin name', () => {
+  const widget = (id: string, order?: number) => ({ widgets: [{ id, title: id, icon: 'story', size: 1, order }] })
+  const plugins = [running('beta', widget('b') as Contributes), running('acme', widget('a') as Contributes),
+    running('late', widget('c', 0) as Contributes)]
+
+  expect(contributionsOf(plugins).widgets.map(({ key }) => key)).toEqual(['late:c', 'acme:a', 'beta:b'])
+})
+
 test('a page word stays, and a view id belongs to its plugin', () => {
   const view = { id: 'list', title: 'List', icon: 'story', rows: 'list-notes', in: 'other:side' }
   const [added] = contributionsOf([running('notes', { views: [{ ...view, pages: ['work', 'all'] }] })]).views

@@ -55,8 +55,9 @@ test('keeps a place for a view that left, without its module or its buttons', ()
 
 test('holds back only the plugin with unsent text, without its row buttons', () => {
   const other = { ...inspect, key: 'gadget:all', plugin: 'gadget' }
-  const shown = { views: [served], containers: [{ key: 'widget:side', plugin: 'widget' }] } as Contributions
-  const next = { views: [other], containers: [], announce: ['gadget-made'] } as unknown as Contributions
+  const shown = { views: [served], containers: [{ key: 'widget:side', plugin: 'widget' }],
+    widgets: [] } as unknown as Contributions
+  const next = { views: [other], containers: [], widgets: [], announce: ['gadget-made'] } as unknown as Contributions
   const held = keptFor(['widget'], shown, next)
 
   expect(held.views).toEqual([other, { ...served, opens: undefined }])

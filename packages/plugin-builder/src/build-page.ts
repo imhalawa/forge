@@ -5,9 +5,9 @@ import type { Contributes } from '@imhalawa/forge-sdk/contributes'
 import { sharedModules } from './shared-modules'
 
 export const pageFilesOf = (contributes: Contributes = {}) => {
-  const views = contributes.views ?? []
+  const drawn = [...contributes.views ?? [], ...contributes.widgets ?? []]
   const named = (files: (string | undefined)[]) => [...new Set(files.filter(file => file !== undefined))]
-  return { modules: named(views.map(view => view.module)), styles: named(views.map(view => view.style)) }
+  return { modules: named(drawn.map(one => one.module)), styles: named(drawn.map(one => one.style)) }
 }
 
 const bundle = async (source: string, output: string, modules: string[]): Promise<void> => {

@@ -23,4 +23,9 @@ test('lists what a plugin adds to the page', () => {
   expect(addsOf({ ribbon: [{ id: 'notes', title: 'Notes', icon: 'story', page: 'all' }] }))
     .toEqual([{ label: 'Ribbon', names: ['Notes'] }])
   expect(addsOf(undefined)).toEqual([])
+
+  const count = { id: 'count', title: 'Count', icon: 'story', size: 1 as const, module: 'page/count.js' }
+  expect(addsOf({ widgets: [count] })).toEqual([
+    { label: 'Widgets', names: ['Count'] }, { label: 'Also', names: ['Runs code in this page'] },
+  ])
 })

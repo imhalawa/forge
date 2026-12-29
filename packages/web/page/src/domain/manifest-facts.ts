@@ -24,7 +24,7 @@ export const usesOf = ({ uses }: Manifest, settings: SettingSchema = {}): Use[] 
 
 export const addsOf = (contributes: Contributes = {}): Use[] => {
   const { ribbon = [], containers = [], views = [], empty = [], quickActions = [], topActions = [] } = contributes
-  const { status = [], newWork = [], needsYou, search, announce } = contributes
+  const { widgets = [], status = [], newWork = [], needsYou, search, announce } = contributes
   const actions = [
     ...views.flatMap(view => [...(view.actions ?? []), ...(view.menu ?? [])]),
     ...empty.flatMap(entry => entry.actions ?? []),
@@ -32,12 +32,13 @@ export const addsOf = (contributes: Contributes = {}): Use[] => {
     ...topActions,
   ]
   const titles = (list: { title: string }[]) => list.map(({ title }) => title)
-  const runs = views.some(view => view.module) && 'Runs code in this page'
+  const runs = [...views, ...widgets].some(one => one.module) && 'Runs code in this page'
   const also = [needsYou && 'Needs you', search && 'Search', announce?.length && 'Announcements', runs]
   const groups = [
     { label: 'Ribbon', names: titles(ribbon) },
     { label: 'Panes', names: titles(containers) },
     { label: 'Sections and pages', names: titles(views) },
+    { label: 'Widgets', names: titles(widgets) },
     { label: 'Actions', names: [...new Set(titles(actions))] },
     { label: 'Status bar', names: status.map(({ id }) => id) },
     { label: 'New work', names: titles(newWork) },

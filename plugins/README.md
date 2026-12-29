@@ -111,6 +111,7 @@ A plugin says what it adds under `contributes` in its manifest, and answers with
 | `ribbon` | an item in the left ribbon | `id`, `title`, `icon`, `left` (container) or `page` (view), `badge` (count query), `order` |
 | `containers` | a set of sections in a side pane | `id`, `title`, `icon`, `where`: `left` or `right`, `order` |
 | `views` | rows, or your own module, somewhere on the page | `id`, `title`, `icon`, `rows` (query) or `module` (`page/<name>.js`), `style` (`page/<name>.css`), `in` (container) or `where`: `bottom` or `page`, `pages`, `actions`, `menu`, `order`; a page view also `route`, `opens`, `accepts` (query), `hides`, `tabbed` |
+| `widgets` | a frame on Home | `id`, `title`, `icon`, `size`: `1` or `2` columns, `rows` (query) or `module` (`page/<name>.js`), `style` (`page/<name>.css`), `order` |
 | `empty` | what a section shows without rows | `view`, `text`, `actions`, each `as`: `link` or `button` |
 | `quickActions` | buttons on top of a container | `container`, `title`, `icon` and what it runs |
 | `topActions` | icon buttons in the top bar | `title`, `icon` and what it runs |

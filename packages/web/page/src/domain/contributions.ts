@@ -1,5 +1,5 @@
 import type {
-  Container, Contributes, Empty, Iconed, NewWorkEntry, QuickAction, RibbonItem, Status, View,
+  Container, Contributes, Empty, Iconed, NewWorkEntry, QuickAction, RibbonItem, Status, View, Widget,
 } from '@imhalawa/forge-sdk/contributes'
 
 import { type Served, servedOf } from './module-views'
@@ -12,6 +12,7 @@ export type Contributions = {
   ribbon: Added<RibbonItem>[]
   containers: Added<Container>[]
   views: Added<View & Served>[]
+  widgets: Added<Widget & Served>[]
   empty: Added<Empty>[]
   quickActions: Added<QuickAction>[]
   topActions: Added<Iconed>[]
@@ -81,6 +82,8 @@ export const contributionsOf = (plugins: PluginOverview[]): Contributions => {
       actions: view.actions?.map(action => provided(action, plugin)),
       menu: view.menu?.map(entry => provided(entry, plugin)),
     })),
+    widgets: gathered<Widget & Served>(owners, ({ widgets }) => widgets, (widget, plugin) =>
+      servedOf(plugins.find(one => one.id === plugin)!, widget)),
     empty: gathered(owners, ({ empty }) => empty, (entry, plugin) => ({
       view: qualified(plugin, entry.view),
       actions: entry.actions?.map(action => provided(action, plugin)),

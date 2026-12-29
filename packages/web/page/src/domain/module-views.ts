@@ -6,7 +6,9 @@ import type { NodeAction } from './tree-node'
 
 export type Served = { url?: string; styleUrl?: string; isGone?: boolean }
 
-export const servedOf = ({ id, version, built }: PluginOverview, { module, style }: View): Served => {
+type Files = Pick<View, 'module' | 'style'>
+
+export const servedOf = ({ id, version, built }: PluginOverview, { module, style }: Files): Served => {
   const urlOf = (file: string) => `/plugins/${id}/${version}/${file.slice(file.lastIndexOf('/') + 1)}?v=${built}`
   return { ...(module && { url: urlOf(module) }), ...(style && { styleUrl: urlOf(style) }) }
 }
@@ -53,5 +55,6 @@ export const keptFor = (plugins: string[], shown: Contributions, next: Contribut
     ...next,
     views: [...others(next.views), ...shown.views.filter(isKept).map(view => ({ ...view, opens: undefined }))],
     containers: [...others(next.containers), ...shown.containers.filter(isKept)],
+    widgets: [...others(next.widgets), ...shown.widgets.filter(isKept)],
   }
 }

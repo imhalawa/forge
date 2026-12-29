@@ -18,8 +18,13 @@ const checkViewPlace: Check = ({ views = [] }) =>
 
 const PAGE_ONLY = ['route', 'opens', 'accepts', 'hides', 'tabbed'] as const
 
-const checkViewContent: Check = ({ views = [] }) =>
-  views.map(view => (!view.rows === !view.module ? `view ${view.id} needs "rows" or "module", not both` : undefined))
+const drawnBy = ({ views = [], widgets = [] }: Contributes) => [
+  ...views.map(view => ({ ...view, kind: 'view' })),
+  ...widgets.map(widget => ({ ...widget, kind: 'widget' })),
+]
+
+const checkContent: Check = contributes => drawnBy(contributes).map(({ kind, id, rows, module }) =>
+  (!rows === !module ? `${kind} ${id} needs "rows" or "module", not both` : undefined))
 
 const checkPageFields: Check = ({ views = [] }) =>
   views.flatMap(view => (view.where === 'page' ? [] : PAGE_ONLY.filter(field => view[field] !== undefined)
@@ -27,9 +32,10 @@ const checkPageFields: Check = ({ views = [] }) =>
 
 const stemOf = (file: string): string => file.slice(0, file.lastIndexOf('.'))
 
-const checkStyleNames: Check = ({ views = [] }) => {
-  const modules = views.flatMap(view => (view.module ? [stemOf(view.module)] : []))
-  const styles = views.flatMap(view => view.style ?? [])
+const checkStyleNames: Check = contributes => {
+  const drawn = drawnBy(contributes)
+  const modules = drawn.flatMap(one => (one.module ? [stemOf(one.module)] : []))
+  const styles = drawn.flatMap(one => one.style ?? [])
   return styles.filter(style => modules.includes(stemOf(style)))
     .map(style => `the style ${style} would be overwritten by the module of the same name`)
 }
@@ -38,12 +44,15 @@ const checkAccepted: Check = ({ views = [] }, { manifest: { offers, asks = [] } 
   views.map(({ accepts }) =>
     (accepts && !offers.includes(accepts) && !asks.includes(accepts) ? `does not offer or ask ${accepts}` : undefined))
 
-const checkUniqueIds: Check = ({ ribbon = [], containers = [], views = [], status = [] }) =>
-  Object.entries({ 'ribbon items': ribbon, containers, views, 'status items': status }).flatMap(([kind, list]) => {
+const checkUniqueIds: Check = contributes => {
+  const { ribbon = [], containers = [], status = [] } = contributes
+  const lists = { 'ribbon items': ribbon, containers, views: drawnBy(contributes), 'status items': status }
+  return Object.entries(lists).flatMap(([kind, list]) => {
     const ids = list.map(({ id }) => id)
     const repeated = ids.filter((id, index) => ids.indexOf(id) !== index)
     return repeated.map(id => `has two ${kind} named ${id}`)
   })
+}
 
 const checkReferences: Check = contributes => {
   const { ribbon = [], containers = [], views = [], empty = [], quickActions = [], status = [] } = contributes
@@ -82,9 +91,10 @@ const offered = (name: string, kind: Definition['kind'], { manifest, definitions
 }
 
 const checkQueries: Check = (contributes, plugin) => {
-  const { ribbon = [], views = [], status = [], needsYou, search } = contributes
+  const { ribbon = [], status = [], needsYou, search } = contributes
+  const rows = drawnBy(contributes).map(one => one.rows)
   const badges = ribbon.map(item => item.badge)
-  const names = [...views.map(view => view.rows), ...badges, ...status.map(item => item.query), needsYou, search]
+  const names = [...rows, ...badges, ...status.map(item => item.query), needsYou, search]
   return names.map(name => (name ? offered(name, 'query', plugin) : undefined))
 }
 
@@ -109,7 +119,7 @@ const checkNewWorkFields: Check = ({ newWork = [] }, { definitions }) =>
 
 const CHECKS: Check[] = [
   checkViewPlace,
-  checkViewContent,
+  checkContent,
   checkPageFields,
   checkStyleNames,
   checkAccepted,

@@ -39,6 +39,10 @@ const VIEW = onlyFields(
     order: ORDER,
   },
 )
+const WIDGET = onlyFields(
+  { ...NAMED, size: { enum: [1, 2] } },
+  { rows: NAME, module: builtFile('js'), style: builtFile('css'), order: ORDER },
+)
 const EMPTY_ACTION = running({ title: TEXT, as: { enum: ['link', 'button'] } })
 const EMPTY = onlyFields({ view: REFERENCE }, { text: TEXT, actions: listOf(EMPTY_ACTION) })
 
@@ -48,6 +52,7 @@ export const CONTRIBUTES_SCHEMA: Schema = onlyFields(
     ribbon: listOf(RIBBON_ITEM),
     containers: listOf(CONTAINER),
     views: listOf(VIEW),
+    widgets: listOf(WIDGET),
     empty: listOf(EMPTY),
     quickActions: listOf(running({ title: TEXT, icon: TEXT, container: REFERENCE })),
     topActions: listOf(ICONED),

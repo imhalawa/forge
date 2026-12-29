@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 import { buildPlugin } from '../src/build-plugin'
+import { pageFilesOf } from '../src/build-page'
 import { askedIn } from '../src/names-in-code'
 
 const WIDGET = `import { useState } from 'react'
@@ -27,6 +28,12 @@ test('bundles a page module that reads React from the shell, without a process',
   expect(existsSync(join(output, 'main.js'))).toBe(false)
   Object.assign(globalThis, { forgeShared: { 'react': {}, 'react/jsx-runtime': {} } })
   expect(typeof (await import(join(output, 'page', 'widget.js'))).default).toBe('function')
+})
+
+test('builds the module of a widget', () => {
+  const count = { id: 'count', title: 'Count', icon: 'story', size: 1 as const, module: 'page/count.js' }
+
+  expect(pageFilesOf({ widgets: [count] }).modules).toEqual(['page/count.js'])
 })
 
 test('counts what a view asks', () => {
