@@ -41,8 +41,9 @@
 .review-files .file-folder { flex: none; font-size: 13px; color: var(--quiet); }
 .review-files :where(.reviewed-files) { border-top: 1px solid var(--rule); }
 .review-files .reviewed-files .fui-AccordionHeader { font-weight: 600; }
+.review-files .reviewed-files .fui-AccordionPanel { margin: 0; }
 @container files (max-width: 260px) {
-  .review-files .list-row > .counts { display: none; }
+  .review-files .list-row > .counts, .review-files .reviewed-files .list-row > .reviewed { display: none; }
 }
 .review-files :where(.file-tools) { position: sticky; top: 0; z-index: 1; display: flex; gap: 8px; padding: var(--space-tight) 0 0; background: var(--sheet); }
 .review-files .file-tools > .fui-SearchBox { flex: 1; min-width: 0; }
