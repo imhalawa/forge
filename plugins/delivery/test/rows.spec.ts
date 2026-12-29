@@ -17,6 +17,16 @@ test('a stopped part stays, because it needs an answer', () => {
   expect(rowsFor({ state: 'stopped', prUrl: pullRequest })).toMatchObject([{ tone: 'attention' }])
 })
 
+test('the change can be looked at while an agent still works on it', () => {
+  const folder = tmpdir()
+  for (const state of ['building', 'changes', 'stopped']) {
+    const [row] = rowsFor({ state, worktree: folder })
+    expect(row?.actions).toMatchObject([{ label: 'Review', open: `git:${folder}` }])
+  }
+  const [dropped] = rowsFor({ state: 'dropped', worktree: folder })
+  expect(dropped?.actions).toBeUndefined()
+})
+
 test('a review can be opened only while its folder is there', () => {
   const folder = tmpdir()
   const [row] = rowsFor({ state: 'review', worktree: folder })

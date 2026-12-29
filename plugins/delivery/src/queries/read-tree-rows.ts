@@ -81,8 +81,11 @@ const answerActions = (part: Part, run: Run): Action[] => {
   }))
 }
 
+const REVIEWABLE: readonly string[] = ['building', 'review', 'changes', 'stopped']
+
 const reviewActions = ({ lane }: Part, settings: Settings): Action[] => {
-  if (lane?.state !== 'review' || !lane.worktree || !existsSync(lane.worktree)) return []
+  const isOpenToRead = REVIEWABLE.includes(lane?.state ?? '')
+  if (!isOpenToRead || !lane?.worktree || !existsSync(lane.worktree)) return []
   return [{ label: 'Review', icon: 'review', open: folderAddress(settings, lane.worktree) }]
 }
 

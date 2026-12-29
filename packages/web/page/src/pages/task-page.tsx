@@ -26,6 +26,11 @@ type Leveled = { item: WorkItem; level: number }
 const inOrder = (items: WorkItem[], level = 0): Leveled[] =>
   items.flatMap(item => [{ item, level }, ...inOrder(item.items, level + 1)])
 
+const reviewsOf = (part: WorkItem): NodeAction[] => {
+  const actions = inOrder([part]).flatMap(({ item }) => item.node.actions ?? [])
+  return actions.filter(action => action.icon === 'review')
+}
+
 const PartRow = ({ task, part, isShown, isBusy, press }: PartProps) => {
   const needs = needsOfPart(task, part)
   const [only, ...others] = needs
@@ -36,7 +41,8 @@ const PartRow = ({ task, part, isShown, isBusy, press }: PartProps) => {
       {only && !others.length
         ? <ActionButtons actions={only.item.node.actions} address={only.item.address} isMain={isShown}
             isBusy={isBusy} press={press} />
-        : <span>{others.length > 0 && `${needs.length} things, see below`}</span>}
+        : others.length > 0 && <span>{needs.length} things, see below</span>}
+      {!only && <ActionButtons actions={reviewsOf(part)} address={part.address} isBusy={isBusy} press={press} />}
     </div>
   )
 }
