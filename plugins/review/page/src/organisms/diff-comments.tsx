@@ -5,14 +5,10 @@ import {
   EditRegular, HistoryRegular, SendRegular, SpinnerIosRegular,
 } from '@fluentui/react-icons'
 import { useState } from 'react'
+import { AttachButton, Markdown, Tool, useAttach, withAdded } from '@imhalawa/forge-web/ui'
 
-import { Markdown } from '../atoms/markdown'
-import { Tool } from '../atoms/tool'
-import { withAdded } from '../domain/attachments'
 import type { ReviewComment, Side, Writing } from '../domain/review'
 import { threadWords } from '../domain/thread-mark'
-import { useAttach } from '../hooks/use-attach'
-import { AttachButton } from '../molecules/attach-button'
 import { Thread } from './thread'
 
 type Range = { line?: number; endLine?: number; side?: Side }

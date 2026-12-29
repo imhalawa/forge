@@ -36,7 +36,7 @@ const useStyle = (url?: string) => {
   useEffect(() => {
     if (!url) return
     const link = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: url })
-    document.head.append(link)
+    document.head.insertBefore(link, document.head.querySelector('style[data-make-styles-bucket]'))
     return () => link.remove()
   }, [url])
 }

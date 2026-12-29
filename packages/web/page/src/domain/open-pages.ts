@@ -11,7 +11,7 @@ export const withPage = (pages: OpenPage[], page: OpenPage): OpenPage[] => {
 }
 
 export const tabbed = (pages: OpenPage[]): OpenPage[] =>
-  pages.filter(page => page.icon === 'work' || page.icon === 'review' || page.titleKey !== undefined)
+  pages.filter(page => page.icon === 'work' || page.titleKey !== undefined)
 
 export const withoutPage = (pages: OpenPage[], hash: string): OpenPage[] => pages.filter(page => page.hash !== hash)
 

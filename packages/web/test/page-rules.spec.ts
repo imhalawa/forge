@@ -3,7 +3,7 @@ import { expect, test } from 'bun:test'
 import { drawingProblem } from '../page/src/domain/drawable-rows'
 import { foundIn } from '../page/src/domain/find'
 import { filterTree } from '../page/src/domain/filtered-tree'
-import { isReviewable, reviewerIn, unansweredAsks } from '../page/src/domain/plugin-needs'
+import { unansweredAsks } from '../page/src/domain/plugin-needs'
 import { toDraft, toValues, type Fields } from '../page/src/domain/settings-fields'
 import type { Manifest, PluginOverview } from '../page/src/domain/plugin'
 
@@ -16,22 +16,6 @@ test('names what a plugin asks that nobody running offers', () => {
   const sender = plugin('news', { offers: [], sends: ['note-updated'] })
 
   expect(unansweredAsks(asker, [asker, stopped, sender])).toEqual(['read-note'])
-})
-
-test('only the folders of the plugin that offers a review can be reviewed', () => {
-  const reviewer = reviewerIn([plugin('acme', { offers: ['read-review'] })])
-
-  expect(isReviewable('acme:/tmp/widget', reviewer)).toBe(true)
-  expect(isReviewable('work:ACME-1', reviewer)).toBe(false)
-  expect(isReviewable('acme:/tmp/widget', reviewerIn([]))).toBe(false)
-})
-
-test('a review plugin that answers for folders reviews those, not its own addresses', () => {
-  const answersForOthers = { 'read-review': ['git'] }
-  const reviewer = reviewerIn([plugin('review', { offers: ['read-review'], answersForOthers })])
-
-  expect(isReviewable('git:/tmp/widget', reviewer)).toBe(true)
-  expect(isReviewable('review:/tmp/widget', reviewer)).toBe(false)
 })
 
 test('keeps the parents of a row that matches the filter', () => {

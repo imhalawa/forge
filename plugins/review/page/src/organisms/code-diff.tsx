@@ -1,8 +1,8 @@
 import { createPortal } from 'react-dom'
+import { useMedia } from '@imhalawa/forge-web/ui'
 
 import { useDiffEditor } from '../hooks/use-diff-editor'
 import { type Picked, useEditorInput } from '../hooks/use-editor-input'
-import { useMedia } from '../hooks/use-media'
 import { useViewZones, type Zone } from '../hooks/use-view-zones'
 import type { Sides } from '../domain/diff-sides'
 import type { LineRange } from '../domain/review'

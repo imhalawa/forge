@@ -21,6 +21,7 @@
 }
 .module-page { display: flex; height: 100%; min-height: 0; }
 .module-page > .module-view { flex: 1; min-width: 0; }
+.view-section .module-view { overflow: auto; padding: 0 var(--space-tight) var(--space-tight); }
 .module-side { flex: none; max-width: 28vw; overflow: auto; padding: 0 var(--space-tight) var(--space); }
 .module-page > .pane-divider { flex: none; border-right: 1px solid var(--rule); }
 .module-page[data-narrow] { flex-direction: column; height: auto; }

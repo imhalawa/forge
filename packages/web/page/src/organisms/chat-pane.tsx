@@ -29,7 +29,7 @@ type Props = {
   asked: number
   onPick: (address: string) => void
   onStart: () => void
-  isReviewing: boolean
+  isOnAddress: boolean
   onClose?: () => void
   tabs?: ReactNode
 }
@@ -92,7 +92,7 @@ const MessageForm = ({ session, chat, field, press }: FormProps) => {
 }
 
 export const ChatPane = (props: Props) => {
-  const { asked, sessions, everyone, session, chat, isBusy, press, onPick, onStart, onClose, isReviewing, tabs } = props
+  const { asked, sessions, everyone, session, chat, isBusy, press, onPick, onStart, onClose, isOnAddress, tabs } = props
   const field = useRef<HTMLTextAreaElement>(null)
   const last = chat.items.at(-1)
   const isWorking = session?.standing === 'working'
@@ -114,7 +114,7 @@ export const ChatPane = (props: Props) => {
         <header className="panel-head"><h2>Chat</h2><span className="chat-close">{close}</span></header>
         <div className="chat-empty">
           <p className="muted">
-            {isReviewing ? 'No agent works in this folder.' : 'There is no agent to talk to yet.'}
+            {isOnAddress ? 'No agent works in this folder.' : 'There is no agent to talk to yet.'}
           </p>
           <PressButton onPress={onStart}>Start new work</PressButton>
         </div>

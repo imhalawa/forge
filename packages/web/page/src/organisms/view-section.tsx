@@ -27,7 +27,6 @@ export type RowsProps = {
   current: string
   empty: Contributions['empty']
   address?: string
-  reviewer?: string
   onChat: (address: string) => void
 }
 
@@ -37,13 +36,13 @@ export const SectionBody = (props: RowsProps) => (
     : <RowsBody {...props} />
 )
 
-const RowsBody = ({ view, current, empty, address, reviewer, onChat }: RowsProps) => {
+const RowsBody = ({ view, current, empty, address, onChat }: RowsProps) => {
   const isApplying = appliesTo(view, current)
   const { roots, problem, reload } = useRows(view, address, isApplying)
   const { onRun, problem: runProblem } = useRun(onChat, address, reload)
   const isEmpty = !isApplying || roots?.length === 0
   const { press, isBusy, failure, question, close } = useActions(reload, onChat)
-  const rowActions = { press, isBusy, isFiltering: false, reviewer }
+  const rowActions = { press, isBusy, isFiltering: false }
 
   return (
     <div className="section-body">

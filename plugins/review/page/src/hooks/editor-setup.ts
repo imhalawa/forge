@@ -47,7 +47,9 @@ export const setUpEditor = (): void => {
   if (isSetUp) return
   isSetUp = true
   Object.assign(globalThis, {
-    MonacoEnvironment: { getWorker: () => new Worker('/editor.worker.js', { type: 'module' }) },
+    MonacoEnvironment: {
+      getWorker: () => new Worker(new URL('./editor.worker.js', import.meta.url), { type: 'module' }),
+    },
   })
   monaco.editor.defineTheme('forge-light', themeOf('vs', {
     ...syntaxOf('a0111f', '032563', '023b95', '512598', '055d20'), comment: '4b535d',

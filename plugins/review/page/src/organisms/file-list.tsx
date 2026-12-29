@@ -7,11 +7,11 @@ import {
   FolderRegular, TextBulletListTreeRegular,
 } from '@fluentui/react-icons'
 import { type KeyboardEvent, type ReactNode, useState } from 'react'
+import { Tool } from '@imhalawa/forge-web/ui'
 
 import { Counts } from '../atoms/counts'
 import { FileIcon } from '../atoms/file-icon'
 import { PathName } from '../atoms/path-name'
-import { Tool } from '../atoms/tool'
 import { hintOf, namePartOf, sortedByName, type Tree as Folder, treeOf } from '../domain/file-groups'
 import type { ReviewComment, ReviewFile } from '../domain/review'
 

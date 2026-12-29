@@ -12,7 +12,7 @@ const LOOKS: Record<string, Look> = {
   queue: { state: 'Ready to build', icon: 'queue', tone: 'neutral' },
   building: { state: 'Being built', icon: 'progress', tone: 'active' },
   stopped: { state: 'Stopped, needs your answer', icon: 'you', tone: 'attention' },
-  review: { state: 'Ready for your review', icon: 'review', tone: 'attention' },
+  review: { state: 'Ready for your review', icon: 'eye', tone: 'attention' },
   call: { state: 'Ready to merge', icon: 'you', tone: 'attention' },
   open: { state: 'Open', icon: 'pull-request', tone: 'active' },
   ci: { state: 'Checks running', icon: 'ci', tone: 'active' },

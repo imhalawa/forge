@@ -9,7 +9,6 @@ import { ModulePage } from '../organisms/module-page'
 import { OpenPage } from './open-page'
 import { OutlinePage } from './outline-page'
 import { PluginsPage } from './plugins-page'
-import { ReviewRoute } from './review-route'
 import { TaskPage } from './task-page'
 import { RowsPage } from './rows-page'
 
@@ -36,9 +35,7 @@ export const PlaceContent = (props: Props) => {
   const plugins = asked.value
 
   if (place.view) return <ModulePage key={place.view.key} view={place.view} address={place.address} />
-  if (page === 'review' && name) {
-    return <ReviewRoute plugins={plugins} address={name} dock={dock} key={name} />
-  }
+  if (!plugins && !['work', 'view', 'open', 'plugins'].includes(page)) return <Empty title="Opening" />
   if (page === 'open' && name) return <OpenPage address={name} plugins={plugins} />
   if (page === 'plugins') return <PluginsPage asked={asked} selected={name} dock={dock} />
   if (page === 'view') return <RowsPage views={views} address={name} item={route.item} plugins={plugins} />

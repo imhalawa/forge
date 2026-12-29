@@ -1,9 +1,8 @@
 import { useState } from 'react'
+import { type Failure, type Shell, toFailure } from '@imhalawa/forge-web/ui'
 
-import { type Failure, toFailure } from '../domain/failure'
-import { DIFF_QUERY, REVIEW_QUERY } from '../domain/plugin-needs'
+import { DIFF_QUERY, REVIEW_QUERY } from '../domain/address'
 import type { Diff, Review } from '../domain/review'
-import type { Shell } from '../domain/shell'
 
 export const useReview = (shell: Shell, address: string) => {
   const review = shell.useAsk<Review>(REVIEW_QUERY, address)

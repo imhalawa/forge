@@ -45,6 +45,7 @@ export const madeUpReview = ({ files, links = [], sendFails, gone = [], onSend }
     put: async (collection: string, key: string, value: unknown) => documents.set(`${collection}/${key}`, value),
     delete: async (collection: string, key: string) => documents.delete(`${collection}/${key}`),
     publish: async ({ name }: { name: string }) => events.push(name),
+    changed: async () => 0,
   }
   const reviewed: ReviewedFolder = {
     core: core as unknown as Core,

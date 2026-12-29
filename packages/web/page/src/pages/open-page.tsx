@@ -5,7 +5,6 @@ import { Empty } from '../atoms/empty'
 import { request } from '../core-client/core-client'
 import { type Added, contributionsOf } from '../domain/contributions'
 import { hashOf, openers } from '../domain/module-views'
-import { isReviewable, REVIEW_QUERY, reviewerIn } from '../domain/plugin-needs'
 import type { PluginOverview } from '../domain/plugin'
 
 const accepted = async ({ accepts }: Added<View>, address: string): Promise<boolean> =>
@@ -17,20 +16,11 @@ const moduleHash = async (address: string, views: Added<View>[]): Promise<string
   }
 }
 
-const pageFor = async (address: string, plugins: PluginOverview[]): Promise<string> => {
-  if (!isReviewable(address, reviewerIn(plugins))) return 'work'
-
-  await request(REVIEW_QUERY, address)
-  return 'review'
-}
-
 export const OpenPage = ({ address, plugins }: { address: string; plugins?: PluginOverview[] }) => {
   useEffect(() => {
     if (!plugins) return
-    const hashFor = (page: string) => `#/${page}/${encodeURIComponent(address)}`
-    const builtIn = () => pageFor(address, plugins).then(hashFor, () => hashFor('work'))
     moduleHash(address, contributionsOf(plugins).views)
-      .then(async hash => location.replace(hash ?? await builtIn()))
+      .then(hash => location.replace(hash ?? `#/work/${encodeURIComponent(address)}`))
   }, [address, plugins !== undefined])
 
   return <Empty title="Opening" />

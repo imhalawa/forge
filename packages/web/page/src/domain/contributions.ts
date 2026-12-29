@@ -22,7 +22,7 @@ export type Contributions = {
   announce: string[]
 }
 
-export const PAGE_WORDS = ['home', 'work', 'review', 'plugins', 'open']
+export const PAGE_WORDS = ['home', 'work', 'plugins', 'open']
 
 type Owner = { id: string; name: string; offers: string[]; contributes: Contributes }
 
@@ -101,7 +101,6 @@ export const contributionsOf = (plugins: PluginOverview[]): Contributions => {
 export const activeAddressOf = ({ page, name, item }: Route, { task, part, view, address }: Place) => {
   if (view) return address
   if (page === 'work') return part?.address ?? task?.address
-  if (page === 'review') return name
   if (page === 'view') return item
   return undefined
 }

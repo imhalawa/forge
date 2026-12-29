@@ -18,8 +18,6 @@
     "@imhalawa/veneer": "workspace:*",
     "@react-aria/interactions": "3.28.1",
     "@reduxjs/toolkit": "2.17.0",
-    "material-icon-theme": "5.41.0",
-    "monaco-editor": "0.58.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-hotkeys-hook": "5.4.0",

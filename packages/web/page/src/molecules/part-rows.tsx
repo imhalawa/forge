@@ -2,7 +2,7 @@ import { Link, Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableR
 
 import { Standing } from '../atoms/standing'
 import { titleIn } from '../domain/item-name'
-import { rowActions } from '../domain/module-views'
+import { openers, rowActions } from '../domain/module-views'
 import { needsOfPart } from '../domain/needs'
 import { taskHash } from '../domain/open-pages'
 import type { NodeAction } from '../domain/tree-node'
@@ -16,8 +16,9 @@ type Props = Doing & { task: WorkItem; shown: WorkItem; isActionAsked: boolean }
 
 const withParts = (item: WorkItem): WorkItem[] => [item, ...item.items.flatMap(withParts)]
 
-const reviewsOf = (part: WorkItem): NodeAction[] =>
-  withParts(part).flatMap(item => item.node.actions ?? []).filter(action => action.icon === 'review')
+const pagesOf = (part: WorkItem, views: ReturnType<typeof usePageViews>): NodeAction[] =>
+  withParts(part).flatMap(item => item.node.actions ?? [])
+    .filter(action => 'open' in action && openers(views, action.open).length > 0)
 
 type RowProps = Doing & { task: WorkItem; part: WorkItem; isShown: boolean }
 
@@ -34,7 +35,7 @@ const PartRow = ({ task, part, isShown, isBusy, press }: RowProps) => {
           ? <ActionButtons actions={only.item.node.actions} address={only.item.address} isMain={isShown}
               isBusy={isBusy} press={press} />
           : others.length > 0 && <span>{needs.length} things, see below</span>}
-        {!only && <ActionButtons actions={rowActions(reviewsOf(part), part.address, views)} address={part.address}
+        {!only && <ActionButtons actions={rowActions(pagesOf(part, views), part.address, views)} address={part.address}
           isBusy={isBusy} press={press} />}
       </TableCell>
     </TableRow>

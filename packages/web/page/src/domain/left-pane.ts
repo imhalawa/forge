@@ -23,10 +23,6 @@ export const pageContainer = (current: string, { containers, views }: Contributi
 
 export type Dock = { name: string; label: string; divider: string }
 
-export const DOCKS: Record<string, Dock> = {
-  review: { name: 'Files', label: 'Changed files', divider: 'Width of the file list' },
-  plugins: { name: 'Plugins', label: 'Plugins', divider: 'Width of the plugin list' },
-}
+const PLUGIN_LIST: Dock = { name: 'Plugins', label: 'Plugins', divider: 'Width of the plugin list' }
 
-export const dockOf = (current: string, isReviewless: boolean): Dock | undefined =>
-  current === 'review' && isReviewless ? undefined : DOCKS[current]
+export const dockOf = (current: string): Dock | undefined => (current === 'plugins' ? PLUGIN_LIST : undefined)

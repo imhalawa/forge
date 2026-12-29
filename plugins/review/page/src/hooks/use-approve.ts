@@ -1,6 +1,7 @@
+import { type Shell } from '@imhalawa/forge-web/ui'
+
 import { versionsOf } from '../domain/review-rules'
 import type { ReviewFile } from '../domain/review'
-import type { Shell } from '../domain/shell'
 
 type Change = (name: string, input: object) => Promise<boolean>
 

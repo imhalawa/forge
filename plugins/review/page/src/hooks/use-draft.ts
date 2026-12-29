@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
+import { type Shell } from '@imhalawa/forge-web/ui'
 
 import { draftTexts, replyTexts } from '../domain/kept-texts'
 import type { Writing } from '../domain/review'
-import type { Shell } from '../domain/shell'
 
 const DRAFT = 'draft'
 

@@ -1,9 +1,9 @@
 import { useEffect } from 'react'
+import { type ViewProps } from '@imhalawa/forge-web/ui'
 
+import { REVIEW_QUERY } from '../domain/address'
 import { sortedByFolder } from '../domain/file-groups'
-import { REVIEW_QUERY } from '../domain/plugin-needs'
 import type { Folding, Picking, Review, Shown } from '../domain/review'
-import type { ViewProps } from '../domain/shell'
 import { FileList } from '../organisms/file-list'
 
 const FilesView = ({ shell, address = '' }: ViewProps) => {

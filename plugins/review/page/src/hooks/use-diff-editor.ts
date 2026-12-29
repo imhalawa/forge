@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
+import { CODE_FONT } from '@imhalawa/forge-web/ui'
 
 import { changeStops } from '../domain/change-stops'
-import { CODE_FONT } from '../domain/code-colors'
 import type { Sides } from '../domain/diff-sides'
 import { languageOf, monaco, setUpEditor } from './editor-setup'
 

@@ -1,5 +1,6 @@
 {
   "extends": "@imhalawa/forge-sdk/tsconfig.plugin.json",
+  "compilerOptions": { "jsx": "react-jsx" },
   "include": [
     "src",
     "test",

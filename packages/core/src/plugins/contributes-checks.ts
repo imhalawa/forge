@@ -4,7 +4,7 @@ import type { PluginPackage } from './manifest'
 
 type Check = (contributes: Contributes, plugin: PluginPackage) => (string | undefined)[]
 
-const PAGES = ['home', 'work', 'review', 'plugins', 'notices', 'open']
+const PAGES = ['home', 'work', 'plugins', 'notices', 'open']
 
 const isForeign = (reference: string): boolean => reference.includes(':')
 

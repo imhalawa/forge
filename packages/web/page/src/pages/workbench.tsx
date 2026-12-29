@@ -23,7 +23,7 @@ import { useDesktopNotices } from '../hooks/use-desktop-notices'
 import { NotificationBell } from '../organisms/notification-bell'
 import { useTold } from '../hooks/use-told'
 import { useOpenPages } from '../hooks/use-open-pages'
-import { isOffered, reviewerIn } from '../domain/plugin-needs'
+import { isOffered } from '../domain/plugin-needs'
 import { usePageLayout } from '../hooks/use-page-layout'
 import { useRoute } from '../hooks/use-route'
 import { useSessions } from '../hooks/use-sessions'
@@ -68,7 +68,7 @@ export const Workbench = () => {
   const { pages, close } = useOpenPages(place.page)
 
   const [isBottomShown, setIsBottomShown] = useKept('bottom-shown', true)
-  const [isReviewBottomShown, setIsReviewBottomShown] = useShared('review-bottom-shown', false)
+  const [isModuleBottomShown, setIsModuleBottomShown] = useShared('module-bottom-shown', false)
   const [tab, setTab] = useShared<string | undefined>('bottom-tab', undefined)
   const [switching, setSwitching] = useState<Switching>()
   const [isChatOpen, setIsChatOpen] = useShared('chat-open', false)
@@ -84,15 +84,15 @@ export const Workbench = () => {
   const right = useRightPane(added.containers)
   const [answers, setAnswers] = useState(0)
 
-  const isReviewing = place.current === 'review' || place.view !== undefined
-  const hidesBottom = place.current === 'review' || place.view?.hides?.includes('bottom') === true
-  const layout = usePageLayout(isReviewing)
+  const isOnModulePage = place.view !== undefined
+  const hidesBottom = place.view?.hides?.includes('bottom') === true
+  const layout = usePageLayout(isOnModulePage)
   const closeChat = () => setIsChatOpen(false)
-  const left = useLeftSide({ route, place, added, plugins: asked.value }, { layout, isStacked, onOpenOver: closeChat })
+  const left = useLeftSide({ route, place, added }, { layout, isStacked, onOpenOver: closeChat })
   const isChatOver = isStacked || layout !== 'page'
   const isChatShown = isChatOver ? isChatOpen : !chatPane.isHidden
   const { session, choices, ofTask, chat, pick } =
-    useChatChoice(route, place, { sessions, everyone, links })
+    useChatChoice(place, { sessions, everyone, links })
   const { chatSize, chatWidth, leftSize } = sideSizes(treePane, chatPane, {
     isLeftDocked: left.isDocked && layout === 'page',
     isChatDocked: layout === 'page' && !isStacked && !chatPane.isHidden,
@@ -113,8 +113,8 @@ export const Workbench = () => {
     setAnswers(count => count + 1)
   }
   const actions = useActions(work.reload, address => answer(address))
-  const isBottomOpen = hidesBottom ? isReviewBottomShown : isBottomShown
-  const showBottom = hidesBottom ? setIsReviewBottomShown : setIsBottomShown
+  const isBottomOpen = hidesBottom ? isModuleBottomShown : isBottomShown
+  const showBottom = hidesBottom ? setIsModuleBottomShown : setIsBottomShown
   const showTab = (next: string) => {
     setTab(next)
     showBottom(true)
@@ -128,7 +128,7 @@ export const Workbench = () => {
     if (address && isAgent(address)) talk(address)
   })
   const { rows, top, reveal, addedNeeds, waiting } = useContributed(added, {
-    current: place.current, address: activeAddressOf(route, place), reviewer: reviewerIn(plugins), onChat: answer,
+    current: place.current, address: activeAddressOf(route, place), onChat: answer,
   }, { tasks, sessions, open: { left: left.show, right: openRight, bottom: showTab } })
   const contained = left.container && { container: left.container, ...rows }
   const lastWork = pages.findLast(page => page.icon === 'work')?.hash ?? '#/work'
@@ -140,7 +140,7 @@ export const Workbench = () => {
         '--chat-width': `${chatWidth}px`,
         '--tree-width': `${leftSize.width}px`,
       } as CSSProperties}
-      data-review={isReviewing || undefined} data-layout={layout === 'page' ? undefined : layout}>
+      data-module-page={isOnModulePage || undefined} data-layout={layout === 'page' ? undefined : layout}>
       <Toolbar onSwitch={find} actions={added.topActions} onRun={top.onRun} panels={{
         left: left.toggle,
         bottom: { isShown: isBottomOpen, flip: showBottom },
@@ -160,7 +160,7 @@ export const Workbench = () => {
             <ProblemNotice problem={asked.problem ?? work.problem} />
             <ProblemNotice problem={actions.failure ?? top.problem} />
           </div>
-          {place.current === 'home'
+          {place.current === 'home' && (route.page === 'home' || asked.value !== undefined)
             ? <HomePage tasks={tasks} isRead={work.isRead || work.problem !== undefined} hasView={hasTree}
                 sessions={sessions} isTreeOpen={left.isDocked} addedNeeds={addedNeeds}
                 weeks={mergedEachWeek(events)} isBusy={actions.isBusy} press={actions.press}
@@ -177,7 +177,7 @@ export const Workbench = () => {
         onChat={talk} />
       <RightPane right={right} contained={rows} asked={answers} sessions={choices}
         everyone={everyone} session={session} chat={chat} isBusy={actions.isBusy} press={actions.press}
-        onPick={talk} onStart={start} isReviewing={isReviewing}
+        onPick={talk} onStart={start} isOnAddress={place.address !== undefined}
         onClose={isChatOver ? () => showChat(false) : undefined} />
       {layout === 'page' && !chatPane.isHidden && (session || right.container)
         && <PaneDivider pane={chatSize} edge="left" label="Width of the chat" />}

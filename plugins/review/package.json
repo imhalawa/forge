@@ -8,11 +8,21 @@
     "types": "tsc -p ."
   },
   "dependencies": {
-    "@imhalawa/forge-sdk": "workspace:*"
+    "@fluentui/react-components": "9.75.3",
+    "@fluentui/react-icons": "2.0.348",
+    "@imhalawa/forge-sdk": "workspace:*",
+    "@imhalawa/forge-web": "workspace:*",
+    "@imhalawa/veneer": "workspace:*",
+    "material-icon-theme": "5.41.0",
+    "monaco-editor": "0.58.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
   },
   "devDependencies": {
     "@imhalawa/forge-plugin-builder": "workspace:*",
     "@types/bun": "1.3.14",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
     "typescript": "6.0.3"
   }
 }

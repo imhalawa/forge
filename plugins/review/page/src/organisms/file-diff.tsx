@@ -3,16 +3,15 @@ import {
   ArrowClockwiseRegular, CopyRegular, OpenRegular, TextCollapseRegular, TextExpandRegular,
 } from '@fluentui/react-icons'
 import { type ReactNode, useEffect, useMemo, useState } from 'react'
+import { type Shell, Tool } from '@imhalawa/forge-web/ui'
 
+import { DIFF_QUERY } from '../domain/address'
 import { Counts } from '../atoms/counts'
 import { FileIcon } from '../atoms/file-icon'
 import { PathName } from '../atoms/path-name'
-import { Tool } from '../atoms/tool'
 import { isShownFolded, type Sides, sidesOf } from '../domain/diff-sides'
 import { movedTo } from '../domain/moved-line'
 import { noteOf, placeAbove } from '../domain/review-rules'
-import type { Shell } from '../domain/shell'
-import { DIFF_QUERY } from '../domain/plugin-needs'
 import type { Diff, FileActions, LineRange, ReviewComment, ReviewFile, Writing } from '../domain/review'
 import { useHeld } from '../hooks/use-held'
 import type { Picked } from '../hooks/use-editor-input'

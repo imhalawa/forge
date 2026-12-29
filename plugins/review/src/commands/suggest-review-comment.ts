@@ -19,6 +19,7 @@ export const suggest = async (reviewed: ReviewedFolder, request: Input) => {
   await addComment(reviewed, { ...request, change: 'add' }, true)
   const data = { path: request.path }
   await core.publish({ name: 'review-comment-suggested', address: addressOf(folder), data })
+  await core.changed(addressOf(folder))
   return {}
 }
 

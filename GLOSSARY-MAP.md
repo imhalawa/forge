@@ -8,7 +8,8 @@ Every plugin has its own words. A word may mean something else in another plugin
 - [GitHub](./plugins/github/GLOSSARY.md): Pull requests, with their checks and reviews
 - [TeamCity](./plugins/teamcity/GLOSSARY.md): How far a merged change has come through your environments
 - [Delivery](./plugins/delivery/GLOSSARY.md): How one ticket is being delivered
-- [Git](./plugins/git/GLOSSARY.md): The folders on your computer where code changes, and the review of a change before it is committed
+- [Git](./plugins/git/GLOSSARY.md): The folders on your computer where code changes
+- [Review](./plugins/review/GLOSSARY.md): Your review of a change before it is committed, and the page that shows it
 - [Tests](./plugins/tests/GLOSSARY.md): The last test results of each working folder, whichever test program made them
 - [Datadog](./plugins/datadog/GLOSSARY.md): Questions about your metrics that have a yes or no answer
 - [Claude](./plugins/claude/GLOSSARY.md): Claude Code as an agent that does work for Forge

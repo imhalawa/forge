@@ -15,7 +15,7 @@ import { vendorIcon } from './vendor-icon'
 const ICONS: Record<string, FluentIcon> = {
   done: CheckmarkCircleFilled, approved: CheckmarkCircleRegular, fixed: CheckmarkCircleRegular,
   delivered: FlagRegular, merged: MergeRegular, fail: DismissCircleFilled, closed: DismissCircleFilled,
-  changes: QuestionCircleRegular, you: PersonAlertRegular, review: EyeRegular, call: PlayCircleRegular,
+  changes: QuestionCircleRegular, you: PersonAlertRegular, eye: EyeRegular, call: PlayCircleRegular,
   stopped: StopRegular, progress: CircleHalfFillRegular, hammer: WrenchRegular, ci: ArrowSyncRegular,
   deploy: RocketRegular, 'pull-request': BranchRequestRegular, rebased: BranchForkRegular, queue: MoreCircleRegular,
   waits: ClockRegular, waiting: ClockRegular, pending: CircleRegular, cancelled: ProhibitedRegular,

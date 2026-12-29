@@ -25,6 +25,7 @@ const write = async (reviewed: ReviewedFolder, id: string, change: (current: Kep
   await saveComment(core, folder, next)
   if (!current.state && !next.state) return
   await core.publish({ name: 'review-thread-changed', address: addressOf(folder), data: { id } })
+  await core.changed(addressOf(folder))
 }
 
 export const updateComment = (

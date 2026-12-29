@@ -74,11 +74,11 @@ test('counts a merged pull request once, in the week it merged', () => {
 
 test('a page opens once, and closing it shows its neighbour', () => {
   const work = { hash: '#/work/one', title: 'One', icon: 'work' } as const
-  const review = { hash: '#/review/two', title: 'Two', icon: 'review' } as const
-  const pages = withPage(withPage(withPage([], work), review), { ...work, title: 'New name' })
+  const shown = { hash: '#/view/two', title: 'Two', icon: 'eye', titleKey: 'two' } as const
+  const pages = withPage(withPage(withPage([], work), shown), { ...work, title: 'New name' })
 
   expect(pages.map(({ title }) => title)).toEqual(['New name', 'Two'])
-  expect(pageAfterClosing(pages, review.hash)).toBe(work.hash)
+  expect(pageAfterClosing(pages, shown.hash)).toBe(work.hash)
   expect(pageAfterClosing([work], work.hash)).toBe('#/home')
 })
 

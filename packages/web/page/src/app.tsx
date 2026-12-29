@@ -15,7 +15,6 @@ import './app.css'
 import './workbench.css'
 import './chat.css'
 import './grids.css'
-import './review.css'
 import './side-pane.css'
 import './library.css'
 

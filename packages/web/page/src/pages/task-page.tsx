@@ -8,11 +8,13 @@ import { StandingIcon } from '../atoms/standing'
 import { Words } from '../atoms/words'
 import { titleIn } from '../domain/item-name'
 import { needsOfPart } from '../domain/needs'
-import { pluginIconOf, pluginOf, reviewActionOf, reviewerIn } from '../domain/plugin-needs'
+import { rowActions } from '../domain/module-views'
+import { pluginIconOf, pluginOf } from '../domain/plugin-needs'
 import type { PluginOverview } from '../domain/plugin'
 import type { NodeAction } from '../domain/tree-node'
 import { finishedParts, sentence, standingOf, toldBy, type WorkItem } from '../domain/work-item'
 import type { Press } from '../hooks/use-actions'
+import { usePageViews } from '../hooks/use-page-views'
 import { ActionButtons } from '../molecules/action-buttons'
 import { PartRows } from '../molecules/part-rows'
 import { LastKnown, People, RowLabel } from '../molecules/row-parts'
@@ -44,9 +46,11 @@ const OutsideLink = ({ item, plugins }: { item: WorkItem; plugins: PluginOvervie
 
 type DetailProps = Leveled & Doing & { isAsked: boolean; told: string }
 
-const buttonsOf = ({ node, address, id }: WorkItem, plugins: PluginOverview[]): NodeAction[] => {
-  const review = id === address ? reviewActionOf(node, address, reviewerIn(plugins)) : undefined
-  return [...(review ? [review] : []), ...(node.actions ?? [])]
+type Views = ReturnType<typeof usePageViews>
+
+const buttonsOf = ({ node, address, id }: WorkItem, views: Views): NodeAction[] => {
+  const own = node.actions ?? []
+  return id === address ? rowActions(own, address, views) : own
 }
 
 const isWorthACard = (part: WorkItem, buttons: NodeAction[]): boolean => {
@@ -56,6 +60,7 @@ const isWorthACard = (part: WorkItem, buttons: NodeAction[]): boolean => {
 
 const DetailRow = ({ item, level, isAsked, told, plugins, isBusy, press }: DetailProps) => {
   const { node, address, isOld, isReference } = item
+  const views = usePageViews()
   const state = node.state && sentence(node.state)
   const facts = [state === told ? undefined : state, node.note].filter(fact => fact !== undefined && fact !== '')
 
@@ -76,7 +81,7 @@ const DetailRow = ({ item, level, isAsked, told, plugins, isBusy, press }: Detai
         </TableCellLayout>
       </TableCell>
       <TableCell>
-        <ActionButtons actions={isAsked ? [] : buttonsOf(item, plugins)} address={address} isBusy={isBusy}
+        <ActionButtons actions={isAsked ? [] : buttonsOf(item, views)} address={address} isBusy={isBusy}
           press={press} />
       </TableCell>
       <TableCell>{item.id === address && <Provider address={address} plugins={plugins} />}</TableCell>
@@ -85,12 +90,13 @@ const DetailRow = ({ item, level, isAsked, told, plugins, isBusy, press }: Detai
 }
 
 export const TaskPage = ({ task, part, ...doing }: Props) => {
+  const views = usePageViews()
   const details = inOrder(part.items.length > 0 ? part.items : [part])
   const hasParts = task.items.length > 0
   const needs = hasParts ? needsOfPart(task, part) : []
   const asked = needs.length === 1 ? needs[0]?.item.id : undefined
   const isActionAsked = task.items.some(item => needsOfPart(task, item).length > 0)
-  const unasked = asked === part.id ? [] : buttonsOf(part, doing.plugins)
+  const unasked = asked === part.id ? [] : buttonsOf(part, views)
 
   return (
     <main className={hasParts && isWorthACard(part, unasked) ? 'sheet split' : 'sheet'}>

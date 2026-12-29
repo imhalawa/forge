@@ -61,6 +61,7 @@ const deliver = async ({ reviewed, commandId, agent, asThreads, only }: Request)
   const told = `Your comments on ${folder.split('/').slice(-2).join('/')} were sent`
   const data = { sent: unsent.length, text: told }
   await core.publish({ name: 'review-sent', address: addressOf(folder), data })
+  await core.changed(addressOf(folder))
   return { sent: unsent.length }
 }
 

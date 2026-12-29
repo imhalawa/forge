@@ -28,10 +28,9 @@ test('a container stacks every section put in it, in order', () => {
   expect(sectionsIn('notes:side', views).map(({ key }) => key)).toEqual(['other:one', 'notes:three'])
 })
 
-test('a review page docks its files only when a plugin reviews', () => {
-  expect(dockOf('review', false)?.name).toBe('Files')
-  expect(dockOf('review', true)).toBeUndefined()
-  expect(dockOf('plugins', true)?.name).toBe('Plugins')
+test('only the plugin list docks beside its page', () => {
+  expect(dockOf('plugins')?.name).toBe('Plugins')
+  expect(dockOf('work')).toBeUndefined()
 })
 
 test('a page takes the left container holding a section for it', () => {

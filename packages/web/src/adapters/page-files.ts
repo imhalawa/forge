@@ -8,8 +8,6 @@ const NAMED: Record<string, string> = {
   '/': 'index.html',
   '/app.js': 'app.js',
   '/app.css': 'app.css',
-  '/editor.worker.js': 'editor.worker.js',
-  '/codicon.ttf': 'codicon.ttf',
 }
 const CHUNK = /^\/(chunk-[a-z0-9]+\.(js|css))$/u
 

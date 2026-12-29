@@ -1,4 +1,4 @@
-import { useAnyKey } from './use-any-key'
+import { useAnyKey } from '@imhalawa/forge-web/ui'
 
 export const useShortcuts = (shortcuts: Record<string, () => void>) => {
   useAnyKey(event => {

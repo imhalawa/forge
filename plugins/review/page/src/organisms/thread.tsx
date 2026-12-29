@@ -3,15 +3,10 @@ import {
   ArrowReplyRegular, BotRegular, CheckmarkCircleRegular, DismissRegular, PersonRegular,
 } from '@fluentui/react-icons'
 import { useState, useSyncExternalStore } from 'react'
+import { AttachButton, Markdown, Tool, useAttach, useNewest, withAdded } from '@imhalawa/forge-web/ui'
 
-import { Markdown } from '../atoms/markdown'
-import { Tool } from '../atoms/tool'
-import { withAdded } from '../domain/attachments'
 import { replyTexts } from '../domain/kept-texts'
 import type { Reply, ReviewComment } from '../domain/review'
-import { useAttach } from '../hooks/use-attach'
-import { useNewest } from '../hooks/use-newest'
-import { AttachButton } from '../molecules/attach-button'
 
 type Props = {
   comment: ReviewComment

@@ -26,7 +26,6 @@ test('a page word stays, and a view id belongs to its plugin', () => {
 })
 
 test('the active address is that of the shown page', () => {
-  expect(activeAddressOf({ page: 'review', name: 'git:/widget' }, { current: 'review' })).toBe('git:/widget')
   expect(activeAddressOf({ page: 'home' }, { current: 'home' })).toBeUndefined()
 })
 

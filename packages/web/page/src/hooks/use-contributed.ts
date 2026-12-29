@@ -9,7 +9,6 @@ import { useRun } from './use-run'
 type Here = {
   current: string
   address?: string
-  reviewer?: string
   onChat: (address: string) => void
 }
 

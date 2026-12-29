@@ -3,9 +3,7 @@ import {
   CommentRegular, FullScreenMaximizeRegular, FullScreenMinimizeRegular, LayoutColumnTwoRegular, LayoutRowTwoRegular,
   OptionsRegular, SendRegular,
 } from '@fluentui/react-icons'
-
-import { withCommandKey } from '../domain/keys'
-import type { HeaderAction, Layout, Shell } from '../domain/shell'
+import { type HeaderAction, type Layout, type Shell, withCommandKey } from '@imhalawa/forge-web/ui'
 
 type Facts = {
   name: string

@@ -7,7 +7,6 @@ import { unreadable } from '../hooks/use-work'
 import { filterTree } from '../domain/filtered-tree'
 import { useActions } from '../hooks/use-actions'
 import { useAsked } from '../hooks/use-asked'
-import { reviewerIn } from '../domain/plugin-needs'
 import type { DrawnNode } from '../domain/tree-node'
 import type { PluginOverview } from '../domain/plugin'
 import { Confirm } from '../molecules/confirm'
@@ -40,8 +39,7 @@ export const OutlineList = ({ title, plugins, roots: read, problem, reload }: Li
   const [filter, setFilter] = useState('')
   const { press, isBusy, failure, question, close } = useActions(reload)
 
-  const reviewer = reviewerIn(plugins)
-  const rowActions = { press, isBusy, isFiltering: filter !== '', reviewer }
+  const rowActions = { press, isBusy, isFiltering: filter !== '' }
   const isRead = read !== undefined
   const roots = filterTree(read ?? [], filter)
   const nothing = filter ? 'Nothing matches the filter' : 'Nothing here yet'

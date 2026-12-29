@@ -1,4 +1,4 @@
-import type { Place, Route } from '../domain/place'
+import type { Place } from '../domain/place'
 import { type Link, type Session, sessionsFor } from '../domain/session'
 import { addressesIn } from '../domain/work-item'
 import { useChat } from './use-chat'
@@ -6,11 +6,9 @@ import { useShared } from './use-kept'
 
 type Known = { sessions: Session[]; everyone: Session[]; links: Link[] }
 
-export const useChatChoice = (route: Route, place: Place, { sessions, everyone, links }: Known) => {
+export const useChatChoice = (place: Place, { sessions, everyone, links }: Known) => {
   const [picked, setPicked] = useShared<{ on?: string; address: string } | undefined>('picked', undefined)
-  const { task, part } = place
-  const isReviewing = place.current === 'review'
-  const address = place.address ?? (isReviewing ? route.name : undefined)
+  const { task, part, address } = place
   const isOnAddress = address !== undefined
   const sessionsOf = (addresses: string[]) => sessionsFor(sessions, links, addresses)
   const builders = isOnAddress ? sessionsOf([address]) : []
