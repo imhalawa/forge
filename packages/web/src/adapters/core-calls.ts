@@ -32,7 +32,9 @@ const isFields = (value: unknown): value is Record<string, unknown> =>
 
 const readCall = (text: string): { method: string; params: Record<string, unknown> } => {
   const body: unknown = JSON.parse(text)
-  if (!isFields(body) || typeof body.method !== 'string') throw new Problem('invalid-input', 'Say what to call.')
+  if (!isFields(body) || typeof body.method !== 'string') {
+    throw new Problem('invalid-input', 'The request has no method name.')
+  }
 
   const params = isFields(body.params) ? body.params : {}
   return { method: body.method, params }
@@ -42,11 +44,11 @@ export const callCore = async (request: Request, call: Call): Promise<Response> 
   try {
     const text = await request.text()
     if (text.length > CALL_LIMIT) {
-      return problemResponse(new Problem('too-large', 'Too much at once.'), TOO_LARGE_STATUS)
+      return problemResponse(new Problem('too-large', 'The request is larger than 2 MB.'), TOO_LARGE_STATUS)
     }
 
     const { method, params } = readCall(text)
-    if (!ALLOWED_METHODS.has(method)) throw new Problem('refused', `The web page cannot call "${method}".`)
+    if (!ALLOWED_METHODS.has(method)) throw new Problem('refused', `The web page is not allowed to call "${method}".`)
 
     const value = await call(method, params)
     return answerWith(value)
@@ -60,7 +62,8 @@ const withZip = async (request: Request, use: (path: string) => Promise<unknown>
   try {
     const bytes = await request.arrayBuffer()
     if (bytes.byteLength > ZIP_LIMIT) {
-      return problemResponse(new Problem('too-large', 'The zip is larger than 30 MB.'), TOO_LARGE_STATUS)
+      const tooLarge = new Problem('too-large', 'The zip file is larger than 30 MB. Choose a smaller file.')
+      return problemResponse(tooLarge, TOO_LARGE_STATUS)
     }
 
     const path = join(folder, 'plugin.zip')

@@ -15,7 +15,7 @@ type Props = {
   onRun: (run: Run) => void
 }
 
-const SEARCH_HINT = `Find, switch or start work (${withCommandKey('K')})`
+const SEARCH_HINT = `Search tasks and agents, or start something new (${withCommandKey('K')})`
 
 export const Toolbar = ({ panels, onSwitch, actions, onRun }: Props) => (
   <header className="toolbar">

@@ -1,11 +1,11 @@
 # Web
 
-Forge in the browser. It owns no data: every page shows what plugins answer.
+Forge in the browser. Stores no data; every page shows plugin responses.
 
 ## Language
 
 **Full page**:
-A review without the rest of Forge around it.
+A review shown without the Forge navigation.
 
 **Zen mode**:
 A full page with only the changed code.
@@ -15,8 +15,8 @@ _Avoid_: Focus mode
 One screen with its own address.
 _Avoid_: Route
 
-**Needs you**:
-Something that goes on only after you decide.
+**Needs your action**:
+Something that continues only after your decision.
 _Avoid_: Blocked, pending
 
 **View**:
@@ -39,10 +39,10 @@ _Avoid_: Card, tile
 Something that works for you in a session of its own.
 _Avoid_: Session, bot
 
-**Notice**:
+**Notification**:
 Something a plugin wants you to know. The bell in the status bar lists them.
 _Avoid_: Alert, toast
 
 **Access key**:
-What lets your browser in, and nobody else's.
+The secret that gives your browser access.
 _Avoid_: Token, password

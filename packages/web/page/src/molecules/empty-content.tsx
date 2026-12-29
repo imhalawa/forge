@@ -5,7 +5,7 @@ import type { Added } from '../domain/contributions'
 import { PressButton } from '../atoms/press-button'
 
 export const EmptyContent = ({ entries, onRun }: { entries: Added<Empty>[]; onRun: (run: Run) => void }) => {
-  if (entries.length === 0) return <p className="muted panel-words">Nothing here yet</p>
+  if (entries.length === 0) return <p className="muted panel-words">No items yet</p>
   return (
     <div className="empty-content panel-words">
       {entries.map(({ key, text, actions }) => (

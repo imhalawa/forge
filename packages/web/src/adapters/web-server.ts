@@ -46,7 +46,7 @@ export const startServer = ({ port, dataFolder, pageFolder, call }: Options) => 
     if (request.method === 'GET' && !pathname.startsWith('/api/')) return pageFile(request, pathname)
     if (!pathname.startsWith('/api/')) return notFound()
     if (!isAllowed(request, ownHost)) {
-      const refused = new Problem('refused', 'Open this page again from forge.')
+      const refused = new Problem('refused', 'Access denied. Open the page again with a new link from Forge.')
       return problemResponse(refused, FORBIDDEN_STATUS)
     }
 

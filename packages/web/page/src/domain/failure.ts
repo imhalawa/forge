@@ -3,7 +3,7 @@ export type Failure = { code: string; message: string; fix?: string; url?: strin
 export const NOT_RUNNING: Failure = {
   code: 'unavailable',
   message: 'Forge is not running.',
-  fix: 'Start forge, then this page goes on by itself.',
+  fix: 'Start Forge. This page reconnects automatically.',
 }
 
 export const toFailure = (error: unknown): Failure => {

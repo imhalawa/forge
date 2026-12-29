@@ -23,6 +23,6 @@ export const Activity = ({ told }: { told: Told[] }) => (
         ))}
       </TableBody>
     </Table>
-    {told.length === 0 && <p className="muted panel-words">Nothing happened yet.</p>}
+    {told.length === 0 && <p className="muted panel-words">No activity yet.</p>}
   </>
 )

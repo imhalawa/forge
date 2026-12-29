@@ -14,7 +14,7 @@ type Props = {
 }
 
 const markOf = ({ data }: CoreEvent) => {
-  if (data.kind === 'question') return { Icon: QuestionCircleRegular, words: 'Question for you' }
+  if (data.kind === 'question') return { Icon: QuestionCircleRegular, words: 'Question' }
   if (data.urgent) return { Icon: AlertUrgentRegular, words: 'Urgent' }
   return { Icon: InfoRegular, words: 'Notification' }
 }
@@ -27,7 +27,7 @@ const Words = ({ notice, isUnread }: { notice: CoreEvent; isUnread: boolean }) =
       <Icon fontSize={16} aria-label={words} />
       <span className="node-text">
         <span className="lines-kept" data-unread={isUnread}>{notice.data.text}</span>
-        {choices && <span className="muted">Choices: {choices}</span>}
+        {choices && <span className="muted">Options: {choices}</span>}
         <span className="muted">{isUnread ? `Unread, ${clockOrDay(notice.at)}` : clockOrDay(notice.at)}</span>
       </span>
     </>

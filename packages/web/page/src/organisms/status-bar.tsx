@@ -27,7 +27,7 @@ export const StatusBar = (props: Props) => {
       {items.map(item => <StatusItem key={item.key} item={item} onReveal={onReveal} />)}
       {waiting > 0 && (
         <Button appearance="subtle" size="small" className="press" onClick={onWaiting}>
-          {waiting === 1 ? '1 needs you' : `${waiting} need you`}
+          {waiting === 1 ? '1 needs your action' : `${waiting} need your action`}
         </Button>
       )}
       {problem

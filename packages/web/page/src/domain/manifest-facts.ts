@@ -34,16 +34,16 @@ export const addsOf = (contributes: Contributes = {}): Use[] => {
   const titles = (list: { title: string }[]) => list.map(({ title }) => title)
   const runs = [...views, ...widgets].some(one => one.module) && 'Runs code in this page'
   const listens = announce?.length && 'Announcements'
-  const also = [needsYou && 'Needs you', search && 'Search', sessions && 'Agent sessions', listens, runs]
+  const also = [needsYou && 'Needs your action', search && 'Search', sessions && 'Agent sessions', listens, runs]
   const groups = [
-    { label: 'Ribbon', names: titles(ribbon) },
-    { label: 'Panes', names: titles(containers) },
+    { label: 'Sidebar icons', names: titles(ribbon) },
+    { label: 'Side panels', names: titles(containers) },
     { label: 'Sections and pages', names: titles(views) },
     { label: 'Widgets', names: titles(widgets) },
     { label: 'Actions', names: [...new Set(titles(actions))] },
     { label: 'Status bar', names: status.map(({ id }) => id) },
-    { label: 'New work', names: titles(newWork) },
-    { label: 'Also', names: also.filter(name => typeof name === 'string') },
+    { label: 'New items', names: titles(newWork) },
+    { label: 'Other', names: also.filter(name => typeof name === 'string') },
   ]
   return groups.filter(({ names }) => names.length > 0)
 }

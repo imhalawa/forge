@@ -18,7 +18,7 @@ export const SAFE_HEADERS = {
   ].join('; '),
 }
 
-export const notFound = (): Response => new Response('not found', { status: 404 })
+export const notFound = (): Response => new Response('Not found', { status: 404 })
 
 export const answerWith = (value: unknown, status = 200): Response =>
   Response.json({ value }, { status, headers: SAFE_HEADERS })

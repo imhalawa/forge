@@ -30,7 +30,7 @@ export const PluginList = ({ plugins, selected, isAdding, onAdd }: Props) => (
   <>
     <header className="panel-head">
       <h2>Plugins</h2>
-      <Tool icon={<AddRegular />} label={isAdding ? 'Adding' : 'Add a plugin from a zip'} isDisabled={isAdding}
+      <Tool icon={<AddRegular />} label={isAdding ? 'Adding plugin' : 'Add plugin (.zip)'} isDisabled={isAdding}
         onPress={onAdd} />
     </header>
     <TabList vertical size="small" selectedValue={selected ?? ''}

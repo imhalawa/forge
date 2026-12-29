@@ -30,6 +30,13 @@ export const iconOf = (name: string | undefined): FluentIcon | undefined => ICON
 
 export const pluginIcon = (name: string | undefined): FluentIcon => iconOf(name) ?? PlugConnectedRegular
 
+const ICON_NAMES: Record<string, string> = { ci: 'CI', you: 'Needs your action' }
+
+export const iconName = (name = 'item'): string => {
+  const words = name.replaceAll('-', ' ')
+  return ICON_NAMES[name] ?? words.charAt(0).toUpperCase() + words.slice(1)
+}
+
 type Props = { name?: string; tone?: Tone; label: string }
 
 export const NodeIcon = ({ name, tone = 'neutral', label }: Props) => {

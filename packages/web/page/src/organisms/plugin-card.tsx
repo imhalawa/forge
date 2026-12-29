@@ -23,11 +23,11 @@ export const PluginCard = ({ plugin, plugins, onSwitch, onRemove }: Props) => {
   const { manifest, settings } = plugin
   const PluginIcon = pluginIcon(manifest?.icon)
   const connections = [
-    { label: 'Offers', names: manifest?.offers ?? [] },
-    { label: 'Asks', names: manifest?.asks ?? [] },
-    { label: 'Tells', names: manifest?.sends ?? [] },
-    { label: 'Listens to', names: manifest?.listensTo ?? [] },
-    { label: 'Agents may ask', names: manifest?.agentTools ?? [] },
+    { label: 'Provides', names: manifest?.offers ?? [] },
+    { label: 'Calls', names: manifest?.asks ?? [] },
+    { label: 'Emits events', names: manifest?.sends ?? [] },
+    { label: 'Listens for events', names: manifest?.listensTo ?? [] },
+    { label: 'Agent tools', names: manifest?.agentTools ?? [] },
   ].filter(({ names }) => names.length > 0)
   const problem = plugin.problem ? { code: 'plugin', message: plugin.problem } : undefined
 
@@ -47,7 +47,8 @@ export const PluginCard = ({ plugin, plugins, onSwitch, onRemove }: Props) => {
           )}
         </span>
         {!manifest?.runsIn && (
-          <Switch checked={plugin.isOn} label={plugin.isOn ? 'On' : 'Off'} aria-label={`Use ${plugin.name}`}
+          <Switch checked={plugin.isOn} label={plugin.isOn ? 'Enabled' : 'Disabled'}
+            aria-label={`Enable ${plugin.name}`}
             onChange={(_event, data) => onSwitch(data.checked)} />
         )}
         {!plugin.isBuiltIn && (
@@ -59,7 +60,7 @@ export const PluginCard = ({ plugin, plugins, onSwitch, onRemove }: Props) => {
       {unanswered.length > 0 && (
         <div className="names attention">
           <Badge appearance="ghost" className="count">
-            <WarningRegular fontSize={16} aria-hidden="true" />Needs, but nobody offers
+            <WarningRegular fontSize={16} aria-hidden="true" />Missing dependencies
           </Badge>
           {unanswered.map(name => <code key={name}>{name}</code>)}
         </div>
@@ -67,7 +68,7 @@ export const PluginCard = ({ plugin, plugins, onSwitch, onRemove }: Props) => {
       <Accordion multiple collapsible defaultOpenItems={['settings']}>
         {connections.length > 0 && (
           <AccordionItem value="connections">
-            <AccordionHeader size="small">Connections</AccordionHeader>
+            <AccordionHeader size="small">Queries, commands and events</AccordionHeader>
             <AccordionPanel collapseMotion={null}>
               <div className="facts">
                 {connections.map(({ label, names }) => (

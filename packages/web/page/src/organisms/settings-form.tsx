@@ -51,7 +51,7 @@ export const SettingsForm = ({ plugin }: { plugin: string }) => {
       <ProblemNotice problem={failure} />
       <div className="bar">
         <PressButton isMain icon={<SaveRegular fontSize={16} aria-hidden="true" />} onPress={() => void save()}>
-          Save the settings
+          Save settings
         </PressButton>
         <span role="status">{isSaved && 'Saved'}</span>
       </div>
