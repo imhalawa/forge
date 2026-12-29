@@ -22,6 +22,13 @@ test('the agent you wrote a draft to stays shown when it leaves the list', () =>
   expect(hold(shown(two), [two]).session).toEqual(two)
 })
 
+test('the chat still follows the work while the drafted agent is listed', () => {
+  const hold = createHolding(address => address === one.address)
+  hold(shown(one), [one, two])
+
+  expect(hold(shown(two), [one, two]).session).toEqual(two)
+})
+
 test('an agent you pick is shown, draft or not', () => {
   const hold = createHolding(() => true)
   hold(shown(one), [one, two])

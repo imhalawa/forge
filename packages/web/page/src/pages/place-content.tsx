@@ -25,7 +25,7 @@ export const PlaceContent = ({ route, place, views, asked, dock }: Props) => {
     const { view, address, item } = place
     return <ModulePage key={view.key} view={view} address={address} item={item} />
   }
-  if (place.current === NOWHERE) return <NoPage />
+  if (place.current === NOWHERE && plugins) return <NoPage />
   if (page === 'open' && name) return <OpenPage address={name} plugins={plugins} />
   if (page === 'plugins') return <PluginsPage asked={asked} selected={name} dock={dock} />
   if (page === 'view') return <RowsPage views={views} address={name} item={route.item} plugins={plugins} />

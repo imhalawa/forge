@@ -21,7 +21,7 @@
 .island tbody tr:last-child { border-bottom: 0; }
 .standing-words { display: grid; gap: 4px; }
 .bench:not([data-layout='zen']) .page-tabs { flex-wrap: nowrap; }
-.page-tabs .tab { min-width: 0; }
+.page-tabs .tab { flex: 1 1 0; min-width: 0; max-width: max-content; }
 .page-tabs .tab > a { min-width: 0; }
 .switcher .choice .choice-name { flex: 1 1 0; min-width: 0; }
 .log-mark { display: inline-flex; flex: none; width: 16px; height: 16px; }

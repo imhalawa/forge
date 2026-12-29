@@ -8,7 +8,8 @@ export const createHolding = (hasDraft: (address: string) => boolean) => {
 
   return <Given extends Choice>(choice: Given, everyone: Session[], picked?: string): Given => {
     const held = byScope.get(choice.scope)
-    const isKept = held !== undefined && held.picked === picked && hasDraft(held.session.address)
+    const isMissing = !choice.session || !everyone.some(one => one.address === held?.session.address)
+    const isKept = held !== undefined && isMissing && held.picked === picked && hasDraft(held.session.address)
     if (!isKept) {
       if (choice.session) byScope.set(choice.scope, { session: choice.session, picked })
       return choice

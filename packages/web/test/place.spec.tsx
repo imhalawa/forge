@@ -22,6 +22,15 @@ test('an address nothing shows is said so and keeps its hash', () => {
   expect(shownFor('widget')).toContain('This page is not available')
 })
 
+test('nothing is said to be missing before the plugins are read', () => {
+  const route = { page: 'widget' }
+  const asked = { value: undefined, problem: undefined } as never
+  const place = placeAt(route)
+  const shown = renderToStaticMarkup(<PlaceContent route={route} place={place} views={[]} asked={asked} />)
+
+  expect(shown).toContain('Opening')
+})
+
 test('only an empty route or home goes home', () => {
   expect(placeAt({ page: 'home' }).current).toBe('home')
   expect(fallbackHash(placeAt({ page: 'home' }, [home]).current, true, true)).toBeUndefined()
