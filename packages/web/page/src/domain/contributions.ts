@@ -1,5 +1,5 @@
 import type {
-  Container, Contributes, Empty, Iconed, NewWorkEntry, QuickAction, RibbonItem, Search, Status, View, Widget,
+  Container, Contributes, Empty, Iconed, NewWorkEntry, QuickAction, RibbonItem, Search, Status, Theme, View, Widget,
 } from '@imhalawa/forge-sdk/contributes'
 
 import type { ActiveWork } from './active'
@@ -21,6 +21,7 @@ export type Contributions = {
   newWork: Added<NewWorkEntry>[]
   needsYou: Added<{ query: string }>[]
   search: Added<Search>[]
+  themes: Added<Theme>[]
   announce: string[]
 }
 
@@ -98,6 +99,7 @@ export const contributionsOf = (plugins: PluginOverview[]): Contributions => {
     newWork: gathered(owners, ({ newWork }) => newWork),
     needsYou: gathered(owners, ({ needsYou }) => asQuery(needsYou)),
     search: gathered(owners, ({ search }) => (search ? [search] : [])),
+    themes: gathered(owners, ({ themes }) => themes),
     announce: [...new Set(owners.flatMap(({ contributes }) => contributes.announce ?? []))],
   }
 }

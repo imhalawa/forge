@@ -118,7 +118,8 @@ export const Workbench = () => {
       data-chat-hidden={(layout === 'page' && (chat.pane.isHidden || chat.isMissing)) || undefined}
       style={{ '--chat-width': `${chatWidth}px`, '--tree-width': `${leftSize.width}px` } as CSSProperties}
       data-module-page={isOnModulePage || undefined} data-layout={layout === 'page' ? undefined : layout}>
-      <Toolbar onSwitch={find} actions={added.topActions} onRun={top.onRun} panels={{
+      <Toolbar onSwitch={find} actions={added.topActions} onRun={top.onRun}
+        themes={{ themes: added.themes, plugins, isRead: asked.value !== undefined }} panels={{
         left: left.toggle,
         bottom: { isShown: isBottomOpen, flip: showBottom },
         right: chat.isMissing ? undefined : { isShown: chat.isShown, flip: chat.show },

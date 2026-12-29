@@ -35,3 +35,9 @@ test('app.css and the SDK hold the same values', () => {
 
   expect(values).toEqual(TOKENS)
 })
+
+test('an accent too light for its white text is refused', () => {
+  const theme = { id: 't', title: 'T', light: { accent: '#ffee99' } }
+
+  expect(themeProblems(theme)).toContain('theme t has white under 4.5:1 on accent in light')
+})

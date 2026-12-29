@@ -11,8 +11,10 @@ const TEXT_ON_SHEET: TokenName[] = [
 ]
 const PAIRS: [TokenName, TokenName, number][] = [
   ...TEXT_ON_SHEET.map((name): [TokenName, TokenName, number] => [name, 'sheet', 4.5]),
-  ['text', 'chrome', 4.5],
+  ...(['chrome', 'panel', 'chosen', 'hover', 'add', 'del'] as const)
+    .map((back): [TokenName, TokenName, number] => ['text', back, 4.5]),
   ['quiet', 'chrome', 4.5],
+  ['quiet', 'panel', 4.5],
   ['edge', 'sheet', 3],
 ]
 
@@ -52,8 +54,9 @@ const valueProblems = ({ id, light = {}, dark = {} }: Theme): string[] =>
   })
 
 const contrastProblems = (theme: Theme): string[] => (['light', 'dark'] as const).flatMap(mode => {
-  const colors = colorsOf(theme, mode)
-  return PAIRS.filter(([front, back, least]) => contrastOf(colors[front], colors[back]) < least)
+  const colors: Record<string, string> = { ...colorsOf(theme, mode), white: '#ffffff' }
+  const onButtons = (['accent', 'accent-hover'] as const).map(back => ['white', back, 4.5] as const)
+  return [...PAIRS, ...onButtons].filter(([front, back, least]) => contrastOf(colors[front]!, colors[back]!) < least)
     .map(([front, back, least]) => `theme ${theme.id} has ${front} under ${least}:1 on ${back} in ${mode}`)
 })
 

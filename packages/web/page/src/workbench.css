@@ -25,6 +25,7 @@
 .bench .toolbar .brand { justify-self: start; }
 .toolbar .command, .layout-toggles { display: flex; align-items: center; gap: 8px; }
 .toolbar-end { display: flex; justify-self: end; align-items: center; gap: 8px; }
+.theme-picker { display: flex; align-items: center; gap: 8px; color: var(--quiet); }
 .layout-toggles > [aria-pressed='true'] { color: var(--text); }
 .bench .toolbar .find { flex: 1; min-width: 0; color: var(--quiet); }
 .places a:last-of-type { margin-top: auto; }

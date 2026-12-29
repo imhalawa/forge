@@ -13,6 +13,7 @@
       "bun"
     ]
   },
+  "files": ["packages/web/page/src/css.d.ts"],
   "include": [
     "packages",
     "plugins",
