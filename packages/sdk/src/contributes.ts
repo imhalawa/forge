@@ -56,6 +56,8 @@ export type NewWorkEntry = { command: string; title: string; hint: string; yes: 
 
 export type Search = { query: string; title: string; icon: string }
 
+export type Sessions = { facts: string; agents?: string }
+
 export type Contributes = {
   ribbon?: RibbonItem[]
   containers?: Container[]
@@ -68,5 +70,7 @@ export type Contributes = {
   newWork?: NewWorkEntry[]
   needsYou?: string
   search?: Search
+  sessions?: Sessions
   announce?: string[]
+  refreshOn?: string[]
 }

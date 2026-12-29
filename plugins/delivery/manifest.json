@@ -7,6 +7,7 @@
   "icon": "delivered",
   "uses": { "programs": [], "websites": [] },
   "contributes": {
-    "announce": ["question-asked"]
+    "announce": ["question-asked"],
+    "refreshOn": ["run-updated"]
   }
 }

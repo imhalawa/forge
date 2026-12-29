@@ -98,10 +98,11 @@ const offered = (name: string, kind: Definition['kind'], { manifest, definitions
 }
 
 const checkQueries: Check = (contributes, plugin) => {
-  const { ribbon = [], status = [], needsYou, search } = contributes
+  const { ribbon = [], status = [], needsYou, search, sessions } = contributes
   const rows = drawnBy(contributes).map(one => one.rows)
   const badges = ribbon.map(item => item.badge)
-  const names = [...rows, ...badges, ...status.map(item => item.query), needsYou, search?.query]
+  const asked = [needsYou, search?.query, sessions?.facts, sessions?.agents]
+  const names = [...rows, ...badges, ...status.map(item => item.query), ...asked]
   return names.map(name => (name ? offered(name, 'query', plugin) : undefined))
 }
 
@@ -111,8 +112,8 @@ const checkCommands: Check = (contributes, plugin) => {
   return [...ran, ...made].map(name => offered(name, 'command', plugin))
 }
 
-const checkAnnounced: Check = ({ announce = [] }, { manifest: { sends = [] } }) =>
-  announce.map(name => (sends.includes(name) ? undefined : `does not send ${name}`))
+const checkAnnounced: Check = ({ announce = [], refreshOn = [] }, { manifest: { sends = [] } }) =>
+  [...announce, ...refreshOn].map(name => (sends.includes(name) ? undefined : `does not send ${name}`))
 
 const checkNewWorkFields: Check = ({ newWork = [] }, { definitions }) =>
   newWork.flatMap(({ command }) => {

@@ -1,24 +1,11 @@
-export const TOLD_EVENTS = [
-  'change-updated',
-  'deploy-updated',
-  'ticket-updated',
-  'run-updated',
-  'question-asked',
-  'tests-finished',
-  'session-updated',
-  'notice-raised',
-  'view-updated',
-  'link-added',
-  'link-removed',
-  'plugin-updated',
-]
+export const TOLD_EVENTS = ['view-updated', 'link-added', 'link-removed', 'plugin-updated']
 
-type Announcing = { contributes?: { announce?: string[] } }
+type Events = { announce?: string[]; refreshOn?: string[] }
 
-type Followed = { state: string; manifest?: Announcing }
+type Followed = { manifest?: { contributes?: Events } }
 
 export const followedNames = (plugins: Followed[]): string[] => {
-  const running = plugins.filter(plugin => plugin.state === 'running')
-  const announced = running.flatMap(plugin => plugin.manifest?.contributes?.announce ?? [])
-  return [...new Set([...TOLD_EVENTS, ...announced])]
+  const declared = plugins.map(plugin => plugin.manifest?.contributes ?? {})
+  const theirs = declared.flatMap(({ announce = [], refreshOn = [] }) => [...announce, ...refreshOn])
+  return [...new Set([...TOLD_EVENTS, ...theirs])]
 }

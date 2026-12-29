@@ -12,6 +12,7 @@
   "contributes": {
     "announce": ["session-updated"],
     "needsYou": "list-asking-sessions",
+    "sessions": { "facts": "read-session", "agents": "read-session-agents" },
     "containers": [{ "id": "chat", "title": "Chat", "icon": "claude", "where": "right", "order": 0 }],
     "views": [
       { "id": "chat", "title": "Chat", "icon": "claude", "in": "chat", "module": "page/chat.js",

@@ -44,7 +44,9 @@ test.each([
     'does not offer the query write-note'],
   ['a command nobody answers', { topActions: [{ title: 'Add', icon: 'open', command: 'list-notes' }] },
     'does not offer the command list-notes'],
+  ['sessions nobody answers', { sessions: { facts: 'write-note' } }, 'does not offer the query write-note'],
   ['an announcement nobody sends', { announce: ['note-added'] }, 'does not send note-added'],
+  ['a refresh on an event nobody sends', { refreshOn: ['note-added'] }, 'does not send note-added'],
   ['a page word forge has not', { containers: [side], views: [{ ...section, pages: ['nowhere'] }] },
     'names no page nowhere'],
   ['shortcuts', { shortcuts: [] }, 'shortcuts: is not a field forge knows'],
@@ -107,7 +109,9 @@ test('reads every key as it was written', () => {
     newWork: [{ command: 'add-note', title: 'Add a note', hint: 'A note', yes: 'Add' }],
     needsYou: 'list-notes',
     search: { query: 'list-notes', title: 'Notes', icon: 'story' },
+    sessions: { facts: 'list-notes', agents: 'list-notes' },
     announce: ['note-updated'],
+    refreshOn: ['note-updated'],
   }
 
   expect(read(contributes)().manifest.contributes).toEqual(contributes as never)

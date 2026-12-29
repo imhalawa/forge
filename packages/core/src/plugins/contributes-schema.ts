@@ -60,6 +60,8 @@ export const CONTRIBUTES_SCHEMA: Schema = onlyFields(
     newWork: listOf(onlyFields({ command: NAME, title: TEXT, hint: TEXT, yes: TEXT })),
     needsYou: NAME,
     search: onlyFields({ query: NAME, title: TEXT, icon: TEXT }),
+    sessions: onlyFields({ facts: NAME }, { agents: NAME }),
     announce: listOf(NAME),
+    refreshOn: listOf(NAME),
   },
 )
