@@ -10,6 +10,15 @@ const EDITOR_FILES = [
   { from: 'ThirdPartyNotices.txt', to: 'monaco-notices.txt' },
 ]
 
+const FLUENT = '@fluentui/react-components'
+
+const everyFluentName = async (): Promise<Record<string, string>> => {
+  const loaded = await import(Bun.resolveSync(FLUENT, SOURCE))
+  const names = Object.keys(loaded).filter(name => name !== 'default' && name !== '__esModule').join(', ')
+  const code = `import { ${names} } from '${FLUENT}'\nexport const fluent = { ${names} }\n`
+  return { [join(SOURCE, 'ui', 'shared-fluent.ts')]: code }
+}
+
 export const build = async (outputFolder: string): Promise<void> => {
   const output = join(outputFolder, 'page')
   mkdirSync(output, { recursive: true })
@@ -17,6 +26,7 @@ export const build = async (outputFolder: string): Promise<void> => {
   const result = await Bun.build({
     entrypoints: [join(SOURCE, 'app.tsx')],
     outdir: output,
+    files: await everyFluentName(),
     target: 'browser',
     minify: true,
     splitting: true,
