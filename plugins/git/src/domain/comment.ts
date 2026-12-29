@@ -1,5 +1,14 @@
 export type Side = 'old' | 'new'
 
+export type Reply = {
+  id: string
+  from: 'you' | 'agent'
+  text: string
+  at: number
+}
+
+export type ThreadState = 'waiting' | 'working' | 'answered' | 'resolved'
+
 export type Comment = {
   id: string
   path: string
@@ -12,6 +21,8 @@ export type Comment = {
   isSent?: boolean
   isOutdated?: boolean
   isSuggested?: boolean
+  state?: ThreadState
+  replies?: Reply[]
 }
 
 export const isToSend = ({ isSent, isSuggested }: Comment): boolean => !isSent && !isSuggested

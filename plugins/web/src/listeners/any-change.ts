@@ -11,6 +11,7 @@ export const events = [
   'tests-finished',
   'session-updated',
   'review-sent',
+  'review-thread-changed',
   'review-approved',
   'notice-raised',
   'view-updated',

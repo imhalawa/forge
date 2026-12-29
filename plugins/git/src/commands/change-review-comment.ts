@@ -1,7 +1,8 @@
 import { type Asked, Problem } from '@imhalawa/forge-sdk'
-import { fields, list, number, oneOf, text, type ValueOf } from '@imhalawa/forge-sdk/shapes'
+import { fields, flag, list, number, oneOf, text, type ValueOf } from '@imhalawa/forge-sdk/shapes'
 
 import { type ReviewedFolder, reviewedFolder } from '../adapters/reviewed-folder'
+import { replyInThread, saveThread, threadOf } from '../store/threads'
 import type { KeptComment, Side } from '../domain/comment'
 import { anchored } from '../domain/comment-anchor'
 import { comment } from '../domain/shapes'
@@ -13,10 +14,11 @@ import {
   sendingFolders,
   toShown,
 } from '../store/comments'
+import { sendComments } from './send-review'
 
-export const about = 'Adds, changes or deletes a comment that is not sent yet.'
+export const about = 'Adds or changes a review comment, or replies to and resolves its thread.'
 export const input = fields(
-  { change: oneOf('add', 'edit', 'keep', 'delete') },
+  { change: oneOf('add', 'edit', 'keep', 'delete', 'reply', 'resolve') },
   {
     id: text,
     path: text,
@@ -26,6 +28,7 @@ export const input = fields(
     side: oneOf('old', 'new'),
     version: text,
     text,
+    send: flag,
   },
 )
 export const output = fields({ comments: list(comment) })
@@ -39,7 +42,7 @@ export const addComment = async (
   reviewed: ReviewedFolder,
   request: CommentChange,
   isSuggested?: boolean,
-): Promise<void> => {
+): Promise<string> => {
   const { core, folder } = reviewed
   const { path, line, endLine, code, side = 'new', version, text } = request
   if (!path || !text?.trim()) throw new Problem('invalid-input', 'A comment needs a file and a text.')
@@ -51,10 +54,14 @@ export const addComment = async (
 
   const own = { id: crypto.randomUUID(), path, text, version: file.version }
   const comment: KeptComment = isSuggested ? { ...own, isSuggested } : own
-  if (line === undefined) return saveComment(core, folder, comment)
+  if (line === undefined) {
+    await saveComment(core, folder, comment)
+    return comment.id
+  }
 
   const whole = (await reviewed.readWhole(path)) ?? file
   await saveComment(core, folder, anchored({ ...comment, line, side }, whole, endLine, code))
+  return comment.id
 }
 
 const unsentComment = async (reviewed: ReviewedFolder, id?: string): Promise<KeptComment> => {
@@ -84,19 +91,36 @@ const editComment = async (reviewed: ReviewedFolder, comment: KeptComment, reque
   await saveComment(core, folder, anchored(edited, whole, endLine ?? comment.endLine, code ?? comment.selected))
 }
 
-export const changeComment = async (reviewed: ReviewedFolder, request: CommentChange) => {
+const sendAsThread = async (reviewed: ReviewedFolder, commandId: string, id: string) => {
+  await sendComments({ reviewed, commandId, asThreads: true, only: id }).catch(() => undefined)
+}
+
+const changeUnsent = async (reviewed: ReviewedFolder, request: CommentChange, commandId: string) => {
+  const { core, folder } = reviewed
+  const comment = await unsentComment(reviewed, request.id)
+  if (request.change === 'delete') return dropComment(core, folder, comment.id)
+  if (request.change !== 'keep') return editComment(reviewed, comment, request)
+
+  await saveComment(core, folder, { ...comment, isSuggested: undefined })
+  if (request.send) await sendAsThread(reviewed, commandId, comment.id)
+}
+
+export const changeComment = async (
+  reviewed: ReviewedFolder,
+  request: CommentChange,
+  commandId: string = crypto.randomUUID(),
+) => {
   const { core, folder } = reviewed
   if (request.change === 'add') {
-    await addComment(reviewed, request)
+    const id = await addComment(reviewed, request)
+    if (request.send) await sendAsThread(reviewed, commandId, id)
+  } else if (request.change === 'reply') {
+    await replyInThread(reviewed, commandId, request.id, request.text)
+  } else if (request.change === 'resolve') {
+    const thread = await threadOf(reviewed, request.id)
+    await saveThread(reviewed, { ...thread, state: 'resolved' })
   } else {
-    const comment = await unsentComment(reviewed, request.id)
-    if (request.change === 'delete') {
-      await dropComment(core, folder, comment.id)
-    } else if (request.change === 'keep') {
-      await saveComment(core, folder, { ...comment, isSuggested: undefined })
-    } else {
-      await editComment(reviewed, comment, request)
-    }
+    await changeUnsent(reviewed, request, commandId)
   }
   const comments = await readComments(core, folder)
   return { comments: comments.map(toShown) }
@@ -104,5 +128,5 @@ export const changeComment = async (reviewed: ReviewedFolder, request: CommentCh
 
 export default async (asked: Asked<Settings, CommentChange>) => {
   const reviewed = await reviewedFolder(asked)
-  return changeComment(reviewed, asked.input)
+  return changeComment(reviewed, asked.input, asked.commandId)
 }

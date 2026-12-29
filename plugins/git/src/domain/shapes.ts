@@ -1,4 +1,4 @@
-import { fields, flag, number, oneOf, text } from '@imhalawa/forge-sdk/shapes'
+import { fields, flag, list, number, oneOf, text } from '@imhalawa/forge-sdk/shapes'
 
 export const commit = fields({ commit: text })
 
@@ -13,5 +13,7 @@ export const comment = fields(
     isSent: flag,
     isOutdated: flag,
     isSuggested: flag,
+    state: oneOf('waiting', 'working', 'answered', 'resolved'),
+    replies: list(fields({ id: text, from: oneOf('you', 'agent'), text, at: number })),
   },
 )

@@ -3,8 +3,9 @@ import { anything, fields, mapOf, text, type ValueOf } from '@imhalawa/forge-sdk
 
 import { addressOf } from '../adapters/folder-address'
 import { type ReviewedFolder, reviewedFolder } from '../adapters/reviewed-folder'
-import { approvalProblem, COMMENTS_LEFT, type Versions } from '../domain/approval'
+import { approvalProblem, COMMENTS_LEFT, THREADS_OPEN, type Versions } from '../domain/approval'
 import { isToSend } from '../domain/comment'
+import { isOpenThread } from '../domain/thread'
 import type { Settings } from '../settings'
 import { APPROVALS } from '../store/approvals'
 import { readComments } from '../store/comments'
@@ -19,6 +20,7 @@ export const approve = async (reviewed: ReviewedFolder, versions: Versions) => {
   const { core, folder } = reviewed
   const comments = await readComments(core, folder)
   if (comments.some(isToSend)) throw new Problem('refused', COMMENTS_LEFT)
+  if (comments.some(isOpenThread)) throw new Problem('refused', THREADS_OPEN)
 
   const files = await reviewed.readFiles()
   const problem = approvalProblem(files, versions)
