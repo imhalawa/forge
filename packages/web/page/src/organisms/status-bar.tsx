@@ -1,8 +1,7 @@
 import { Button, Link } from '@fluentui/react-components'
 import type { Status } from '@imhalawa/forge-sdk/contributes'
-import { BotRegular, ErrorCircleRegular } from '@fluentui/react-icons'
+import { ErrorCircleRegular } from '@fluentui/react-icons'
 import type { ReactNode } from 'react'
-import type { Session } from '@imhalawa/forge-sdk/work/session'
 
 import type { Failure } from '../core-client/core-client'
 import type { Added } from '../domain/contributions'
@@ -13,31 +12,24 @@ type Props = {
   plugins: PluginOverview[]
   problem?: Failure
   bell: ReactNode
-  sessions: Session[]
   waiting: number
-  onAgents: () => void
+  onWaiting: () => void
   items: Added<Status>[]
   onReveal: (view: string) => void
 }
 
-const agentWords = (sessions: Session[], waiting: number): string => {
-  const working = sessions.filter(session => session.standing === 'working').length
-  const words = working === 1 ? '1 agent working' : `${working || 'No'} agents working`
-  if (waiting === 0) return words
-  return waiting === 1 ? `${words}, 1 needs you` : `${words}, ${waiting} need you`
-}
-
 export const StatusBar = (props: Props) => {
-  const { plugins, problem, bell, sessions, waiting, onAgents, items, onReveal } = props
+  const { plugins, problem, bell, waiting, onWaiting, items, onReveal } = props
   const broken = plugins.filter(plugin => plugin.state === 'failed')
 
   return (
     <footer className="status-bar">
-      <Button appearance="subtle" size="small" className="press agents" icon={<BotRegular />}
-        onClick={onAgents}>
-        {agentWords(sessions, waiting)}
-      </Button>
       {items.map(item => <StatusItem key={item.key} item={item} onReveal={onReveal} />)}
+      {waiting > 0 && (
+        <Button appearance="subtle" size="small" className="press" onClick={onWaiting}>
+          {waiting === 1 ? '1 needs you' : `${waiting} need you`}
+        </Button>
+      )}
       {problem
         && (
           <span className="with-icon bad down" role="alert">

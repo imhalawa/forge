@@ -1,10 +1,16 @@
 import type { ReactNode } from 'react'
 
+import type { Active } from './active'
 import { createStore } from './keyed-store'
 import type { PageHeader, Panes, Question } from './shell'
 
+export const actives = createStore<Active>()
+export const heads = createStore<HTMLElement>()
+export const slims = createStore<boolean>()
+
 export const host: {
   talk?: (address: string) => void
+  reveal?: (viewId: string) => void
   startWork?: () => void
   Widget?: (props: { id: string }) => ReactNode
   Outline?: (props: { address: string }) => ReactNode

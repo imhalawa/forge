@@ -24,5 +24,3 @@ button.row { width: 100%; border: 0; border-bottom: 1px solid var(--rule); backg
 }
 /* the tables of the bottom panel */
 .log td:first-child { width: 72px; }
-.steps-log td:nth-child(2) { width: 120px; }
-.log-head { margin: 0; padding: var(--space-tight) var(--space); }

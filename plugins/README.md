@@ -110,12 +110,12 @@ A plugin says what it adds under `contributes` in its manifest, and answers with
 |---|---|---|
 | `ribbon` | an item in the left ribbon | `id`, `title`, `icon`, `left` (container) or `page` (view), `badge` (count query), `order` |
 | `containers` | a set of sections in a side pane | `id`, `title`, `icon`, `where`: `left` or `right`, `order` |
-| `views` | rows, or your own module, somewhere on the page | `id`, `title`, `icon`, `rows` (query) or `module` (`page/<name>.js`), `style` (`page/<name>.css`), `in` (container) or `where`: `bottom` or `page`, `pages`, `actions`, `menu`, `order`; a page view also `route`, `opens`, `accepts` (query), `hides`, `tabbed` |
+| `views` | rows, or your own module, somewhere on the page | `id`, `title`, `icon`, `rows` (query) or `module` (`page/<name>.js`), `style` (`page/<name>.css`), `in` (container) or `where`: `bottom` or `page`, `pages`, `actions`, `menu`, `order`; a page view also `route`, `opens`, `accepts` (query), `hides`, `tabbed`; a right pane section also `opens`, `accepts` |
 | `widgets` | a frame on Home | `id`, `title`, `icon`, `size`: `1` or `2` columns, `rows` (query) or `module` (`page/<name>.js`), `style` (`page/<name>.css`), `order` |
 | `empty` | what a section shows without rows | `view`, `text`, `actions`, each `as`: `link` or `button` |
 | `quickActions` | buttons on top of a container | `container`, `title`, `icon` and what it runs |
 | `topActions` | icon buttons in the top bar | `title`, `icon` and what it runs |
-| `status` | an item in the status bar | `id`, `query` (count), `view` to reveal when pressed |
+| `status` | an item in the status bar | `id`, `query` (count), `view` to reveal when pressed, `icon` |
 | `newWork` | a way to start work, in the switcher | `command`, `title`, `hint`, `yes` |
 | `needsYou` | rows under Needs you, on Home and in the status bar | the name of a query |
 | `search` | rows and a tab in the switcher | `query`, `title`, `icon` |
@@ -126,6 +126,8 @@ What runs is `{ "command": "add-note" }` or `{ "address": "notes:1" }`. `actions
 A bare name such as `side` means one of your own. `jira:side` means another plugin's. `pages` also takes the words `review` and `plugins`. Home is `home:home`.
 
 A view's `module` draws its page with React, and may import `@imhalawa/forge-web/ui` for what every page shares: its buttons, notices, hooks and the `Shell` it is given. `plugins/review` owns its page this way.
+
+A section of the right pane that `opens` an address is shown when you ask to talk to that address: `plugins/claude` owns the chat this way. A container with one such section fills the pane, and the section draws its header with `shell.Head`. `shell.useActive()` tells what is open, `shell.reveal(view)` shows a view, and `shell.useSlim(true)` narrows the pane while it has nothing to show.
 
 | A query | Is asked at | Answers |
 |---|---|---|

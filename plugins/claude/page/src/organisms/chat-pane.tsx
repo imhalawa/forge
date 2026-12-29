@@ -1,49 +1,50 @@
 import { Button, Dropdown, Option, Textarea } from '@fluentui/react-components'
-import { DismissRegular, SendRegular, StopRegular } from '@fluentui/react-icons'
-import { type KeyboardEvent, type ReactNode, type RefObject, useEffect, useRef } from 'react'
+import { SendRegular, StopRegular } from '@fluentui/react-icons'
 import type { Session } from '@imhalawa/forge-sdk/work/session'
+import {
+  ActionButtons, AttachButton, IconButton, type Press, PressButton, ProblemNotice, type Shell, Standing, useAttach,
+  withCommandKey,
+} from '@imhalawa/forge-web/ui'
+import { type KeyboardEvent, type RefObject, useEffect, useRef } from 'react'
 
-import { IconButton, PressButton } from '../atoms/press-button'
-import { Standing } from '../atoms/standing'
 import { doingNow } from '../domain/chat'
+import { chatKey } from '../domain/chat-keys'
 import { shortPath } from '../domain/chat-thread'
-import { chatKey, withCommandKey } from '../domain/keys'
-import type { Press } from '../hooks/use-actions'
-import { useAttach } from '../hooks/use-attach'
-import { useMention } from '../hooks/use-mention'
 import type { OpenChat } from '../hooks/use-chat'
-import { ActionButtons } from '../molecules/action-buttons'
-import { AttachButton } from '../molecules/attach-button'
+import { useMention } from '../hooks/use-mention'
 import { ChatPlace, NestButton } from '../molecules/chat-place'
 import { PlanList } from '../molecules/plan-list'
-import { ProblemNotice } from '../molecules/problem-notice'
 import { ChatThread } from './chat-thread'
 
 type Props = {
+  shell: Shell
   sessions: Session[]
   everyone: Session[]
   session?: Session
   chat: OpenChat
   isBusy: boolean
   press: Press
-  asked: number
+  focus?: number
   onPick: (address: string) => void
-  onStart: () => void
   isOnAddress: boolean
-  onClose?: () => void
-  tabs?: ReactNode
 }
 
 const nameOf = ({ node, isGone }: Session): string => (isGone ? `${node.label} (stopped)` : node.label)
 
-type FormProps = { session: Session; chat: OpenChat; field: RefObject<HTMLTextAreaElement | null>; press: Press }
+type FormProps = {
+  shell: Shell
+  session: Session
+  chat: OpenChat
+  field: RefObject<HTMLTextAreaElement | null>
+  press: Press
+}
 
 const STOP_REPLY = { label: 'Stop this reply', command: 'interrupt-session' }
 
-const MessageForm = ({ session, chat, field, press }: FormProps) => {
+const MessageForm = ({ shell, session, chat, field, press }: FormProps) => {
   const send = () => void chat.send()
   const files = useAttach(chat.attached)
-  const mention = useMention(session.address, chat.draft, chat.write)
+  const mention = useMention(shell, session.address, chat.draft, chat.write)
   const canSend = !chat.isSending && !files.isAttaching && chat.draft.trim() !== ''
   const sendWords = chat.isSending ? 'Sending' : 'Send'
   const sendOnKeys = (event: KeyboardEvent<HTMLTextAreaElement>) => {
@@ -91,61 +92,67 @@ const MessageForm = ({ session, chat, field, press }: FormProps) => {
   )
 }
 
+let focused = 0
+
+const useAskedFocus = (field: RefObject<HTMLTextAreaElement | null>, focus = 0, address?: string) => {
+  useEffect(() => {
+    if (focus <= focused || !field.current) return
+    focused = focus
+    field.current.focus()
+  }, [focus, address])
+}
+
 export const ChatPane = (props: Props) => {
-  const { asked, sessions, everyone, session, chat, isBusy, press, onPick, onStart, onClose, isOnAddress, tabs } = props
+  const { shell, focus, sessions, everyone, session, chat, isBusy, press, onPick, isOnAddress } = props
+  const { Head } = shell
   const field = useRef<HTMLTextAreaElement>(null)
   const last = chat.items.at(-1)
   const isWorking = session?.standing === 'working'
   const plan = chat.items.findLast(item => item.plan)?.plan
   const lastSaid = chat.items.findLast(item => item.kind === 'you' || item.kind === 'agent')
   const doing = isWorking && !(last?.kind === 'tool' && !last.isDone) ? doingNow(chat.steps, lastSaid?.at) : undefined
+  const isPlain = shell.useLayout() === 'page'
 
-  useEffect(() => {
-    if (asked > 0) field.current?.focus()
-  }, [asked])
-
-  const close = onClose
-    && <IconButton icon={<DismissRegular fontSize={16} />} label="Close the chat" onPress={onClose} />
+  useAskedFocus(field, focus, session?.address)
 
   if (!session) {
     return (
-      <aside className="chat" aria-label="Chat">
-        {tabs}
-        <header className="panel-head"><h2>Chat</h2><span className="chat-close">{close}</span></header>
+      <>
+        <Head><div className="claude claude-title"><h2>Chat</h2></div></Head>
         <div className="chat-empty">
           <p className="muted">
             {isOnAddress ? 'No agent works in this folder.' : 'There is no agent to talk to yet.'}
           </p>
-          <PressButton onPress={onStart}>Start new work</PressButton>
+          <PressButton onPress={shell.startWork}>Start new work</PressButton>
         </div>
-      </aside>
+      </>
     )
   }
 
   const asker = session.isSubAgent ? 'Its agent' : 'You'
   return (
-    <aside className="chat" aria-label="Chat">
-      {tabs}
-      <header className="chat-head">
-        <div className="chat-choice">
-          <Dropdown className="chat-names" appearance="underline" aria-label="Chat with" value={nameOf(session)}
-            selectedOptions={[session.address]} onOptionSelect={(_event, data) => onPick(data.optionValue ?? '')}>
-            {sessions.map(one => <Option key={one.address} value={one.address}>{nameOf(one)}</Option>)}
-          </Dropdown>
-          <NestButton session={session} everyone={everyone} press={press} />
-          <span className="chat-close">{close}</span>
+    <>
+      <Head>
+        <div className="claude chat-head">
+          <div className="chat-choice">
+            <Dropdown className="chat-names" appearance="underline" aria-label="Chat with" value={nameOf(session)}
+              selectedOptions={[session.address]} onOptionSelect={(_event, data) => onPick(data.optionValue ?? '')}>
+              {sessions.map(one => <Option key={one.address} value={one.address}>{nameOf(one)}</Option>)}
+            </Dropdown>
+            <NestButton session={session} everyone={everyone} press={press} />
+          </div>
+          <div className="chat-facts">
+            <Standing standing={session.standing} words={session.node.state} />
+            {session.folder && isPlain && (
+              <span className="muted code-text cut chat-folder" title={session.folder}>
+                {shortPath(session.folder)}
+              </span>
+            )}
+            <ActionButtons actions={session.node.actions} address={session.address} isBusy={isBusy} press={press} />
+          </div>
+          <ChatPlace session={session} everyone={everyone} onPick={onPick} />
         </div>
-        <div className="chat-facts">
-          <Standing standing={session.standing} words={session.node.state} />
-          {session.folder && (
-            <span className="muted code-text cut chat-folder" title={session.folder}>
-              {shortPath(session.folder)}
-            </span>
-          )}
-          <ActionButtons actions={session.node.actions} address={session.address} isBusy={isBusy} press={press} />
-        </div>
-        <ChatPlace session={session} everyone={everyone} onPick={onPick} />
-      </header>
+      </Head>
       {plan && <PlanList steps={plan} />}
       <ChatThread key={session.address} chat={chat} isWorking={isWorking} doing={doing} asker={asker} />
       {session.standing === 'needsYou' && (
@@ -153,7 +160,7 @@ export const ChatPane = (props: Props) => {
       )}
       {session.isSubAgent
         ? <p className="chat-form muted">A sub-agent takes no messages. Write to the agent it is part of.</p>
-        : <MessageForm session={session} chat={chat} field={field} press={press} />}
-    </aside>
+        : <MessageForm shell={shell} session={session} chat={chat} field={field} press={press} />}
+    </>
   )
 }

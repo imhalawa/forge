@@ -1,9 +1,10 @@
-import type { View } from '@imhalawa/forge-sdk/contributes'
+import type { Container, View } from '@imhalawa/forge-sdk/contributes'
 import { expect, test } from 'bun:test'
 
 import type { Added, Contributions } from '../page/src/domain/contributions'
 import {
-  fallbackHash, hashOf, heldViews, keptFor, leadView, openers, ribbonHash, rowActions, servedOf, unloadOf, viewAt,
+  fallbackHash, hashOf, heldViews, keptFor, leadView, openers, paneOpeners, ribbonHash, rowActions, servedOf,
+  unloadOf, viewAt,
 } from '../page/src/domain/module-views'
 import type { PluginOverview } from '../page/src/domain/plugin'
 
@@ -84,4 +85,14 @@ test('a ribbon item leads to the last open tab of its page, else to its route', 
   expect(ribbonHash(inspect, 'widget:all', [])).toBe('#/widget')
   expect(ribbonHash({ ...inspect, route: undefined }, 'widget:all', pages)).toBe('#/view/widget:all')
   expect(leadView([{ page: 'gone:all' }, { page: 'widget:all' }], [inspect])).toBe(inspect)
+})
+
+test('finds the right pane section that opens an address', () => {
+  const section = { ...inspect, key: 'widget:talk', where: undefined, in: 'widget:side' } as Added<View>
+  const right = { key: 'widget:side', where: 'right' } as Added<Container>
+  const left = { key: 'widget:side', where: 'left' } as Added<Container>
+
+  expect(paneOpeners([inspect, section], [right], 'acme:api')).toEqual([section])
+  expect(paneOpeners([section], [left], 'acme:api')).toEqual([])
+  expect(paneOpeners([section], [right], 'other:api')).toEqual([])
 })

@@ -12,6 +12,16 @@
   "contributes": {
     "announce": ["session-updated"],
     "needsYou": "list-asking-sessions",
+    "containers": [{ "id": "chat", "title": "Chat", "icon": "claude", "where": "right", "order": 0 }],
+    "views": [
+      { "id": "chat", "title": "Chat", "icon": "claude", "in": "chat", "module": "page/chat.js",
+        "style": "page/styles.css", "opens": ["claude:"], "accepts": "read-session" },
+      { "id": "agents", "title": "Agents", "icon": "agent", "where": "bottom", "order": 1,
+        "module": "page/agents.js", "style": "page/styles.css" },
+      { "id": "steps", "title": "Steps", "icon": "agent", "where": "bottom", "order": 2,
+        "module": "page/steps.js", "style": "page/styles.css" }
+    ],
+    "status": [{ "id": "agents", "query": "count-sessions", "view": "agents", "icon": "agent" }],
     "newWork": [
       {"command":"start-session","title":"Ask an agent something","hint":"It works in a folder you choose","yes":"Start the agent"}
     ]

@@ -39,10 +39,6 @@ _Avoid_: Card, tile
 Something that works for you in a session of its own.
 _Avoid_: Session, bot
 
-**Chat**:
-What you and one agent session wrote to each other.
-_Avoid_: Thread, conversation
-
 **Notice**:
 Something a plugin wants you to know. The bell in the status bar lists them.
 _Avoid_: Alert, toast

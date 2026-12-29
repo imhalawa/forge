@@ -1,15 +1,14 @@
+import type { Shell } from '@imhalawa/forge-web/ui'
 import { type KeyboardEvent, useState } from 'react'
 
 import { commandIn, commandsFor, filesFor, mentionIn, withMention } from '../domain/mention'
-import { useAsked } from './use-asked'
 
-export const useMention = (address: string, draft: string, write: (text: string) => void) => {
+export const useMention = (shell: Shell, address: string, draft: string, write: (text: string) => void) => {
   const typed = mentionIn(draft)
-  const asked = useAsked<{ files: string[] }>(typed === undefined ? undefined : 'request',
-    { name: 'read-session-files', address })
+  const asked = shell.useAsk<{ files: string[] }>(typed === undefined ? undefined : 'read-session-files', address)
   const command = commandIn(draft)
-  const listed = useAsked<{ commands: { name: string }[] }>(command === undefined ? undefined : 'request',
-    { name: 'read-session-commands', address })
+  const listed = shell.useAsk<{ commands: { name: string }[] }>(
+    command === undefined ? undefined : 'read-session-commands', address)
   const [marked, setMarked] = useState(0)
   const [dismissed, setDismissed] = useState<string>()
   const commands = command === undefined ? []

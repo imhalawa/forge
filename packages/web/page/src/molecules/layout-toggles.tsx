@@ -5,7 +5,7 @@ import {
 
 export type Panel = { isShown: boolean; flip: (isShown: boolean) => void; name?: string }
 
-export type Panels = { left: Panel; bottom: Panel; right: Panel }
+export type Panels = { left: Panel; bottom: Panel; right?: Panel }
 
 const SIDES = [
   { side: 'left', name: 'Tasks', Shown: PanelLeftFilled, Hidden: PanelLeftRegular },
@@ -17,6 +17,7 @@ export const LayoutToggles = ({ panels }: { panels: Panels }) => (
   <div className="layout-toggles">
     {SIDES.map(({ side, name, Shown, Hidden }) => {
       const panel = panels[side]
+      if (!panel) return null
       const Icon = panel.isShown ? Shown : Hidden
       return (
         <Tooltip key={side} content={panel.name ?? name} relationship="label">

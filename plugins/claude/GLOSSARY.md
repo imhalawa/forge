@@ -8,6 +8,10 @@ Claude Code as an agent that does work for Forge.
 One conversation with Claude Code, in one folder.
 _Avoid_: Chat, agent, process
 
+**Chat**:
+What you and one session wrote to each other.
+_Avoid_: Thread, conversation
+
 **Gone**:
 Said of a session that has not been heard of for a while. A message wakes it.
 _Avoid_: Dead, closed

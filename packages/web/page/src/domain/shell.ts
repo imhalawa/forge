@@ -1,5 +1,6 @@
 import type { ReactElement, ReactNode } from 'react'
 
+import type { Active } from './active'
 import type { ShownNeed } from './added-needs'
 import type { CoreEvent } from './core-event'
 import type { Failure } from './failure'
@@ -53,6 +54,10 @@ export type Shell = {
   useNeedsYou: () => { rows: ShownNeed[]; isRead: boolean; problem?: Failure }
   useEvents: (names: string[]) => CoreEvent[]
   usePanes: () => Panes
+  useActive: () => Active
+  reveal: (viewId: string) => void
+  Head: (props: { children: ReactNode }) => ReactNode
+  useSlim: (isSlim: boolean) => void
   startWork: () => void
 }
 

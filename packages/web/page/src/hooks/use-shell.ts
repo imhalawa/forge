@@ -1,11 +1,15 @@
-import { createElement, useCallback, useEffect, useMemo, useSyncExternalStore } from 'react'
+import { createElement, type ReactNode, useCallback, useEffect, useMemo, useSyncExternalStore } from 'react'
+import { createPortal } from 'react-dom'
 
 import { act } from '../core-client/core-client'
 import { useAppDispatch, useAppSelector } from '../core-client/store'
 import { shared } from '../core-client/view-slice'
+import type { Active } from '../domain/active'
 import { titleKey } from '../domain/module-views'
 import type { Layout, PageHeader, Panes, Question, Shell, ShownWidget } from '../domain/shell'
-import { headers, host, panes, questions, titles, unsavedReports } from '../domain/shell-stores'
+import {
+  actives, headers, heads, host, panes, questions, slims, titles, unsavedReports,
+} from '../domain/shell-stores'
 import { useAsked } from './use-asked'
 import { useKept, useShared } from './use-kept'
 import { useNeedsYou } from './use-needs-you'
@@ -40,6 +44,15 @@ const useWidgets = (): ShownWidget[] => {
   }, [widgets, told])
 }
 
+const NOWHERE: Active = {}
+
+const useActive = (): Active => useSyncExternalStore(actives.subscribe, () => actives.get('all') ?? NOWHERE)
+
+const headOf = (view: string) => ({ children }: { children: ReactNode }) => {
+  const slot = useSyncExternalStore(heads.subscribe, () => heads.get(view))
+  return slot ? createPortal(children, slot) : children
+}
+
 const useEvents = (names: string[]) => {
   const told = useAppSelector(state => state.feed.told)
   return useMemo(() => told.filter(event => names.includes(event.name)), [told, names.join()])
@@ -51,6 +64,7 @@ export const useShell = (plugin: string, view: string, titled: string): Shell =>
     dispatch(shared({ name: 'chat-open', value: false }))
     dispatch(shared({ name: PAGE_LAYOUT, value: mode }))
   }, [dispatch])
+  const Head = useMemo(() => headOf(view), [view])
 
   return useMemo((): Shell => ({
     useAsk: (name, address, input) =>
@@ -73,6 +87,13 @@ export const useShell = (plugin: string, view: string, titled: string): Shell =>
     useNeedsYou: () => useNeedsYou(useAdded().needsYou),
     useEvents,
     usePanes: () => useSyncExternalStore(panes.subscribe, () => panes.get('all') ?? NO_PANES),
+    useActive,
+    reveal: viewId => host.reveal?.(viewId),
+    Head,
+    useSlim: isSlim => {
+      useEffect(() => slims.set(view, isSlim), [isSlim])
+      useEffect(() => () => slims.set(view, undefined), [])
+    },
     startWork: () => host.startWork?.(),
-  }), [plugin, view, titled, layout])
+  }), [plugin, view, titled, layout, Head])
 }

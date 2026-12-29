@@ -2,9 +2,8 @@ import { Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow } f
 import { ArrowTurnDownRightRegular, BotRegular } from '@fluentui/react-icons'
 import { useState } from 'react'
 import { timeSince } from '@imhalawa/forge-sdk/work/session'
+import { PressButton, Standing } from '@imhalawa/forge-web/ui'
 
-import { PressButton } from '../atoms/press-button'
-import { Standing } from '../atoms/standing'
 import { isOver, type Nested } from '../domain/nesting'
 
 type Props = {

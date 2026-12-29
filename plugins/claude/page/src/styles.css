@@ -1,0 +1,73 @@
+.claude-chat { display: flex; flex: 1; flex-direction: column; min-height: 0; }
+.claude-title h2 { display: flex; align-items: center; min-height: 40px; }
+.claude.chat-head { display: grid; gap: 8px; padding-bottom: var(--space-tight); }
+.claude.chat-head > .chat-choice { height: 40px; margin: 0 calc(-1 * var(--space)); padding: 0 var(--space); border-bottom: 1px solid var(--rule); }
+.claude .chat-choice, .claude .chat-facts { display: flex; align-items: center; gap: 8px; }
+.claude .chat-facts { justify-content: space-between; min-height: var(--row); }
+.claude .chat-names { flex: 1; min-width: 0; }
+/* The list of agents gives way to the buttons beside it. */
+.claude .chat-choice .chat-names.fui-Dropdown { min-width: 0; }
+.claude .chat-names button { overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.claude .chat-folder { flex: 1; min-width: 0; }
+.claude .chat-place { display: flex; align-items: center; gap: 8px; }
+.claude .chat-place > .muted { flex: none; }
+.claude .chat-empty { display: grid; justify-items: start; gap: var(--space); padding: var(--space); }
+.claude .messages { display: grid; flex: 1; align-content: start; gap: 12px; grid-template-columns: minmax(0, 1fr); overflow: auto; padding: var(--space); container-type: inline-size; scrollbar-width: thin; scrollbar-color: var(--rule) transparent; }
+/* One column of a readable length, like a page. */
+.claude .messages > * { width: 100%; max-width: 640px; justify-self: center; }
+.claude .thread { display: flex; flex: 1; flex-direction: column; min-height: 0; }
+/* A message holds its own words for screen readers, which would otherwise make the whole page scroll. */
+.claude .message { position: relative; display: grid; gap: 8px; min-width: 0; font: 16px/26px Charter, 'Iowan Old Style', Georgia, serif; overflow-wrap: anywhere; }
+.claude .message-head { display: flex; gap: 8px; font: 13px/20px var(--fontFamilyBase); }
+.claude .message-head > :first-child { color: var(--text); font-weight: 600; }
+.claude .message.yours { justify-self: end; width: fit-content; max-width: min(100%, 520px); margin-inline-start: auto; padding: 8px 12px; border: 1px solid var(--edge); border-radius: var(--radius-card); background: var(--colorNeutralBackground3); }
+.claude .message.yours .message-head:not(.sr-only) { display: block; }
+.claude .message-actions { display: flex; justify-content: flex-start; gap: 8px; }
+.claude .thought { color: var(--colorNeutralForeground2); }
+.claude .tool-card { min-width: 0; border: 1px solid var(--rule); border-radius: var(--radius); font: 13px/20px var(--fontFamilyBase); }
+.claude .tool-card .fui-AccordionHeader__button { gap: 8px; min-width: 0; font-size: 13px; }
+.claude .tool-card strong { flex: none; }
+.claude .tool-card .fui-AccordionHeader__expandIcon { flex: none; margin-inline-start: auto; }
+.claude .tool-group { font: 13px/20px var(--fontFamilyBase); }
+.claude .tool-group .fui-AccordionPanel { display: grid; gap: 8px; margin: 0; }
+.claude .tool-group .bad { margin-inline-start: 8px; }
+.claude .tool-card .cut { flex: 1; min-width: 0; text-align: left; }
+.claude .tool-output, .claude .tool-patch { max-height: 320px; margin: 0 0 8px; padding: 8px; overflow: auto; border-radius: var(--radius); background: var(--colorNeutralBackground3); font: 13px/20px var(--code); white-space: pre-wrap; overflow-wrap: anywhere; }
+.claude .tool-patch > span { display: block; }
+.claude .tool-patch > .added { background: var(--add); }
+.claude .tool-patch > .removed { background: var(--del); }
+.claude .tool-patch > .hunk { color: var(--colorNeutralForeground2); }
+.claude .chat-form { display: grid; gap: 8px; padding: var(--space); border-top: 1px solid var(--rule); }
+.claude .chat-send { display: flex; align-items: flex-end; justify-content: flex-end; gap: 8px; padding: 7px; border: 1px solid var(--edge); border-radius: var(--radius-card); }
+.claude .chat-send:focus-within { border-color: var(--colorBrandStroke1); outline: 1px solid var(--colorBrandStroke1); }
+.claude .chat-send .chat-field { flex: 1; min-width: 0; border: 0; background: transparent; }
+.claude .chat-send .chat-field::after { display: none; }
+.claude .chat-field textarea { max-height: 160px; field-sizing: content; resize: none; }
+.claude .chat-send > button { flex: none; width: 28px; min-width: 28px; height: 28px; }
+.claude .mentions { display: grid; justify-items: start; gap: 8px; max-height: 240px; overflow: auto; }
+.claude .mentions > [aria-selected='true'] { background: var(--colorSubtleBackgroundSelected); outline: 1px solid var(--colorBrandStroke1); }
+.claude .plan { padding-inline: var(--space); border-bottom: 1px solid var(--rule); font: 13px/20px var(--fontFamilyBase); }
+.claude .plan .plan-steps { display: grid; gap: 8px; max-height: 240px; margin: 0 0 8px; padding: 0; overflow: auto; list-style: none; }
+.claude .plan .plan-steps > li { display: flex; gap: 8px; }
+.claude .plan .plan-steps svg { flex: none; width: 16px; height: 20px; }
+.claude .to-latest { position: sticky; bottom: calc(-1 * var(--space)); display: flex; justify-content: center; padding-block: 8px; background: var(--colorNeutralBackground1); }
+.claude .to-latest:has(> button:disabled) { display: none; }
+.claude .doing { display: flex; align-items: center; gap: 8px; min-width: 0; color: var(--colorNeutralForeground2); }
+.claude .doing > svg { flex: none; }
+.claude .steps-log td:nth-child(2) { width: 120px; }
+.claude .log-head { margin: 0; padding: var(--space-tight) var(--space); }
+.claude .sessions-table tbody tr { cursor: pointer; }
+.claude .sessions-table td { height: auto; min-height: 44px; padding-block: 8px; vertical-align: top; }
+.claude .sessions-table td .with-icon { max-width: 100%; min-width: 0; }
+.claude .sessions-table td .cut { min-width: 0; }
+.claude .sessions-table td > svg, .claude .sessions-table td .with-icon > svg { flex: none; }
+@container (min-width: 641px) {
+  .claude .sessions-table :is(th, td):nth-child(1) { width: 30%; min-width: 0; }
+  .claude .sessions-table :is(th, td):nth-child(2) { width: 45%; min-width: 0; }
+}
+@container (max-width: 640px) {
+  .claude .sessions-table thead { display: none; }
+  .claude .sessions-table tbody tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; row-gap: 8px; }
+  .claude .sessions-table td:nth-child(2) { grid-column: 1; grid-row: 2; }
+  .claude .sessions-table td:nth-child(4) { grid-column: 2; grid-row: 2; justify-content: flex-end; }
+}

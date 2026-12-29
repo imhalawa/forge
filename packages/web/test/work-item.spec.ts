@@ -5,7 +5,7 @@ import { type Link, type Session, sessionsFor, sessionsFrom } from '@imhalawa/fo
 import type { DrawnNode, RowNode } from '@imhalawa/forge-sdk/work/tree-node'
 import { finishedParts, itemOf, needsYouIn, taskWith, toldBy, wholeStanding } from '@imhalawa/forge-sdk/work/work-item'
 
-import { hostsFor, isOver, nestedUnder, subAgentsFrom } from '../page/src/domain/nesting'
+import { subAgentsFrom } from '../page/src/domain/nesting'
 import { pageAfterClosing, withPage } from '../page/src/domain/open-pages'
 
 const drawn = (address: string, node: Partial<RowNode>, children: DrawnNode[] = []): DrawnNode =>
@@ -86,20 +86,9 @@ test('a question of an agent shows at the part it works on, with a way to answer
   expect(need?.item.node.actions).toEqual([{ label: 'Answer', open: 'claude:one' }])
 })
 
-test('nests sessions and sub-agents under the one they are part of, also when that is a loop', () => {
-  const session = (address: string, partOf?: string): Session =>
-    ({ address, partOf, node: { label: address }, standing: 'working', isGone: false })
-  const facts = { title: 'Look', state: 'finished' as const, since: 1 }
-  const [subAgent] = subAgentsFrom([{ value: { agents: [{ ...facts, address: 'b/1', partOf: 'b' }] } }])
-  const everyone = [session('a'), session('b', 'a'), session('c'), subAgent!]
-  const told = (roots: Session[], all: Session[]) =>
-    nestedUnder(roots, all).map(({ session: { address }, level }) => `${level} ${address}`)
+test('a sub-agent is a session under its own, gone once it no longer works', () => {
+  const facts = { address: 'b/1', title: 'Look', partOf: 'b', state: 'finished' as const, since: 1 }
+  const [subAgent] = subAgentsFrom([{ value: { agents: [facts] } }])
 
-  expect(told([everyone[1]!, everyone[0]!], everyone)).toEqual(['0 a', '1 b', '2 b/1'])
-  expect(told([everyone[1]!], everyone)).toEqual(['0 b', '1 b/1'])
-  expect(hostsFor(everyone[0]!, everyone).map(({ address }) => address)).toEqual(['c'])
-  expect(isOver({ session: subAgent!, level: 2 })).toBe(true)
-
-  const loop = [session('a', 'b'), session('b', 'a')]
-  expect(told([loop[0]!], loop)).toEqual(['0 a', '1 b'])
+  expect(subAgent).toMatchObject({ partOf: 'b', isSubAgent: true, isGone: true, standing: 'finished' })
 })

@@ -1,4 +1,4 @@
-import type { View } from '@imhalawa/forge-sdk/contributes'
+import type { Container, View } from '@imhalawa/forge-sdk/contributes'
 import type { NodeAction } from '@imhalawa/forge-sdk/work/tree-node'
 
 import type { Added, Contributions } from './contributions'
@@ -39,8 +39,16 @@ export const viewAt = (views: Added<View>[], page: string, name?: string, item?:
   return view && { view, ...(page === 'view' ? { address: item } : { address: name, item }) }
 }
 
+const isOpening = ({ opens }: Added<View>, address: string): boolean =>
+  opens?.some(prefix => address.startsWith(prefix)) ?? false
+
 export const openers = (views: Added<View>[], address: string): Added<View>[] =>
-  views.filter(view => view.where === 'page' && view.opens?.some(prefix => address.startsWith(prefix)))
+  views.filter(view => view.where === 'page' && isOpening(view, address))
+
+export const paneOpeners = (views: Added<View>[], containers: Added<Container>[], address: string): Added<View>[] => {
+  const isRight = (key?: string) => containers.some(one => one.key === key && one.where === 'right')
+  return views.filter(view => isRight(view.in) && isOpening(view, address))
+}
 
 export const hashOf = (view: Added<View>, address: string): string => {
   const route = view.route ?? `view/${view.key}`

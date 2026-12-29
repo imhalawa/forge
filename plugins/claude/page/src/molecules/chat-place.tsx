@@ -3,9 +3,9 @@ import {
 } from '@fluentui/react-components'
 import { OrganizationRegular } from '@fluentui/react-icons'
 import type { Session } from '@imhalawa/forge-sdk/work/session'
+import type { Press } from '@imhalawa/forge-web/ui'
 
 import { hostsFor } from '../domain/nesting'
-import type { Press } from '../hooks/use-actions'
 
 type Props = {
   session: Session

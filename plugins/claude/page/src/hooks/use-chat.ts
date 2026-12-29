@@ -1,29 +1,28 @@
-import { useState } from 'react'
+import { type Failure, type Shell, toFailure, withAdded } from '@imhalawa/forge-web/ui'
+import { useState, useSyncExternalStore } from 'react'
 
-import { act, type Failure, toFailure } from '../core-client/core-client'
-import { withAdded } from '../domain/attachments'
 import type { Chat, WaitingMessage } from '../domain/chat'
-import { useAsked } from './use-asked'
+import { createDrafts } from '../domain/drafts'
 
 const WAITING_QUERY = 'read-session-messages'
 const CHAT_QUERY = 'read-session-chat'
 
-export const useChat = (address: string | undefined, isSubAgent = false) => {
-  const method = address ? 'request' : undefined
-  const chat = useAsked<Chat | null>(method, { name: CHAT_QUERY, address })
-  const waitingMethod = isSubAgent ? undefined : method
-  const waiting = useAsked<{ messages: WaitingMessage[] }>(waitingMethod, { name: WAITING_QUERY, address })
-  const [drafts, setDrafts] = useState<Record<string, string>>({})
+export const drafts = createDrafts()
+
+export const useChat = (shell: Shell, address: string | undefined, isSubAgent = false) => {
+  const chat = shell.useAsk<Chat | null>(address ? CHAT_QUERY : undefined, address)
+  const waitingQuery = address && !isSubAgent ? WAITING_QUERY : undefined
+  const waiting = shell.useAsk<{ messages: WaitingMessage[] }>(waitingQuery, address)
+  const draft = useSyncExternalStore(drafts.subscribe, () => (address ? drafts.of(address) : ''))
   const [isSending, setIsSending] = useState(false)
   const [failure, setFailure] = useState<{ address: string; problem: Failure }>()
 
-  const draft = address ? drafts[address] ?? '' : ''
   const write = (text: string) => {
-    if (address) setDrafts(before => ({ ...before, [address]: text }))
+    if (address) drafts.change(address, () => text)
   }
 
   const attached = (markdown: string) => {
-    if (address) setDrafts(before => ({ ...before, [address]: withAdded(before[address] ?? '', markdown) }))
+    if (address) drafts.change(address, before => withAdded(before, markdown))
   }
 
   const send = async () => {
@@ -31,8 +30,8 @@ export const useChat = (address: string | undefined, isSubAgent = false) => {
     setIsSending(true)
     setFailure(undefined)
     try {
-      await act('send-session-message', address, { text: draft.trim() })
-      setDrafts(before => (before[address] === draft ? { ...before, [address]: '' } : before))
+      await shell.act('send-session-message', address, { text: draft.trim() })
+      drafts.change(address, before => (before === draft ? '' : before))
       await Promise.all([chat.reload(), waiting.reload()])
     } catch (error) {
       setFailure({ address, problem: toFailure(error) })
@@ -45,7 +44,7 @@ export const useChat = (address: string | undefined, isSubAgent = false) => {
     if (!address) return false
     setFailure(undefined)
     try {
-      await act('withdraw-waiting-message', address, { message: id })
+      await shell.act('withdraw-waiting-message', address, { message: id })
       await waiting.reload()
       return true
     } catch (error) {

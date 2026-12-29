@@ -2,7 +2,7 @@ import { Popover, PopoverSurface, PopoverTrigger, Button } from '@fluentui/react
 import { AlertRegular, AlertUrgentRegular, InfoRegular, QuestionCircleRegular } from '@fluentui/react-icons'
 import { useState } from 'react'
 
-import { clockOrDay } from '../domain/chat'
+import { clockOrDay } from '../domain/clock'
 import type { CoreEvent } from '../domain/core-event'
 import { DesktopAllow } from '../molecules/desktop-allow'
 

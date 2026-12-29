@@ -1,16 +1,11 @@
-import type { View } from '@imhalawa/forge-sdk/contributes'
 import { useEffect, useState } from 'react'
 
 import { Empty } from '../atoms/empty'
-import { request } from '../core-client/core-client'
-import { type Added, contributionsOf } from '../domain/contributions'
+import { contributionsOf } from '../domain/contributions'
 import { hashOf, leadView, openers } from '../domain/module-views'
 import type { PluginOverview } from '../domain/plugin'
+import { accepted } from '../hooks/use-open-address'
 import { OutlinePage } from '../organisms/outline'
-
-
-const accepted = async ({ accepts }: Added<View>, address: string): Promise<boolean> =>
-  !accepts || request(accepts, address).then(answer => answer !== undefined && answer !== null, () => false)
 
 const moduleHash = async (address: string, plugins: PluginOverview[]): Promise<string | undefined> => {
   const { views, ribbon } = contributionsOf(plugins)

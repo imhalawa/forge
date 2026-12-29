@@ -1,22 +1,13 @@
 [class*='fui-'], [class*='fui-']::before, [class*='fui-']::after { animation: none !important; transition: none !important; }
 .fui-TabList[aria-orientation='vertical'] .fui-Tab, .fui-TabList[aria-orientation='vertical'] .fui-Tab__content { min-width: 0; width: 100%; }
 .listed { display: flex; flex: 1; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; text-align: left; }
-.sessions-table tbody tr { cursor: pointer; }
 .places .fui-Button { min-width: 0; padding: 0; }
 .switcher .fui-Input { width: 100%; }
 .switcher .fui-MenuList, .switcher .fui-MenuGroup { display: flex; flex-direction: column; gap: 8px; }
 .switcher .fui-MenuItem { max-width: none; width: 100%; }
 .switcher .fui-MenuItem__content { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
 .found .choice-more { flex-basis: 100%; }
-@container (max-width: 640px) {
-  .sessions-table thead { display: none; }
-  .sessions-table tbody tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; row-gap: 8px; }
-  .sessions-table td:nth-child(2) { grid-column: 1; grid-row: 2; }
-  .sessions-table td:nth-child(4) { grid-column: 2; grid-row: 2; justify-content: flex-end; }
-}
 .list-row.list-row, .folder-row.folder-row { justify-content: flex-start; text-align: left; font-weight: 400; }
-.chat-send .chat-field { flex: 1; min-width: 0; }
-.chat-field textarea { max-height: 160px; field-sizing: content; resize: none; }
 .fui-TabList[aria-orientation='vertical'] { gap: 8px; }
 .fui-TabList[aria-orientation='vertical'] .fui-Tab { min-height: 28px; }
 @media (pointer: coarse) {
@@ -32,13 +23,5 @@
 .bench:not([data-layout='zen']) .page-tabs { flex-wrap: nowrap; }
 .page-tabs .tab { min-width: 0; }
 .page-tabs .tab > a { min-width: 0; }
-.sessions-table td { height: auto; min-height: 44px; padding-block: 8px; vertical-align: top; }
-.sessions-table td .with-icon { max-width: 100%; min-width: 0; }
-.sessions-table td .cut { min-width: 0; }
-.sessions-table td > svg, .sessions-table td .with-icon > svg { flex: none; }
-@container (min-width: 641px) {
-  .sessions-table :is(th, td):nth-child(1) { width: 30%; min-width: 0; }
-  .sessions-table :is(th, td):nth-child(2) { width: 45%; min-width: 0; }
-}
 .switcher .choice .choice-name { flex: 1 1 0; min-width: 0; }
 .log-mark { display: inline-flex; flex: none; width: 16px; height: 16px; }
