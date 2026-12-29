@@ -1,4 +1,4 @@
-import { Input } from '@fluentui/react-components'
+import { Input, Tree } from '@fluentui/react-components'
 import { FilterRegular } from '@fluentui/react-icons'
 import { useState } from 'react'
 
@@ -65,9 +65,9 @@ export const OutlineList = ({ title, plugins, roots: read, problem, reload }: Li
       {!isRead && !problem && <p className="muted panel-words">Reading</p>}
       {isRead && roots.length === 0 && <p className="muted panel-words">{nothing}</p>}
       {roots.length > 0 && (
-        <ul className="run-tree island">
-          {roots.map(root => <WorkRow key={root.address} {...root} actions={rowActions} />)}
-        </ul>
+        <Tree className="run-tree island" aria-label="Items">
+          {roots.map(root => <WorkRow key={root.address} value={root.address} {...root} actions={rowActions} />)}
+        </Tree>
       )}
       <Confirm question={question} onClose={close} />
     </main>

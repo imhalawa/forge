@@ -1,4 +1,4 @@
-import { Button } from '@fluentui/react-components'
+import { Button, Tree } from '@fluentui/react-components'
 import type { View } from '@imhalawa/forge-sdk/contributes'
 import { ChevronDownRegular, ChevronRightRegular } from '@fluentui/react-icons'
 import { type DragEvent, type KeyboardEvent, type RefCallback } from 'react'
@@ -50,7 +50,9 @@ const RowsBody = ({ view, current, empty, address, reviewer, onChat }: RowsProps
       <ProblemNotice problem={failure ?? runProblem} />
       {!isEmpty && !roots && !problem && <p className="muted panel-words">Reading</p>}
       {!isEmpty && roots && (
-        <ul className="run-tree">{roots.map(root => <WorkRow key={root.address} {...root} actions={rowActions} />)}</ul>
+        <Tree className="run-tree" aria-label="Items">
+          {roots.map(root => <WorkRow key={root.address} value={root.address} {...root} actions={rowActions} />)}
+        </Tree>
       )}
       {isEmpty && <EmptyContent entries={emptyFor(view.key, empty)} onRun={onRun} />}
       <Confirm question={question} onClose={close} />

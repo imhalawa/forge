@@ -24,3 +24,7 @@
 @media (pointer: coarse) {
   .fui-Input, .fui-SearchBox, .fui-Textarea, .fui-MenuItem, .fui-TabList .fui-Tab { min-height: 40px; }
 }
+.run-tree .fui-TreeItemLayout { height: auto; align-items: flex-start; padding-block: 2px; cursor: default; }
+.run-tree .fui-TreeItemLayout__main { flex: 1; min-width: 0; }
+.run-tree .fui-TreeItemLayout__expandIcon { min-width: 24px; min-height: 24px; cursor: pointer; }
+.run-tree .fui-TreeItemLayout__iconBefore { padding-top: 2px; }

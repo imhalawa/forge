@@ -21,10 +21,6 @@ button.row { width: 100%; border: 0; border-bottom: 1px solid var(--rule); backg
 .row-head { min-height: var(--row); padding-block: 4px; background: var(--chrome); color: var(--quiet); }
 .two-lines { display: grid; gap: 4px; }
 .nothing-active { grid-template-columns: minmax(0, 1fr) auto; padding-block: var(--space-tight); }
-.parts-grid { grid-template-columns: minmax(0, 1fr) 280px 180px; }
-.parts-grid:not(.row-head) { min-height: 37px; }
-.details-grid { grid-template-columns: 16px minmax(0, 1fr) minmax(0, auto) 84px; align-items: start; }
-.details-grid > :last-child { text-align: right; }
 .detail-text { display: grid; gap: 8px; overflow-wrap: anywhere; }
 .detail-facts { display: flex; flex-wrap: wrap; gap: 8px 16px; }
 .detail-facts:empty { display: none; }
@@ -37,12 +33,6 @@ button.row { width: 100%; border: 0; border-bottom: 1px solid var(--rule); backg
 @container (max-width: 640px) {
   .two-columns { grid-template-columns: minmax(0, 1fr); }
   .row-head:not(:only-child) { display: none; }
-  .parts-grid { grid-template-columns: minmax(0, 1fr) auto; row-gap: 10px; }
-  .parts-grid > :last-child:empty, .details-grid > :empty { display: none; }
-  .parts-grid > :last-child:not(.row-head *) { grid-column: 1 / -1; }
-  .details-grid { grid-template-columns: 16px minmax(0, 1fr) auto; row-gap: 8px; }
-  .details-grid > :last-child { grid-column: 3; grid-row: 1; }
-  .details-grid > .buttons { grid-column: 2 / -1; grid-row: 2; }
 }
 /* the tables of the home page and the bottom panel */
 .needs-table td:first-child { width: 32px; }
@@ -52,3 +42,7 @@ button.row { width: 100%; border: 0; border-bottom: 1px solid var(--rule); backg
 .log td:first-child { width: 72px; }
 .steps-log td:nth-child(2) { width: 120px; }
 .log-head { margin: 0; padding: var(--space-tight) var(--space); }
+.parts-table :is(th, td):nth-child(2) { width: 30%; }
+.parts-table :is(th, td):nth-child(3) { width: 30%; }
+.details-table td:first-child { width: 48px; vertical-align: top; }
+.details-table td:last-child { width: 32px; }

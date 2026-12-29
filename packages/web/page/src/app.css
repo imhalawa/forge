@@ -52,11 +52,8 @@ a:focus-visible, .list-row:focus-visible { outline: 2px solid var(--colorStrokeF
 .node-icon.bad { color: var(--del-text); }
 .node-icon.attention { color: var(--you); }
 .node-icon.active { color: var(--colorBrandForeground1); }
-.run-tree, .run-tree ul { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin: 0; padding: 0; list-style: none; }
 .run-tree.island { padding: 12px 8px; }
-.run-tree ul { margin: 8px 0 0 12px; padding-left: 12px; border-left: 1px solid var(--colorNeutralStroke1); }
-.node { display: flex; align-items: flex-start; gap: 8px; }
-.no-fold { flex: none; width: 24px; }
+.run-tree, .run-tree .fui-Tree { row-gap: 8px; }
 .node-text { display: grid; flex: 1; gap: 8px; min-width: 0; padding: 2px 0; overflow-wrap: anywhere; }
 .node-title, .people { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 .node-title a { display: inline-block; min-width: 24px; padding: 2px 0; }

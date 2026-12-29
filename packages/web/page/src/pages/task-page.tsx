@@ -1,56 +1,29 @@
-import { Link } from '@fluentui/react-components'
+import { Link, Table, TableBody, TableCell, TableRow } from '@fluentui/react-components'
 import { OpenRegular } from '@fluentui/react-icons'
 
 import { CountList } from '../atoms/count-list'
 import { pluginIcon } from '../atoms/node-icon'
-import { Standing, StandingIcon } from '../atoms/standing'
+import { StandingIcon } from '../atoms/standing'
 import { Words } from '../atoms/words'
 import { titleIn } from '../domain/item-name'
-import { rowActions } from '../domain/module-views'
 import { needsOfPart } from '../domain/needs'
-import { taskHash } from '../domain/open-pages'
 import { pluginIconOf, pluginOf, reviewActionOf, reviewerIn } from '../domain/plugin-needs'
 import type { PluginOverview } from '../domain/plugin'
 import type { NodeAction } from '../domain/tree-node'
-import { finishedParts, sentence, standingOf, toldBy, wholeStanding, type WorkItem } from '../domain/work-item'
+import { finishedParts, sentence, standingOf, toldBy, type WorkItem } from '../domain/work-item'
 import type { Press } from '../hooks/use-actions'
-import { usePageViews } from '../hooks/use-page-views'
 import { ActionButtons } from '../molecules/action-buttons'
+import { PartRows } from '../molecules/part-rows'
 import { LastKnown, People, RowLabel } from '../molecules/row-parts'
 
 type Doing = { plugins: PluginOverview[]; isBusy: boolean; press: Press }
 type Props = Doing & { task: WorkItem; part: WorkItem }
-type PartProps = Omit<Doing, 'plugins'> & { task: WorkItem; part: WorkItem; isShown: boolean }
-
 const LEVEL_PIXELS = 24
 
 type Leveled = { item: WorkItem; level: number }
 
 const inOrder = (items: WorkItem[], level = 0): Leveled[] =>
   items.flatMap(item => [{ item, level }, ...inOrder(item.items, level + 1)])
-
-const reviewsOf = (part: WorkItem): NodeAction[] => {
-  const actions = inOrder([part]).flatMap(({ item }) => item.node.actions ?? [])
-  return actions.filter(action => action.icon === 'review')
-}
-
-const PartRow = ({ task, part, isShown, isBusy, press }: PartProps) => {
-  const needs = needsOfPart(task, part)
-  const [only, ...others] = needs
-  const views = usePageViews()
-  return (
-    <div className="row parts-grid" aria-current={isShown}>
-      <Link href={taskHash(task.address, part.id)}>{titleIn(part.node.label)}</Link>
-      <Standing standing={wholeStanding(part)} reason={toldBy(part)} />
-      {only && !others.length
-        ? <ActionButtons actions={only.item.node.actions} address={only.item.address} isMain={isShown}
-            isBusy={isBusy} press={press} />
-        : others.length > 0 && <span>{needs.length} things, see below</span>}
-      {!only && <ActionButtons actions={rowActions(reviewsOf(part), part.address, views)} address={part.address}
-        isBusy={isBusy} press={press} />}
-    </div>
-  )
-}
 
 const Provider = ({ address, plugins }: { address: string; plugins: PluginOverview[] }) => {
   const Icon = pluginIcon(pluginIconOf(address, plugins))
@@ -86,22 +59,28 @@ const DetailRow = ({ item, level, isAsked, told, plugins, isBusy, press }: Detai
   const facts = [state === told ? undefined : state, node.note].filter(fact => fact !== undefined && fact !== '')
 
   return (
-    <div className="row details-grid" style={{ paddingLeft: 16 + level * LEVEL_PIXELS }}>
-      <StandingIcon standing={standingOf(node)} words={node.state} />
-      <span className="detail-text">
-        <RowLabel text={titleIn(node.label)} url={node.url} />
-        <span className="detail-facts muted">
-          {facts.map(fact => <span key={fact}><Words text={fact!} /></span>)}
-          <CountList counts={node.counts} />
-          {isOld && <LastKnown />}
-          {isReference && <span>Shown above</span>}
+    <TableRow>
+      <TableCell style={{ paddingLeft: 8 + level * LEVEL_PIXELS }}>
+        <StandingIcon standing={standingOf(node)} words={node.state} />
+      </TableCell>
+      <TableCell>
+        <span className="detail-text">
+          <RowLabel text={titleIn(node.label)} url={node.url} />
+          <span className="detail-facts muted">
+            {facts.map(fact => <span key={fact}><Words text={fact!} /></span>)}
+            <CountList counts={node.counts} />
+            {isOld && <LastKnown />}
+            {isReference && <span>Shown above</span>}
+          </span>
+          <People people={node.people} />
         </span>
-        <People people={node.people} />
-      </span>
-      <ActionButtons actions={isAsked ? [] : buttonsOf(item, plugins)} address={address} isBusy={isBusy}
-        press={press} />
-      <span className="muted">{item.id === address && <Provider address={address} plugins={plugins} />}</span>
-    </div>
+      </TableCell>
+      <TableCell>
+        <ActionButtons actions={isAsked ? [] : buttonsOf(item, plugins)} address={address} isBusy={isBusy}
+          press={press} />
+      </TableCell>
+      <TableCell>{item.id === address && <Provider address={address} plugins={plugins} />}</TableCell>
+    </TableRow>
   )
 }
 
@@ -124,13 +103,8 @@ export const TaskPage = ({ task, part, ...doing }: Props) => {
         </header>
         {hasParts && (
           <div className="grid-body">
-            <div className="row parts-grid row-head">
-              <span>Part</span><span>Status</span><span>{isActionAsked && 'Your action'}</span>
-            </div>
-            {task.items.map(item => (
-              <PartRow key={item.id} task={task} part={item} isShown={item.id === part.id} isBusy={doing.isBusy}
-                press={doing.press} />
-            ))}
+            <PartRows task={task} shown={part} isActionAsked={isActionAsked} isBusy={doing.isBusy}
+              press={doing.press} />
           </div>
         )}
       </section>
@@ -143,10 +117,14 @@ export const TaskPage = ({ task, part, ...doing }: Props) => {
             </header>
           )}
           <div className="grid-body">
-            {details.map(({ item, level }) => (
-              <DetailRow key={item.id} item={item} level={level} isAsked={item.id === asked} told={toldBy(part)}
-                {...doing} />
-            ))}
+            <Table className="details-table" aria-label="Details">
+              <TableBody>
+                {details.map(({ item, level }) => (
+                  <DetailRow key={item.id} item={item} level={level} isAsked={item.id === asked} told={toldBy(part)}
+                    {...doing} />
+                ))}
+              </TableBody>
+            </Table>
           </div>
         </section>
       )}

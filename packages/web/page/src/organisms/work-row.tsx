@@ -1,9 +1,9 @@
 import { ChevronDownRegular, ChevronRightRegular } from '@fluentui/react-icons'
+import { Tree, TreeItem, TreeItemLayout, type TreeItemProps } from '@fluentui/react-components'
 import { useState } from 'react'
 
 import { CountList } from '../atoms/count-list'
 import { NodeIcon } from '../atoms/node-icon'
-import { Tool } from '../atoms/tool'
 import { Words } from '../atoms/words'
 import { rowActions } from '../domain/module-views'
 import { reviewActionOf } from '../domain/plugin-needs'
@@ -21,6 +21,7 @@ export type RowActions = {
 }
 
 type Props = {
+  value: string
   node: RowNode
   address: string
   isOld?: boolean
@@ -31,7 +32,7 @@ type Props = {
 }
 
 export const WorkRow = (props: Props) => {
-  const { node, address, isOld, isReference, isExtra, children = [], actions } = props
+  const { value, node, address, isOld, isReference, isExtra, children = [], actions } = props
   const [chosen, setChosen] = useState<boolean>()
   const views = usePageViews()
   const isOpen = chosen ?? (actions.isFiltering || startsOpen(node, children))
@@ -41,19 +42,19 @@ export const WorkRow = (props: Props) => {
   const own = [...(review ? [review] : []), ...(node.actions ?? [])]
   const buttons = isExtra ? own : rowActions(own, address, views)
 
+  const flip: TreeItemProps['onOpenChange'] = (event, data) => {
+    event.stopPropagation()
+    if (data.type !== 'Click' && data.type !== 'Enter') setChosen(data.open)
+  }
+  const hint = isOpen ? `Hide what is under ${node.label}` : `Show what is under ${node.label}`
+
   return (
-    <li>
-      <div className="node">
-        {isFoldable
-          ? (
-            <Tool
-              icon={isOpen ? <ChevronDownRegular /> : <ChevronRightRegular />}
-              label={isOpen ? `Hide what is under ${node.label}` : `Show what is under ${node.label}`}
-              onPress={() => setChosen(!isOpen)}
-            />
-          )
-          : <span className="no-fold" />}
-        <NodeIcon name={node.icon} tone={node.tone} label={node.state ?? node.icon ?? 'Item'} />
+    <TreeItem itemType={isFoldable ? 'branch' : 'leaf'} value={value} open={isOpen} onOpenChange={flip}>
+      <TreeItemLayout className="node"
+        expandIcon={isFoldable
+          ? <span title={hint}>{isOpen ? <ChevronDownRegular /> : <ChevronRightRegular />}</span>
+          : undefined}
+        iconBefore={<NodeIcon name={node.icon} tone={node.tone} label={node.state ?? node.icon ?? 'Item'} />}>
         <div className="node-text">
           <span className="node-title">
             <RowLabel text={node.label} url={node.url} />
@@ -68,15 +69,18 @@ export const WorkRow = (props: Props) => {
             <ActionButtons actions={buttons} address={address} isBusy={actions.isBusy} press={actions.press} />
           )}
         </div>
-      </div>
-      {isOpen && isFoldable && (
-        <ul>
+      </TreeItemLayout>
+      {isFoldable && (
+        <Tree>
           {rows.map((row, index) => (
-            <WorkRow key={`row-${index}`} node={row} address={address} actions={actions} isExtra />
+            <WorkRow key={`row-${index}`} value={`${value}/row-${index}`} node={row} address={address}
+              actions={actions} isExtra />
           ))}
-          {children.map(child => <WorkRow key={child.address} {...child} actions={actions} />)}
-        </ul>
+          {children.map(child => (
+            <WorkRow key={child.address} value={`${value}/${child.address}`} {...child} actions={actions} />
+          ))}
+        </Tree>
       )}
-    </li>
+    </TreeItem>
   )
 }
