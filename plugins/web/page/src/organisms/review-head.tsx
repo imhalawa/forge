@@ -61,7 +61,7 @@ export const ReviewHead = (props: Props) => {
       {amount > 0 && (
         <label className="review-progress">
           <progress value={staged} max={amount} />
-          <span>{isApproved ? 'Approved' : `${staged} of ${amount} staged`}</span>
+          <span>{isApproved ? 'Approved' : `${amount - staged} of ${amount} left to review`}</span>
         </label>
       )}
       {suggested > 0 && (

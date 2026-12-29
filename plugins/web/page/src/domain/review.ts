@@ -3,7 +3,7 @@ export type ReviewFile = {
   state: string
   additions?: number
   deletions?: number
-  isStaged?: boolean
+  isReviewed?: boolean
   version?: string
 }
 

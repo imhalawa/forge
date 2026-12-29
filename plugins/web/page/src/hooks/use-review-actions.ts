@@ -14,9 +14,9 @@ export const reviewActions = ({ review: { review, change }, draft, onStaged }: G
   open: file => void change('open-in-editor', { path: file.path }),
   stage: async file => {
     if (file.version === undefined) return
-    const input = { path: file.path, version: file.version ?? '', isStaged: !file.isStaged }
+    const input = { path: file.path, version: file.version ?? '', isStaged: !file.isReviewed }
     const isDone = await change('stage-file', input)
-    if (isDone && !file.isStaged) onStaged(file)
+    if (isDone && !file.isReviewed) onStaged(file)
   },
   remove: comment => void change('change-review-comment', { change: 'delete', id: comment.id }),
   keep: comment => void change('change-review-comment', { change: 'keep', id: comment.id, send: true }),

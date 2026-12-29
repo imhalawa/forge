@@ -1,8 +1,8 @@
 import {
   CheckboxCheckedRegular, CheckboxUncheckedRegular, ChevronDownRegular, ChevronRightRegular, CommentAddRegular,
-  CopyRegular,  OpenRegular, TextCollapseRegular, TextExpandRegular,
+  ArrowClockwiseRegular, CopyRegular, OpenRegular, TextCollapseRegular, TextExpandRegular,
 } from '@fluentui/react-icons'
-import { type ReactNode, useMemo, useState } from 'react'
+import { type ReactNode, useEffect, useMemo, useState } from 'react'
 
 import { Counts } from '../atoms/counts'
 import { PathName } from '../atoms/path-name'
@@ -12,6 +12,7 @@ import { noteOf, placeAbove } from '../domain/review-rules'
 import { DIFF_QUERY } from '../domain/plugin-needs'
 import type { Diff, FileActions, LineRange, ReviewComment, ReviewFile, Writing } from '../domain/review'
 import { useAsked } from '../hooks/use-asked'
+import { useHeld } from '../hooks/use-held'
 import type { Picked } from '../hooks/use-editor-input'
 import { useNearView } from '../hooks/use-near-view'
 import type { Zone } from '../hooks/use-view-zones'
@@ -31,6 +32,7 @@ type Props = {
   onComment: (range: LineRange & { path: string }) => void
   isBusy: boolean
   actions: FileActions
+  onBehind: (path: string, isBehind: boolean) => void
 }
 
 const ROW = 24
@@ -65,19 +67,21 @@ const placedOf = ({ comments, writing, actions }: Props, sides?: Sides) => {
 }
 
 export const FileDiff = (props: Props) => {
-  const { address, file, isBinary, isOpen, isSplit, isBusy, actions, onFlip, onPick, onComment } = props
+  const { address, file, isBinary, isOpen, isSplit, isBusy, actions, onFlip, onPick, onComment, onBehind } = props
   const { path } = file
   const [isWholeWanted, setIsWholeWanted] = useState(false)
   const { element, wasNear } = useNearView()
   const input = { path, isWhole: true }
   const asked = wasNear && isOpen && !isBinary ? 'request' : undefined
   const whole = useAsked<Diff>(asked, { name: DIFF_QUERY, address, input })
-  const patch = whole.value?.files[0]?.patch
+  const shown = useHeld(whole.value, file.version)
+  useEffect(() => onBehind(path, shown.isBehind), [path, shown.isBehind, onBehind])
+  const patch = shown.diff?.files[0]?.patch
   const sides = useMemo(() => (patch === undefined ? undefined : sidesOf(patch)), [patch])
   const isDrawn = sides !== undefined && patch !== ''
-  const isRead = isBinary || whole.value !== undefined
+  const isRead = isBinary || shown.diff !== undefined
   const placed = isRead ? placedOf(props, isDrawn ? sides : undefined) : undefined
-  const note = noteOf({ isBinary, files: whole.value?.files })
+  const note = noteOf({ isBinary, files: shown.diff?.files })
   const isWhole = isWholeWanted || placed?.isHiding === true
   const waitingRows = (file.additions ?? 0) + (file.deletions ?? 0) + 6
 
@@ -91,6 +95,10 @@ export const FileDiff = (props: Props) => {
         <Counts additions={file.additions ?? 0} deletions={file.deletions ?? 0} />
         {file.state !== 'changed' && <span className="muted file-state">{file.state}</span>}
         <span className="push" />
+        {shown.isBehind && (
+          <Tool icon={<ArrowClockwiseRegular />} text="Changed, reload" label="This file changed. Show the new lines"
+            isMain onPress={shown.reload} />
+        )}
         {file.state === 'changed' && (
           <Tool icon={isWhole ? <TextCollapseRegular /> : <TextExpandRegular />} isPressed={isWhole}
             label={isWhole ? 'Show only the changes' : 'Show the whole file'}
@@ -100,11 +108,12 @@ export const FileDiff = (props: Props) => {
           onPress={() => actions.write({ path, side: 'new', text: '' })} />
         <Tool icon={<OpenRegular />} label="Open in the editor" onPress={() => actions.open(file)} />
         <Tool
-          icon={file.isStaged ? <CheckboxCheckedRegular className="staged" /> : <CheckboxUncheckedRegular />}
+          icon={file.isReviewed ? <CheckboxCheckedRegular className="staged" /> : <CheckboxUncheckedRegular />}
           keys="s"
-          label={file.isStaged ? 'Unstage this file' : 'Stage this file'}
-          isPressed={file.isStaged === true}
-          isDisabled={isBusy || file.version === undefined}
+          label={shown.isBehind ? 'Reload this file before marking it'
+            : file.isReviewed ? 'Unmark and unstage this file' : 'Mark as reviewed and stage it'}
+          isPressed={file.isReviewed === true}
+          isDisabled={isBusy || shown.isBehind || file.version === undefined}
           onPress={() => actions.stage(file)}
         />
       </header>
@@ -112,7 +121,7 @@ export const FileDiff = (props: Props) => {
         <div className="lines">
           {placed?.above}
           {note && <p className="note">{note}</p>}
-          {!isBinary && !whole.value && <div style={{ height: waitingRows * ROW }} />}
+          {!isBinary && !shown.diff && <div style={{ height: waitingRows * ROW }} />}
           {isDrawn && (
             <CodeDiff path={path} waitingHeight={waitingRows * ROW} only={file.state} sides={sides} isWhole={isWhole}
               isSplit={isSplit && file.state === 'changed'}

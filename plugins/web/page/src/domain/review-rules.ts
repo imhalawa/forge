@@ -1,4 +1,4 @@
-import type { ReviewFile, Side } from './review'
+import type { Diff, ReviewFile, Side } from './review'
 
 type Read = {
   isBinary?: boolean
@@ -20,3 +20,17 @@ export const noteOf = ({ isBinary, files }: Read): string | undefined => {
 
 export const approvable = <File extends ReviewFile>(files: File[]): File[] =>
   files.filter(file => file.version !== undefined)
+
+export const nextToReview = <File extends ReviewFile>(files: File[], path: string): File | undefined => {
+  const at = files.findIndex(file => file.path === path)
+  const after = [...files.slice(at + 1), ...files.slice(0, Math.max(at, 0))]
+  return after.find(file => !file.isReviewed && file.version !== undefined)
+}
+
+export type Held = { diff: Diff; version?: string }
+
+export const isBehind = (held: Held | undefined, latest: Diff | undefined, version?: string): boolean => {
+  if (!held) return false
+  if (!latest) return held.version !== version
+  return latest.files[0]?.patch !== held.diff.files[0]?.patch
+}

@@ -1,11 +1,11 @@
 import { CommentRegular } from '@fluentui/react-icons'
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 
 import { Empty } from '../atoms/empty'
 import { Tool } from '../atoms/tool'
 import { sortedByFolder } from '../domain/file-groups'
 import { folderOf } from '../domain/plugin-needs'
-import { approvable } from '../domain/review-rules'
+import { approvable, nextToReview } from '../domain/review-rules'
 import { isOpenThread } from '../domain/thread-mark'
 import type { LineRange, ReviewFile } from '../domain/review'
 import { useDraft } from '../hooks/use-draft'
@@ -50,6 +50,11 @@ export const ReviewPage = ({ address, layout, onLayout, dock }: Props) => {
   const { writing } = draft
   const scroll = useReviewScroll()
   const [folded, setFolded] = useState<Record<string, boolean>>({})
+  const [behind, setBehind] = useState<ReadonlySet<string>>(new Set())
+  const markBehind = useCallback((path: string, isBehind: boolean) => setBehind(before => {
+    if (before.has(path) === isBehind) return before
+    return new Set(before).symmetricDifference(new Set([path]))
+  }), [])
   const [question, setQuestion] = useState<Question>()
   const [isSplitWanted, setIsSplitWanted] = useState<boolean>()
   const [width, measure] = useWidth()
@@ -79,8 +84,10 @@ export const ReviewPage = ({ address, layout, onLayout, dock }: Props) => {
   }
   const staging = (file: ReviewFile) => {
     open(file.path, false)
-    const next = files[files.findIndex(one => one.path === file.path) + 1]
-    if (!writing) scroll.stayAt(file.path, next && !next.isStaged ? next.path : file.path)
+    if (writing) return
+    const next = nextToReview(files, file.path)
+    if (next) show(next.path)
+    else scroll.stayAt(file.path, file.path)
   }
   const begin = (range: LineRange & { path: string; selected?: string }) => {
     const { path, side, line, endLine, code, selected } = range
@@ -91,9 +98,10 @@ export const ReviewPage = ({ address, layout, onLayout, dock }: Props) => {
   const actions = reviewActions({ review: used, draft, onStaged: staging })
 
   const changed = approvable(files)
-  const staged = changed.filter(file => file.isStaged)
+  const staged = changed.filter(file => file.isReviewed)
   const isDone = review?.isApproved === true
   const isBlocked = isDone || isBusy || unsent > 0 || threads > 0 || writing !== undefined || changed.length === 0
+    || behind.size > 0
   const send = () => {
     if (unsent > 0 && !writing && !isBusy) void change('send-review', { asThreads: true })
   }
@@ -107,7 +115,7 @@ export const ReviewPage = ({ address, layout, onLayout, dock }: Props) => {
     setQuestion({
       title: 'Approve this change',
       text: 'The approved files are staged, as they are shown here.',
-      yes: isPart ? `Approve the ${staged.length} staged` : all.label,
+      yes: isPart ? `Approve the ${staged.length} reviewed` : all.label,
       run: () => approveFiles(isPart ? staged : changed),
       other: isPart ? all : undefined,
     })
@@ -121,7 +129,7 @@ export const ReviewPage = ({ address, layout, onLayout, dock }: Props) => {
     k: () => scroll.goToChange(-1),
     n: () => step(1),
     p: () => step(-1),
-    s: () => { if (current && !isBusy) actions.stage(current) },
+    s: () => { if (current && !isBusy && !behind.has(current.path)) actions.stage(current) },
     v: () => setIsSplitWanted(!isSplit),
     f: () => onLayout('full'),
     z: () => onLayout('zen'),
@@ -138,7 +146,8 @@ export const ReviewPage = ({ address, layout, onLayout, dock }: Props) => {
         isApproved={isDone} isBusy={isBusy} canSend={unsent > 0 && !isBusy && !writing} canApprove={!isBlocked}
         blocker={isDone ? undefined : writing !== undefined ? 'Finish your comment first'
           : unsent > 0 ? 'Send your comments first'
-          : threads > 0 ? 'Resolve the comment threads first' : undefined}
+          : threads > 0 ? 'Resolve the comment threads first'
+          : behind.size > 0 ? 'Reload the changed files first' : undefined}
         columns={canSplit ? (isSplit ? 'two' : 'one') : undefined} layout={layout} onLayout={onLayout}
         onColumns={() => setIsSplitWanted(!isSplit)} onChange={scroll.goToChange}
         onAsk={ask} onSend={send} onApprove={approve}
@@ -165,7 +174,7 @@ export const ReviewPage = ({ address, layout, onLayout, dock }: Props) => {
             <FileDiff key={file.path} address={address} file={file} isBinary={patchOf(file.path)?.isBinary}
               isSplit={isSplit} isBusy={isBusy} actions={actions} onPick={setPicked} onComment={begin}
               comments={comments.filter(comment => comment.path === file.path)}
-              writing={writing?.path === file.path ? writing : undefined}
+              writing={writing?.path === file.path ? writing : undefined} onBehind={markBehind}
               isOpen={isOpen(file.path)} onFlip={() => open(file.path, !isOpen(file.path))} />
           ))}
         </div>

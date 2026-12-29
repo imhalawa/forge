@@ -30,7 +30,8 @@ const FileRow = ({ file, comments, isShown, onPick }: RowProps) => {
   const Icon = STATE_ICONS[file.state] ?? DocumentEditRegular
   const Mark = comments.some(comment => comment.isSuggested) ? BotSparkleRegular : CommentRegular
   return (
-    <button type="button" className="list-row" aria-current={isShown} title={file.path} onClick={onPick}>
+    <button type="button" className="list-row" data-reviewed={file.isReviewed} aria-current={isShown} title={file.path}
+      onClick={onPick}>
       <Icon fontSize={16} aria-label={file.state} />
       <span className="file-name"><PathName text={namePartOf(file.path)} /></span>
       {comments.length > 0 && (
@@ -39,7 +40,7 @@ const FileRow = ({ file, comments, isShown, onPick }: RowProps) => {
         </span>
       )}
       <Counts additions={file.additions ?? 0} deletions={file.deletions ?? 0} />
-      {file.isStaged && <CheckmarkRegular className="staged" fontSize={16} aria-label="Staged" />}
+      {file.isReviewed && <CheckmarkRegular className="staged" fontSize={16} aria-label="Reviewed" />}
     </button>
   )
 }
