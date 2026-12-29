@@ -23,7 +23,7 @@ change it in `plugins/review`, `announce` for `review-sent` and `review-approved
 - Every current behaviour stays, except the changes listed under "Gaps in the design".
 - Forge is unreleased: no migrations, no compatibility shims. What is replaced is deleted in the same commit.
 - `packages/core` names no vendor. `packages/web` gains no plugin id and no new plugin query name.
-- The manifest accepts a key only once the shell draws it. An undrawn key is refused as unknown.
+- By the end of this phase the shell draws every key the manifest accepts. A later phase's key is refused.
 - Design tokens only; text 13px+ at 4.5:1; controls named and 24px+; 8px between elements; no motion; status never by
   colour alone; nothing hover-only.
 - No comments in TypeScript, lines up to 120, files up to 200 lines. `workbench.tsx` is near the limit: each task that
@@ -46,8 +46,8 @@ change it in `plugins/review`, `announce` for `review-sent` and `review-approved
 | 6 | Which address a section's rows are about is not said | Asked at `<plugin>:<view>` with `input: { address: <active address> }` |
 | 7 | `newWork` "opens the address it returns"; "Create a ticket" shows a link and stays | An answer with `url` keeps "Done. Open it"; else the address is opened |
 | 8 | `newWork` draws from the input schema, which cannot say "long text" and would show `type` | New schema word `format: 'multiline'`; only properties with a `title` are drawn |
-| 9 | A ribbon item with `left` and no `page` has no address | It is a button that shows its container, `aria-pressed` while shown |
-| 10 | Left pane is not shown under 1100px, so left containers are unreachable there | Kept as today. Needs a decision |
+| 9 | A ribbon item with `left` and no `page` has no address | A button that shows its container, `aria-pressed` while shown; under a review or Plugins dock it also goes to Home |
+| 10 | Panes overlay under 1100px, yet the left toggle is absent there, so left containers are unreachable | Decided: kept as today, no left pane under 1100px |
 | 11 | `route`, `opens`, `accepts`, `hides`, `tabbed`, `shortcuts` are in no phase's list; `shortcuts.keys` has no format | Not accepted in Phase 2. `route`, `opens`, `accepts`, `hides`, `tabbed` belong to Phase 3 |
 | 12 | Stylesheet checks are "enforced on add" but no phase lists them | They arrive with `module`/`style` in Phase 3; `widgets` in Phase 4 |
 
@@ -190,9 +190,9 @@ Schema rules: ids match `^[a-z][a-z0-9-]*$`; references `^([a-z][a-z0-9-]*:)?[a-
   `hooks/use-rows.ts`, `pages/rows-page.tsx`, `hooks/use-chat-choice.ts` (the picked, builders, session and chat
   lines moved out of `workbench.tsx`, unchanged)
 - Create: `packages/web/test/contributions.spec.ts`, and the sample plugin used for every later check,
-  `packages/web/test/sample-plugin/` (`manifest.json` id `notes`, `src/queries/list-notes.ts` answering
+  `packages/core/test/sample-plugin/` (`manifest.json` id `notes`, `src/queries/list-notes.ts` answering
   `{ roots: [{ address: 'notes:1', node: { label: 'Widget' } }] }`, `src/queries/count-notes.ts`,
-  `src/commands/add-note.ts` with `answersFor = ['all']`), plus `packages/web/test/sample-plugin.spec.ts`
+  `src/commands/add-note.ts` with `answersFor = ['all']`), plus `packages/core/test/sample-plugin.spec.ts`
 - Modify: `organisms/places-bar.tsx`, `pages/{workbench,place-content,outline-page,home-page}.tsx`,
   `hooks/use-work.ts`, `domain/{live-changes,manifest-facts,place,plugin}.ts`,
   `core-client/{core-api,store}.ts`, `hooks/use-asked.ts`
@@ -236,13 +236,13 @@ export const useRows: (view: Added<View>, address?: string) => { roots?: DrawnNo
   `live-changes.spec.ts`: `isStale` of `{ name: 'read-item', address: 'acme:2' }` is `true` when marked always stale,
   and the `read-view` line goes. `sample-plugin.spec.ts`: `describePlugin` of the sample has no problems and
   `problemsOfPlugin` answers `[]`.
-- [ ] **Step 2:** `bun test packages/web` fails on them. Implement; the ribbon is Home, Work, plugin items, Plugins.
+- [ ] **Step 2:** `bun test packages/core packages/web` fails on them. Implement; the ribbon is Home, Work, plugin items, Plugins.
   A badge asks `ribbon.badge` at the item's key, answer `{ amount, text? }`; `amount > 0` draws the number and the
   item's name becomes `<title>, <text or amount>`.
 - [ ] **Step 3:** `bun run check` passes.
   `git grep -nE "read-view|viewTabs|HOME_VIEW|manifest\.views" -- packages plugins` finds nothing.
 - [ ] **Step 4:** Build the sample and add its zip on the Plugins page:
-  `bun -e "await (await import('./packages/plugin-builder/src/build-plugin')).buildPlugin('packages/web/test/sample-plugin','dist/sample/notes')" && (cd dist/sample/notes && zip -qr ../notes.zip .)`.
+  `bun -e "await (await import('./packages/plugin-builder/src/build-plugin')).buildPlugin('packages/core/test/sample-plugin','dist/sample/notes')" && (cd dist/sample/notes && zip -qr ../notes.zip .)`.
   The ribbon shows Notes with its badge; its page lists Widget; switching Notes off removes both. Work still lists the
   tasks.
 - [ ] **Step 5:** Commit: `Draw ribbon items and rows pages from manifests`.
@@ -258,30 +258,37 @@ export const useRows: (view: Added<View>, address?: string) => { roots?: DrawnNo
 **Interfaces:**
 ```ts
 export const TASKS = 'tasks'
-export const leftContainer: (current: string, chosen: string, { ribbon, containers }: Contributions) => string
+export const containerAfter: (current: string, last: string, ribbon: Added<RibbonItem>[]) => string
+export const shownContainer: (kept: string, containers: Added<Container>[]) => string
 export const sectionsIn: (container: string, views: Added<View>[]) => Added<View>[]
 ```
-- The ribbon item of the current page wins; Home and Work give `TASKS`; else the kept `chosen`; a container that is
-  gone gives `TASKS`. The result is kept as `ribbon-container`.
-- The review and Plugins docks win over both, as today. The toggle and divider take the container title.
+- The pane draws `shownContainer(kept)`; `kept` is `ribbon-container`, and two events change it. A change of page sets
+  `containerAfter(current, kept, ribbon)`: Work gives `TASKS`, the page of an item with `left` gives that container,
+  any other page (Home too) keeps the last. Pressing an item with `left` and no `page` sets its container.
+- The review and Plugins docks are drawn over the kept container, as today. A press of a page-less item while a dock
+  is shown also goes to `#/home`, so its container is seen.
+- `shownContainer` of a container that is gone is `TASKS`. The toggle and divider take the container title.
 - A container is `header h2 title` and its sections; a section has a header button (`aria-expanded`), and a body with
   the rows drawn as `WorkRow`, a "Reading" line, or its `ProblemNotice`.
 
-- [ ] **Step 1: Failing tests**, with one ribbon item `{ key: 'notes:notes', left: 'notes:side', page: 'notes:all' }`
-  and container `notes:side`: `leftContainer('notes:all', 'tasks', added)` is `'notes:side'`;
-  `('work', 'notes:side', added)` is `'tasks'`; `('notices', 'notes:side', added)` is `'notes:side'`;
-  `('notices', 'gone:side', added)` is `'tasks'`. `sectionsIn('notes:side', views)` keeps only views whose `in` is it,
-  in order, also one from another plugin.
+- [ ] **Step 1: Failing tests**, with ribbon items `{ left: 'notes:side', page: 'notes:all' }` and container
+  `notes:side`: `containerAfter('notes:all', 'tasks', ribbon)` is `'notes:side'`;
+  `containerAfter('work', 'notes:side', ribbon)` is `'tasks'`; `containerAfter('home', 'notes:side', ribbon)` and
+  `('notices', 'notes:side', ribbon)` are `'notes:side'`; `shownContainer('notes:side', containers)` is
+  `'notes:side'` and `shownContainer('gone:side', containers)` is `'tasks'`. `sectionsIn('notes:side', views)` keeps
+  only views whose `in` is it, in order, also one from another plugin.
 - [ ] **Step 2:** Fails; implement; `bun run check` passes.
-- [ ] **Step 3:** Sample gains a ribbon item with `left`, a container and two `in` sections. Check at 1440px: both
-  sections listed with Widget, Work shows Tasks again, News keeps the Notes container. Commit:
+- [ ] **Step 3:** Sample gains a ribbon item with `left` and `page`, one with `left` only, a container and two `in`
+  sections. Check at 1440px: both sections listed with Widget; Work shows Tasks; pressing the page-less item on Work
+  shows Notes; News and Home keep it; pressing it in a review goes to Home with Notes shown. Commit:
   `Stack plugin sections in the left pane`.
 
 ### Task 5: Sections resize, hide and move
 
 **Files:**
 - Create: `domain/section-state.ts`, `hooks/use-section-state.ts`, `molecules/section-menu.tsx`
-- Modify: `organisms/{view-container,view-section}.tsx`, `side-pane.css`
+- Modify: `organisms/{view-container,view-section}.tsx`, `atoms/pane-divider.tsx` (the minimum is passed in for
+  sections, as their header; `edge="top"` keeps `PANE_LOWEST` for the bottom panel), `side-pane.css`
 - Test: `packages/web/test/section-state.spec.ts`
 
 **Interfaces:**
@@ -296,7 +303,8 @@ export const resized: (heights: number[], at: number, delta: number, header: num
 - Kept per container as `container-<key>` with `useKept`. A key not in `order` goes to the end; unknown keys are
   ignored. `resized` moves the edge between `at` and `at + 1`; neither goes under `header`; the sum stays.
 - A divider (`PaneDivider`, edge `top`, label `Height of <title>`) sits between open neighbours; arrows move it;
-  double-click drops both kept sizes.
+  double-click drops both kept sizes. The divider is the top edge of the section below it, at index `at + 1`: as
+  `PaneDivider` grows that section by `grow` px when dragged up, its `resize` calls `resized(heights, at, -grow, …)`.
 - Container "..." menu: a checkbox per section to show it. Section "..." menu: Move up, Move down, Hide, then the
   plugin's `menu` (Task 8). A header moves by drag (`draggable`) and by Alt+ArrowUp and Alt+ArrowDown.
 
@@ -343,7 +351,7 @@ export const useRun: (talk: (address: string) => void) => (run: Run) => Promise<
 
 **Files:**
 - Create: `domain/pane-tabs.ts`, `molecules/tab-row.tsx`
-- Modify: `pages/{side-panes,workbench}.tsx`, `organisms/{bottom-panel,chat-pane}.tsx`
+- Modify: `pages/{side-panes,workbench}.tsx`, `organisms/{bottom-panel,chat-pane}.tsx`, `hooks/use-pane.ts`
 - Test: `packages/web/test/pane-tabs.spec.ts`
 
 **Interfaces:**
@@ -353,14 +361,17 @@ export const chosenTab: (tabs: string[], kept: string | undefined, usual: string
 - Right pane: tabs `Chat` then each `where: 'right'` container; no tab row when there is none, so today's pane is
   unchanged. Kept as `right-tab`. Opening a chat picks `Chat`. Width, toggle and the under-1100px overlay with its
   close button cover every tab.
+- `NO_SESSION_WIDTH` and "no divider without a session" apply to the Chat tab only: `sideSizes` takes
+  `hasSession: true` on a plugin tab, and the divider is drawn there with or without a session.
 - Bottom panel: `Agents`, `Steps`, `Activity`, then each `where: 'bottom'` view; its body is the rows.
   `bottom-tab` holds a key or one of the three names.
 
 - [ ] **Step 1: Failing tests:** `chosenTab(['Chat', 'notes:side'], 'notes:side', 'Chat')` is `'notes:side'`;
   `'gone:side'` and `undefined` give `'Chat'`.
+  `sideSizes` with `hasSession: true` gives `chatWidth` equal to `chatSize.width`, not 220.
 - [ ] **Step 2:** Fails; implement; `bun run check` passes.
 - [ ] **Step 3:** Sample gains a right container and a bottom view. Check at 1440px and 1000px; switching Notes off
-  while its tab is chosen falls back. Commit: `Add plugin tabs to the right pane and bottom panel`.
+  while its tab is chosen falls back. With no agent session, the Notes tab still resizes. Commit: `Add plugin tabs to the right pane and bottom panel`.
 
 ### Task 8: Quick, top and section actions, and status items
 
