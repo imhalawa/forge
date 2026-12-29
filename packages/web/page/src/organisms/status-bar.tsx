@@ -6,6 +6,7 @@ import type { ReactNode } from 'react'
 import type { Failure } from '../core-client/core-client'
 import type { Added } from '../domain/contributions'
 import type { PluginOverview } from '../domain/plugin'
+import { Shortcuts } from '../molecules/shortcuts'
 import { StatusItem } from './status-item'
 
 type Props = {
@@ -42,6 +43,7 @@ export const StatusBar = (props: Props) => {
           <ErrorCircleRegular fontSize={16} aria-hidden="true" />{name} failed
         </Link>
       ))}
+      <Shortcuts />
       {bell}
     </footer>
   )
