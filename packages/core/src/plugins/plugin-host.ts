@@ -9,7 +9,8 @@ import type { Store } from '../store/store'
 import { readPlugin, type PluginPackage } from './manifest'
 import { unpackPlugin } from './plugin-installer'
 import { overviewOf, type LoadedPlugin, type PluginOverview, type PluginPreview } from './plugin-overview'
-import { PluginProcess, type ProcessState } from './plugin-process'
+import type { PluginProcess, ProcessState } from './plugin-process'
+import { processFor } from './plugin-start'
 
 type Options = {
   folder: string
@@ -128,9 +129,13 @@ export class PluginHost {
   }
 
   process(id: string): PluginProcess {
-    const loaded = this.loaded.get(id)
-    if (!loaded) throw new Problem('unavailable', `${id} is not running.`)
-    return loaded.process
+    const running = this.loaded.get(id)?.process
+    if (!running) throw new Problem('unavailable', `${id} is not running.`)
+    return running
+  }
+
+  hasProcess(id: string): boolean {
+    return this.loaded.get(id)?.process !== undefined
   }
 
   dataFolder(id: string): string {
@@ -149,26 +154,18 @@ export class PluginHost {
     const { id, runsIn } = plugin.manifest
     if (runsIn) return
 
-    const { catalog, environment, folder, handle, changed } = this.options
-    catalog.add(id, plugin.definitions)
+    this.options.catalog.add(id, plugin.definitions)
     mkdirSync(this.dataFolder(id), { recursive: true })
 
-    const process = new PluginProcess({
-      plugin,
-      environment,
-      logPath: join(folder, 'core', 'logs', `${id}.log`),
-      handle: (method, parameters) => handle(id, method, parameters),
-      changed: (state, problem) => {
-        this.noteProblem(id, problem)
-        changed(id, state)
-      },
-    })
+    const log = join(this.options.folder, 'core', 'logs', `${id}.log`)
+    const noted = (problem?: string) => this.noteProblem(id, problem)
+    const process = processFor(plugin, this.options, log, noted)
     this.loaded.set(id, { plugin, process })
-    process.start()
+    process?.start()
   }
 
   private async stop(id: string): Promise<void> {
-    await this.loaded.get(id)?.process.stop()
+    await this.loaded.get(id)?.process?.stop()
     this.loaded.delete(id)
     this.options.catalog.remove(id)
   }

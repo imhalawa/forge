@@ -22,7 +22,7 @@ export type PluginPreview = {
   replaces?: string
 }
 
-export type LoadedPlugin = { plugin: PluginPackage; process: PluginProcess }
+export type LoadedPlugin = { plugin: PluginPackage; process?: PluginProcess }
 
 type Read = Partial<PluginPackage> & { unreadable?: string }
 
@@ -42,7 +42,7 @@ export const overviewOf = (
   const { id, version, isOn, problem, folder } = installed
   if (loaded) {
     const { manifest, settings } = loaded.plugin
-    const { state } = loaded.process
+    const state = loaded.process?.state ?? 'running'
     return { id, name: manifest.name, version, isOn, isBuiltIn, state, problem, manifest, settings }
   }
 

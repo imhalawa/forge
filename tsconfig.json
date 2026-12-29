@@ -24,6 +24,7 @@
     "plugins/claude/session",
     "**/in-claude",
     "packages/web/page",
+    "plugins/*/page",
     "packages/veneer",
     "**/node_modules"
   ]

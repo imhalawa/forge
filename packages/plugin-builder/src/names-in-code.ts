@@ -1,4 +1,4 @@
-const ASKED_NAME = /\.request(?:Many|Everyone)?(?:<[^(]*>)?\(\s*'([^']+)'/gu
+const ASKED_NAME = /\.(?:request(?:Many|Everyone)?|useAsk|ask|act)(?:<[^(]*>)?\(\s*'([^']+)'/gu
 const SENT_NAME = /name: '([^']+)',\s*(?:address|data)\b|\.publish\(\{ name: '([^']+)'/gu
 
 const namesOf = (code: string, pattern: RegExp): string[] =>

@@ -104,8 +104,7 @@ export class CoreMethods {
     const schema = this.core.plugins.settingsSchema(plugin)
     this.core.settings.save(plugin, schema, values)
 
-    const isLoaded = this.core.plugins.all().some(({ id, state }) => id === plugin && state === 'running')
-    if (!isLoaded) return
+    if (!this.core.plugins.hasProcess(plugin)) return
     const settings = this.core.settings.resolved(plugin, schema)
     this.core.plugins.process(plugin).tell('settings-changed', { settings })
   }

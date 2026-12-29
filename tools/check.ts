@@ -1,4 +1,4 @@
-import { join, resolve } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 
 import { installPackages } from './install-packages'
 
@@ -17,7 +17,10 @@ const run = async (command: string[], folder: string) => {
   return { hasPassed: exitCode === 0, text: `${output}${complaint}`.trim() }
 }
 
-const PAGE_TYPES: Step = { name: 'Page types', command: [COMPILER, '-p', 'packages/web/page'] }
+const pageTypes = (): Step[] =>
+  [...new Bun.Glob('{packages,plugins}/*/page/tsconfig.json').scanSync(FORGE)]
+    .sort()
+    .map(path => ({ name: `Page types ${dirname(path)}`, command: [COMPILER, '-p', dirname(path)] }))
 const CLAUDE_PARTS: Step = { name: 'Claude parts', command: ['bun', 'tools/check-claude-parts.ts'] }
 
 const stepsFor = (folders: string[]): Step[] => [
@@ -41,6 +44,6 @@ const report = async ({ name, command }: Step, folders: string[]): Promise<boole
 
 const folders = process.argv.length > 2 ? process.argv.slice(2) : ['packages', 'plugins', 'tools', 'test']
 await installPackages()
-const steps = [...stepsFor(folders), PAGE_TYPES, CLAUDE_PARTS]
+const steps = [...stepsFor(folders), ...pageTypes(), CLAUDE_PARTS]
 const results = await Promise.all(steps.map(step => report(step, folders)))
 process.exit(results.every(Boolean) ? 0 : 1)

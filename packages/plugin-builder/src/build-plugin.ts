@@ -1,6 +1,8 @@
 import { cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 
+import type { Contributes } from '@imhalawa/forge-sdk/contributes'
+import { buildPage, pageFilesOf } from './build-page'
 import { describePlugin } from './describe-plugin'
 import { entryCode } from './entry-code'
 import type { PluginFile } from './plugin-files'
@@ -36,7 +38,9 @@ export const buildPlugin = async (sourceFolder: string, output: string): Promise
 
   rmSync(output, { recursive: true, force: true })
   mkdirSync(output, { recursive: true })
-  if (!manifest.runsIn) await bundle(source, output, files)
+  if (!manifest.runsIn && files.length > 0) await bundle(source, output, files)
+  const { modules, styles } = pageFilesOf(manifest.contributes as Contributes | undefined)
+  await buildPage(source, output, modules, styles)
   writeJson(join(output, 'manifest.json'), manifest)
   writeJson(join(output, 'catalog.json'), definitions)
 
