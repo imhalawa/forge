@@ -57,7 +57,7 @@ test('an agent belongs to a task through the folder it works in', () => {
   const sessions = sessionsFrom(nodes, [])
 
   expect(sessionsFor(sessions, links, ['jira:3']).map(({ address }) => address)).toEqual(['claude:one'])
-  expect(sessions[0]?.node.state).toBe('Waiting')
+  expect(sessions[0]?.node.state).toBe('Idle')
 })
 
 test('a page opens once, and closing it shows its neighbour', () => {

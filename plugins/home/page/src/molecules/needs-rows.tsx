@@ -5,7 +5,7 @@ import type { ReactNode } from 'react'
 export type NeedRow = { key: string; title: string; why?: string; href?: string; action: ReactNode }
 
 export const NeedsRows = ({ rows }: { rows: NeedRow[] }) => (
-  <Table className="home-needs" aria-label="Needs you">
+  <Table className="home-needs" aria-label="Needs your action">
     <TableBody>
       {rows.map(({ key, title, why, href, action }) => (
         <TableRow key={key}>

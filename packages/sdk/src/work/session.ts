@@ -35,9 +35,9 @@ const GONE = 'gone'
 const MOST_SESSIONS = 200
 const SESSION_WORDS: Record<string, string> = {
   working: 'Working',
-  waiting: 'Needs you',
-  idle: 'Waiting',
-  gone: 'Stopped',
+  waiting: 'Needs input',
+  idle: 'Idle',
+  gone: 'Inactive',
 }
 
 export const sessionAddresses = (links: Link[]): string[] => {

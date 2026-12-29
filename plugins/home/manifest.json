@@ -9,7 +9,7 @@
   "contributes": {
     "views": [{ "id": "home", "title": "Home", "icon": "home", "where": "page", "route": "home",
       "module": "page/home.js", "style": "page/styles.css" }],
-    "widgets": [{ "id": "needs-you", "title": "Needs you", "icon": "home", "size": 2, "order": 0,
+    "widgets": [{ "id": "needs-you", "title": "Needs your action", "icon": "home", "size": 2, "order": 0,
       "module": "page/needs-you.js", "style": "page/styles.css" }]
   }
 }

@@ -13,10 +13,10 @@ export type Standing = 'failed' | 'needsYou' | 'working' | 'finished' | 'waiting
 
 export const STANDING_WORDS: Record<Standing, string> = {
   failed: 'Failed',
-  needsYou: 'Needs you',
+  needsYou: 'Needs input',
   working: 'Working',
-  finished: 'Finished',
-  waiting: 'Waiting',
+  finished: 'Done',
+  waiting: 'Not started',
 }
 
 const WORST_FIRST: Standing[] = ['failed', 'needsYou', 'working', 'waiting', 'finished']
