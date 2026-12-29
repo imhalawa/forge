@@ -5,7 +5,7 @@
 .review .file > header > :not(h2, .push) { flex: none; }
 .review .file h2 { display: flex; min-width: 0; font: 600 13px/18px var(--code); white-space: nowrap; }
 .review .file h2 > span { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-.review .file h2 > .path-folder { flex-shrink: 100; }
+.review .file h2 > .path-name { flex-shrink: 0; max-width: 100%; }
 .review :where(.lines) { overflow: hidden; border-radius: 0 0 6px 6px; }
 .review :where(.note) { display: flex; align-items: center; gap: 8px; padding: var(--space-tight) var(--space); color: var(--colorNeutralForeground2); font: 13px/18px var(--fontFamilyBase); }
 .review :where(.comment) { display: grid; gap: 8px; max-width: 720px; margin: 8px; padding: 4px 8px 8px 12px; border: 1px solid var(--colorNeutralStroke1); border-left: 3px solid var(--colorBrandForeground1); border-radius: var(--radius); background: var(--colorNeutralBackground1); box-shadow: var(--shadow4); font: 13px/18px var(--fontFamilyBase); }
