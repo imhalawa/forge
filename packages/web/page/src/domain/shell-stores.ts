@@ -17,6 +17,7 @@ export const host: {
 } = {}
 
 export const panes = createStore<Panes>()
+export const noticesAsked = createStore<number>()
 
 export const shellAdded = createStore<unknown>()
 

@@ -1,9 +1,13 @@
 import { Popover, PopoverSurface, PopoverTrigger, Button } from '@fluentui/react-components'
 import { AlertRegular, AlertUrgentRegular, InfoRegular, QuestionCircleRegular } from '@fluentui/react-icons'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 import { clockOrDay } from '../domain/clock'
 import type { CoreEvent } from '../domain/core-event'
+import type { Layout } from '../domain/shell'
+import { noticesAsked } from '../domain/shell-stores'
+import { useShared } from '../hooks/use-kept'
+import { PAGE_LAYOUT } from '../hooks/use-shell'
 import { DesktopAllow } from '../molecules/desktop-allow'
 
 type Props = {
@@ -44,6 +48,11 @@ export const NotificationBell = ({ notices, readTo, read, onOpen }: Props) => {
     setReadBefore(readTo)
     read()
   }
+  const [, setLayout] = useShared<Layout>(PAGE_LAYOUT, 'page')
+  useEffect(() => noticesAsked.subscribe(() => {
+    setLayout('page')
+    flip(true)
+  }))
   const label = amount > 0 ? `Notifications, ${amount} unread` : 'Notifications'
   const open = (address: string) => {
     setIsOpen(false)
