@@ -1,9 +1,10 @@
 import type { Register } from 'claude-code'
 
+import { turnEnd } from './domain/turn-end'
 import { deliver, giveBack, handedOver, handOver, wasRead } from './jobs/deliver-messages'
 import { newRules } from './jobs/add-coding-rules'
 import { nestStarted } from './jobs/nest-started-session'
-import { report, reportAgain, stateNow, turnRuns } from './jobs/report-state'
+import { isInTurn, report, reportAgain, stateNow, turnRuns } from './jobs/report-state'
 import { publishToolUsed, reporterFor } from './jobs/report-tool-use'
 
 const DELIVER_MILLISECONDS = 1_500
@@ -53,9 +54,14 @@ export const register: Register = on => {
     if (event.agentId === undefined) {
       turnRuns()
       giveBack()
-      const isExpected = event.reason === 'answer' || event.reason === 'aborted'
-      report($, 'idle', isExpected ? undefined : 'Claude stopped without an answer.')
+      const { state, note } = turnEnd(event.reason, event.answer)
+      report($, state, note)
     }
+    return next(event)
+  })
+
+  on('classic.SessionStart', ($, event, next) => {
+    if (event.source === 'clear' || event.source === 'resume') report($, 'idle')
     return next(event)
   })
 
@@ -79,7 +85,7 @@ export const register: Register = on => {
     const startedAt = Date.now()
     const result = await next(rewritten)
 
-    if (stateNow() === 'waiting') report($, 'working')
+    if (stateNow() === 'waiting' && isInTurn()) report($, 'working')
     if (result.deny === undefined) {
       const used = { call: command ? { ...call, command } : call, output: result.text, startedAt }
       void publishToolUsed($, used).catch(() => undefined)

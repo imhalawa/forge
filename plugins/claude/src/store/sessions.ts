@@ -11,10 +11,13 @@ const MOST_TRIES = 5
 
 const SHORT_ID = 8
 
-const toldFor = (sessionId: string, { state, title, folder }: Session) => {
+const toldFor = (sessionId: string, { state, title, folder, note }: Session) => {
   const name = title ?? folder?.split('/').at(-1) ?? sessionId.slice(0, SHORT_ID)
-  if (state === 'waiting') return { text: `${name} waits for you`, show: ['activity', 'toast'] }
-  return state === 'idle' ? { text: `${name} is done`, show: ['toast'] } : {}
+  if (state === 'waiting') {
+    const text = note ? `${name} waits for you: ${note}` : `${name} waits for you`
+    return { text, show: ['activity', 'toast'] }
+  }
+  return state === 'idle' ? { text: note ? `${name}: ${note}` : `${name} is done`, show: ['toast'] } : {}
 }
 
 type Change = (before: Session | undefined) => { session: Session; events: NewEvent[] }

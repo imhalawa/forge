@@ -41,6 +41,18 @@ describe('session state', () => {
     ])
   })
 
+  test('quotes the question it waits on, and the last line it finished with', async () => {
+    const { core, commits } = fakeCore()
+    await saveSession(core, SETTINGS, 'one', { state: 'waiting', title: 'Widget', note: 'Shall I push?' })
+
+    await saveSession(core, SETTINGS, 'one', { state: 'idle', note: 'All 4 pass.' })
+
+    expect(commits.map(commit => (commit.events?.[0]?.data as { text: string }).text)).toEqual([
+      'Widget waits for you: Shall I push?',
+      'Widget: All 4 pass.',
+    ])
+  })
+
   test('a new folder replaces the old link', async () => {
     const { core, commits } = fakeCore()
     await saveSession(core, SETTINGS, 'one', { state: 'idle', folder: '/acme-api' })
