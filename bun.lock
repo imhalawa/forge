@@ -126,8 +126,27 @@
         "@imhalawa/forge-sdk": "workspace:*",
       },
       "devDependencies": {
+        "@fluentui/react-components": "9.75.3",
+        "@fluentui/react-icons": "2.0.348",
         "@imhalawa/forge-plugin-builder": "workspace:*",
+        "@imhalawa/forge-web": "workspace:*",
         "@types/bun": "1.3.14",
+        "@types/react": "19.3.4",
+        "react": "19.3.1",
+        "typescript": "6.0.3",
+      },
+    },
+    "plugins/home": {
+      "name": "@imhalawa/forge-home",
+      "devDependencies": {
+        "@fluentui/react-components": "9.75.3",
+        "@fluentui/react-icons": "2.0.348",
+        "@imhalawa/forge-plugin-builder": "workspace:*",
+        "@imhalawa/forge-sdk": "workspace:*",
+        "@imhalawa/forge-web": "workspace:*",
+        "@types/bun": "1.3.14",
+        "@types/react": "19.3.4",
+        "react": "19.3.1",
         "typescript": "6.0.3",
       },
     },
@@ -202,8 +221,13 @@
         "@imhalawa/forge-sdk": "workspace:*",
       },
       "devDependencies": {
+        "@fluentui/react-components": "9.75.3",
+        "@fluentui/react-icons": "2.0.348",
         "@imhalawa/forge-plugin-builder": "workspace:*",
+        "@imhalawa/forge-web": "workspace:*",
         "@types/bun": "1.3.14",
+        "@types/react": "19.3.4",
+        "react": "19.3.1",
         "typescript": "6.0.3",
       },
     },
@@ -386,6 +410,8 @@
     "@imhalawa/forge-git": ["@imhalawa/forge-git@workspace:plugins/git"],
 
     "@imhalawa/forge-github": ["@imhalawa/forge-github@workspace:plugins/github"],
+
+    "@imhalawa/forge-home": ["@imhalawa/forge-home@workspace:plugins/home"],
 
     "@imhalawa/forge-jira": ["@imhalawa/forge-jira@workspace:plugins/jira"],
 

@@ -1,0 +1,13 @@
+.home { height: 100%; overflow: auto; }
+.home-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; align-items: start; gap: var(--indent); max-width: 1200px; padding: var(--indent); }
+.home-cell { container-type: inline-size; min-width: 0; }
+.home-cell .section { flex-wrap: nowrap; }
+.home-cell h2.cut { min-width: 0; white-space: normal; }
+.home-cell[data-wide] { grid-column: 1 / -1; }
+.home-cell:has(.module-view:empty) { display: none; }
+.home-needs td:first-child { width: 32px; }
+.home-needs td:last-child { width: 200px; }
+@media (max-width: 1099px) {
+  .home-grid { grid-template-columns: minmax(0, 1fr); }
+  .home-widen { display: none; }
+}

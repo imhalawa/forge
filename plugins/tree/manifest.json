@@ -7,6 +7,12 @@
   "icon": "task",
   "uses": { "programs": [], "websites": [] },
   "contributes": {
-    "needsYou": "list-tree-needs"
+    "needsYou": "list-tree-needs",
+    "widgets": [
+      { "id": "active", "title": "Active work", "icon": "task", "size": 2, "order": 1,
+        "module": "page/active.js", "style": "page/widgets.css" },
+      { "id": "parts", "title": "Parts of the active work", "icon": "task", "size": 1, "order": 2,
+        "module": "page/parts.js", "style": "page/widgets.css" }
+    ]
   }
 }

@@ -1,0 +1,4 @@
+{
+  "extends": "../../../packages/web/page/tsconfig.json",
+  "include": ["src", "../../../packages/web/page/src/css.d.ts"]
+}

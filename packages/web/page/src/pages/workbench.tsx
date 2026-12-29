@@ -1,7 +1,6 @@
 import { type CSSProperties, useCallback, useEffect, useState } from 'react'
 import { everyItem } from '@imhalawa/forge-sdk/work/work-item'
 
-import { mergedEachWeek } from '../domain/history'
 import { nestedUnder } from '../domain/nesting'
 import { type NewWork, newWorkOf } from '../domain/new-work'
 import { closesBottom, isOnAddress, placeAt } from '../domain/place'
@@ -15,6 +14,7 @@ import { useContributed } from '../hooks/use-contributed'
 import { CHAT, useRightPane } from '../hooks/use-right-pane'
 import { RightPane } from '../organisms/right-pane'
 import { activeAddressOf } from '../domain/contributions'
+import { fallbackHash, homeIn } from '../domain/module-views'
 import { useHistory } from '../hooks/use-history'
 import { useHost } from '../hooks/use-host'
 import { useKept, useShared } from '../hooks/use-kept'
@@ -44,7 +44,6 @@ import { Switcher, type SwitcherMode } from '../organisms/switcher'
 import { LeftPane } from '../organisms/left-pane'
 import { Toolbar } from '../organisms/toolbar'
 import { Widget } from '../organisms/widget'
-import { HomePage } from './home-page'
 import { PlaceContent } from './place-content'
 
 const CHAT_WIDTH = 420
@@ -57,9 +56,8 @@ export const Workbench = () => {
   const asked = useAsked<PluginOverview[]>('plugins.list')
   const plugins = asked.value ?? NO_PLUGINS
   const added = useContributions(plugins)
-  const names = [...new Set([...added.announce, 'change-updated'])]
-  const notices = useNotices(names)
-  const events = useHistory(names)
+  const notices = useNotices(added.announce)
+  const events = useHistory(added.announce)
   const hasTree = asked.value === undefined || isOffered(plugins, 'read-tree')
 
   const { links, sessions, everyone, isRead: areSessionsRead } = useSessions()
@@ -134,6 +132,11 @@ export const Workbench = () => {
   }, { left: left.show, right: openRight, bottom: showTab })
   const contained = left.container && { container: left.container, ...rows }
   const lastWork = pages.findLast(page => page.icon === 'work')?.hash ?? '#/work'
+  const home = homeIn(added.views)
+  const fallback = fallbackHash(place.current, asked.value !== undefined, home !== undefined, hasTree, lastWork)
+  useEffect(() => {
+    if (fallback) location.replace(fallback)
+  }, [fallback])
 
   return (
     <div className="bench" data-tree={left.isShown} data-left={left.isOver || undefined} data-chat={isChatOpen}
@@ -146,7 +149,7 @@ export const Workbench = () => {
         right: { isShown: isChatShown, flip: showChat },
       }} />
       <PlacesBar current={place.current} ribbon={added.ribbon} workHash={lastWork} onContainer={left.show}
-        shown={left.ribbonShown} />
+        shown={left.ribbonShown} home={home} />
       {left.isShown
         && (
           <LeftPane pane={leftSize} dock={left.dock} onClose={left.close} onDock={setDocked} tasks={tasks}
@@ -159,14 +162,8 @@ export const Workbench = () => {
             <ProblemNotice problem={asked.problem ?? work.problem} />
             <ProblemNotice problem={actions.failure ?? top.problem} />
           </div>
-          {place.current === 'home' && (route.page === 'home' || asked.value !== undefined)
-            ? <HomePage tasks={tasks} isRead={work.isRead || work.problem !== undefined} hasView={hasTree}
-                isTreeOpen={left.isDocked} needs={needs.rows}
-                weeks={mergedEachWeek(events)} isBusy={actions.isBusy} press={actions.press}
-                onStart={start} />
-            : <PlaceContent route={route} place={place} views={added.views} asked={asked}
-                isWorkRead={work.isRead} isBusy={actions.isBusy} press={actions.press}
-                onStart={start} dock={left.dock ? docked : undefined} />}
+          <PlaceContent route={route} place={place} views={added.views} asked={asked} isWorkRead={work.isRead}
+            isBusy={actions.isBusy} press={actions.press} onStart={start} dock={left.dock ? docked : undefined} />
         </div>
       </div>
       <BottomPanel tab={tab} usual={task ? 'Agents' : 'Activity'} views={added.views} rows={rows}

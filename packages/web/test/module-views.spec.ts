@@ -3,7 +3,7 @@ import { expect, test } from 'bun:test'
 
 import type { Added, Contributions } from '../page/src/domain/contributions'
 import {
-  hashOf, heldViews, keptFor, openers, rowActions, servedOf, unloadOf, viewAt,
+  fallbackHash, hashOf, heldViews, keptFor, openers, rowActions, servedOf, unloadOf, viewAt,
 } from '../page/src/domain/module-views'
 import type { PluginOverview } from '../page/src/domain/plugin'
 
@@ -63,4 +63,16 @@ test('holds back only the plugin with unsent text, without its row buttons', () 
   expect(held.views).toEqual([other, { ...served, opens: undefined }])
   expect(held.containers).toEqual(shown.containers)
   expect(held.announce).toEqual(['gadget-made'])
+})
+
+test('Home that is switched off leaves its address to Work, or to Plugins', () => {
+  const home = { ...inspect, key: 'home:home', route: 'home' }
+
+  expect(viewAt([home], 'home')?.view).toBe(home)
+  expect(viewAt([{ ...home, isGone: true } as Added<View>], 'home')).toBeUndefined()
+  expect(fallbackHash('home', false, false, true, '#/work')).toBeUndefined()
+  expect(fallbackHash('home', true, false, true, '#/work')).toBe('#/work')
+  expect(fallbackHash('home', true, false, false, '#/work')).toBe('#/plugins')
+  expect(fallbackHash('home', true, true, true, '#/work')).toBe('#/home')
+  expect(fallbackHash('home:home', true, true, true, '#/work')).toBeUndefined()
 })

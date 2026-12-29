@@ -1,12 +1,11 @@
 import { Link, Table, TableBody, TableCell, TableRow } from '@fluentui/react-components'
+import { StandingIcon } from '@imhalawa/forge-web/ui'
 import type { ReactNode } from 'react'
-
-import { StandingIcon } from '../atoms/standing'
 
 export type NeedRow = { key: string; title: string; why?: string; href?: string; action: ReactNode }
 
 export const NeedsRows = ({ rows }: { rows: NeedRow[] }) => (
-  <Table className="needs-table" aria-label="Needs you">
+  <Table className="home-needs" aria-label="Needs you">
     <TableBody>
       {rows.map(({ key, title, why, href, action }) => (
         <TableRow key={key}>

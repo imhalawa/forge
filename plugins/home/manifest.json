@@ -1,0 +1,15 @@
+{
+  "id": "home",
+  "name": "Home",
+  "version": "1.1.0",
+  "description": "Shows the widgets of your plugins on one page you arrange.",
+  "author": { "name": "Mohamed Halawa", "url": "https://github.com/imhalawa" },
+  "icon": "home",
+  "uses": { "programs": [], "websites": [] },
+  "contributes": {
+    "views": [{ "id": "home", "title": "Home", "icon": "home", "where": "page", "route": "home",
+      "module": "page/home.js", "style": "page/styles.css" }],
+    "widgets": [{ "id": "needs-you", "title": "Needs you", "icon": "home", "size": 2, "order": 0,
+      "module": "page/needs-you.js", "style": "page/styles.css" }]
+  }
+}

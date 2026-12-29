@@ -1,11 +1,10 @@
 import {
-  ArrowSyncRegular, BeakerRegular, BookRegular, BotRegular,
-  BranchForkRegular, BranchRequestRegular, BugRegular, CheckmarkCircleFilled,
-  CheckmarkCircleRegular, CircleHalfFillRegular, CircleRegular, ClockRegular, CodeRegular, CommentRegular,
-  DataTrendingRegular, DismissCircleFilled, EyeRegular, FlagRegular, type FluentIcon, GlobeRegular, MergeRegular,
-  MoreCircleRegular, OpenRegular, PersonAlertRegular, PlugConnectedRegular, WindowRegular,
-  PlayCircleRegular, ProhibitedRegular, QuestionCircleRegular, RocketRegular, StopRegular, TaskListSquareLtrRegular,
-  TicketDiagonalRegular, WrenchRegular,
+  ArrowSyncRegular, BeakerRegular, BookRegular, BotRegular, BranchForkRegular, BranchRequestRegular,
+  BugRegular, CheckmarkCircleFilled, CheckmarkCircleRegular, CircleHalfFillRegular, CircleRegular,
+  ClockRegular, CodeRegular, CommentRegular, DataTrendingRegular, DismissCircleFilled, EyeRegular,
+  FlagRegular, GlobeRegular, HomeRegular, MergeRegular, MoreCircleRegular, OpenRegular, PersonAlertRegular,
+  PlayCircleRegular, PlugConnectedRegular, ProhibitedRegular, QuestionCircleRegular, RocketRegular,
+  StopRegular, TaskListSquareLtrRegular, TicketDiagonalRegular, WindowRegular, WrenchRegular, type FluentIcon,
 } from '@fluentui/react-icons'
 import { ICONS as VENEER } from '@imhalawa/veneer/icons'
 import type { Tone } from '@imhalawa/forge-sdk/work/tree-node'
@@ -21,7 +20,7 @@ const ICONS: Record<string, FluentIcon> = {
   waits: ClockRegular, waiting: ClockRegular, pending: CircleRegular, cancelled: ProhibitedRegular,
   story: BookRegular, bug: BugRegular, task: TaskListSquareLtrRegular, ticket: TicketDiagonalRegular,
   open: OpenRegular, comment: CommentRegular, agent: BotRegular, branch: BranchForkRegular, tests: BeakerRegular,
-  chart: DataTrendingRegular, code: CodeRegular, globe: GlobeRegular, window: WindowRegular,
+  home: HomeRegular, chart: DataTrendingRegular, code: CodeRegular, globe: GlobeRegular, window: WindowRegular,
   'pull-request-draft': BranchRequestRegular,
   claude: vendorIcon(VENEER.claude), jira: vendorIcon(VENEER.jira), github: vendorIcon(VENEER.github),
   teamcity: vendorIcon(VENEER.teamcity), datadog: vendorIcon(VENEER.datadog),

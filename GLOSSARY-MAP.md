@@ -4,6 +4,7 @@ Every plugin has its own words. A word may mean something else in another plugin
 
 ## Contexts
 
+- [Home](./plugins/home/GLOSSARY.md): The first page, made of the widgets of your plugins
 - [Jira](./plugins/jira/GLOSSARY.md): The tickets of your Jira
 - [GitHub](./plugins/github/GLOSSARY.md): Pull requests, with their checks and reviews
 - [TeamCity](./plugins/teamcity/GLOSSARY.md): How far a merged change has come through your environments

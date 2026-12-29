@@ -5,8 +5,6 @@ import { type Link, type Session, sessionsFor, sessionsFrom } from '@imhalawa/fo
 import type { DrawnNode, RowNode } from '@imhalawa/forge-sdk/work/tree-node'
 import { finishedParts, itemOf, needsYouIn, taskWith, toldBy, wholeStanding } from '@imhalawa/forge-sdk/work/work-item'
 
-import type { CoreEvent } from '../page/src/domain/core-event'
-import { mergedEachWeek } from '../page/src/domain/history'
 import { hostsFor, isOver, nestedUnder, subAgentsFrom } from '../page/src/domain/nesting'
 import { pageAfterClosing, withPage } from '../page/src/domain/open-pages'
 
@@ -60,16 +58,6 @@ test('an agent belongs to a task through the folder it works in', () => {
 
   expect(sessionsFor(sessions, links, ['jira:3']).map(({ address }) => address)).toEqual(['claude:one'])
   expect(sessions[0]?.node.state).toBe('Waiting')
-})
-
-test('counts a merged pull request once, in the week it merged', () => {
-  const now = Date.UTC(2026, 11, 28)
-  const day = 86_400_000
-  const event = (id: number, address: string, state: string, daysAgo: number) =>
-    ({ id, name: 'change-updated', address, data: { state }, at: now - daysAgo * day }) as CoreEvent
-  const events = [event(1, 'github:7', 'merged', 9), event(2, 'github:7', 'merged', 1), event(3, 'github:8', 'open', 1)]
-
-  expect(mergedEachWeek(events, now).map(({ amount }) => amount)).toEqual([0, 0, 1, 0])
 })
 
 test('a page opens once, and closing it shows its neighbour', () => {

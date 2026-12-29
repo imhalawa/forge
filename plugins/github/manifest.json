@@ -7,6 +7,10 @@
   "icon": "github",
   "uses": { "programs": ["gh"], "websites": ["github.com"] },
   "contributes": {
-    "announce": ["change-updated"]
+    "announce": ["change-updated"],
+    "widgets": [
+      { "id": "merged", "title": "Pull requests merged each week", "icon": "github", "size": 1, "order": 3,
+        "module": "page/merged.js", "style": "page/styles.css" }
+    ]
   }
 }

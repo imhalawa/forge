@@ -1,5 +1,5 @@
 import { Button, Tooltip } from '@fluentui/react-components'
-import type { RibbonItem } from '@imhalawa/forge-sdk/contributes'
+import type { RibbonItem, View } from '@imhalawa/forge-sdk/contributes'
 import type { ReactNode } from 'react'
 
 import { pluginIcon } from '../atoms/node-icon'
@@ -11,6 +11,7 @@ type Props = {
   current: string
   ribbon: Added<RibbonItem>[]
   workHash: string
+  home?: Added<View>
   shown?: string
   onContainer: (key: string) => void
 }
@@ -54,10 +55,12 @@ const PluginPlace = ({ item, current, shown, onContainer }: PluginProps) => {
   )
 }
 
-export const PlacesBar = ({ current, ribbon, workHash, ...plugin }: Props) => (
+export const PlacesBar = ({ current, ribbon, workHash, home, ...plugin }: Props) => (
   <nav className="places" aria-label="Pages">
-    <Place href="#/home" name="Home" isCurrent={current === 'home'}
-      icon={<PAGE_ICONS.home fontSize={20} aria-hidden="true" />} />
+    {home && (
+      <Place href="#/home" name="Home" isCurrent={current === home.key}
+        icon={<PAGE_ICONS.home fontSize={20} aria-hidden="true" />} />
+    )}
     <Place href={workHash} name="Work" isCurrent={current === 'work'}
       icon={<PAGE_ICONS.work fontSize={20} aria-hidden="true" />} />
     {ribbon.map(item => <PluginPlace key={item.key} item={item} current={current} {...plugin} />)}
