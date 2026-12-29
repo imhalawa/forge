@@ -21,6 +21,9 @@ export const unansweredAsks = (plugin: PluginOverview, plugins: PluginOverview[]
 const offering = (plugins: PluginOverview[], name: string): string | undefined =>
   running(plugins).find(({ manifest }) => manifest?.offers.includes(name))?.id
 
+export const isOffered = (plugins: PluginOverview[], name: string): boolean =>
+  offering(plugins, name) !== undefined
+
 export const reviewerIn = (plugins: PluginOverview[]): string | undefined => {
   const id = offering(plugins, REVIEW_QUERY)
   const reviewer = plugins.find(plugin => plugin.id === id)

@@ -4,7 +4,7 @@ import { type Changed, isStale } from '../domain/live-changes'
 import { call, type Failure, toFailure } from './core-client'
 import type { AppDispatch, RootState } from './store'
 
-export type Question = { method: string; params: object }
+export type Question = { method: string; params: object; isAlwaysStale?: boolean }
 export type Held = { answer?: unknown; problem?: Failure }
 
 const ask = async ({ method, params }: Question): Promise<{ data: Held }> => {
@@ -36,6 +36,6 @@ export const refresh = (question: Question) => async (dispatch: AppDispatch, get
 
 export const refreshStale = (changed: Changed) => async (dispatch: AppDispatch, getState: () => RootState) => {
   const asked = Object.values(getState().core.queries).map(entry => entry?.originalArgs as unknown as Question)
-  const stale = asked.filter(question => question && isStale(question.params, changed))
+  const stale = asked.filter(question => question && isStale(question.params, changed, question.isAlwaysStale))
   await Promise.all(stale.map(question => dispatch(refresh(question))))
 }

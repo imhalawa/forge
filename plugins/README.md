@@ -66,7 +66,10 @@ The build stops, and names the file, when `about` or the default export is missi
   "author": { "name": "Acme", "url": "https://example.com" },
   "icon": "story",
   "uses": { "programs": [], "websites": ["notes.example.com"] },
-  "views": [{ "id": "all", "title": "Notes", "icon": "story" }]
+  "contributes": {
+    "ribbon": [{ "id": "notes", "title": "Notes", "icon": "story", "page": "all" }],
+    "views": [{ "id": "all", "title": "Notes", "icon": "story", "rows": "list-notes", "where": "page" }]
+  }
 }
 ```
 
@@ -74,7 +77,7 @@ The build stops, and names the file, when `about` or the default export is missi
 |---|---|
 | `description`, `author`, `icon` | what it is and who made it. `author.url` may be left out. An icon is a name from `packages/web/page/src/atoms/node-icon.tsx` |
 | `uses` | the programs it starts and the websites it reaches. People see this before they add it. It is what the plugin says, Forge does not enforce it |
-| `views` | the pages it adds. Every interface draws them itself |
+| `contributes` | what it adds to the page. The page draws it |
 | `runsIn` | only for a plugin another app runs, such as `"Claude"`. Forge lists it and never starts it |
 | `minForgeVersion` | only to work with an older Forge than the one you build with |
 | `asks`, `listensTo` | only names of other plugins that the build cannot find in the code, such as those a page asks |
@@ -115,7 +118,7 @@ A command gets `forAgents` when it is an agent's own work: saving progress, prep
 
 `bun tools/check-style.ts` refuses an import this table does not allow, and a file called `types`, `utils` or `helpers`. The web page, a package in `packages/web` and not a plugin, has `pages`, `organisms`, `molecules` and `atoms`, each using only the ones after it, with `hooks`, `core-client` and `domain` below them.
 
-A page is asked with `read-view` at `<plugin>:<view id>`, and answers `{ roots: [{ address, node, children }] }`. Call `core.changed(address)` when its rows change, and open pages read it again.
+The `rows` query of a view is asked at `<plugin>:<view id>`, and answers `{ roots: [{ address, node, children }] }`. Call `core.changed(address)` when its rows change, and open pages read it again.
 
 - A query or command gets `{ address, input, commandId, core, settings, dataFolder }` and returns the value. `undefined` means "I know nothing about this". A command with nothing to say returns `{}`.
 - A listener gets the event, then `{ core, settings, dataFolder }`. A job gets only the second.

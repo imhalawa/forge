@@ -31,7 +31,6 @@ test.each([
   ['an author link that is no web address', { author: { name: 'Acme', url: 'javascript:1' } }, 'author.url'],
   ['a newer forge, before anything else', { minForgeVersion: '99.0.0', later: 1 }, 'needs forge 99.0.0'],
   ['a setting nobody explained', { settings: UNEXPLAINED }, 'settings size'],
-  ['a view nobody answers', { views: [{ id: 'all', title: 'All', icon: 'story' }] }, 'must offer read-view'],
   ['an agent tool of another plugin', { agentTools: ['read-ticket'] }, 'read-ticket, which it does not offer'],
   ['its own start command', { run: ['bun', 'main.js'] }, 'run'],
 ])('refuses %s', (_, extra, reason) => {

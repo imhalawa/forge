@@ -5,7 +5,6 @@ import type { PluginPackage } from './manifest'
 
 type Check = (plugin: PluginPackage) => string | undefined
 
-const VIEW_QUERY = 'read-view'
 const RESERVED_IDS = ['core', 'web']
 
 const checkOwnId: Check = ({ manifest: { id } }) =>
@@ -32,11 +31,6 @@ const checkSettingsExplained: Check = ({ settings }) => {
   return `needs a title and a description for the settings ${unexplained.join(', ')}`
 }
 
-const checkViews: Check = ({ manifest: { views = [], offers } }) => {
-  if (views.length === 0 || offers.includes(VIEW_QUERY)) return undefined
-  return `has views, so it must offer ${VIEW_QUERY}`
-}
-
 const checkAgentTools: Check = ({ manifest: { agentTools = [], offers } }) => {
   const foreign = agentTools.filter(id => !offers.includes(id))
   return foreign.length > 0 ? `gives agents ${foreign.join(', ')}, which it does not offer` : undefined
@@ -47,7 +41,6 @@ const CHECKS = [
   checkSchemaWords,
   checkShipsDefinitions,
   checkSettingsExplained,
-  checkViews,
   checkAgentTools,
 ]
 

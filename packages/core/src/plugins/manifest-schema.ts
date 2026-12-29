@@ -18,7 +18,6 @@ export const MANIFEST_SCHEMA: Schema = onlyFields(
   },
   {
     runsIn: TEXT,
-    views: { type: 'array', items: onlyFields({ id: NAME, title: TEXT, icon: TEXT }) },
     answersForOthers: { type: 'object', additionalProperties: TEXTS },
     asks: TEXTS,
     sends: TEXTS,

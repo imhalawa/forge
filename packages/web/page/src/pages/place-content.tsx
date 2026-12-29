@@ -1,7 +1,7 @@
 import { Empty } from '../atoms/empty'
 import { PressButton } from '../atoms/press-button'
 import type { CoreEvent } from '../domain/core-event'
-import type { ViewTab } from '../domain/manifest-facts'
+import type { Contributions } from '../domain/contributions'
 import type { Place, Route } from '../domain/place'
 import type { PluginOverview } from '../domain/plugin'
 import type { Asked } from '../hooks/use-asked'
@@ -13,12 +13,12 @@ import { OutlinePage } from './outline-page'
 import { PluginsPage } from './plugins-page'
 import { ReviewRoute } from './review-route'
 import { TaskPage } from './task-page'
-import { ViewPage } from './view-page'
+import { RowsPage } from './rows-page'
 
 type Props = {
   route: Route
   place: Place
-  views?: ViewTab[]
+  views: Contributions['views']
   asked: Asked<PluginOverview[]>
   notices: CoreEvent[]
   isWorkRead: boolean
@@ -48,7 +48,7 @@ export const PlaceContent = (props: Props) => {
   if (page === 'open' && name) return <OpenPage address={name} plugins={plugins} />
   if (page === 'plugins') return <PluginsPage asked={asked} selected={name} dock={dock} />
   if (page === 'notices') return <NoticesPage notices={notices} />
-  if (page === 'view') return <ViewPage views={views} address={name} plugins={plugins} />
+  if (page === 'view') return <RowsPage views={views} address={name} item={route.item} plugins={plugins} />
 
   if (task && part) return <TaskPage task={task} part={part} plugins={plugins ?? []} {...doing} />
   if (name) return <OutlinePage key={name} address={name} plugins={plugins} />

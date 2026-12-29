@@ -1,17 +1,16 @@
 import { type CSSProperties, useCallback, useEffect, useMemo, useState } from 'react'
 
 import { mergedEachWeek, type Told } from '../domain/history'
-import { homeFirst, HOME_VIEW, viewTabs } from '../domain/manifest-facts'
 import { waitingOn } from '../domain/needs'
 import { nestedUnder } from '../domain/nesting'
 import { type NewWork, newWorkFrom } from '../domain/new-work'
 import { placeAt } from '../domain/place'
 import type { PluginOverview } from '../domain/plugin'
-import { sessionsFor } from '../domain/session'
-import { addressesIn, everyItem } from '../domain/work-item'
+import { everyItem } from '../domain/work-item'
 import { useActions } from '../hooks/use-actions'
 import { useAsked } from '../hooks/use-asked'
-import { useChat } from '../hooks/use-chat'
+import { useChatChoice } from '../hooks/use-chat-choice'
+import { useContributions } from '../hooks/use-contributions'
 import { useHistory } from '../hooks/use-history'
 import { useKept, useShared } from '../hooks/use-kept'
 import { useMedia } from '../hooks/use-media'
@@ -19,8 +18,7 @@ import { useNotices } from '../hooks/use-notices'
 import { Toasts } from '../organisms/toasts'
 import { useTold } from '../hooks/use-told'
 import { useOpenPages } from '../hooks/use-open-pages'
-import { REVIEW_QUERY } from '../domain/plugin-needs'
-import type { Review } from '../domain/review'
+import { isOffered } from '../domain/plugin-needs'
 import { useReviewLayout } from '../hooks/use-review-layout'
 import { useRoute } from '../hooks/use-route'
 import { useSessions } from '../hooks/use-sessions'
@@ -53,11 +51,11 @@ export const Workbench = () => {
   const events = useHistory()
   const asked = useAsked<PluginOverview[]>('plugins.list')
   const plugins = asked.value ?? NO_PLUGINS
-  const views = useMemo(() => homeFirst(viewTabs(plugins)), [plugins])
-  const hasView = asked.value === undefined || views.some(view => view.address === HOME_VIEW)
+  const added = useContributions(plugins)
+  const hasTree = asked.value === undefined || isOffered(plugins, 'read-tree')
 
   const { links, sessions, everyone, isRead: areSessionsRead } = useSessions()
-  const work = useWork(asked.value && hasView ? HOME_VIEW : undefined, sessions, links)
+  const work = useWork(asked.value !== undefined && hasTree, sessions, links)
   const { tasks } = work
   const place = placeAt(route, tasks)
   const { task, part } = place
@@ -78,34 +76,21 @@ export const Workbench = () => {
   }
   const isStacked = useMedia(STACKED)
   const [answers, setAnswers] = useState(0)
-  const [picked, setPicked] = useShared<{ on?: string; address: string } | undefined>('picked', undefined)
 
-  const sessionsOf = (addresses: string[]) => sessionsFor(sessions, links, addresses)
   const isReviewing = place.current === 'review'
   const { layout, toggle } = useReviewLayout(isReviewing)
   const isChatOver = isStacked || layout !== 'page'
   const isChatShown = isChatOver ? isChatOpen : !chatPane.isHidden
-  const builders = isReviewing ? sessionsOf([route.name ?? '']) : []
-  const inScope = task ? sessionsOf(addressesIn(task)) : sessions.filter(session => !session.isGone)
-  const ofTask = isReviewing ? builders : inScope
-  const scope = isReviewing ? route.name : part?.id
-  const ofPart = part ? sessionsOf(addressesIn(part)) : []
-  const chosen = picked && picked.on === scope ? picked.address : undefined
-  const reviewed = useAsked<Review>(isReviewing ? 'request' : undefined, { name: REVIEW_QUERY, address: route.name })
-  const attached = everyone.find(({ address }) => address === reviewed.value?.session)
-  const usual = isReviewing ? attached ?? builders[0] : ofPart[0] ?? ofTask[0]
-  const session = everyone.find(({ address }) => address === chosen) ?? usual
-  const isListed = ofTask.some(({ address }) => address === session?.address)
-  const choices = session && !isListed ? [session, ...ofTask] : ofTask
-  const chat = useChat(session?.address, session?.isSubAgent)
+  const { session, choices, ofTask, chat, pick } =
+    useChatChoice(route, place, { sessions, everyone, links })
   const { chatSize, chatWidth, leftSize } = sideSizes(treePane, chatPane, {
     isLeftDocked: isTreeShown && !isStacked && layout === 'page',
     isChatDocked: layout === 'page' && !isStacked && !chatPane.isHidden,
     hasSession: session !== undefined || !areSessionsRead,
   })
 
-  const talk = (address: string, on = scope) => {
-    setPicked({ on, address })
+  const talk = (address: string, on?: string) => {
+    pick(address, on)
     setSwitching(undefined)
     showChat(true)
   }
@@ -149,8 +134,7 @@ export const Workbench = () => {
         bottom: { isShown: isBottomOpen, flip: showBottom },
         right: { isShown: isChatShown, flip: showChat },
       }} />
-      <PlacesBar current={place.current} views={views.filter(view => view.address !== HOME_VIEW)}
-        workHash={lastWork} />
+      <PlacesBar current={place.current} ribbon={added.ribbon} workHash={lastWork} />
       {isLeftShown
         && <LeftPane pane={leftSize} dock={dock} onDock={setDocked} tasks={tasks} task={task?.address} />}
       <div className="editor">
@@ -161,11 +145,11 @@ export const Workbench = () => {
             <ProblemNotice problem={actions.failure} />
           </div>
           {place.current === 'home'
-            ? <HomePage tasks={tasks} isRead={work.isRead || work.problem !== undefined} hasView={hasView}
+            ? <HomePage tasks={tasks} isRead={work.isRead || work.problem !== undefined} hasView={hasTree}
                 sessions={sessions} isTreeOpen={isTreeShown && !isStacked}
                 weeks={mergedEachWeek(events)} isBusy={actions.isBusy} press={actions.press}
                 onChat={answer} onStart={start} />
-            : <PlaceContent route={route} place={place} views={asked.value && views} asked={asked}
+            : <PlaceContent route={route} place={place} views={added.views} asked={asked}
                 notices={notices} isWorkRead={work.isRead} isBusy={actions.isBusy} press={actions.press}
                 onStart={start} layout={layout} onLayout={next => { setIsChatOpen(false); toggle(next) }}
                 dock={dock ? docked : undefined} />}
@@ -173,7 +157,7 @@ export const Workbench = () => {
       </div>
       <BottomPanel tab={tab ?? (task ? 'Agents' : 'Activity')} isShown={isBottomOpen}
         agents={nestedUnder(ofTask, everyone)} chat={session} steps={chat.steps} told={told}
-        isToldRead={work.isRead || !hasView || work.problem !== undefined} onTab={showTab}
+        isToldRead={work.isRead || !hasTree || work.problem !== undefined} onTab={showTab}
         onChat={talk} />
       <ChatPane asked={answers} sessions={choices} everyone={everyone} session={session} chat={chat}
         isBusy={actions.isBusy} press={actions.press} onPick={talk} onStart={start} isReviewing={isReviewing}

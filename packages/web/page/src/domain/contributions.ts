@@ -1,0 +1,88 @@
+import type {
+  Container, Contributes, Empty, Iconed, NewWorkEntry, QuickAction, RibbonItem, Status, View,
+} from '@imhalawa/forge-sdk/contributes'
+
+import type { Place, Route } from './place'
+import type { PluginOverview } from './plugin'
+
+export type Added<Item> = Item & { plugin: string; pluginName: string; key: string }
+
+export type Contributions = {
+  ribbon: Added<RibbonItem>[]
+  containers: Added<Container>[]
+  views: Added<View>[]
+  empty: Added<Empty>[]
+  quickActions: Added<QuickAction>[]
+  topActions: Added<Iconed>[]
+  status: Added<Status>[]
+  newWork: Added<NewWorkEntry>[]
+  needsYou: Added<{ query: string }>[]
+  search: Added<{ query: string }>[]
+  announce: string[]
+}
+
+export const PAGE_WORDS = ['home', 'work', 'review', 'plugins', 'notices', 'open']
+
+type Owner = { id: string; name: string; contributes: Contributes }
+
+const runningOwners = (plugins: PluginOverview[]): Owner[] => {
+  const running = plugins.filter(plugin => plugin.state === 'running' && plugin.manifest?.contributes)
+  const owners = running.map(({ id, name, manifest }) => ({ id, name, contributes: manifest!.contributes! }))
+  return owners.sort((one, other) => one.name.localeCompare(other.name))
+}
+
+const qualified = (plugin: string, reference: string | undefined): string | undefined => {
+  if (reference === undefined || reference.includes(':')) return reference
+  return `${plugin}:${reference}`
+}
+
+type Entry = { id?: string; order?: number }
+
+const orderOf = (item: object): number => (item as Entry).order ?? Number.MAX_SAFE_INTEGER
+
+const gathered = <Item extends object>(
+  owners: Owner[],
+  itemsOf: (contributes: Contributes) => Item[] | undefined,
+  qualify: (item: Item, plugin: string) => Partial<Item> = () => ({}),
+): Added<Item>[] => {
+  const all = owners.flatMap(({ id: plugin, name: pluginName, contributes }) =>
+    (itemsOf(contributes) ?? []).map((item, index) => {
+      const key = `${plugin}:${(item as Entry).id ?? index}`
+      return { ...item, ...qualify(item, plugin), plugin, pluginName, key }
+    }))
+  return all.sort((one, other) => orderOf(one) - orderOf(other))
+}
+
+const asQuery = (query: string | undefined) => (query ? [{ query }] : [])
+
+export const contributionsOf = (plugins: PluginOverview[]): Contributions => {
+  const owners = runningOwners(plugins)
+  return {
+    ribbon: gathered(owners, ({ ribbon }) => ribbon, (item, plugin) => ({
+      left: qualified(plugin, item.left),
+      page: qualified(plugin, item.page),
+    })),
+    containers: gathered(owners, ({ containers }) => containers),
+    views: gathered(owners, ({ views }) => views, (view, plugin) => ({
+      in: qualified(plugin, view.in),
+      pages: view.pages?.map(page => (PAGE_WORDS.includes(page) ? page : qualified(plugin, page)!)),
+    })),
+    empty: gathered(owners, ({ empty }) => empty, (entry, plugin) => ({ view: qualified(plugin, entry.view) })),
+    quickActions: gathered(owners, ({ quickActions }) => quickActions, (action, plugin) => ({
+      container: qualified(plugin, action.container),
+    })),
+    topActions: gathered(owners, ({ topActions }) => topActions),
+    status: gathered(owners, ({ status }) => status, (item, plugin) => ({ view: qualified(plugin, item.view) })),
+    newWork: gathered(owners, ({ newWork }) => newWork),
+    needsYou: gathered(owners, ({ needsYou }) => asQuery(needsYou)),
+    search: gathered(owners, ({ search }) => asQuery(search)),
+    announce: [...new Set(owners.flatMap(({ contributes }) => contributes.announce ?? []))],
+  }
+}
+
+export const activeAddressOf = ({ page, name, item }: Route, { task, part }: Place): string | undefined => {
+  if (page === 'work') return part?.address ?? task?.address
+  if (page === 'review') return name
+  if (page === 'view') return item
+  return undefined
+}

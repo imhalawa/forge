@@ -56,6 +56,8 @@
 .bench .places a { display: flex; align-items: center; justify-content: center; height: 32px; border-radius: var(--radius); color: var(--quiet); }
 .bench .places a[aria-current] { background: var(--chosen); color: var(--text); }
 .bench .places a:hover { background: var(--chosen); text-decoration: none; }
+.bench .places a { position: relative; }
+.places .badge { position: absolute; top: 0; right: -4px; min-width: 16px; border-radius: 8px; background: var(--accent); color: #fff; font-size: 13px; line-height: 16px; text-align: center; }
 
 .tree-panel { grid-area: tree; overflow: auto; border-right: 1px solid var(--rule); background: var(--panel); }
 .tree-panel ul { display: grid; gap: 8px; margin: 0; padding: var(--space-tight) var(--space-tight) var(--space); list-style: none; }

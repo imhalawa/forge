@@ -7,12 +7,16 @@ import { useAppDispatch } from '../core-client/store'
 
 export type Asked<Value> = { value?: Value; problem?: Failure; reload: () => Promise<void> }
 
-export const useAsked = <Value>(method: string | undefined, params: object = {}): Asked<Value> => {
+export const useAsked = <Value>(
+  method: string | undefined,
+  params: object = {},
+  isAlwaysStale?: boolean,
+): Asked<Value> => {
   const dispatch = useAppDispatch()
-  const asked = JSON.stringify([method, params])
+  const asked = JSON.stringify([method, params, isAlwaysStale])
   const question = useMemo((): Question | undefined => {
-    const [name, input] = JSON.parse(asked) as [string | null, object]
-    return name ? { method: name, params: input } : undefined
+    const [name, input, isStaleAlways] = JSON.parse(asked) as [string | null, object, boolean | null]
+    return name ? { method: name, params: input, isAlwaysStale: isStaleAlways ?? undefined } : undefined
   }, [asked])
   const { held } = coreApi.useAskQuery(question ?? skipToken, {
     selectFromResult: ({ currentData }) => ({ held: currentData }),

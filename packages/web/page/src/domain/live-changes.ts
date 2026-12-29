@@ -2,7 +2,6 @@ export type Changed = string[] | 'everything'
 
 const END = '\n\n'
 const DATA = 'data: '
-const BUILT_FROM_MANY = 'read-view'
 
 export const messagesIn = (text: string) => {
   const messages = text.split(END)
@@ -25,10 +24,10 @@ export const widened = (changed: Changed, message: string): Changed => {
   return address ? [...changed, address] : 'everything'
 }
 
-type Params = { name?: string; address?: string }
+type Params = { address?: string }
 
-export const isStale = (params: object, changed: Changed): boolean => {
+export const isStale = (params: object, changed: Changed, isAlwaysStale = false): boolean => {
   if (changed === 'everything') return true
-  const { name, address } = params as Params
-  return !address || name === BUILT_FROM_MANY || changed.includes(address)
+  const { address } = params as Params
+  return isAlwaysStale || !address || changed.includes(address)
 }

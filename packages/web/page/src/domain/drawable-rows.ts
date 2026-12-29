@@ -1,5 +1,5 @@
 import { problemsOf, type Schema } from '@imhalawa/forge-sdk/json-schema'
-import { fields, list, text } from '@imhalawa/forge-sdk/shapes'
+import { fields, list, number, text } from '@imhalawa/forge-sdk/shapes'
 
 const action: Schema = {
   anyOf: [fields({ label: text, command: text }), fields({ label: text, open: text })],
@@ -26,3 +26,7 @@ const place: Schema = fields(
 const page: Schema = { ...fields({ roots: list({ $ref: '#/$defs/place' }) }), $defs: { row, place } }
 
 export const drawingProblem = (answer: unknown): string | undefined => problemsOf(answer, page)[0]
+
+const count: Schema = fields({ amount: number }, { text })
+
+export const countProblem = (answer: unknown): string | undefined => problemsOf(answer, count)[0]

@@ -21,7 +21,6 @@ export type Manifest = {
   uses: { programs: string[]; websites: string[] }
   runsIn?: string
   offers: string[]
-  views?: { id: string; title: string; icon: string }[]
   answersForOthers?: Record<string, string[]>
   asks?: string[]
   sends?: string[]

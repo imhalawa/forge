@@ -1,0 +1,34 @@
+{
+  "id": "notes",
+  "name": "Notes",
+  "version": "1.0.0",
+  "description": "Adds to every part of the page a plugin can fill.",
+  "author": {
+    "name": "Acme"
+  },
+  "icon": "story",
+  "uses": {
+    "programs": [],
+    "websites": []
+  },
+  "contributes": {
+    "ribbon": [
+      {
+        "id": "notes",
+        "title": "Notes",
+        "icon": "story",
+        "page": "all",
+        "badge": "count-notes"
+      }
+    ],
+    "views": [
+      {
+        "id": "all",
+        "title": "All notes",
+        "icon": "story",
+        "rows": "list-notes",
+        "where": "page"
+      }
+    ]
+  }
+}

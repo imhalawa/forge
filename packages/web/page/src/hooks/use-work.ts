@@ -14,11 +14,11 @@ export const unreadable = (answer: unknown): Failure | undefined => {
   return problem ? { code: 'invalid-answer', message: `This page cannot be drawn. ${problem}` } : undefined
 }
 
-const VIEW_QUERY = 'read-view'
+const TREE_QUERY = 'read-tree'
 
-export const useWork = (view: string | undefined, sessions: Session[], links: Link[]) => {
-  const method = view ? 'request' : undefined
-  const { value, problem, reload } = useAsked<{ roots: DrawnNode[] }>(method, { name: VIEW_QUERY, address: view })
+export const useWork = (hasTree: boolean, sessions: Session[], links: Link[]) => {
+  const method = hasTree ? 'request' : undefined
+  const { value, problem, reload } = useAsked<{ roots: DrawnNode[] }>(method, { name: TREE_QUERY })
 
   const { tasks, undrawable } = useMemo(() => {
     const undrawable = value && unreadable(value)

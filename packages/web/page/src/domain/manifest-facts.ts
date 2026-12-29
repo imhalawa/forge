@@ -1,7 +1,5 @@
 import type { Contributes } from '@imhalawa/forge-sdk/contributes'
-import type { Manifest, PluginOverview, SettingSchema } from './plugin'
-
-export type ViewTab = { address: string; title: string; icon: string }
+import type { Manifest, SettingSchema } from './plugin'
 
 const secretsIn = (name: string, schema: SettingSchema): string[] => {
   const { title = name, secret, properties = {}, additionalProperties } = schema
@@ -45,19 +43,4 @@ export const addsOf = (contributes: Contributes = {}): Use[] => {
     { label: 'Also', names: also.filter(name => typeof name === 'string') },
   ]
   return groups.filter(({ names }) => names.length > 0)
-}
-
-export const viewTabs = (plugins: PluginOverview[]): ViewTab[] => {
-  const running = plugins.filter(plugin => plugin.state === 'running')
-  return running.flatMap(({ id, manifest }) => {
-    const views = manifest?.views ?? []
-    return views.map(view => ({ address: `${id}:${view.id}`, title: view.title, icon: view.icon }))
-  })
-}
-
-export const HOME_VIEW = 'tree:work'
-
-export const homeFirst = (tabs: ViewTab[]): ViewTab[] => {
-  const isHome = ({ address }: ViewTab) => address === HOME_VIEW
-  return [...tabs.filter(isHome), ...tabs.filter(tab => !isHome(tab))]
 }

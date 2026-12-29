@@ -29,7 +29,7 @@ test('fetches again what is about a changed address, or built from many things',
   expect(isStale({ name: 'read-item', address: 'acme:1' }, changed)).toBe(true)
   expect(isStale({ name: 'read-item', address: 'acme:2' }, changed)).toBe(false)
   expect(isStale({ name: 'read-item', addresses: ['acme:2'] }, changed)).toBe(true)
-  expect(isStale({ name: 'read-view', address: 'tree:work' }, changed)).toBe(true)
+  expect(isStale({ name: 'read-item', address: 'acme:2' }, changed, true)).toBe(true)
   expect(isStale({ plugin: 'acme' }, changed)).toBe(true)
   expect(isStale({ name: 'read-item', address: 'acme:2' }, 'everything')).toBe(true)
 })
