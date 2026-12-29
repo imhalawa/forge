@@ -20,6 +20,7 @@
 .tabs .fui-TabList { gap: 8px; }
 .island tbody tr:last-child { border-bottom: 0; }
 .standing-words { display: grid; gap: 4px; }
+.plugin-tabs .fui-Tab { grid-template-columns: auto minmax(0, 1fr); text-align: left; }
 .bench:not([data-layout='zen']) .page-tabs { flex-wrap: nowrap; }
 .page-tabs .tab { flex: 1 1 0; min-width: 0; max-width: max-content; }
 .page-tabs .tab > a { min-width: 0; }

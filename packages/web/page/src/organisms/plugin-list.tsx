@@ -33,7 +33,7 @@ export const PluginList = ({ plugins, selected, isAdding, onAdd }: Props) => (
       <Tool icon={<AddRegular />} label={isAdding ? 'Adding plugin' : 'Add plugin (.zip)'} isDisabled={isAdding}
         onPress={onAdd} />
     </header>
-    <TabList vertical size="small" selectedValue={selected ?? ''}
+    <TabList vertical size="small" className="plugin-tabs" selectedValue={selected ?? ''}
       onTabSelect={(_event, { value }) => { location.hash = pluginHash(String(value)) }}>
       {plugins.map(plugin => <Row key={plugin.id} plugin={plugin} />)}
       <Tab value={FORGE_ID} icon={<SettingsRegular />}>Forge</Tab>
