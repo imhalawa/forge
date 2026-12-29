@@ -6,6 +6,7 @@ import type { PluginPackage } from './manifest'
 import { PluginProcess, type ProcessState } from './plugin-process'
 
 type Core = {
+  folder: string
   environment: Record<string, string>
   handle: (plugin: string, method: string, parameters: Parameters) => Promise<unknown>
   changed: (plugin: string, state: ProcessState) => void
@@ -13,8 +14,7 @@ type Core = {
 
 export const processFor = (
   plugin: PluginPackage,
-  { environment, handle, changed }: Core,
-  logPath: string,
+  { folder, environment, handle, changed }: Core,
   noted: (problem?: string) => void,
 ): PluginProcess | undefined => {
   const { id } = plugin.manifest
@@ -22,7 +22,7 @@ export const processFor = (
   return new PluginProcess({
     plugin,
     environment,
-    logPath,
+    logPath: join(folder, 'core', 'logs', `${id}.log`),
     handle: (method, parameters) => handle(id, method, parameters),
     changed: (state, problem) => {
       noted(problem)

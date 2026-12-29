@@ -51,6 +51,7 @@ export class CoreMethods {
     },
     'settings.save': (_, { plugin, values }: { plugin: string; values: unknown }) =>
       this.saveSettings(plugin, values),
+    'plugins.page': (_, { plugin }: { plugin: string }) => this.core.plugins.folderOf(plugin) ?? null,
     'plugins.inspect': (_, { path }: { path: string }) => this.core.plugins.inspect(path),
     'plugins.install': (_, { path }: { path: string }) => this.core.plugins.install(path),
     'plugins.remove': (_, { plugin, isDataDeleted }: { plugin: string; isDataDeleted?: boolean }) =>

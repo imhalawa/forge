@@ -1,3 +1,6 @@
+import { existsSync, statSync } from 'node:fs'
+import { join } from 'node:path'
+
 import type { Schema } from '@imhalawa/forge-sdk/json-schema'
 import { toProblem } from '@imhalawa/forge-sdk/problem'
 import type { InstalledPlugin } from '../store/plugin-store'
@@ -14,6 +17,7 @@ export type PluginOverview = {
   problem?: string
   manifest?: Manifest
   settings?: Schema
+  built?: string
 }
 
 export type PluginPreview = {
@@ -34,6 +38,11 @@ const readFrom = (folder: string): Read => {
   }
 }
 
+const builtAt = (folder: string): string | undefined => {
+  const page = join(folder, 'page')
+  return existsSync(page) ? String(Math.round(statSync(page).mtimeMs)) : undefined
+}
+
 export const overviewOf = (
   installed: InstalledPlugin,
   isBuiltIn: boolean,
@@ -43,7 +52,8 @@ export const overviewOf = (
   if (loaded) {
     const { manifest, settings } = loaded.plugin
     const state = loaded.process?.state ?? 'running'
-    return { id, name: manifest.name, version, isOn, isBuiltIn, state, problem, manifest, settings }
+    const built = builtAt(loaded.plugin.folder)
+    return { id, name: manifest.name, version, isOn, isBuiltIn, state, problem, manifest, settings, built }
   }
 
   const { manifest, settings, unreadable } = readFrom(folder)

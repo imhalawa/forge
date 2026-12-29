@@ -5,6 +5,7 @@ import { attachments } from './attachments'
 import { type Call, callCore, inspectPlugin, installPlugin, ZIP_LIMIT } from './core-calls'
 import { eventStream } from './event-stream'
 import { pageFiles } from './page-files'
+import { pluginPages } from './plugin-page'
 import { notFound, problemResponse } from './responses'
 
 type Options = {
@@ -32,6 +33,7 @@ export const startServer = ({ port, dataFolder, pageFolder, call }: Options) => 
   }
 
   const pageFile = pageFiles(pageFolder)
+  const pluginPage = pluginPages(call)
   const attached = attachments(dataFolder)
 
   const answer = async (request: Request, server: Bun.Server<undefined>): Promise<Response> => {
@@ -40,6 +42,7 @@ export const startServer = ({ port, dataFolder, pageFolder, call }: Options) => 
 
     const { pathname } = new URL(request.url)
     const route = `${request.method} ${pathname}`
+    if (request.method === 'GET' && pathname.startsWith('/plugins/')) return pluginPage(request, pathname)
     if (request.method === 'GET' && !pathname.startsWith('/api/')) return pageFile(request, pathname)
     if (!pathname.startsWith('/api/')) return notFound()
     if (!isAllowed(request, ownHost)) {

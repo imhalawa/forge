@@ -36,6 +36,7 @@ export type PluginOverview = {
   problem?: string
   manifest?: Manifest
   settings?: SettingSchema
+  built?: string
 }
 
 export type PluginPreview = {

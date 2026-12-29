@@ -123,6 +123,11 @@ export class PluginHost {
     return answering(owner) ?? answering(ANY_OWNER)
   }
 
+  folderOf(id: string): { folder: string; version: string } | undefined {
+    const plugin = this.loaded.get(id)?.plugin
+    return plugin && { folder: plugin.folder, version: plugin.manifest.version }
+  }
+
   settingsSchema(id: string): Schema | undefined {
     const plugin = this.loaded.get(id)?.plugin ?? readPlugin(this.installed(id).folder)
     return plugin.settings
@@ -157,9 +162,7 @@ export class PluginHost {
     this.options.catalog.add(id, plugin.definitions)
     mkdirSync(this.dataFolder(id), { recursive: true })
 
-    const log = join(this.options.folder, 'core', 'logs', `${id}.log`)
-    const noted = (problem?: string) => this.noteProblem(id, problem)
-    const process = processFor(plugin, this.options, log, noted)
+    const process = processFor(plugin, this.options, problem => this.noteProblem(id, problem))
     this.loaded.set(id, { plugin, process })
     process?.start()
   }
