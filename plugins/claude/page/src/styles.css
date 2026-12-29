@@ -78,3 +78,4 @@
 .claude .all-group li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; min-height: 24px; overflow-wrap: anywhere; }
 .claude .all-group li > .fui-Link { min-height: 24px; font-size: 13px; line-height: 24px; }
 .claude .all-group .all-doing { flex: 1 1 240px; min-width: 0; }
+.claude .fui-TabList { gap: 8px; }
