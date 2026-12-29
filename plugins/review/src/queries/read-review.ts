@@ -9,9 +9,11 @@ import { isOpen, type KeptComment } from '../domain/comment'
 import { isOutdated } from '../domain/comment-anchor'
 import { comment } from '../domain/shapes'
 import type { Settings } from '../settings'
+import { shownSummary } from '../domain/summary'
 import { isApproved } from '../store/approvals'
 import { readComments, toShown } from '../store/comments'
 import { readMarks } from '../store/reviewed-marks'
+import { readSummary } from '../store/summaries'
 
 const file = fields(
   { path: text, state: text },
@@ -23,11 +25,16 @@ const testRun = fields({
   failures: list(fields({ name: text }, { message: text })),
 })
 
+const summarized = fields({ path: text, line: text })
+const summary = fields({ what: text, why: text, groups: list(fields({ name: text, files: list(summarized) })) }, {
+  isOutdated: flag,
+})
+
 export const about = 'The review of one working folder.'
 export const answersFor = ['git']
 export const output = fields(
   { files: list(file), comments: list(comment) },
-  { isApproved: flag, base: text, branch: text, session: text, tests: testRun },
+  { isApproved: flag, base: text, branch: text, session: text, tests: testRun, summary },
 )
 export const timeoutSeconds = 30
 
@@ -75,8 +82,10 @@ export const reviewOf = async (reviewed: ReviewedFolder) => {
 
   const tests = await lastTestRun(reviewed.core, reviewed.folder)
 
+  const written = shownSummary(await readSummary(reviewed.core, reviewed.folder, branch), found)
+
   const answer = { files, comments: shown, isApproved: approved, base, branch }
-  return { ...answer, ...(session && { session }), ...(tests && { tests }) }
+  return { ...answer, ...(session && { session }), ...(tests && { tests }), ...(written && { summary: written }) }
 }
 
 export default async (asked: Asked<Settings>) => {

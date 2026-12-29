@@ -33,6 +33,18 @@ export type ReviewComment = {
   problem?: string
 }
 
+export type SummarizedFile = {
+  path: string
+  line: string
+}
+
+export type Summary = {
+  what: string
+  why: string
+  groups: { name: string; files: SummarizedFile[] }[]
+  isOutdated?: boolean
+}
+
 export type Review = {
   files: ReviewFile[]
   comments: ReviewComment[]
@@ -41,6 +53,7 @@ export type Review = {
   branch?: string
   session?: string
   tests?: TestRun
+  summary?: Summary
 }
 
 export type Diff = {

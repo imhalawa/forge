@@ -24,6 +24,7 @@ const AGENT_COMMANDS = [
   'send-session-message',
   'start-session',
   'suggest-review-comment',
+  'summarize-review',
   'update-change',
 ]
 const paths = [...new Bun.Glob('*/manifest.json').scanSync(PLUGINS)].sort()

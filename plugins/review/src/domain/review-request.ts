@@ -10,6 +10,8 @@ export const reviewRequest = (address: string, branch: string, base?: string, sk
     '2. Look for bugs, missed cases, missing tests and needless code.',
     '3. For each finding, call the forge suggest-review-comment tool at that address,',
     '   with the path, the line and one short, plain comment.',
+    '4. Call the forge summarize-review tool at that address: what changed, why, and the files in',
+    '   named groups in the order to read them, each with one short line.',
     '',
     'Change no file, and send nothing to anyone.',
   ].join('\n')
@@ -32,6 +34,7 @@ export const followUpRequest = (address: string, comments: Comment[], skill?: st
     ...(comments.length > 0 ? ['', 'The comments on it now:', ...comments.map(lineOf), ''] : []),
     'Say what is now fixed, what is still open and what got worse since your last review.',
     'Suggest comments for new findings only, never one that you already made.',
+    'Write the overview again with the forge summarize-review tool.',
     '',
     'Change no file, and send nothing to anyone.',
   ].join('\n')

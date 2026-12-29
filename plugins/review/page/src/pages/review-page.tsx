@@ -4,7 +4,7 @@ import { flushSync } from 'react-dom'
 import { Empty, type Layout, ProblemNotice, Tool, type ViewProps } from '@imhalawa/forge-web/ui'
 
 import { folderOf } from '../domain/address'
-import { sortedByFolder } from '../domain/file-groups'
+import { inReadingOrder } from '../domain/reading-order'
 import { approvable, nextToReview } from '../domain/review-rules'
 import type { Folding, LineRange, Picking, ReviewFile, Shown } from '../domain/review'
 import { useApprove } from '../hooks/use-approve'
@@ -20,6 +20,7 @@ import { useShortcuts } from '../hooks/use-shortcuts'
 import { useThreadJump } from '../hooks/use-thread-jump'
 import { useWidth } from '../hooks/use-width'
 import { FileDiff } from '../organisms/file-diff'
+import { Overview } from '../organisms/overview'
 import { TestRunDialog } from '../organisms/test-run'
 
 const ROOM_FOR_TWO = 1400
@@ -51,7 +52,7 @@ const ReviewPage = ({ shell, address = '' }: ViewProps) => {
   const [pick] = shell.useContext<Picking>('review:pick')
   const [fold] = shell.useContext<Folding>('review:fold')
 
-  const files = sortedByFolder(review?.files ?? [])
+  const { files, groups } = inReadingOrder(review?.files ?? [], review?.summary)
   const comments = review?.comments ?? []
   const resolved = useResolved(shell, comments)
   const current = files.find(file => file.path === scroll.current) ?? files[0]
@@ -164,6 +165,9 @@ const ReviewPage = ({ shell, address = '' }: ViewProps) => {
           )}
           {!review && !problem && <Empty title="Reading the change" />}
           {review && files.length === 0 && <Empty title="No changes to review" />}
+          {review && files.length > 0 && (
+            <Overview summary={review.summary} groups={groups} isBusy={isBusy} onShow={show} onAsk={ask} />
+          )}
           {files.map(file => (
             <FileDiff key={file.path} shell={shell} address={address} file={file} isSplit={isSplit}
               isBinary={patchOf(file.path)?.isBinary} isBusy={isBusy} actions={actions}

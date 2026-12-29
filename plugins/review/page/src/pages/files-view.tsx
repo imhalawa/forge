@@ -2,13 +2,13 @@ import { useEffect } from 'react'
 import { type ViewProps } from '@imhalawa/forge-web/ui'
 
 import { REVIEW_QUERY } from '../domain/address'
-import { sortedByFolder } from '../domain/file-groups'
+import { inReadingOrder } from '../domain/reading-order'
 import type { Folding, Picking, Review, Shown } from '../domain/review'
 import { FileList } from '../organisms/file-list'
 
 const FilesView = ({ shell, address = '' }: ViewProps) => {
   const review = shell.useAsk<Review>(REVIEW_QUERY, address).value
-  const files = sortedByFolder(review?.files ?? [])
+  const { files } = inReadingOrder(review?.files ?? [], review?.summary)
   const [shown] = shell.useContext<Shown>('review:shown')
   const [pick, setPick] = shell.useContext<Picking>('review:pick')
   const [fold, setFold] = shell.useContext<Folding>('review:fold')
