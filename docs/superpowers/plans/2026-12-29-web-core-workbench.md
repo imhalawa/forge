@@ -276,6 +276,14 @@ task page, as today. Saved tabs in `open-pages` keep working.
 - Each phase deletes what it replaces. Never two live ways.
 - `packages/core` names no vendor. `packages/web` ends with no plugin id and no plugin query name.
 - Design tokens only; text 13px+ at 4.5:1; controls named and 24px+; 8px between elements; no motion.
+- Every plugin, shipped or added, complies with the shell's layout. Its UI appears only in the shell's regions, through
+  the manifest and `Shell`. It uses the shell's islands, side-pane sections and design tokens, and draws no sidebar,
+  toolbar, pane or resizer of its own.
+  - Enforced on add: the manifest can name only the shell's regions, an unknown key is refused, and `readPlugin`
+    refuses a stylesheet with a colour literal, text under 13px, a viewport unit or a selector that does not start with
+    the plugin id.
+  - Enforced in Phase 7: `tools/check.ts` runs the same stylesheet rules over every shipped plugin, and fails a view
+    that draws a `role="separator"`, `"toolbar"` or `"complementary"` element or imports the page's internals.
 - No comments in TypeScript, lines up to 120, files up to 200 lines.
 - Made-up sample names (`acme-api`, `Widget`). Commit straight to `main`, own files only, no attribution line.
 - Start only when the state-store work is committed and `plugins/web` is clean.
@@ -298,7 +306,7 @@ task page, as today. Saved tabs in `open-pages` keep working.
 | 4 | `home` plugin with widgets; needs Phase 3's plugin-drawn pages | Home comes from `home` and its sections from manifests; they can be dragged and widened; with `home` off `#/home` opens Work |
 | 5 | Tasks and task page move to `tree` | the list shows parent tasks only; no task code in `packages/web`; Work comes from a manifest |
 | 6 | Chat, Agents, Steps move to `claude` | the right pane comes from a manifest |
-| 7 | Enforce the boundary | `tools/check.ts` fails on a plugin id or plugin name in `packages/web` |
+| 7 | Enforce the boundary | `tools/check.ts` fails on a plugin id or plugin name in `packages/web`, and on a plugin view or stylesheet that breaks the layout rules |
 
 Phases 2 to 7 each get their own plan when the one before is done. Those plans must include:
 
@@ -320,7 +328,16 @@ Phases 2 to 7 each get their own plan when the one before is done. Those plans m
   approvals are copied from the `git` data folder on first start, with a test, and none is lost. Review names to remove:
   `open-page.tsx`, `plugin-needs.ts`, `use-actions.ts`, `action-buttons.tsx`, `workbench.tsx`, `place.ts`,
   `open-pages.ts`, `history.ts`, and the review rules in `workbench.css` and `review.css`.
-- **Phase 7:** match quoted query, command and event names and `'<id>:` addresses read from the manifests, not bare
+  `review` must change to comply: the file list is its left pane view, with no column or divider in the page; the
+  review head becomes the page's header, drawn by the shell, with `Shell` extended for its disabled state, counts and
+  progress; its stylesheet uses tokens and `review` class names only.
+- **Phase 4:** `home` must comply: its grid stays inside the centre, widget frames and header buttons come from
+  `@imhalawa/forge-web/ui`, and widening a widget is a header button, never a divider of its own.
+- **Phase 5:** `tree` must comply: the Tasks list is a section of its view container, the task page draws no side
+  column, toolbar or resizer of its own, and its header actions are the shell's.
+- **Phase 6:** `claude` must comply: chat is a right pane container whose session choice and buttons sit in the
+  section header, Agents and Steps are bottom panel views, and the overlay and round chat button stay the shell's.
+- **Phase 7:** the layout rules of Global Constraints. Match quoted query, command and event names and `'<id>:` addresses read from the manifests, not bare
   ids (`git`, `tree` and `tests` are ordinary words). The allowed list is Forge's own events and `read-tree`,
   `read-tree-node`, which the shell's row pages ask.
 
