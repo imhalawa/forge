@@ -41,7 +41,20 @@
         "title": "Recent notes",
         "icon": "story",
         "rows": "list-notes",
-        "in": "side"
+        "in": "side",
+        "actions": [
+          {
+            "title": "Add a recent note",
+            "icon": "story",
+            "command": "add-note"
+          }
+        ],
+        "menu": [
+          {
+            "title": "Open all notes",
+            "address": "notes:all"
+          }
+        ]
       },
       {
         "id": "kept",
@@ -105,6 +118,28 @@
             "as": "button"
           }
         ]
+      }
+    ],
+    "quickActions": [
+      {
+        "title": "Write a note",
+        "icon": "story",
+        "command": "add-note",
+        "container": "side"
+      }
+    ],
+    "topActions": [
+      {
+        "title": "Add a note",
+        "icon": "story",
+        "command": "add-note"
+      }
+    ],
+    "status": [
+      {
+        "id": "waiting",
+        "query": "count-notes",
+        "view": "kept"
       }
     ]
   }

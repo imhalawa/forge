@@ -12,6 +12,7 @@ import { useAsked } from '../hooks/use-asked'
 import { useChatChoice } from '../hooks/use-chat-choice'
 import { useContributions } from '../hooks/use-contributions'
 import { useLeftSide } from '../hooks/use-left-side'
+import { useContributed } from '../hooks/use-contributed'
 import { CHAT, useRightPane } from '../hooks/use-right-pane'
 import { RightPane } from '../organisms/right-pane'
 import { activeAddressOf } from '../domain/contributions'
@@ -94,11 +95,14 @@ export const Workbench = () => {
     isChatDocked: layout === 'page' && !isStacked && !chatPane.isHidden,
     hasSession: session !== undefined || !areSessionsRead || right.container !== undefined,
   })
-
   const talk = (address: string, on?: string) => {
     pick(address, on)
     right.choose(CHAT)
     setSwitching(undefined)
+    showChat(true)
+  }
+  const openRight = (key: string) => {
+    right.choose(key)
     showChat(true)
   }
   const answer = (address: string) => {
@@ -115,7 +119,6 @@ export const Workbench = () => {
   const find = useCallback(() => setSwitching({ mode: 'Everything' }), [])
   const start = () => setSwitching({ mode: 'Start new work' })
   useSwitchKeys(find)
-
   const items = useMemo(() => tasks.flatMap(everyItem), [tasks])
   const { told, announcements } = useTold(events, items, sessions)
   const openAnnounced = ({ address }: Told) => {
@@ -123,11 +126,10 @@ export const Workbench = () => {
     location.hash = '#/notices'
   }
 
-  const rows = {
-    empty: added.empty, current: place.current, address: activeAddressOf(route, place),
-    reviewer: reviewerIn(plugins), onChat: answer,
-  }
-  const contained = left.container && { container: left.container, views: added.views, ...rows }
+  const { rows, top, reveal } = useContributed(added, {
+    current: place.current, address: activeAddressOf(route, place), reviewer: reviewerIn(plugins), onChat: answer,
+  }, { left: left.show, right: openRight, bottom: showTab })
+  const contained = left.container && { container: left.container, ...rows }
   const lastWork = pages.findLast(page => page.icon === 'work')?.hash ?? '#/work'
 
   return (
@@ -139,7 +141,7 @@ export const Workbench = () => {
       } as CSSProperties}
       data-review={isReviewing || undefined} data-layout={layout === 'page' ? undefined : layout}>
       <Toasts announcements={announcements} onOpen={openAnnounced} />
-      <Toolbar onSwitch={find} panels={{
+      <Toolbar onSwitch={find} actions={added.topActions} onRun={top.onRun} panels={{
         left: left.toggle,
         bottom: { isShown: isBottomOpen, flip: showBottom },
         right: { isShown: isChatShown, flip: showChat },
@@ -156,7 +158,7 @@ export const Workbench = () => {
         <div className="pane">
           <div className="problems">
             <ProblemNotice problem={asked.problem ?? work.problem} />
-            <ProblemNotice problem={actions.failure} />
+            <ProblemNotice problem={actions.failure ?? top.problem} />
           </div>
           {place.current === 'home'
             ? <HomePage tasks={tasks} isRead={work.isRead || work.problem !== undefined} hasView={hasTree}
@@ -174,7 +176,7 @@ export const Workbench = () => {
         agents={nestedUnder(ofTask, everyone)} chat={session} steps={chat.steps} told={told}
         isToldRead={work.isRead || !hasTree || work.problem !== undefined} onTab={showTab}
         onChat={talk} />
-      <RightPane right={right} contained={{ views: added.views, ...rows }} asked={answers} sessions={choices}
+      <RightPane right={right} contained={rows} asked={answers} sessions={choices}
         everyone={everyone} session={session} chat={chat} isBusy={actions.isBusy} press={actions.press}
         onPick={talk} onStart={start} isReviewing={isReviewing}
         onClose={isChatOver ? () => showChat(false) : undefined} />
@@ -182,7 +184,8 @@ export const Workbench = () => {
         && <PaneDivider pane={chatSize} edge="left" label="Width of the chat" />}
       <StatusBar plugins={plugins} problem={asked.problem} newsAmount={notices.length}
         isNewsShown={place.current === 'notices'} sessions={sessions}
-        waiting={waitingOn(tasks, sessions).amount} onAgents={() => showTab('Agents')} />
+        waiting={waitingOn(tasks, sessions).amount} onAgents={() => showTab('Agents')} items={added.status}
+        onReveal={reveal} />
       <ChatDock name={session?.node.label} onOpen={() => { right.choose(CHAT); showChat(true) }} />
       {switching && (
         <Switcher {...switching} tasks={tasks} sessions={sessions} kinds={newWorkFrom(plugins)}

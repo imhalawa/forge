@@ -15,6 +15,11 @@ export const useSectionState = (container: string, keys: string[]) => {
     sizes: state.sizes,
     isOpen: (key: string) => !state.collapsed.includes(key),
     isHidden: (key: string) => state.hidden.includes(key),
+    reveal: (key: string) => keep({
+      ...state,
+      collapsed: state.collapsed.filter(one => one !== key),
+      hidden: state.hidden.filter(one => one !== key),
+    }),
     fold: (key: string) => keep({ ...state, collapsed: toggled(state.collapsed, key) }),
     toggleHidden: (key: string) => keep({ ...state, hidden: toggled(state.hidden, key) }),
     drop: (key: string, on: string) => placeAt(key, all.indexOf(on)),

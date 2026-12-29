@@ -43,7 +43,7 @@
 .toolbar { display: grid; grid-area: toolbar; grid-template-columns: 1fr minmax(0, 480px) 1fr; align-items: center; gap: 8px; padding: 0 var(--space); border-bottom: 1px solid var(--rule); }
 .bench .toolbar .brand { justify-self: start; }
 .toolbar .command, .layout-toggles { display: flex; align-items: center; gap: 8px; }
-.layout-toggles { justify-self: end; }
+.toolbar-end { display: flex; justify-self: end; align-items: center; gap: 8px; }
 .layout-toggles > [aria-pressed='true'] { color: var(--text); }
 .bench .toolbar .find { flex: 1; min-width: 0; color: var(--quiet); }
 .places a:last-of-type { margin-top: auto; }
@@ -95,6 +95,8 @@
 .bench .status-bar a { min-height: 24px; line-height: 24px; }
 .bench .status-bar .agents { min-height: 24px; padding: 0 var(--space-tight); border: 0; border-radius: var(--radius); background: none; color: var(--quiet); cursor: pointer; }
 .bench .status-bar .agents:hover { background: var(--chosen); color: var(--text); }
+.bench .status-bar .status-item { min-height: 24px; padding: 0 var(--space-tight); border: 0; border-radius: var(--radius); background: none; color: var(--quiet); cursor: pointer; }
+.bench .status-bar .status-item:hover { background: var(--chosen); color: var(--text); }
 .bench .status-bar .news { justify-content: center; min-width: 24px; padding: 0 var(--space-tight); border-radius: var(--radius); color: var(--quiet); }
 .bench .status-bar .news:hover, .bench .status-bar .news[aria-current] { background: var(--chosen); color: var(--text); text-decoration: none; }
 .bench[data-layout] > .status-bar:not(:has(.down)) { display: none; }

@@ -1,9 +1,8 @@
-import type { Run, View } from '@imhalawa/forge-sdk/contributes'
+import type { View } from '@imhalawa/forge-sdk/contributes'
 import { ChevronDownRegular, ChevronRightRegular } from '@fluentui/react-icons'
-import { type DragEvent, type KeyboardEvent, type RefCallback, useState } from 'react'
+import { type DragEvent, type KeyboardEvent, type RefCallback } from 'react'
 
 import { PaneDivider } from '../atoms/pane-divider'
-import { toFailure, type Failure } from '../core-client/core-client'
 import type { Added, Contributions } from '../domain/contributions'
 import { appliesTo, emptyFor } from '../domain/empty-content'
 import { useActions } from '../hooks/use-actions'
@@ -14,6 +13,7 @@ import type { Sections } from '../hooks/use-section-state'
 import { Confirm } from '../molecules/confirm'
 import { EmptyContent } from '../molecules/empty-content'
 import { ProblemNotice } from '../molecules/problem-notice'
+import { RunButtons } from '../molecules/run-buttons'
 import { SectionMenu } from '../molecules/section-menu'
 import { WorkRow } from './work-row'
 
@@ -29,12 +29,7 @@ export type RowsProps = {
 export const SectionBody = ({ view, current, empty, address, reviewer, onChat }: RowsProps) => {
   const isApplying = appliesTo(view, current)
   const { roots, problem, reload } = useRows(view, address, isApplying)
-  const run = useRun(onChat, address)
-  const [runProblem, setRunProblem] = useState<Failure>()
-  const onRun = (asked: Run) => {
-    setRunProblem(undefined)
-    run(asked).then(reload, error => setRunProblem(toFailure(error)))
-  }
+  const { onRun, problem: runProblem } = useRun(onChat, address, reload)
   const isEmpty = !isApplying || roots?.length === 0
   const { press, isBusy, failure, question, close } = useActions(reload, onChat)
   const rowActions = { press, isBusy, isFiltering: false, reviewer }
@@ -63,7 +58,9 @@ type Props = RowsProps & {
 }
 
 export const ViewSection = ({ sections, height, edge, keep, ...rows }: Props) => {
-  const { key, title } = rows.view
+  const { key, title, actions, menu } = rows.view
+  const headRun = useRun(rows.onChat, rows.address)
+  const added = actions?.map((action, index) => ({ ...rows.view, ...action, key: `${key}:${index}` })) ?? []
   const isOpen = sections.isOpen(key)
   const at = sections.shown.indexOf(key)
   const move = (event: KeyboardEvent) => {
@@ -80,6 +77,7 @@ export const ViewSection = ({ sections, height, edge, keep, ...rows }: Props) =>
     { label: 'Move up', isDisabled: at === 0, run: () => sections.step(key, -1) },
     { label: 'Move down', isDisabled: at === sections.shown.length - 1, run: () => sections.step(key, 1) },
     { label: 'Hide', run: () => sections.toggleHidden(key) },
+    ...(menu ?? []).map(entry => ({ label: entry.title, run: () => headRun.onRun(entry) })),
   ]
 
   return (
@@ -96,8 +94,10 @@ export const ViewSection = ({ sections, height, edge, keep, ...rows }: Props) =>
             <span className="cut">{title}</span>
           </button>
         </h3>
+        <RunButtons actions={added} onRun={headRun.onRun} isIconOnly />
         <SectionMenu title={title} entries={entries} />
       </header>
+      <ProblemNotice problem={headRun.problem} />
       {isOpen && <SectionBody {...rows} />}
     </section>
   )

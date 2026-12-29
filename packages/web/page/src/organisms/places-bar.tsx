@@ -5,8 +5,7 @@ import type { ReactNode } from 'react'
 import { pluginIcon } from '../atoms/node-icon'
 import { PAGE_ICONS } from '../atoms/page-icons'
 import type { Added } from '../domain/contributions'
-import { countProblem } from '../domain/drawable-rows'
-import { useAsked } from '../hooks/use-asked'
+import { useCount } from '../hooks/use-count'
 
 type Props = {
   current: string
@@ -24,21 +23,13 @@ const Place = ({ href, isCurrent, icon, name, onPress }: PlaceProps) => (
   </Tooltip>
 )
 
-type Count = { amount: number; text?: string }
-
-const useBadge = ({ badge, key }: Added<RibbonItem>): { words?: string; amount: number } => {
-  const asked = useAsked<Count>(badge ? 'request' : undefined, { name: badge, address: key }, true)
-  if (asked.problem || (asked.value !== undefined && countProblem(asked.value))) {
-    return { words: 'its count cannot be read', amount: 0 }
-  }
-  const { amount = 0, text } = asked.value ?? {}
-  return amount > 0 ? { words: text ?? String(amount), amount } : { amount: 0 }
-}
-
 type PluginProps = Pick<Props, 'current' | 'shown' | 'onContainer'> & { item: Added<RibbonItem> }
 
 const PluginPlace = ({ item, current, shown, onContainer }: PluginProps) => {
-  const { words, amount } = useBadge(item)
+  const { count, isBroken } = useCount(item.badge, item.key)
+  const amount = count?.amount ?? 0
+  const counted = amount > 0 ? count?.text ?? String(amount) : undefined
+  const words = isBroken ? 'its count cannot be read' : counted
   const Icon = pluginIcon(item.icon)
   const name = words ? `${item.title}, ${words}` : item.title
   const icon = (
