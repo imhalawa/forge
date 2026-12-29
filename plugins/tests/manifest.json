@@ -5,5 +5,8 @@
   "description": "Keeps the last test results of each working folder.",
   "author": { "name": "Mohamed Halawa", "url": "https://github.com/imhalawa" },
   "icon": "tests",
-  "uses": { "programs": [], "websites": [] }
+  "uses": { "programs": [], "websites": [] },
+  "contributes": {
+    "announce": ["tests-finished"]
+  }
 }

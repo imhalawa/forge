@@ -11,7 +11,8 @@ export const keepTicket = async ({ core, settings }: Context, item: Ticket): Pro
   if (stored && Bun.deepEquals(stored.value, item)) return
 
   await core.put(TICKETS, item.key, item)
-  const data = { status: item.status, stage: stageOf(item, settings) }
+  const text = `${item.key} ${item.title} changed`
+  const data = { status: item.status, stage: stageOf(item, settings), text }
   await core.publish({ name: 'ticket-updated', address: addressOf(item.key), data })
 }
 

@@ -9,6 +9,14 @@ export const SESSIONS = 'sessions'
 
 const MOST_TRIES = 5
 
+const SHORT_ID = 8
+
+const toldFor = (sessionId: string, { state, title, folder }: Session) => {
+  const name = title ?? folder?.split('/').at(-1) ?? sessionId.slice(0, SHORT_ID)
+  if (state === 'waiting') return { text: `${name} waits for you`, show: ['activity', 'toast'] }
+  return state === 'idle' ? { text: `${name} is done`, show: ['toast'] } : {}
+}
+
 type Change = (before: Session | undefined) => { session: Session; events: NewEvent[] }
 
 export const readSession = (core: Core, sessionId: string): Promise<StoredDocument<Session> | undefined> =>
@@ -46,7 +54,7 @@ export const saveSession = (
 ): Promise<Session> =>
   changeSession(core, settings, sessionId, before => {
     const session = mergeSession(before, changes, nowInSeconds())
-    const data = { state: session.state, title: session.title }
+    const data = { state: session.state, title: session.title, ...toldFor(sessionId, session) }
     const hasChanged = before?.state !== session.state
     const events = hasChanged ? [{ name: 'session-updated', address: addressOf(sessionId), data }] : []
     return { session, events }

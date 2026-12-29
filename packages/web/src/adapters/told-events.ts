@@ -15,3 +15,13 @@ export const TOLD_EVENTS = [
   'link-removed',
   'plugin-updated',
 ]
+
+type Announcing = { contributes?: { announce?: string[] } }
+
+type Followed = { state: string; manifest?: Announcing }
+
+export const followedNames = (plugins: Followed[]): string[] => {
+  const running = plugins.filter(plugin => plugin.state === 'running')
+  const announced = running.flatMap(plugin => plugin.manifest?.contributes?.announce ?? [])
+  return [...new Set([...TOLD_EVENTS, ...announced])]
+}

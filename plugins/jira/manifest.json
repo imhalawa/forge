@@ -7,6 +7,7 @@
   "icon": "jira",
   "uses": { "programs": [], "websites": ["your Jira site"] },
   "contributes": {
+    "announce": ["ticket-updated"],
     "newWork": [
       {"command":"create-ticket","title":"Create a ticket","hint":"It appears in your ticket tool right away","yes":"Create the ticket"}
     ]

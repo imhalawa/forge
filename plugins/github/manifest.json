@@ -5,5 +5,8 @@
   "description": "Reads your pull requests with their checks and reviews, and opens or merges them when you ask.",
   "author": { "name": "Mohamed Halawa", "url": "https://github.com/imhalawa" },
   "icon": "github",
-  "uses": { "programs": ["gh"], "websites": ["github.com"] }
+  "uses": { "programs": ["gh"], "websites": ["github.com"] },
+  "contributes": {
+    "announce": ["change-updated"]
+  }
 }

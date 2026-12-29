@@ -10,6 +10,7 @@
     "read-coding-rules"
   ],
   "contributes": {
+    "announce": ["session-updated"],
     "newWork": [
       {"command":"start-session","title":"Ask an agent something","hint":"It works in a folder you choose","yes":"Start the agent"}
     ]

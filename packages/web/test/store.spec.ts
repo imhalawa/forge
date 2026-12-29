@@ -10,6 +10,7 @@ Object.assign(globalThis, { localStorage: globalThis.localStorage ?? { getItem: 
 const { coreApi, refresh, refreshStale } = await import('../page/src/core-client/core-api')
 const { makeStore } = await import('../page/src/core-client/store')
 const { readKept } = await import('../page/src/core-client/view-slice')
+const { readHistory } = await import('../page/src/core-client/feed-slice')
 
 const question = { method: 'request', params: { name: 'read-widget', address: 'acme:1' } }
 const held = (store: ReturnType<typeof makeStore>) => coreApi.endpoints.ask.select(question)(store.getState()).data
@@ -61,6 +62,18 @@ test('keeps the last answer when the core fails, and drops the problem when it a
   answer = async () => ({ value: 'gadget' })
   await store.dispatch(refresh(question))
   expect(held(store)).toEqual({ answer: 'gadget' })
+})
+
+test('reads the history again from the start when it follows other names', async () => {
+  const store = makeStore()
+  const stored = [{ id: 1, at: 1, name: 'a', data: {} }]
+  answer = async () => ({ value: sent.length === 1 ? stored : [] })
+  await store.dispatch(readHistory(['a']))
+
+  await store.dispatch(readHistory(['a', 'b']))
+
+  expect(store.getState().feed.told).toEqual([])
+  expect(sent.at(-1)).toContain('"after":0')
 })
 
 test('reads what the page kept before, but not its key', () => {

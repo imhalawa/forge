@@ -39,6 +39,10 @@ export const keepResults = async (core: Core, folder: string, cases: TestCase[],
   await core.put(RESULTS, folder, results, kept?.version ?? 0)
 
   const totals = totalsOf(cases)
-  await core.publish({ name: 'tests-finished', address: `tests:${folder}`, data: totals })
+  const { passed, failed } = totals
+  const outcome = failed > 0 ? 'failed' : 'passed'
+  const where = folder.split('/').slice(-2).join('/')
+  const text = `Tests ${outcome} in ${where}: ${passed} passed, ${failed} failed`
+  await core.publish({ name: 'tests-finished', address: `tests:${folder}`, data: { ...totals, text } })
   return totals
 }

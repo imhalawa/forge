@@ -1,3 +1,4 @@
+import type { Core } from '@imhalawa/forge-sdk'
 import { expect, test } from 'bun:test'
 import { mkdirSync, mkdtempSync, rmSync, utimesSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -7,11 +8,26 @@ import settingsSchema from '../settings.schema.json'
 import { type OutcomeWords, parseResults } from '../src/domain/result-file'
 import { isOutdated, merged } from '../src/domain/test-results'
 import { reportLocations, runnerOf } from '../src/domain/test-runner'
+import { keepResults } from '../src/store/test-results'
 import { casesOf } from '../src/store/test-runs'
 
 const words = settingsSchema.properties.outcomes.default as OutcomeWords
 const junit = (name: string, body = '') =>
   `<testsuites><testsuite><testcase classname="Widget" name="${name}">${body}</testcase></testsuite></testsuites>`
+
+test('words an ended test run', async () => {
+  const published: unknown[] = []
+  const core = {
+    get: async () => undefined,
+    put: async () => 1,
+    request: async () => undefined,
+    publish: async (event: unknown) => void published.push(event),
+  } as unknown as Core
+
+  await keepResults(core, '/work/acme-api', [{ name: 'adds', outcome: 'failed' }])
+
+  expect(published).toMatchObject([{ data: { text: 'Tests failed in work/acme-api: 0 passed, 1 failed' } }])
+})
 
 test('finds the runner and where its report goes', () => {
   expect(runnerOf('cd acme && bun test widget')).toBe('bun test')

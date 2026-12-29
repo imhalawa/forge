@@ -24,7 +24,9 @@ export const saveRun = async (
   const askedIds = new Set(asked.map(question => question.id))
 
   const newQuestions = openQuestions({ key, record }).filter(question => !askedIds.has(question.id))
-  const askedEvents = newQuestions.map(question => ({ name: 'question-asked', address, data: question }))
+  const told = { show: ['activity', 'toast', 'news'], kind: 'question' }
+  const askedEvents = newQuestions.map(question =>
+    ({ name: 'question-asked', address, data: { ...question, ...told } }))
   const changedEvent = { name: 'run-updated', address, data: {} }
 
   await core.commit({

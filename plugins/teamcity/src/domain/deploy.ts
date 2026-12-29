@@ -1,3 +1,5 @@
+import { repositoryNameOf } from './deploy-address'
+
 export type StepState = 'waiting' | 'queued' | 'pending' | 'running' | 'done' | 'failed'
 
 export type Step = {
@@ -56,5 +58,11 @@ export const changedEvents = (address: string, before: DeployFacts | undefined, 
     .map(({ environment, state, url }) => ({
       name: 'deploy-updated',
       address,
-      data: { environment, state, ...(url ? { url } : {}) },
+      data: {
+        environment,
+        state,
+        ...(url ? { url } : {}),
+        text: `Deploy ${repositoryNameOf(after.repository)}, ${environment}: ${state}`,
+        show: ['activity', 'toast'],
+      },
     }))

@@ -34,7 +34,8 @@ export const approve = async (reviewed: ReviewedFolder, versions: Versions) => {
   }
   const { branch } = await reviewed.readBranch()
   await core.put(APPROVALS, folder, { versions })
-  await core.publish({ name: 'review-approved', address: addressOf(folder), data: { branch } })
+  const text = `You approved ${folder.split('/').slice(-2).join('/')}`
+  await core.publish({ name: 'review-approved', address: addressOf(folder), data: { branch, text } })
   return {}
 }
 

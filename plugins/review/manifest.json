@@ -5,5 +5,8 @@
   "description": "Lets you review a change before it is committed.",
   "author": { "name": "Mohamed Halawa", "url": "https://github.com/imhalawa" },
   "icon": "review",
-  "uses": { "programs": [], "websites": [] }
+  "uses": { "programs": [], "websites": [] },
+  "contributes": {
+    "announce": ["review-sent", "review-approved"]
+  }
 }

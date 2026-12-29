@@ -41,7 +41,8 @@ export const refreshPullRequest = async (
 
   const isDifferent = JSON.stringify(before?.facts) !== JSON.stringify(facts)
   const value: StoredPullRequest = { facts, readAt: Date.now() }
-  const event = { name: 'change-updated', address, data: { state: facts.state } }
+  const text = `#${facts.number} ${facts.title} is ${facts.state}`
+  const event = { name: 'change-updated', address, data: { state: facts.state, text } }
   await core.commit({
     writes: [{ collection: COLLECTION, key: address, value }],
     events: isDifferent ? [event] : [],

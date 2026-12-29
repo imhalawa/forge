@@ -4,8 +4,8 @@ import { DesktopAllow } from '../molecules/desktop-allow'
 import { clockOrDay } from '../domain/chat'
 import type { CoreEvent } from '../domain/core-event'
 
-const markOf = ({ name, data }: CoreEvent) => {
-  if (name === 'question-asked') return { Icon: QuestionCircleRegular, words: 'Question for you' }
+const markOf = ({ data }: CoreEvent) => {
+  if (data.kind === 'question') return { Icon: QuestionCircleRegular, words: 'Question for you' }
   if (data.urgent) return { Icon: AlertUrgentRegular, words: 'Urgent' }
   return { Icon: InfoRegular, words: 'Notice' }
 }

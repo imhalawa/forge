@@ -1,46 +1,20 @@
-import type { CoreEvent } from './core-event'
+import type { CoreEvent, Show } from './core-event'
 
 export type Told = { id: number; at: number; address?: string; from: string; text: string }
 
 export type Week = { label: string; amount: number }
 
-export const TOLD_EVENTS = [
-  'change-updated', 'deploy-updated', 'ticket-updated', 'question-asked', 'review-sent', 'review-approved',
-  'tests-finished', 'session-updated', 'notice-raised',
-]
-
 const DAY = 24 * 60 * 60 * 1000
 const WEEK = 7 * DAY
 const WEEKS_SHOWN = 4
 
-type Facts = { state?: string; environment?: string; text?: string; title?: string; passed?: number; failed?: number }
+type Facts = { state?: string }
 
-const sayings: Record<string, (label: string, facts: Facts) => string> = {
-  'change-updated': (label, { state }) => `${label} is ${state ?? 'different'}`,
-  'deploy-updated': (label, { environment, state }) => `${label}, ${environment}: ${state}`,
-  'ticket-updated': label => `${label} changed`,
-  'question-asked': (_label, { text }) => text ?? 'A question for you',
-  'review-sent': label => `Your comments on ${label} were sent`,
-  'review-approved': label => `You approved ${label}`,
-  'tests-finished': (label, { passed = 0, failed = 0 }) =>
-    `Tests ${failed > 0 ? 'failed' : 'passed'} in ${label}: ${passed} passed, ${failed} failed`,
-  'session-updated': label => `${label} waits for you`,
-  'notice-raised': (_label, { text }) => text ?? 'A notice',
-}
+export const showsIn = ({ data }: CoreEvent, place: Show): boolean =>
+  !!data.text && (data.show ?? ['activity']).includes(place)
 
-export const worthTelling = ({ name, data }: CoreEvent): boolean =>
-  name !== 'session-updated' || (data as Facts).state === 'waiting'
-
-const shortName = (address = ''): string => address.slice(address.indexOf(':') + 1).split('/').slice(-2).join('/')
-
-export const toldOf = (event: CoreEvent, labels: Map<string, string>): Told => {
-  const { id, at, address, name } = event
-  const facts = event.data as Facts
-  const label = labels.get(address ?? '') ?? facts.title ?? shortName(address)
-  const say = sayings[name]
-  const text = say ? say(label, facts) : `${name} ${label}`
-  return { id, at, address, from: address?.split(':')[0] ?? '', text }
-}
+export const toldOf = ({ id, at, address, data }: CoreEvent): Told =>
+  ({ id, at, address, from: address?.split(':')[0] ?? '', text: data.text ?? '' })
 
 export const mergedEachWeek = (events: CoreEvent[], now = Date.now()): Week[] => {
   const firstMerge = new Map<string, number>()

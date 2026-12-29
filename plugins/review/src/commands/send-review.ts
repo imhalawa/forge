@@ -58,7 +58,9 @@ const deliver = async ({ reviewed, commandId, agent, asThreads, only }: Request)
     throw error
   })
   await markAll(reviewed, ids, comment => ({ ...comment, isSent: true, problem: undefined }))
-  await core.publish({ name: 'review-sent', address: addressOf(folder), data: { sent: unsent.length } })
+  const told = `Your comments on ${folder.split('/').slice(-2).join('/')} were sent`
+  const data = { sent: unsent.length, text: told }
+  await core.publish({ name: 'review-sent', address: addressOf(folder), data })
   return { sent: unsent.length }
 }
 

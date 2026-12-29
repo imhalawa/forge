@@ -1,4 +1,4 @@
-import { fields, number } from '@imhalawa/forge-sdk/shapes'
+import { fields, number, text } from '@imhalawa/forge-sdk/shapes'
 
 export const about = 'Review comments were sent.'
-export const output = fields({ sent: number })
+export const output = fields({ sent: number }, { text })

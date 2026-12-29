@@ -1,5 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 
+import { changedEvents } from '../src/domain/deploy'
+
 import settingsSchema from '../settings.schema.json'
 import { startWaitingDeploy } from '../src/commands/start-deploy'
 import { addressOf, placeOf } from '../src/domain/deploy-address'
@@ -75,4 +77,13 @@ describe('address', () => {
     const place = { server, track: 'web/eu', repository: 'acme/acme-api', commit: 'aaa' }
     expect(placeOf(addressOf(place))).toEqual(place)
   })
+})
+
+test('words an environment that moved', () => {
+  const step = { environment: 'production', state: 'done' as const }
+  const facts = { track: '', commit: 'abc', repository: 'acme/widget', steps: [step] }
+
+  expect(changedEvents('teamcity:one', undefined, facts)).toMatchObject([
+    { data: { text: 'Deploy widget, production: done', show: ['activity', 'toast'] } },
+  ])
 })

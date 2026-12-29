@@ -143,6 +143,9 @@
       }
     ],
     "search": "search-notes",
-    "needsYou": "notes-waiting"
+    "needsYou": "notes-waiting",
+    "announce": [
+      "note-added"
+    ]
   }
 }

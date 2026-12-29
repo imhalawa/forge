@@ -5,5 +5,8 @@
   "description": "Shows how far each merged change is deployed, and starts the next environment when you ask.",
   "author": { "name": "Mohamed Halawa", "url": "https://github.com/imhalawa" },
   "icon": "teamcity",
-  "uses": { "programs": [], "websites": ["the TeamCity servers in its settings"] }
+  "uses": { "programs": [], "websites": ["the TeamCity servers in its settings"] },
+  "contributes": {
+    "announce": ["deploy-updated", "notice-raised"]
+  }
 }

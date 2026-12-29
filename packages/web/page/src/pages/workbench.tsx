@@ -1,4 +1,4 @@
-import { type CSSProperties, useCallback, useEffect, useMemo, useState } from 'react'
+import { type CSSProperties, useCallback, useEffect, useState } from 'react'
 
 import { mergedEachWeek, type Told } from '../domain/history'
 import { nestedUnder } from '../domain/nesting'
@@ -50,11 +50,12 @@ type Switching = { mode: SwitcherMode; kind?: NewWork }
 
 export const Workbench = () => {
   const route = useRoute()
-  const notices = useNotices()
-  const events = useHistory()
   const asked = useAsked<PluginOverview[]>('plugins.list')
   const plugins = asked.value ?? NO_PLUGINS
   const added = useContributions(plugins)
+  const names = [...new Set([...added.announce, 'change-updated'])]
+  const notices = useNotices(names)
+  const events = useHistory(names)
   const hasTree = asked.value === undefined || isOffered(plugins, 'read-tree')
 
   const { links, sessions, everyone, isRead: areSessionsRead } = useSessions()
@@ -118,8 +119,7 @@ export const Workbench = () => {
   const find = useCallback(() => setSwitching({ mode: 'Everything' }), [])
   const start = () => setSwitching({ mode: 'Start new work' })
   useSwitchKeys(find)
-  const items = useMemo(() => tasks.flatMap(everyItem), [tasks])
-  const { told, announcements } = useTold(events, items, sessions)
+  const { told, announcements } = useTold(events)
   const openAnnounced = ({ address }: Told) => {
     if (everyone.some(one => one.address === address)) return talk(address!)
     location.hash = '#/notices'

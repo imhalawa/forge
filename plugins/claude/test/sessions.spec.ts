@@ -29,6 +29,18 @@ describe('session state', () => {
     expect(merged.since).toBe(1)
   })
 
+  test('words a session that waits, then one that is done', async () => {
+    const { core, commits } = fakeCore()
+    await saveSession(core, SETTINGS, 'one', { state: 'waiting', title: 'Widget' })
+
+    await saveSession(core, SETTINGS, 'one', { state: 'idle' })
+
+    expect(commits.map(commit => commit.events?.[0]?.data)).toEqual([
+      { state: 'waiting', title: 'Widget', text: 'Widget waits for you', show: ['activity', 'toast'] },
+      { state: 'idle', title: 'Widget', text: 'Widget is done', show: ['toast'] },
+    ])
+  })
+
   test('a new folder replaces the old link', async () => {
     const { core, commits } = fakeCore()
     await saveSession(core, SETTINGS, 'one', { state: 'idle', folder: '/acme-api' })
