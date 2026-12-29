@@ -7,7 +7,7 @@
 .chat .markdown ul, .chat .markdown ol { display: grid; gap: 8px; margin: 0; padding-left: 20px; }
 .chat .markdown ul { list-style: disc; }
 .chat .markdown ol { list-style: decimal; }
-.markdown li > ul, .markdown li > ol { margin-top: 8px; }
+.chat .markdown li > :is(ul, ol, pre, blockquote, table), .chat .markdown li > p + p { margin-top: 8px; }
 .markdown blockquote { display: grid; gap: 8px; margin: 0; padding-left: 12px; border-left: 2px solid var(--edge); }
 .markdown code { padding: 0 4px; border-radius: 4px; background: var(--colorNeutralBackground3); }
 .markdown pre { margin: 0; padding: 8px 12px; border: 1px solid var(--rule); border-radius: 6px; background: var(--colorNeutralBackground3); white-space: pre-wrap; }
@@ -21,7 +21,7 @@
   .markdown thead { display: none; }
   .markdown tr { padding: 4px 0; border-top: 1px solid var(--rule); }
   .markdown td { border: 0; padding: 4px 0; }
-  .markdown td::before { content: attr(data-head) ': '; font-weight: 600; }
+  .markdown td:not([data-head=''])::before { content: attr(data-head) ': '; font-weight: 600; }
 }
 .markdown hr { width: 100%; margin: 0; border: 0; border-top: 1px solid var(--rule); }
 
@@ -29,8 +29,11 @@
 .doing > svg { flex: none; }
 
 .chat-send { align-items: flex-end; gap: 8px; }
-.chat-send .button { min-height: 32px; }
-.chat-send textarea { flex: 1; min-width: 0; min-height: 32px; max-height: 160px; field-sizing: content; resize: none; }
+.chat-send textarea { flex: 1; min-width: 0; max-height: 160px; field-sizing: content; resize: none; }
+/* Below this width the workbench gives both their larger touch size. */
+@media (min-width: 760px) {
+  .chat-send .button, .chat-send textarea { min-height: 32px; }
+}
 @media (max-width: 1099px) {
   /* The open chat covers the button that opens it, or the button hides the message box. */
   .bench[data-chat='true'] > .chat { z-index: 5; }

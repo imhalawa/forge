@@ -8,6 +8,9 @@ const all = (tokens: Token[] = []): ReactNode => tokens.map((token, index) => <F
 const linked = (href: string, words: ReactNode): ReactNode =>
   SAFE_LINK.test(href) ? <a href={href} target="_blank" rel="noreferrer">{words}</a> : words
 
+const plain = (tokens: Token[]): string =>
+  tokens.map(token => ('tokens' in token && token.tokens ? plain(token.tokens) : (token as Tokens.Text).text)).join('')
+
 const listOf = ({ ordered, start, items }: Tokens.List): ReactNode => {
   const rows = items.map((item, index) => <li key={index}>{all(item.tokens)}</li>)
   return ordered ? <ol start={start || 1}>{rows}</ol> : <ul>{rows}</ul>
@@ -17,7 +20,7 @@ const tableOf = ({ header, rows }: Tokens.Table): ReactNode => (
   <table>
     <thead><tr>{header.map((cell, index) => <th key={index}>{all(cell.tokens)}</th>)}</tr></thead>
     <tbody>
-      {rows.map((row, line) => <tr key={line}>{row.map((cell, index) => <td key={index} data-head={header[index]?.text}>{all(cell.tokens)}</td>)}</tr>)}
+      {rows.map((row, line) => <tr key={line}>{row.map((cell, index) => <td key={index} data-head={plain(header[index]?.tokens ?? [])}>{all(cell.tokens)}</td>)}</tr>)}
     </tbody>
   </table>
 )

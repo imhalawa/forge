@@ -95,7 +95,7 @@
 }
 
 
-.bench[data-layout] > .chat .chat-head > p { display: none; }
+.bench[data-layout] > .chat .chat-folder { display: none; }
 .review-code .lines { padding-block: 8px; }
 .review-head [aria-disabled='true'] { color: var(--quiet); }
 .review, .review-files, .review-code { scrollbar-width: thin; scrollbar-color: var(--rule) transparent; }

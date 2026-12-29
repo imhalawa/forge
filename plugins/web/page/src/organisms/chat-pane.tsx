@@ -5,12 +5,13 @@ import { type KeyboardEvent, type RefObject, useEffect, useRef } from 'react'
 import { Markdown } from '../atoms/markdown'
 import { IconButton, PressButton } from '../atoms/press-button'
 import { Standing, StandingIcon } from '../atoms/standing'
+import { Words } from '../atoms/words'
 import { clockOrDay, doingNow } from '../domain/chat'
 import type { Session } from '../domain/session'
 import type { Press } from '../hooks/use-actions'
 import type { OpenChat } from '../hooks/use-chat'
 import { ActionButtons } from '../molecules/action-buttons'
-import { ChatPlace } from '../molecules/chat-place'
+import { ChatPlace, NestButton } from '../molecules/chat-place'
 import { ProblemNotice } from '../molecules/problem-notice'
 
 type Props = {
@@ -36,7 +37,7 @@ type MessageProps = { who: string; at?: string; text: string; isSameTurn: boolea
 const Message = ({ who, at, text, isSameTurn }: MessageProps) => (
   <li className="message" data-from={who} data-same-turn={isSameTurn}>
     <span className={isSameTurn ? 'sr-only' : 'muted message-head'}><span>{who} </span><span>{clockOrDay(at)}</span></span>
-    {who === 'Agent' ? <Markdown text={text} /> : <p className="lines-kept">{text}</p>}
+    {who === 'You' ? <p className="lines-kept"><Words text={text} /></p> : <Markdown text={text} />}
   </li>
 )
 
@@ -123,6 +124,7 @@ export const ChatPane = (props: Props) => {
             selectedOptions={[session.address]} onOptionSelect={(_event, data) => onPick(data.optionValue ?? '')}>
             {sessions.map(one => <Option key={one.address} value={one.address}>{nameOf(one)}</Option>)}
           </Dropdown>
+          <NestButton session={session} everyone={everyone} press={press} />
           <span className="chat-close">{close}</span>
         </div>
         <div className="chat-facts">
