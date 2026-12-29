@@ -1,3 +1,5 @@
+import type { Contributes } from '@imhalawa/forge-sdk/contributes'
+
 export type Manifest = {
   id: string
   name: string
@@ -13,6 +15,7 @@ export type Manifest = {
   sends?: string[]
   listensTo?: string[]
   agentTools?: string[]
+  contributes?: Contributes
   answersForOthers?: Record<string, string[]>
 }
 

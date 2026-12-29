@@ -1,3 +1,4 @@
+import type { Contributes } from '@imhalawa/forge-sdk/contributes'
 import type { Manifest, PluginOverview, SettingSchema } from './plugin'
 
 export type ViewTab = { address: string; title: string; icon: string }
@@ -19,6 +20,29 @@ export const usesOf = ({ uses }: Manifest, settings: SettingSchema = {}): Use[] 
     { label: 'Programs', names: uses.programs },
     { label: 'Websites', names: uses.websites },
     { label: 'Secrets', names: secretsIn('settings', settings) },
+  ]
+  return groups.filter(({ names }) => names.length > 0)
+}
+
+export const addsOf = (contributes: Contributes = {}): Use[] => {
+  const { ribbon = [], containers = [], views = [], empty = [], quickActions = [], topActions = [] } = contributes
+  const { status = [], newWork = [], needsYou, search, announce } = contributes
+  const actions = [
+    ...views.flatMap(view => [...(view.actions ?? []), ...(view.menu ?? [])]),
+    ...empty.flatMap(entry => entry.actions ?? []),
+    ...quickActions,
+    ...topActions,
+  ]
+  const titles = (list: { title: string }[]) => list.map(({ title }) => title)
+  const also = [needsYou && 'Needs you', search && 'Search', announce?.length && 'Announcements']
+  const groups = [
+    { label: 'Ribbon', names: titles(ribbon) },
+    { label: 'Panes', names: titles(containers) },
+    { label: 'Sections and pages', names: titles(views) },
+    { label: 'Actions', names: [...new Set(titles(actions))] },
+    { label: 'Status bar', names: status.map(({ id }) => id) },
+    { label: 'New work', names: titles(newWork) },
+    { label: 'Also', names: also.filter(name => typeof name === 'string') },
   ]
   return groups.filter(({ names }) => names.length > 0)
 }

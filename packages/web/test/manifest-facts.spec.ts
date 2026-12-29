@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test'
 
-import { homeFirst, usesOf, viewTabs } from '../page/src/domain/manifest-facts'
+import { addsOf, homeFirst, usesOf, viewTabs } from '../page/src/domain/manifest-facts'
 import type { Manifest, PluginOverview } from '../page/src/domain/plugin'
 
 const settings = {
@@ -26,4 +26,10 @@ test('every page of a running plugin is a tab, with the work first', () => {
   const plugins = [withView('notes', 'all'), withView('gone', 'all', 'stopped'), withView('tree', 'work')]
   const addresses = homeFirst(viewTabs(plugins)).map(({ address }) => address)
   expect(addresses).toEqual(['tree:work', 'notes:all'])
+})
+
+test('lists what a plugin adds to the page', () => {
+  expect(addsOf({ ribbon: [{ id: 'notes', title: 'Notes', icon: 'story', page: 'all' }] }))
+    .toEqual([{ label: 'Ribbon', names: ['Notes'] }])
+  expect(addsOf(undefined)).toEqual([])
 })

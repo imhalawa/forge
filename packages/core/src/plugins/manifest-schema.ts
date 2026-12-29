@@ -1,16 +1,8 @@
 import type { Schema } from '@imhalawa/forge-sdk/json-schema'
+import { CONTRIBUTES_SCHEMA } from './contributes-schema'
+import { NAME, onlyFields, TEXT, TEXTS } from './schema-parts'
 
-const TEXT: Schema = { type: 'string', minLength: 1 }
-const TEXTS: Schema = { type: 'array', items: TEXT }
-const NAME: Schema = { type: 'string', pattern: '^[a-z][a-z0-9-]*$' }
 const WEB_ADDRESS: Schema = { type: 'string', pattern: '^https?://' }
-
-const onlyFields = (required: Record<string, Schema>, optional: Record<string, Schema> = {}): Schema => ({
-  type: 'object',
-  required: Object.keys(required),
-  properties: { ...required, ...optional },
-  additionalProperties: false,
-})
 
 export const MANIFEST_SCHEMA: Schema = onlyFields(
   {
@@ -32,6 +24,7 @@ export const MANIFEST_SCHEMA: Schema = onlyFields(
     sends: TEXTS,
     listensTo: TEXTS,
     agentTools: TEXTS,
+    contributes: CONTRIBUTES_SCHEMA,
   },
 )
 

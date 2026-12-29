@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
+import type { Contributes } from '@imhalawa/forge-sdk/contributes'
 import type { Definition } from '@imhalawa/forge-sdk/definition'
 import type { Schema } from '@imhalawa/forge-sdk/json-schema'
 import { Problem } from '@imhalawa/forge-sdk/problem'
@@ -26,6 +27,7 @@ export type Manifest = {
   sends?: string[]
   listensTo?: string[]
   agentTools?: string[]
+  contributes?: Contributes
 }
 
 export type PluginPackage = {

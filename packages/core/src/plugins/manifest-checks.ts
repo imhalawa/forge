@@ -1,5 +1,6 @@
 import { isFields, unknownSchemaWords } from '../schema-checks'
 import { FORGE_VERSION } from '@imhalawa/forge-sdk/version'
+import { contributionProblems } from './contributes-checks'
 import type { PluginPackage } from './manifest'
 
 type Check = (plugin: PluginPackage) => string | undefined
@@ -51,7 +52,7 @@ const CHECKS = [
 ]
 
 export const problemsOfPlugin = (plugin: PluginPackage): string[] =>
-  CHECKS.map(check => check(plugin)).filter(problem => problem !== undefined)
+  [...CHECKS.map(check => check(plugin)).filter(problem => problem !== undefined), ...contributionProblems(plugin)]
 
 export const needsNewerForge = (manifest: unknown): string | undefined => {
   if (!isFields(manifest) || typeof manifest.minForgeVersion !== 'string') return undefined

@@ -1,13 +1,28 @@
 import { Link } from '@fluentui/react-components'
 
-import { usesOf } from '../domain/manifest-facts'
+import { addsOf, usesOf } from '../domain/manifest-facts'
 import type { Manifest, SettingSchema } from '../domain/plugin'
+
+type ListProps = { title: string; groups: ReturnType<typeof usesOf> }
+
+const Listed = ({ title, groups }: ListProps) => groups.length > 0 && (
+  <div className="uses">
+    <span>{title}</span>
+    <dl>
+      {groups.map(({ label, names }) => (
+        <div key={label} className="names">
+          <dt className="muted">{label}</dt>
+          {names.map(name => <dd key={name}><code>{name}</code></dd>)}
+        </div>
+      ))}
+    </dl>
+  </div>
+)
 
 type Props = { manifest: Manifest; settings?: SettingSchema; isBuiltIn?: boolean }
 
 export const PluginFacts = ({ manifest, settings, isBuiltIn }: Props) => {
   const { description, author } = manifest
-  const uses = usesOf(manifest, settings)
 
   return (
     <div className="facts">
@@ -19,19 +34,8 @@ export const PluginFacts = ({ manifest, settings, isBuiltIn }: Props) => {
             : author.name}
         </p>
       )}
-      {uses.length > 0 && (
-        <div className="uses">
-          <span>Says it uses</span>
-          <dl>
-            {uses.map(({ label, names }) => (
-              <div key={label} className="names">
-                <dt className="muted">{label}</dt>
-                {names.map(name => <dd key={name}><code>{name}</code></dd>)}
-              </div>
-            ))}
-          </dl>
-        </div>
-      )}
+      <Listed title="Says it uses" groups={usesOf(manifest, settings)} />
+      <Listed title="Adds" groups={addsOf(manifest.contributes)} />
     </div>
   )
 }

@@ -1,0 +1,78 @@
+import { expect, test } from 'bun:test'
+
+import { readPlugin } from '../src/plugins/manifest'
+import { DEFINITIONS, type Extra, makeFolder, makePlugin } from './fixtures'
+
+const titled = { type: 'string', title: 'Name' }
+const add = {
+  name: 'add-note',
+  kind: 'command',
+  about: 'Adds a note.',
+  input: { type: 'object', required: ['name'], properties: { name: titled } },
+}
+const untitled = { ...add, input: { ...add.input, properties: { name: { type: 'string' } } } }
+const list = { name: 'list-notes', kind: 'query', about: 'The notes.' }
+
+const view = { id: 'list', title: 'List', icon: 'story', rows: 'list-notes' }
+const section = { ...view, in: 'side' }
+const side = { id: 'side', title: 'Side', icon: 'story', where: 'left' }
+const item = { id: 'notes', title: 'Notes', icon: 'story' }
+
+const read = (contributes: object, extra: Extra = {}) => () =>
+  readPlugin(makePlugin(makeFolder(), 'sample', '', {
+    offers: ['read-note', 'write-note', 'list-notes', 'add-note'],
+    definitions: [...DEFINITIONS, list, add],
+    contributes,
+    ...extra,
+  }))
+
+test.each([
+  ['a view with no place', { views: [view] }, 'view list needs "in" or "where", not both'],
+  ['two views with one id', { containers: [side], views: [section, section] }, 'has two views named list'],
+  ['a container that is not there', { ribbon: [{ ...item, left: 'side' }] }, 'names no container side'],
+  ['a page that is not there', { ribbon: [{ ...item, page: 'list' }] }, 'names no page list'],
+  ['a section that is not there', { empty: [{ view: 'list' }] }, 'names no section list'],
+  ['a ribbon item that leads nowhere', { ribbon: [item] }, 'ribbon item notes needs "left" or "page"'],
+  ['rows nobody answers', { containers: [side], views: [{ ...section, rows: 'write-note' }] },
+    'does not offer the query write-note'],
+  ['a command nobody answers', { topActions: [{ title: 'Add', icon: 'open', command: 'list-notes' }] },
+    'does not offer the command list-notes'],
+  ['an announcement nobody sends', { announce: ['note-added'] }, 'does not send note-added'],
+  ['a page word forge has not', { containers: [side], views: [{ ...section, pages: ['nowhere'] }] },
+    'names no page nowhere'],
+  ['a key of a later phase', { widgets: [] }, 'widgets: is not a field forge knows'],
+  ['shortcuts', { shortcuts: [] }, 'shortcuts: is not a field forge knows'],
+  ['a module', { containers: [side], views: [{ ...section, module: 'a.js' }] }, 'is not a field forge knows'],
+  ['an opens list', { containers: [side], views: [{ ...section, opens: [] }] }, 'is not a field forge knows'],
+])('refuses %s', (_, contributes, reason) => {
+  expect(read(contributes)).toThrow(reason)
+})
+
+test('refuses new work with a required field that has no title', () => {
+  const entry = { command: 'add-note', title: 'Add a note', hint: 'A note', yes: 'Add' }
+  expect(read({ newWork: [entry] }, { definitions: [...DEFINITIONS, list, untitled] }))
+    .toThrow('needs a title for name of add-note')
+})
+
+test('reads every key as it was written', () => {
+  const run = { title: 'Add', command: 'add-note' }
+  const contributes = {
+    ribbon: [{ ...item, left: 'side', page: 'all', badge: 'list-notes', order: 1 }],
+    containers: [side],
+    views: [
+      { ...section, pages: ['work', 'list'], actions: [{ ...run, icon: 'open' }], menu: [run] },
+      { ...view, id: 'all', where: 'page' },
+      { ...view, id: 'joined', in: 'other:main' },
+    ],
+    empty: [{ view: 'list', text: 'None', actions: [{ title: 'Open', address: 'acme:1', as: 'link' }] }],
+    quickActions: [{ ...run, icon: 'open', container: 'side' }],
+    topActions: [{ ...run, icon: 'open' }],
+    status: [{ id: 'waiting', query: 'list-notes', view: 'list' }],
+    newWork: [{ command: 'add-note', title: 'Add a note', hint: 'A note', yes: 'Add' }],
+    needsYou: 'list-notes',
+    search: 'list-notes',
+    announce: ['note-updated'],
+  }
+
+  expect(read(contributes)().manifest.contributes).toEqual(contributes as never)
+})
