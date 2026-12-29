@@ -13,6 +13,8 @@ import { overviewOf, type LoadedPlugin, type PluginOverview, type PluginPreview 
 import type { PluginProcess } from './plugin-process'
 import { processFor, type Starting } from './plugin-start'
 
+export { ANY_OWNER } from './answering'
+
 type Options = Starting & { store: Store; catalog: Catalog }
 
 export class PluginHost {

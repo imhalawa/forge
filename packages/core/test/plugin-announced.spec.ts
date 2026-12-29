@@ -32,8 +32,10 @@ test('switching a plugin without a process is announced', async () => {
   core.plugins.addFolder(made)
   core.plugins.startInstalled()
 
-  expect(await saidBy(() => core.call(CLIENT, 'plugins.switch', { plugin: 'widget', isOn: false }))).toEqual(['stopped'])
-  expect(await saidBy(() => core.call(CLIENT, 'plugins.switch', { plugin: 'widget', isOn: true }))).toEqual(['running'])
+  const switched = (isOn: boolean) => () => core.call(CLIENT, 'plugins.switch', { plugin: 'widget', isOn })
+
+  expect(await saidBy(switched(false))).toEqual(['stopped'])
+  expect(await saidBy(switched(true))).toEqual(['running'])
 })
 
 test('installing and removing a plugin without a process are announced once', async () => {
