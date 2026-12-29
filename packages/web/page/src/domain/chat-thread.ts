@@ -46,6 +46,12 @@ const partOf = (item: ChatItem, isLive: boolean): Part => {
 
 const dateOf = (at: string | undefined): Date | undefined => (at ? new Date(at) : undefined)
 
+export const withPartial = (items: ChatItem[], partial?: string): ChatItem[] => {
+  const said = items.findLast(item => item.kind === 'agent')?.text
+  if (!partial || said?.startsWith(partial.trim())) return items
+  return [...items, { id: 'partial', kind: 'agent', text: partial }]
+}
+
 export const threadOf = (items: ChatItem[], waiting: WaitingMessage[], isWorking = false): ThreadMessageLike[] => {
   const turns: ChatItem[][] = []
   for (const item of items) {

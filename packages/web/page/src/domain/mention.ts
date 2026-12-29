@@ -1,7 +1,15 @@
 const MENTION = /(^|\s)@(\S*)$/u
+const COMMAND = /^\/(\S*)$/u
 const MOST_OFFERED = 8
 
 export const mentionIn = (draft: string): string | undefined => MENTION.exec(draft)?.[2]
+
+export const commandIn = (draft: string): string | undefined => COMMAND.exec(draft)?.[1]
+
+export const commandsFor = (names: string[], typed: string): string[] => {
+  const matching = names.filter(name => name.toLowerCase().includes(typed.toLowerCase()))
+  return matching.slice(0, MOST_OFFERED).map(name => `/${name}`)
+}
 
 export const filesFor = (files: string[], typed: string): string[] => {
   const wanted = typed.toLowerCase()

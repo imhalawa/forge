@@ -68,7 +68,7 @@ const MessageForm = ({ session, chat, field, press }: FormProps) => {
       {session.isGone && <span className="muted">Sending wakes this agent up</span>}
       {files.problem && <span className="bad">Not attached: {files.problem}</span>}
       {mention.offered.length > 0 && (
-        <div className="mentions" role="listbox" aria-label="Files">
+        <div className="mentions" role="listbox" aria-label="Suggestions">
           {mention.offered.map((file, index) => (
             <Button key={file} size="small" appearance="subtle" role="option" aria-selected={index === mention.current}
               onClick={() => mention.pick(file)}>{file}</Button>

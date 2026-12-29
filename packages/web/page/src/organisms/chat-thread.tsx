@@ -10,7 +10,7 @@ import { Markdown } from '../atoms/markdown'
 import { StandingIcon } from '../atoms/standing'
 import { Words } from '../atoms/words'
 import { clockOrDay } from '../domain/chat'
-import { type ShownCall, threadOf } from '../domain/chat-thread'
+import { type ShownCall, threadOf, withPartial } from '../domain/chat-thread'
 import type { OpenChat } from '../hooks/use-chat'
 import { ToolCard } from '../molecules/tool-card'
 
@@ -91,7 +91,8 @@ const asIs = (message: ThreadMessageLike): ThreadMessageLike => message
 
 export const ChatThread = ({ chat, isWorking, doing, asker }: Props) => {
   const view = useRef<HTMLDivElement>(null)
-  const messages = useMemo(() => threadOf(chat.items, chat.waiting, isWorking), [chat.items, chat.waiting, isWorking])
+  const messages = useMemo(() => threadOf(withPartial(chat.items, chat.partial), chat.waiting, isWorking),
+    [chat.items, chat.partial, chat.waiting, isWorking])
   useEffect(() => {
     view.current?.scrollTo(0, view.current.scrollHeight)
   }, [chat.waiting.length])

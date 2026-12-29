@@ -2,6 +2,7 @@ import type { EngineInterface } from 'claude-code'
 
 import { act, addressOf, ask } from '../adapters/core-client'
 import { midTurnText } from '../domain/mid-turn'
+import { slashCommandIn } from '../domain/slash-command'
 import { isInTurn, turnNow } from './report-state'
 
 type Message = {
@@ -19,6 +20,11 @@ const outcomes = new Map<number, Outcome | 'running' | 'handed'>()
 const problemOf = (error: unknown): string => (error instanceof Error ? error.message : String(error))
 
 async function submit($: EngineInterface, text: string): Promise<Outcome> {
+  const slash = slashCommandIn(text)
+  if (slash && (await $.command.list()).some(({ name }) => name === slash.command)) {
+    await $.command.run(slash)
+    return {}
+  }
   const answer = await $.prompt.submit({ text })
   return 'drop' in answer && answer.drop ? { problem: `The session refused it: ${String(answer.drop)}` } : {}
 }
@@ -44,7 +50,7 @@ async function confirm($: EngineInterface, session: string, id: number, outcome:
 
 export async function handOver($: EngineInterface): Promise<string | undefined> {
   const { messages } = await waitingFor($)
-  const fresh = messages.filter(message => !outcomes.has(message.id))
+  const fresh = messages.filter(message => !outcomes.has(message.id) && !slashCommandIn(message.text))
   for (const message of fresh) outcomes.set(message.id, 'handed')
   return midTurnText(fresh)
 }

@@ -5,6 +5,7 @@ import { linesUntil, pathOf } from '../adapters/session-file'
 import { conversationIn } from '../domain/conversation'
 import { chatAddressOf } from '../domain/session-address'
 import type { Settings } from '../settings'
+import { readReply } from '../store/live'
 
 const MOST_ITEMS = 200
 const ENOUGH_MESSAGES = 20
@@ -22,9 +23,9 @@ const item = fields(
 const step = fields({ tool: text, about: text }, { at: text })
 
 export const about = 'The newest messages, tool calls and steps of one agent session, or of one of its sub-agents.'
-export const output = fields({ items: list(item), steps: list(step) })
+export const output = fields({ items: list(item), steps: list(step) }, { partial: text })
 
-export default async ({ address, settings }: Asked<Settings>) => {
+export default async ({ address, core, settings }: Asked<Settings>) => {
   const chat = chatAddressOf(address)
   const teller = chat.subAgentId ? 'sub-agent' : 'session'
   const path = await pathOf(chat, settings.claudeFolder)
@@ -32,5 +33,7 @@ export default async ({ address, settings }: Asked<Settings>) => {
 
   const isEnough = (lines: string[]) => conversationIn(lines, teller).messages.length >= ENOUGH_MESSAGES
   const { items, steps } = conversationIn(await linesUntil(path, isEnough), teller)
-  return { items: items.slice(-MOST_ITEMS), steps: steps.slice(-MOST_STEPS) }
+  const read = { items: items.slice(-MOST_ITEMS), steps: steps.slice(-MOST_STEPS) }
+  const partial = chat.subAgentId ? undefined : await readReply(core, chat.sessionId)
+  return partial ? { ...read, partial } : read
 }

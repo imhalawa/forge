@@ -44,6 +44,7 @@ export const useChat = (address: string | undefined, isSubAgent = false) => {
   return {
     isRead: chat.value !== undefined,
     items: chat.value?.items ?? [],
+    partial: chat.value?.partial,
     steps: chat.value?.steps ?? [],
     waiting: waiting.value?.messages ?? [],
     problem: failure?.address === address ? failure?.problem : chat.problem,

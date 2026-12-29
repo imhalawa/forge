@@ -22,7 +22,7 @@ export type ChatItem = {
   questions?: Question[]
 }
 
-export type Chat = { items: ChatItem[]; steps: ChatStep[] }
+export type Chat = { items: ChatItem[]; steps: ChatStep[]; partial?: string }
 
 export type WaitingMessage = { id: number; text: string }
 

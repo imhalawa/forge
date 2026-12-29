@@ -4,6 +4,7 @@ import { turnEnd } from './domain/turn-end'
 import { deliver, giveBack, handedOver, handOver, wasRead } from './jobs/deliver-messages'
 import { newRules } from './jobs/add-coding-rules'
 import { nestStarted } from './jobs/nest-started-session'
+import { reportCommands, wrote, wroteAll } from './jobs/report-live'
 import { isInTurn, report, reportAgain, stateNow, turnRuns } from './jobs/report-state'
 import { publishToolUsed, reporterFor } from './jobs/report-tool-use'
 
@@ -26,6 +27,7 @@ export const register: Register = on => {
     timers = [() => delivering.cancel(), () => beating.cancel()]
 
     reportAgain($)
+    void reportCommands($).catch(() => undefined)
     return next(event)
   })
 
@@ -45,7 +47,13 @@ export const register: Register = on => {
 
   on('turn.step', async function* ($, event, next) {
     const handed = event.agentId === undefined ? handedOver() : []
-    const response = yield* next(event)
+    const stream = next(event)
+    for await (const chunk of stream) {
+      if (event.agentId === undefined && chunk.kind === 'text') wrote($, chunk.text)
+      yield chunk
+    }
+    const response = await stream.result
+    if (event.agentId === undefined) wroteAll($)
     if (response.stopReason !== null) wasRead(handed)
     return response
   })
@@ -53,6 +61,7 @@ export const register: Register = on => {
   on('turn.complete', ($, event, next) => {
     if (event.agentId === undefined) {
       turnRuns()
+      wroteAll($)
       giveBack()
       const { state, note } = turnEnd(event.reason, event.answer)
       report($, state, note)
