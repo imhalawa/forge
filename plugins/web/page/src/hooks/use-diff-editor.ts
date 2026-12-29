@@ -14,7 +14,7 @@ const OPTIONS: monaco.editor.IStandaloneDiffEditorConstructionOptions = {
   renderMarginRevertIcon: false, renderGutterMenu: false, scrollBeyondLastLine: false,
   scrollbar: { vertical: 'hidden', horizontal: 'hidden', alwaysConsumeMouseWheel: false },
   minimap: { enabled: false }, stickyScroll: { enabled: false }, folding: false, glyphMargin: false,
-  wordWrap: 'on', diffWordWrap: 'on', wordWrapOverride2: 'on', wrappingIndent: 'indent', lineHeight: 24,
+  wordWrap: 'on', diffWordWrap: 'on', wordWrapOverride2: 'on', wrappingIndent: 'none', lineHeight: 24,
   fontFamily: CODE_FONT, fontSize: 13,
   renderLineHighlight: 'none', cursorBlinking: 'solid', contextmenu: false, tabFocusMode: true,
   occurrencesHighlight: 'off', lineNumbersMinChars: 4, lineDecorationsWidth: 24,
@@ -29,13 +29,12 @@ const stopsOf = (editor: DiffEditor) => () => {
     top + modified.getTopForLineNumber(Math.max(1, change.modifiedStartLineNumber)))
 }
 
-const coloured = new Set<string>()
-
+// Removed lines are drawn once, from the tokens the old text has at that moment: make them first.
 const redrawRemovedWhenColoured = (original: monaco.editor.ITextModel, language: string) => {
-  if (coloured.has(language)) return
   void monaco.editor.colorize(' ', language, {}).then(() => {
-    coloured.add(language)
-    if (!original.isDisposed()) original.setValue(original.getValue())
+    if (original.isDisposed()) return
+    original.setValue(original.getValue())
+    monaco.editor.colorizeModelLine(original, original.getLineCount())
   })
 }
 
