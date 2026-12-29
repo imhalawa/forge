@@ -66,8 +66,8 @@ a:focus-visible, summary:focus-visible, .list-row:focus-visible { outline: 2px s
 .file-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
 .list-row { display: flex; align-items: flex-start; line-height: 20px; gap: 8px; width: 100%; min-height: var(--row); padding: 2px var(--space); border: 0; border-radius: var(--radius); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .list-row > svg { flex: none; margin-block: 2px; }
-.list-row:hover, .folder-row:hover, .tree-row:hover, button.row:hover { background: var(--hover); }
-.list-row[aria-current='true'], .tree-row[aria-current='true'], .row[aria-current='true'] { background: var(--chosen); box-shadow: inset 3px 0 var(--accent); }
+.list-row:hover, .folder-row:hover, button.row:hover { background: var(--hover); }
+.list-row[aria-current='true'], .row[aria-current='true'] { background: var(--chosen); box-shadow: inset 3px 0 var(--accent); }
 .file-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .file { min-width: 0; border-radius: 8px; background: var(--colorNeutralBackground1); box-shadow: 0 0 0 1px var(--colorNeutralStroke2); }
 .file > header > :not(h2, .push) { flex: none; }
@@ -94,7 +94,6 @@ a:focus-visible, summary:focus-visible, .list-row:focus-visible { outline: 2px s
 .question { gap: var(--space); padding-bottom: 8px; }
 .plugin header { flex-wrap: nowrap; min-height: var(--row); }
 .plugin-name { flex: 1; }
-.tree-row > .plugin-state { padding: 2px 0; }
 .plugin-list ul { display: grid; gap: var(--space); margin: var(--space) 0 0; }
 .uses, .uses dl { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 24px; margin: 0; }
 .uses dd { margin: 0; }
