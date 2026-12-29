@@ -3,7 +3,7 @@ import { OpenRegular } from '@fluentui/react-icons'
 import { CountList } from '../atoms/count-list'
 import { Standing, StandingIcon } from '../atoms/standing'
 import { Words } from '../atoms/words'
-import { plainLabel, titleIn } from '../domain/item-name'
+import { titleIn } from '../domain/item-name'
 import { needsOfPart } from '../domain/needs'
 import { taskHash } from '../domain/open-pages'
 import { pluginOf, reviewActionOf, reviewerIn } from '../domain/plugin-needs'
@@ -70,7 +70,7 @@ const DetailRow = ({ item, level, isAsked, told, plugins, isBusy, press }: Detai
     <div className="row details-grid" style={{ paddingLeft: 16 + level * LEVEL_PIXELS }}>
       <StandingIcon standing={standingOf(node)} words={node.state} />
       <span className="detail-text">
-        <RowLabel text={plainLabel(node.label)} url={node.url} />
+        <RowLabel text={titleIn(node.label)} url={node.url} />
         <span className="detail-facts muted">
           {facts.map(fact => <span key={fact}><Words text={fact!} /></span>)}
           <CountList counts={node.counts} />

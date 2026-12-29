@@ -58,9 +58,8 @@ a:focus-visible, summary:focus-visible, .list-row:focus-visible { outline: 2px s
 .node { display: flex; align-items: flex-start; gap: 8px; }
 .no-fold { flex: none; width: 24px; }
 .node-text { display: grid; flex: 1; gap: 8px; min-width: 0; padding: 2px 0; overflow-wrap: anywhere; }
-.node-title, .people, .node-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.node-title, .people { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 .node-title a { display: inline-block; min-width: 24px; padding: 2px 0; }
-.node-tools { gap: 8px; }
 .old, .count, .person { display: inline-flex; align-items: center; gap: 4px; }
 .person { gap: 8px; }
 
