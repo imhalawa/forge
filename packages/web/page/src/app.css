@@ -8,7 +8,14 @@
   --chrome: light-dark(#fbfbfc, #2b2d30); --panel: light-dark(#ffffff, #2b2d30); --sheet: light-dark(#ffffff, #1e1f22);
   --text: light-dark(#1e1f22, #dfe1e5); --quiet: light-dark(#5a5d6b, #a8abb3); --rule: light-dark(#dcdee5, #43454a);
   --edge: light-dark(#7a7e8d, #8f939c); --link: light-dark(#2b5fc9, #7fb0ff);
-  --accent: #2f68db; --accent-hover: #2453ad;
+  --accent: light-dark(#2f68db, #2f68db); --accent-hover: light-dark(#2453ad, #2453ad);
+  --code-keyword: light-dark(#a0111f, #ff9492); --code-string: light-dark(#032563, #addcff);
+  --code-constant: light-dark(#023b95, #91cbff); --code-type: light-dark(#512598, #dbb7ff);
+  --code-tag: light-dark(#055d20, #72f088); --code-comment: light-dark(#4b535d, #bdc4cc);
+  --code-line-number: light-dark(#454c54, #c3c6cd);
+  --diff-add-line: light-dark(#b5f7c380, #2c553280); --diff-add-word: light-dark(#aceebbaa, #1f5130aa);
+  --diff-add-gutter: light-dark(#aceebb, #2b5a37); --diff-del-line: light-dark(#ffd7d380, #6c333880);
+  --diff-del-word: light-dark(#ffcecbaa, #6b2a30aa); --diff-del-gutter: light-dark(#ffcecb, #73353c);
   --chosen: light-dark(#e1eafe, #27395d); --hover: light-dark(#f2f3f6, #35373b);
   --row: 24px; --rail: 42px; --space: 8px; --space-tight: 4px; --indent: 16px; --radius: 6px; --radius-card: 10px;
   color-scheme: light dark;

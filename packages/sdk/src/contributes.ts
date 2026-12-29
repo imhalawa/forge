@@ -1,3 +1,6 @@
+import type { Theme } from './theme-checks'
+
+export type { Theme } from './theme-checks'
 export type Run = { command: string } | { address: string }
 export type Titled = Run & { title: string }
 export type Iconed = Run & { title: string; icon: string }
@@ -59,6 +62,7 @@ export type Search = { query: string; title: string; icon: string }
 export type Sessions = { facts: string; agents?: string }
 
 export type Contributes = {
+  themes?: Theme[]
   ribbon?: RibbonItem[]
   containers?: Container[]
   views?: View[]
