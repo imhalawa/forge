@@ -18,6 +18,7 @@ const Parts = ({ shell }: ViewProps) => {
     amount: parts.filter(part => wholeStanding(part) === standing).length,
   })).filter(({ amount }) => amount > 0)
 
+  if (parts.length > 0 && amounts.length === 0 && !problem) return null
   return (
     <>
       <ProblemNotice problem={problem} />
