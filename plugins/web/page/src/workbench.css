@@ -46,7 +46,7 @@
 .layout-toggles { justify-self: end; }
 .layout-toggles > [aria-pressed='true'] { color: var(--text); }
 .bench .toolbar .find { flex: 1; min-width: 0; color: var(--quiet); }
-.places a:last-child { margin-top: auto; }
+.places a:last-of-type { margin-top: auto; }
 .bench:not(:has(> .bottom)) > :is(.editor, .tree-panel) { grid-row-end: bottom; }
 .bench:not(:has(> .bottom)) > .pane-divider[data-edge='right'] { grid-row-end: bottom; }
 .bench .brand { flex: none; padding: 4px 8px; color: var(--text); font-weight: 600; }
