@@ -58,7 +58,7 @@ test('waiting messages are framed as the user speaking', () => {
 })
 ```
 
-- [ ] **Step 2:** `cd plugins/claude && bun test --reporter=junit --reporter-outfile='/var/folders/8z/t6n3vqj54ybc7y09smqw8v300000gp/T/forge-tests/toolu_01LYFVP6wssWnPjYhW1NScc6/0.xml' mid-turn` — FAIL, module missing.
+- [ ] **Step 2:** `cd plugins/claude && bun test mid-turn` — FAIL, module missing.
 - [ ] **Step 3:** Write `midTurnText`. `handOver` reads `read-session-messages`, skips ids already in `outcomes`,
   confirms each with `confirm-message-handled`, returns `midTurnText`. `deliver` does nothing when
   `stateNow()` is `working` or `waiting`. In `tool.call`, after `next`, only when `event.agentId === undefined`
@@ -113,7 +113,7 @@ test('approve is refused while a thread is not resolved', async () => {
 
 Fill each body with the calls and `expect`s its comment names, in the style of `review.spec.ts`.
 
-- [ ] **Step 2:** `cd plugins/git && bun test --reporter=junit --reporter-outfile='/var/folders/8z/t6n3vqj54ybc7y09smqw8v300000gp/T/forge-tests/toolu_01LYFVP6wssWnPjYhW1NScc6/1.xml' threads` — FAIL.
+- [ ] **Step 2:** `cd plugins/git && bun test threads` — FAIL.
 - [ ] **Step 3:** Implement. Each sent message is `reviewPrompt` for that one thread, ending with:
   `Reply in the thread with the forge reply-review-comment tool: address git:<folder>, id <id>. Say "working" before you change code. Hand code changes to a background sub-agent, one at a time.`
   `send` stays optional, so the terminal's batch flow is unchanged; `send-review` uses `attachedSession`.
@@ -171,7 +171,7 @@ test('a thread says where it stands', () => {
 })
 ```
 
-- [ ] **Step 2:** `cd plugins/web && bun test --reporter=junit --reporter-outfile='/var/folders/8z/t6n3vqj54ybc7y09smqw8v300000gp/T/forge-tests/toolu_01LYFVP6wssWnPjYhW1NScc6/2.xml' thread-mark` — FAIL.
+- [ ] **Step 2:** `cd plugins/web && bun test thread-mark` — FAIL.
 - [ ] **Step 3:** Implement. Saving a new comment passes `send: true`. A thread shows its replies, a reply box
   (Enter saves) and a named "Resolve" button, each status with an icon and words. A resolved thread shows one line.
   The header's Send button stays for comments that failed to send and for kept suggestions.
