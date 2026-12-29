@@ -1,3 +1,5 @@
+import { Button } from '@fluentui/react-components'
+import { CopyRegular } from '@fluentui/react-icons'
 import type { ReactNode } from 'react'
 import ReactMarkdown, { type Components } from 'react-markdown'
 import remarkGfm from 'remark-gfm'
@@ -16,7 +18,16 @@ const linked = (href: string, words: ReactNode, name: string): ReactNode => {
 
 const heading: Components['h1'] = ({ children }) => <h3>{children}</h3>
 
+const code: Components['pre'] = ({ children, node }) => (
+  <div className="code-block">
+    <Button appearance="subtle" size="small" icon={<CopyRegular />} aria-label="Copy the code" title="Copy the code"
+      onClick={() => void navigator.clipboard.writeText(plainText(node as MarkdownNode))} />
+    <pre>{children}</pre>
+  </div>
+)
+
 const DRAWN: Components = {
+  pre: code,
   h1: heading,
   h2: heading,
   h4: heading,

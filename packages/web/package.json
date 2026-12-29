@@ -10,6 +10,7 @@
     "types": "tsc -p . && tsc -p page"
   },
   "dependencies": {
+    "@assistant-ui/react": "0.16.1",
     "@fluentui/react-components": "9.75.3",
     "@fluentui/react-icons": "2.0.348",
     "@imhalawa/forge-sdk": "workspace:*",

@@ -1,0 +1,59 @@
+import type { ThreadMessageLike } from '@assistant-ui/react'
+
+import { type ChatItem, millisecondsOf, type WaitingMessage } from './chat'
+
+type Part = Exclude<ThreadMessageLike['content'], string>[number]
+
+export type CallState = 'done' | 'failed' | 'running' | 'left'
+
+export const callStateOf = ({ isDone, isError }: ChatItem, isWorking: boolean): CallState => {
+  if (isDone) return isError ? 'failed' : 'done'
+  return isWorking ? 'running' : 'left'
+}
+
+export const stillWaiting = (items: ChatItem[], waiting: WaitingMessage[]): WaitingMessage[] => {
+  const unread = items.filter(item => item.kind === 'you')
+  return waiting.filter(({ id, text }) => {
+    const read = unread.findIndex(item => item.text === text && Date.parse(item.at ?? '') >= millisecondsOf(id))
+    if (read < 0) return true
+    unread.splice(read, 1)
+    return false
+  })
+}
+
+const partOf = (item: ChatItem): Part => {
+  if (item.kind === 'thinking') return { type: 'reasoning', text: item.text }
+  if (item.kind !== 'tool') return { type: 'text', text: item.text }
+  return {
+    type: 'tool-call',
+    toolCallId: item.id,
+    toolName: item.tool ?? '',
+    args: {},
+    result: item.isDone ? item.output ?? '' : undefined,
+    artifact: item,
+  }
+}
+
+const dateOf = (at: string | undefined): Date | undefined => (at ? new Date(at) : undefined)
+
+export const threadOf = (items: ChatItem[], waiting: WaitingMessage[]): ThreadMessageLike[] => {
+  const turns: ChatItem[][] = []
+  for (const item of items) {
+    const turn = turns.at(-1)
+    if (turn && item.kind !== 'you' && turn[0]!.kind !== 'you') turn.push(item)
+    else turns.push([item])
+  }
+  const read = turns.map((turn): ThreadMessageLike => ({
+    id: turn[0]!.id,
+    role: turn[0]!.kind === 'you' ? 'user' : 'assistant',
+    createdAt: dateOf(turn[0]!.at),
+    content: turn.map(partOf),
+  }))
+  const unread = stillWaiting(items, waiting).map(({ id, text }): ThreadMessageLike => ({
+    id: `waiting-${id}`,
+    role: 'user',
+    content: [{ type: 'text', text }],
+    metadata: { custom: { isWaiting: true } },
+  }))
+  return [...read, ...unread]
+}

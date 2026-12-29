@@ -1,8 +1,22 @@
-export type ChatMessage = { from: 'you' | 'agent'; text: string; at?: string }
-
 export type ChatStep = { tool: string; about: string; at?: string }
 
-export type Chat = { messages: ChatMessage[]; steps: ChatStep[] }
+export type Question = { question: string; options: string[] }
+
+export type ChatItem = {
+  id: string
+  kind: 'you' | 'agent' | 'thinking' | 'tool'
+  text: string
+  at?: string
+  tool?: string
+  isDone?: boolean
+  isError?: boolean
+  isCut?: boolean
+  output?: string
+  patch?: string[]
+  questions?: Question[]
+}
+
+export type Chat = { items: ChatItem[]; steps: ChatStep[] }
 
 export type WaitingMessage = { id: number; text: string }
 

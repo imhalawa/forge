@@ -81,8 +81,8 @@ test('lists the sub-agents of a session with what they do, and reads the chat of
     ['Find the widgets', 'claude:one', 'working', 'Read: widget.ts'],
   ])
 
-  const { messages } = await readSessionChat(asked('claude:one/a2'))
-  expect(messages.map(({ text }) => text)).toEqual(['Two.'])
+  const { items } = await readSessionChat(asked('claude:one/a2'))
+  expect(items.map(({ text }) => text)).toEqual(['Two.'])
 })
 
 test('a sub-agent that is silent for long, or whose session is gone, no longer works', () => {

@@ -6,7 +6,23 @@
 .message-head { font: 13px/20px var(--fontFamilyBase); }
 /* One column of a readable length, like a page. */
 .messages > * { width: 100%; max-width: 640px; justify-self: center; }
-.message[data-same-turn='true'] { margin-top: -8px; }
+.thread { display: flex; flex: 1; flex-direction: column; min-height: 0; }
+.message.yours { justify-self: end; width: fit-content; max-width: min(100%, 520px); margin-inline-start: auto; padding: 8px 12px; border: 1px solid var(--edge); border-radius: var(--radius-card); background: var(--colorNeutralBackground3); }
+.message.yours .message-head:not(.sr-only) { display: block; }
+.message-actions { display: flex; justify-content: flex-start; }
+.thought { color: var(--colorNeutralForeground2); }
+.tool-card { min-width: 0; border: 1px solid var(--rule); border-radius: var(--radius); font: 13px/20px var(--fontFamilyBase); }
+.tool-card .fui-AccordionHeader__button { gap: 8px; min-width: 0; font-size: 13px; }
+.tool-card strong { flex: none; }
+.tool-card .cut { flex: 1; min-width: 0; text-align: left; }
+.tool-output, .tool-patch { max-height: 320px; margin: 0 0 8px; padding: 8px; overflow: auto; border-radius: var(--radius); background: var(--colorNeutralBackground3); font: 13px/20px var(--code); white-space: pre-wrap; overflow-wrap: anywhere; }
+.tool-patch > span { display: block; }
+.tool-patch > .added { background: var(--add-back, light-dark(#e6ffec, #12361e)); }
+.tool-patch > .removed { background: var(--del-back, light-dark(#ffebe9, #43191b)); }
+.tool-patch > .hunk { color: var(--colorNeutralForeground2); }
+.to-latest { position: sticky; bottom: 0; display: flex; justify-content: center; pointer-events: none; }
+.to-latest > button { pointer-events: auto; }
+.to-latest > button:disabled { visibility: hidden; }
 
 .markdown { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .markdown h3 { margin: 8px 0 0; font: inherit; font-size: 18px; font-weight: 700; }
@@ -19,6 +35,8 @@
 .markdown code { font-size: 13px; padding: 0 4px; border-radius: 4px; background: var(--colorNeutralBackground3); }
 .markdown pre { margin: 0; padding: 8px 12px; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--colorNeutralBackground3); white-space: pre-wrap; }
 .markdown pre code { padding: 0; }
+.code-block { display: grid; justify-items: end; gap: 4px; }
+.code-block > pre { justify-self: stretch; }
 .markdown table { width: 100%; table-layout: fixed; border-collapse: collapse; }
 .markdown table { border-block: 1px solid var(--edge); }
 .markdown th, .markdown td { padding: 8px 8px 8px 0; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }

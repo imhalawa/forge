@@ -1,5 +1,14 @@
+import { callOf, finished, type Outcome, type ResultBlock, type ToolCall } from './tool-call'
+
 export type ChatMessage = {
   from: 'you' | 'agent'
+  text: string
+  at?: string
+}
+
+export type ChatItem = Partial<ToolCall> & {
+  id: string
+  kind: 'you' | 'agent' | 'thinking' | 'tool'
   text: string
   at?: string
 }
@@ -13,6 +22,7 @@ export type ChatStep = {
 export type Conversation = {
   messages: ChatMessage[]
   steps: ChatStep[]
+  items: ChatItem[]
 }
 
 type Block = {
@@ -20,10 +30,17 @@ type Block = {
   text?: string
   name?: string
   input?: Record<string, unknown>
+  id?: string
+  tool_use_id?: string
+  thinking?: string
+  content?: ResultBlock['content']
+  is_error?: boolean
 }
 
 type Entry = {
   type?: string
+  uuid?: string
+  toolUseResult?: Outcome
   isMeta?: boolean
   isSidechain?: boolean
   isCompactSummary?: boolean
@@ -44,8 +61,6 @@ const SENT_BY_PLUGIN = new RegExp(
   'u',
 )
 const QUESTION_TOOL = 'AskUserQuestion'
-const LONGEST_ABOUT = 200
-const TELLING_INPUTS = ['file_path', 'notebook_path', 'description', 'command', 'pattern', 'query', 'url', 'skill']
 
 const entryOf = (line: string): Entry | undefined => {
   try {
@@ -66,22 +81,11 @@ const textOf = (blocks: Block[]): string => {
   return texts.join('\n').replace(REMINDER, '').trim()
 }
 
-const aboutOf = (input: Record<string, unknown> = {}): string => {
-  const name = TELLING_INPUTS.find(candidate => typeof input[candidate] === 'string')
-  return name ? String(input[name]).slice(0, LONGEST_ABOUT) : ''
-}
-
 const typedIn = (text: string): string => {
   const command = text.match(COMMAND_NAME)?.[1]
   if (command) return [command, text.match(COMMAND_ARGUMENTS)?.[1]?.trim()].filter(Boolean).join(' ')
   if (MADE_BY_CLAUDE_CODE.test(text) || INTERRUPTED.test(text)) return ''
   return SENT_BY_PLUGIN.exec(text)?.[1] ?? text
-}
-
-const askedIn = (blocks: Block[]): string => {
-  const asked = blocks.filter(({ type, name }) => type === 'tool_use' && name === QUESTION_TOOL)
-  const questions = asked.flatMap(({ input }) => (input?.questions ?? []) as { question?: string }[])
-  return questions.map(({ question }) => question ?? '').join('\n')
 }
 
 const handedOver = ({ attachment }: Entry): string => {
@@ -95,26 +99,54 @@ export type Teller = 'session' | 'sub-agent'
 const isPartOfChat = ({ isMeta, isSidechain = false, isCompactSummary }: Entry, teller: Teller): boolean =>
   !isMeta && !isCompactSummary && isSidechain === (teller === 'sub-agent')
 
-export const conversationIn = (lines: string[], teller: Teller = 'session'): Conversation => {
-  const conversation: Conversation = { messages: [], steps: [] }
+const itemsIn = (entry: Entry, position: number, calls: Map<string, ChatItem>): ChatItem[] => {
+  const at = entry.timestamp
+  const key = entry.uuid ?? String(position)
+  const handed = handedOver(entry)
+  if (handed) return [{ id: key, kind: 'you', text: handed, at }]
+  if (entry.type !== 'user' && entry.type !== 'assistant') return []
 
-  for (const line of lines) {
-    const entry = entryOf(line)
-    if (!entry || !isPartOfChat(entry, teller)) continue
-    const handed = handedOver(entry)
-    if (handed) conversation.messages.push({ from: 'you', text: handed, at: entry.timestamp })
-    if (entry.type !== 'user' && entry.type !== 'assistant') continue
-
-    const blocks = blocksOf(entry)
-    const at = entry.timestamp
-    const written = textOf(blocks)
-    const from = entry.type === 'user' ? 'you' : 'agent'
-    const text = from === 'you' ? typedIn(written) : [written, askedIn(blocks)].filter(Boolean).join('\n')
-    if (text) conversation.messages.push({ from, text, at })
-
-    for (const { type, name, input } of blocks) {
-      if (type === 'tool_use' && name) conversation.steps.push({ tool: name, about: aboutOf(input), at })
+  const blocks = blocksOf(entry)
+  if (entry.type === 'user') {
+    for (const block of blocks) {
+      const call = calls.get(block.tool_use_id ?? '')
+      if (call) Object.assign(call, finished(call as ToolCall, block, entry.toolUseResult))
     }
+    const typed = typedIn(textOf(blocks))
+    return typed ? [{ id: key, kind: 'you', text: typed, at }] : []
   }
-  return conversation
+
+  return blocks.flatMap((block, index): ChatItem[] => {
+    const id = block.id ?? `${key}.${index}`
+    if (block.type === 'thinking') {
+      return block.thinking ? [{ id, kind: 'thinking', text: block.thinking, at }] : []
+    }
+    if (block.type === 'text') {
+      const text = textOf([block])
+      return text ? [{ id, kind: 'agent', text, at }] : []
+    }
+    if (block.type !== 'tool_use' || !block.name) return []
+    const call = callOf(block.name, block.input)
+    const item: ChatItem = { id, kind: 'tool', text: call.about, at, ...call }
+    calls.set(id, item)
+    return [item]
+  })
+}
+
+const saidIn = ({ kind, text, at, tool, questions }: ChatItem): ChatMessage[] => {
+  if (kind === 'you' || kind === 'agent') return [{ from: kind, text, at }]
+  if (tool !== QUESTION_TOOL) return []
+  return [{ from: 'agent', text: (questions ?? []).map(({ question }) => question).join('\n'), at }]
+}
+
+export const conversationIn = (lines: string[], teller: Teller = 'session'): Conversation => {
+  const calls = new Map<string, ChatItem>()
+  const items: ChatItem[] = []
+
+  for (const [position, line] of lines.entries()) {
+    const entry = entryOf(line)
+    if (entry && isPartOfChat(entry, teller)) items.push(...itemsIn(entry, position, calls))
+  }
+  const steps = items.flatMap(({ tool, about = '', at }) => (tool ? [{ tool, about, at }] : []))
+  return { messages: items.flatMap(saidIn), steps, items }
 }

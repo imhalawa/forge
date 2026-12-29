@@ -89,3 +89,23 @@ test('a message a plugin sent shows without the words Claude Code puts around it
 
   expect(messages.map(({ text }) => text)).toEqual(['List the widgets'])
 })
+
+test('shows each tool call with what came back, in the order it happened', () => {
+  const hunk = { oldStart: 1, oldLines: 1, newStart: 1, newLines: 1, lines: ['-one', '+two'] }
+  const { items } = conversationIn([
+    said('assistant', [{ type: 'tool_use', id: 'run', name: 'Bash', input: { command: 'ls widgets' } }]),
+    said('assistant', [{ type: 'tool_use', id: 'edit', name: 'Edit', input: { file_path: '/acme-api/widget.ts' } }]),
+    said('assistant', [{ type: 'tool_use', id: 'left', name: 'Read', input: {} }]),
+    said('user', [{ type: 'tool_result', tool_use_id: 'run', content: 'No such folder', is_error: true }]),
+    said('user', [{ type: 'tool_result', tool_use_id: 'edit', content: 'Done' }], {
+      toolUseResult: { structuredPatch: [hunk] },
+    }),
+    said('user', [{ type: 'tool_result', tool_use_id: 'cut off before the tail', content: 'x' }]),
+  ])
+
+  expect(items.map(({ id, isDone, isError, output, patch }) => [id, isDone, isError, output, patch])).toEqual([
+    ['run', true, true, '$ ls widgets\nNo such folder', undefined],
+    ['edit', true, false, undefined, ['@@ -1,1 +1,1 @@', '-one', '+two']],
+    ['left', undefined, undefined, undefined, undefined],
+  ])
+})
