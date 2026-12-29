@@ -81,6 +81,20 @@
         "in": "beside"
       },
       {
+        "id": "inspect",
+        "title": "Inspect",
+        "icon": "story",
+        "module": "page/inspect.js",
+        "where": "page"
+      },
+      {
+        "id": "broken",
+        "title": "Broken",
+        "icon": "story",
+        "module": "page/broken.js",
+        "where": "page"
+      },
+      {
         "id": "log",
         "title": "Note log",
         "icon": "story",
