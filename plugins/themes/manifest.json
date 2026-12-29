@@ -12,6 +12,7 @@
         "id": "contrast",
         "title": "High contrast",
         "light": {
+          "code-text": "#000000",
           "sheet": "#ffffff",
           "chrome": "#ffffff",
           "panel": "#ffffff",
@@ -39,6 +40,7 @@
           "code-line-number": "#262626"
         },
         "dark": {
+          "code-text": "#ffffff",
           "sheet": "#000000",
           "chrome": "#000000",
           "panel": "#000000",
@@ -70,6 +72,7 @@
         "id": "warm",
         "title": "Warm",
         "light": {
+          "code-text": "#2b2620",
           "sheet": "#f8f1e3",
           "chrome": "#f1e8d6",
           "panel": "#f5ecdb",
@@ -91,6 +94,7 @@
           "code-line-number": "#574f42"
         },
         "dark": {
+          "code-text": "#e8dfcc",
           "sheet": "#221f1a",
           "chrome": "#2b2721",
           "panel": "#2b2721",
