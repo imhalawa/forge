@@ -120,7 +120,7 @@ export const ChatPane = (props: Props) => {
     <aside className="chat" aria-label="Chat">
       <header className="chat-head">
         <div className="chat-choice">
-          <Dropdown className="chat-names" aria-label="Chat with" value={nameOf(session)}
+          <Dropdown className="chat-names" appearance="underline" aria-label="Chat with" value={nameOf(session)}
             selectedOptions={[session.address]} onOptionSelect={(_event, data) => onPick(data.optionValue ?? '')}>
             {sessions.map(one => <Option key={one.address} value={one.address}>{nameOf(one)}</Option>)}
           </Dropdown>
@@ -134,7 +134,7 @@ export const ChatPane = (props: Props) => {
           )}
           <ActionButtons actions={session.node.actions} address={session.address} isBusy={isBusy} press={press} />
         </div>
-        <ChatPlace session={session} everyone={everyone} press={press} onPick={onPick} />
+        <ChatPlace session={session} everyone={everyone} onPick={onPick} />
       </header>
       <ul className="messages" ref={list} tabIndex={0} aria-label="Messages" onScroll={noteScroll}>
         {chat.messages.map(({ from, text, at }, index) => {

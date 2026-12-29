@@ -1,6 +1,6 @@
 export const PANE_LEAST = 200
-export const PANE_MOST = 640
-export const PANE_SHARE = 0.28
+export const PANE_MOST = 1200
+export const PANE_SHARE = 0.45
 
 export const widestPane = (windowWidth: number): number =>
   Math.max(PANE_LEAST, Math.min(PANE_MOST, Math.round(windowWidth * PANE_SHARE)))

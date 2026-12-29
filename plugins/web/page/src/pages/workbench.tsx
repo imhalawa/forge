@@ -130,7 +130,7 @@ export const Workbench = () => {
     <div className="bench" data-tree={isTreeShown && !isReviewing} data-chat={isChatOpen}
       data-chat-hidden={(layout === 'page' && chatPane.isHidden) || undefined}
       style={{
-        '--chat-width': session ? `min(${chatPane.width}px, 28vw)` : '220px', '--tree-width': `min(${treePane.width}px, 28vw)`,
+        '--chat-width': session ? `min(${chatPane.width}px, 45vw)` : '220px', '--tree-width': `min(${treePane.width}px, 28vw)`,
       } as CSSProperties}
       data-review={isReviewing || undefined} data-layout={layout === 'page' ? undefined : layout}>
       <Toolbar title={taskTitle} sessions={sessions} onSwitch={find} onStart={start}

@@ -2,22 +2,26 @@
 .chat .chat-choice .chat-names { min-width: 0; }
 .chat-folder { flex: 1; min-width: 0; }
 /* A message holds its own words for screen readers, which would otherwise make the whole page scroll. */
-.message { position: relative; display: grid; gap: 8px; min-width: 0; font-size: 14px; line-height: 22px; overflow-wrap: anywhere; }
+.message { position: relative; display: grid; gap: 8px; min-width: 0; font: 16px/26px Charter, 'Iowan Old Style', Georgia, serif; overflow-wrap: anywhere; }
+.message-head { font: 13px/20px var(--fontFamilyBase); }
+/* One column of a readable length, like a page. */
+.messages > * { width: 100%; max-width: 640px; justify-self: center; }
 .message[data-same-turn='true'] { margin-top: -8px; }
 
 .markdown { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
-.markdown h3 { margin: 8px 0 0; font: inherit; font-size: 15px; font-weight: 600; }
+.markdown h3 { margin: 8px 0 0; font: inherit; font-size: 18px; font-weight: 700; }
 .markdown h3:first-child { margin-top: 0; }
 .chat .markdown ul, .chat .markdown ol { display: grid; gap: 8px; margin: 0; padding-left: 20px; }
 .chat .markdown ul { list-style: disc; }
 .chat .markdown ol { list-style: decimal; }
 .chat .markdown li > :is(ul, ol, pre, blockquote, table), .chat .markdown li > p + p { margin-top: 8px; }
 .markdown blockquote { display: grid; gap: 8px; margin: 0; padding-left: 12px; border-left: 2px solid var(--edge); }
-.markdown code { padding: 0 4px; border-radius: 4px; background: var(--colorNeutralBackground3); }
+.markdown code { font-size: 13px; padding: 0 4px; border-radius: 4px; background: var(--colorNeutralBackground3); }
 .markdown pre { margin: 0; padding: 8px 12px; border: 1px solid var(--rule); border-radius: 6px; background: var(--colorNeutralBackground3); white-space: pre-wrap; }
 .markdown pre code { padding: 0; }
 .markdown table { width: 100%; table-layout: fixed; border-collapse: collapse; }
-.markdown th, .markdown td { padding: 4px 8px; border: 1px solid var(--rule); text-align: left; vertical-align: top; }
+.markdown table { border-block: 1px solid var(--edge); }
+.markdown th, .markdown td { padding: 8px 8px 8px 0; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
 .messages { container-type: inline-size; grid-template-columns: minmax(0, 1fr); }
 /* A narrow pane shows each table row as its own block, every cell under the name of its column. */
 @container (max-width: 560px) {
