@@ -31,6 +31,14 @@ const stopsOf = (editor: DiffEditor) => () => {
     top + modified.getTopForLineNumber(Math.max(1, change.modifiedStartLineNumber)))
 }
 
+const focusWithoutScrolling = (element: HTMLElement) => {
+  // Monaco parks its hidden input at the last cursor, far from the click in a whole-height editor.
+  for (const input of element.querySelectorAll<HTMLElement>('.native-edit-context, textarea')) {
+    const focus = input.focus.bind(input)
+    input.focus = () => focus({ preventScroll: true })
+  }
+}
+
 const redrawRemovedWhenColoured = (original: monaco.editor.ITextModel, language: string) => {
   void monaco.editor.colorize(' ', language, {}).then(() => {
     if (original.isDisposed()) return
@@ -54,6 +62,7 @@ export const useDiffEditor = ({ path, sides, isSplit, isWhole, isDark }: Given) 
       monaco.editor.createModel(text, languageOf(path), monaco.Uri.from({ scheme: side, path: `/${id}/${path}` }))
     const models = { original: modelOf('old', sides.original), modified: modelOf('new', sides.modified) }
     created.setModel(models)
+    focusWithoutScrolling(element)
     redrawRemovedWhenColoured(models.original, models.original.getLanguageId())
 
     const fit = () => {
