@@ -1,0 +1,12 @@
+export type FileState = 'added' | 'changed' | 'deleted' | 'renamed'
+
+export type ChangedFile = {
+  path: string
+  state: FileState
+  additions: number
+  deletions: number
+  isStaged?: boolean
+  version: string
+  patch?: string
+  isBinary: boolean
+}

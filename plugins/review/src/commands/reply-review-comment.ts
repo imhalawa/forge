@@ -7,6 +7,7 @@ import type { Settings } from '../settings'
 import { updateThread } from '../store/threads'
 
 export const about = 'Answers a review comment thread, or says you are working on it.'
+export const answersFor = ['git']
 export const input = fields({ id: text, state: oneOf('working', 'answered') }, { text, to: text })
 export const output = anything
 export const forAgents = true

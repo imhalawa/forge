@@ -1,0 +1,10 @@
+{
+  "type": "object",
+  "properties": {
+    "reviewSkill": {
+      "title": "Review skill",
+      "description": "The Claude Code skill that reviews a change, such as code-review or ponytail:ponytail-review.",
+      "type": "string"
+    }
+  }
+}

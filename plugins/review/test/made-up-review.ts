@@ -52,7 +52,7 @@ export const madeUpReview = ({ files, links = [], sendFails, gone = [], onSend }
     readFiles: async () => files,
     readWhole: async path => files.find(file => file.path === path),
     readBranch: async () => ({ branch: 'ACME-1-widget' }),
-    stage: async path => void staged.push(path),
+    allow: async versions => void staged.push(...Object.keys(versions)),
   }
   return { reviewed, asked, events, staged }
 }

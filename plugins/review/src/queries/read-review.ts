@@ -18,6 +18,7 @@ const file = fields(
 )
 
 export const about = 'The review of one working folder.'
+export const answersFor = ['git']
 export const output = fields(
   { files: list(file), comments: list(comment) },
   { isApproved: flag, base: text, branch: text, session: text },

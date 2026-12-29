@@ -35,6 +35,7 @@ const nextSteps = async (): Promise<string[]> => {
 beforeAll(async () => {
   await forge.build({
     git: shippedPlugin('git'),
+    review: shippedPlugin('review'),
     delivery: shippedPlugin('delivery'),
     github: madeUpVendor('github'),
     teamcity: madeUpVendor('teamcity'),

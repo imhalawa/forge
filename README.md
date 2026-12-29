@@ -13,7 +13,8 @@ The core owns the links between things, never the things themselves: a ticket st
 | `jira` | reads your tickets, and moves or creates one when you say so |
 | `github` | follows pull requests with their checks and reviews, and merges one when you say so |
 | `teamcity` | shows how far a merged change has come through your environments |
-| `git` | shows working folders, and your review of a change before it is committed |
+| `git` | shows working folders, and commits what you approved |
+| `review` | your review of a change before it is committed |
 | `delivery` | remembers which part of a ticket became which pull request, and what comes next |
 | `tests` | keeps the last test results of each folder |
 | `datadog` | reads metrics, and checks them against the limits you set |

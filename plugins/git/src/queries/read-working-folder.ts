@@ -10,6 +10,7 @@ export const output = fields(
   { folder: text, branch: text, commit: text },
   { base: text, baseCommit: text, repository: text, staged: number, unstaged: number, unpushed: number },
 )
+export const timeoutSeconds = 30
 export const forAgents = true
 
 export default async ({ address, settings }: Asked<Settings>) => {

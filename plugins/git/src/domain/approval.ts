@@ -2,8 +2,6 @@ import type { ChangedFile } from './changed-file'
 
 export type Versions = Record<string, string>
 
-export const COMMENTS_LEFT = 'Send or delete your comments first.'
-export const THREADS_OPEN = 'Resolve every comment thread before you approve.'
 export const CHANGED_SINCE = 'The change is not the one you looked at. Read it again, then approve it.'
 const NOTHING_TO_APPROVE = 'There is no file to approve.'
 

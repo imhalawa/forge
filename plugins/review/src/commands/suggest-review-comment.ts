@@ -7,6 +7,7 @@ import type { Settings } from '../settings'
 import { addComment } from './change-review-comment'
 
 export const about = 'Suggests a review comment on a changed file. The user keeps or dismisses it.'
+export const answersFor = ['git']
 export const input = fields({ path: text, text }, { line: number, endLine: number, side: oneOf('old', 'new') })
 export const output = anything
 export const forAgents = true

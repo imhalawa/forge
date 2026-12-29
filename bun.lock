@@ -138,6 +138,17 @@
         "typescript": "6.0.3",
       },
     },
+    "plugins/review": {
+      "name": "@imhalawa/forge-review",
+      "dependencies": {
+        "@imhalawa/forge-sdk": "workspace:*",
+      },
+      "devDependencies": {
+        "@imhalawa/forge-plugin-builder": "workspace:*",
+        "@types/bun": "1.3.14",
+        "typescript": "6.0.3",
+      },
+    },
     "plugins/rules": {
       "name": "@imhalawa/forge-rules",
       "dependencies": {
@@ -355,6 +366,8 @@
     "@imhalawa/forge-jira": ["@imhalawa/forge-jira@workspace:plugins/jira"],
 
     "@imhalawa/forge-plugin-builder": ["@imhalawa/forge-plugin-builder@workspace:packages/plugin-builder"],
+
+    "@imhalawa/forge-review": ["@imhalawa/forge-review@workspace:plugins/review"],
 
     "@imhalawa/forge-rules": ["@imhalawa/forge-rules@workspace:plugins/rules"],
 

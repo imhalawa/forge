@@ -12,6 +12,7 @@ import { readComments, sendingFolders } from '../store/comments'
 import { updateComment } from '../store/threads'
 
 export const about = 'Sends every unsent comment to the agent that built it.'
+export const answersFor = ['git']
 export const input = fields({}, { agent: text, asThreads: flag })
 export const output = fields({ sent: number })
 

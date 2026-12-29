@@ -8,6 +8,7 @@ import type { Settings } from '../settings'
 import { addReviewer } from '../store/reviewers'
 
 export const about = 'Starts an agent that reviews the change and suggests comments.'
+export const answersFor = ['git']
 export const output = fields({ address: text })
 export const timeoutSeconds = 60
 

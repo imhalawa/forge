@@ -83,7 +83,7 @@ test('two changes at the same time are both kept', async () => {
 })
 
 test('your approval is seen only on a part that is in review', async () => {
-  const event = { id: 1, name: 'review-approved', address: 'git:/acme/one', data: {}, by: 'git', at: 1 }
+  const event = { id: 1, name: 'review-approved', address: 'git:/acme/one', data: {}, by: 'review', at: 1 }
   for (const [before, after] of [['review', 'approved'], ['building', 'building']] as const) {
     const { context, record } = madeUpCore(run({ state: before, worktree: '/acme/one' }).record)
     await reviewApproved(event, context)

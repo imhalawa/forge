@@ -1,10 +1,11 @@
-import { type Asked, Problem } from '@imhalawa/forge-sdk'
+import { type Asked, type Core, Problem } from '@imhalawa/forge-sdk'
 import { fields, text, type ValueOf } from '@imhalawa/forge-sdk/shapes'
 
 import { headCommit } from '../adapters/branches'
+import { readDiff } from '../adapters/diff-reader'
+import { folderOf } from '../adapters/folder-address'
 import { git } from '../adapters/git-program'
 import { readStatus } from '../adapters/git-status'
-import { type ReviewedFolder, reviewedFolder } from '../adapters/reviewed-folder'
 import { checkMessage } from '../domain/commit-message'
 import { hasStaged } from '../domain/file-status'
 import { commit } from '../domain/shapes'
@@ -28,15 +29,15 @@ export const commitStaged = async (folder: string, message: string, key?: string
   return { commit: await headCommit(folder) }
 }
 
-export const checkApproved = async (reviewed: ReviewedFolder): Promise<void> => {
-  const files = await reviewed.readFiles()
+export const checkApproved = async (core: Core, folder: string, dataFolder: string): Promise<void> => {
+  const { files } = await readDiff({ folder, dataFolder })
   const isAnyStaged = files.some(file => file.isStaged !== false)
-  if (!isAnyStaged || (await isApproved(reviewed, files))) return
+  if (!isAnyStaged || (await isApproved(core, folder, files))) return
   throw new Problem('refused', 'The user did not approve these files. Ask for a review first.')
 }
 
-export default async (asked: Asked<Settings, Input>) => {
-  const reviewed = await reviewedFolder(asked)
-  await checkApproved(reviewed)
-  return commitStaged(reviewed.folder, asked.input.message, asked.input.key)
+export default async ({ address, input, core, dataFolder }: Asked<Settings, Input>) => {
+  const folder = await folderOf(address)
+  await checkApproved(core, folder, dataFolder)
+  return commitStaged(folder, input.message, input.key)
 }

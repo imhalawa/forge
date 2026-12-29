@@ -6,6 +6,7 @@ import type { Settings } from '../settings'
 import { markReviewed } from '../store/reviewed-marks'
 
 export const about = 'Marks one file as reviewed, or unmarks it. Stages nothing.'
+export const answersFor = ['git']
 export const input = fields({ path: text, version: text, isReviewed: flag })
 export const output = anything
 

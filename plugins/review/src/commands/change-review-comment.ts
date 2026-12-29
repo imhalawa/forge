@@ -17,6 +17,7 @@ import {
 import { sendComments } from './send-review'
 
 export const about = 'Adds or changes a review comment, or replies to and resolves its thread.'
+export const answersFor = ['git']
 export const input = fields(
   { change: oneOf('add', 'edit', 'keep', 'delete', 'reply', 'resolve') },
   {

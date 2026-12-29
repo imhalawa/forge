@@ -1,10 +1,15 @@
-import type { ReviewedFolder } from '../adapters/reviewed-folder'
+import type { Core } from '@imhalawa/forge-sdk'
+
 import { approvalProblem, type Versions } from '../domain/approval'
 import type { ChangedFile } from '../domain/changed-file'
 
-export const APPROVALS = 'approvals'
+const APPROVALS = 'approvals'
 
-export const isApproved = async ({ core, folder }: ReviewedFolder, files: ChangedFile[]): Promise<boolean> => {
+export const saveApproval = async (core: Core, folder: string, versions: Versions): Promise<void> => {
+  await core.put(APPROVALS, folder, { versions })
+}
+
+export const isApproved = async (core: Core, folder: string, files: ChangedFile[]): Promise<boolean> => {
   const approval = await core.get<{ versions: Versions }>(APPROVALS, folder)
   if (!approval) return false
 
