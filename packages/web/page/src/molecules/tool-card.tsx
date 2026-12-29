@@ -44,6 +44,7 @@ export const ToolCard = ({ call, isWorking }: { call: ChatItem; isWorking: boole
               <ul>{options.map(option => <li key={option}>{option}</li>)}</ul>
             </div>
           ))}
+          {call.questions && !call.isDone && <p className="muted">Answer this in the agent’s own terminal.</p>}
           {call.isCut && <p className="muted">Cut short here. The full result is in the agent’s own session.</p>}
         </AccordionPanel>
       </AccordionItem>

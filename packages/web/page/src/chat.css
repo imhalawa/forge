@@ -20,6 +20,11 @@
 .tool-patch > .added { background: var(--add-back, light-dark(#e6ffec, #12361e)); }
 .tool-patch > .removed { background: var(--del-back, light-dark(#ffebe9, #43191b)); }
 .tool-patch > .hunk { color: var(--colorNeutralForeground2); }
+.chat-send { padding: 7px; border: 1px solid var(--edge); border-radius: var(--radius-card); }
+.chat-send:focus-within { border-color: var(--colorBrandStroke1); outline: 1px solid var(--colorBrandStroke1); }
+.chat-send .chat-field { border: 0; background: transparent; }
+.chat-send .chat-field::after { display: none; }
+.chat-send > button { flex: none; }
 .to-latest { position: sticky; bottom: 0; display: flex; justify-content: center; pointer-events: none; }
 .to-latest > button { pointer-events: auto; }
 .to-latest > button:disabled { visibility: hidden; }

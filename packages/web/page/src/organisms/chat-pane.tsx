@@ -1,5 +1,5 @@
-import { Dropdown, Option, Textarea } from '@fluentui/react-components'
-import { DismissRegular } from '@fluentui/react-icons'
+import { Button, Dropdown, Option, Textarea } from '@fluentui/react-components'
+import { DismissRegular, SendRegular } from '@fluentui/react-icons'
 import { type KeyboardEvent, type ReactNode, type RefObject, useEffect, useRef } from 'react'
 
 import { IconButton, PressButton } from '../atoms/press-button'
@@ -61,9 +61,8 @@ const MessageForm = ({ session, chat, field }: FormProps) => {
         <Textarea ref={field} className="chat-field" rows={1} aria-label="Your message"
           placeholder={`Message (${withCommandKey('Enter')} for a new line)`}
           value={chat.draft} onKeyDown={sendOnKeys} onChange={(_event, data) => chat.write(data.value)} />
-        <PressButton isMain isDisabled={!canSend} onPress={send}>
-          {chat.isSending ? 'Sending' : 'Send'}
-        </PressButton>
+        <Button appearance="primary" size="small" icon={<SendRegular />} disabledFocusable={!canSend} onClick={send}
+          aria-label={chat.isSending ? 'Sending' : 'Send'} title={chat.isSending ? 'Sending' : 'Send'} />
       </div>
     </form>
   )

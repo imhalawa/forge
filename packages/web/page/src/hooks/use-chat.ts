@@ -27,7 +27,7 @@ export const useChat = (address: string | undefined, isSubAgent = false) => {
     setFailure(undefined)
     try {
       await act('send-session-message', address, { text: draft.trim() })
-      setDrafts(before => ({ ...before, [address]: '' }))
+      setDrafts(before => (before[address] === draft ? { ...before, [address]: '' } : before))
       await Promise.all([chat.reload(), waiting.reload()])
     } catch (error) {
       setFailure({ address, problem: toFailure(error) })
