@@ -95,6 +95,8 @@ a:focus-visible, summary:focus-visible, .list-row:focus-visible { outline: 2px s
 .question { gap: var(--space); padding-bottom: 8px; }
 .plugin header { flex-wrap: nowrap; min-height: var(--row); }
 .plugin-name { flex: 1; }
+.tree-row > .plugin-state { padding: 2px 0; }
+.plugin-list ul { display: grid; gap: var(--space); margin: var(--space) 0 0; }
 .uses, .uses dl { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 24px; margin: 0; }
 .uses dd { margin: 0; }
 .names { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }

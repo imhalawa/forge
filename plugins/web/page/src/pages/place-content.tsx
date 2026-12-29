@@ -46,7 +46,7 @@ export const PlaceContent = (props: Props) => {
     )
   }
   if (page === 'open' && name) return <OpenPage address={name} plugins={plugins} />
-  if (page === 'plugins') return <PluginsPage asked={asked} />
+  if (page === 'plugins') return <PluginsPage asked={asked} selected={name} dock={dock} />
   if (page === 'notices') return <NoticesPage notices={notices} />
   if (page === 'view') return <ViewPage views={views} address={name} plugins={plugins} />
 

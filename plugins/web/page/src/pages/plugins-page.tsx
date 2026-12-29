@@ -1,18 +1,21 @@
-import { AddRegular } from '@fluentui/react-icons'
 import { useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 
-import { PressButton } from '../atoms/press-button'
 import { call, type Failure, inspect, install, toFailure } from '../core-client/core-client'
 import type { Asked } from '../hooks/use-asked'
 import type { PluginOverview } from '../domain/plugin'
+import { selectedPlugin } from '../domain/plugin-list'
 import { Confirm, type Question } from '../molecules/confirm'
 import { PluginFacts } from '../molecules/plugin-facts'
 import { ProblemNotice } from '../molecules/problem-notice'
 import { PluginCard } from '../organisms/plugin-card'
+import { PluginList } from '../organisms/plugin-list'
 
 const STARTS_AT_ONCE = 'It starts at once, and can do anything a program on this computer can.'
 
-export const PluginsPage = ({ asked: plugins }: { asked: Asked<PluginOverview[]> }) => {
+type Props = { asked: Asked<PluginOverview[]>; selected?: string; dock?: HTMLElement | null }
+
+export const PluginsPage = ({ asked: plugins, selected, dock }: Props) => {
   const [failure, setFailure] = useState<Failure>()
   const [question, setQuestion] = useState<Question>()
   const [isAdding, setIsAdding] = useState(false)
@@ -66,28 +69,29 @@ export const PluginsPage = ({ asked: plugins }: { asked: Asked<PluginOverview[]>
     })
   }
 
+  const shown = selectedPlugin(plugins.value ?? [], selected)
+  const list = (
+    <PluginList plugins={plugins.value ?? []} selected={shown?.id} isAdding={isAdding}
+      onAdd={() => picker.current?.click()} />
+  )
+
   return (
     <main className="sheet">
-      <header className="island page-head">
-        <h1>Plugins</h1>
-        <span className="push" />
-        <PressButton isMain icon={<AddRegular fontSize={16} aria-hidden="true" />} isDisabled={isAdding}
-          onPress={() => picker.current?.click()}>
-          {isAdding ? 'Adding' : 'Add a plugin from a zip'}
-        </PressButton>
-        <input ref={picker} type="file" accept=".zip" hidden
-          onChange={event => {
-            const [file] = event.target.files ?? []
-            event.target.value = ''
-            if (file) void add(file)
-          }} />
-      </header>
+      <h1 className="sr-only">Plugins</h1>
+      {dock === undefined && <section className="island plugin-list" aria-label="Plugins">{list}</section>}
+      {dock && createPortal(list, dock)}
+      <input ref={picker} type="file" accept=".zip" hidden
+        onChange={event => {
+          const [file] = event.target.files ?? []
+          event.target.value = ''
+          if (file) void add(file)
+        }} />
       <ProblemNotice problem={failure} />
       {!plugins.value && !plugins.problem && <p className="muted panel-words">Reading the plugins</p>}
-      {plugins.value?.map(plugin => (
-        <PluginCard key={plugin.id} plugin={plugin} plugins={plugins.value!}
-          onSwitch={isOn => switchPlugin(plugin, isOn)} onRemove={() => remove(plugin)} />
-      ))}
+      {shown && (
+        <PluginCard key={shown.id} plugin={shown} plugins={plugins.value!}
+          onSwitch={isOn => switchPlugin(shown, isOn)} onRemove={() => remove(shown)} />
+      )}
       <Confirm question={question} onClose={() => setQuestion(undefined)} />
     </main>
   )

@@ -1,11 +1,9 @@
 import { Switch } from '@fluentui/react-components'
-import {
-  ArrowSyncRegular, CheckmarkCircleFilled, DeleteRegular, ErrorCircleFilled, StopRegular, WarningRegular,
-  WindowRegular,
-} from '@fluentui/react-icons'
+import { DeleteRegular, WarningRegular } from '@fluentui/react-icons'
 import { useState } from 'react'
 
 import { pluginIcon } from '../atoms/node-icon'
+import { PLUGIN_STATES } from '../atoms/plugin-state'
 import { Summary } from '../atoms/summary'
 import { Tool } from '../atoms/tool'
 import { unansweredAsks } from '../domain/plugin-needs'
@@ -13,15 +11,6 @@ import type { PluginOverview } from '../domain/plugin'
 import { PluginFacts } from '../molecules/plugin-facts'
 import { ProblemNotice } from '../molecules/problem-notice'
 import { SettingsForm } from './settings-form'
-
-const STATES = {
-  running: { Icon: CheckmarkCircleFilled, words: 'Running', tone: 'good' },
-  starting: { Icon: ArrowSyncRegular, words: 'Starting', tone: 'active' },
-  restarting: { Icon: ArrowSyncRegular, words: 'Restarting', tone: 'attention' },
-  stopped: { Icon: StopRegular, words: 'Stopped', tone: 'neutral' },
-  failed: { Icon: ErrorCircleFilled, words: 'Failed', tone: 'bad' },
-  elsewhere: { Icon: WindowRegular, words: 'Runs in', tone: 'neutral' },
-} as const
 
 type Props = {
   plugin: PluginOverview
@@ -31,8 +20,8 @@ type Props = {
 }
 
 export const PluginCard = ({ plugin, plugins, onSwitch, onRemove }: Props) => {
-  const [isSettingsOpen, setIsSettingsOpen] = useState(false)
-  const { Icon, words, tone } = STATES[plugin.state]
+  const [isSettingsOpen, setIsSettingsOpen] = useState(true)
+  const { Icon, words, tone } = PLUGIN_STATES[plugin.state]
   const unanswered = plugin.isOn ? unansweredAsks(plugin, plugins) : []
   const { manifest, settings } = plugin
   const PluginIcon = pluginIcon(manifest?.icon)
@@ -90,7 +79,7 @@ export const PluginCard = ({ plugin, plugins, onSwitch, onRemove }: Props) => {
         </details>
       )}
       {settings !== undefined && (
-        <details onToggle={event => setIsSettingsOpen(event.currentTarget.open)}>
+        <details open onToggle={event => setIsSettingsOpen(event.currentTarget.open)}>
           <Summary>Settings</Summary>
           {isSettingsOpen && <SettingsForm plugin={plugin.id} />}
         </details>

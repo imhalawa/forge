@@ -47,6 +47,9 @@ Shell rules, all current behaviour:
 - Several containers in the right pane, and several views in the bottom panel, are tabs, ordered by `order`, then
   plugin name. The shell keeps the chosen tab.
 
+The shell owns Plugins: the list is its left pane, and the centre shows the plugin in the address
+(`#/plugins/<id>`, else the first).
+
 ### Side panes hold view containers
 The model is VS Code's Explorer: several plugins share one pane.
 - A side pane (left or right) shows one view container, with a title and a "..." menu.
