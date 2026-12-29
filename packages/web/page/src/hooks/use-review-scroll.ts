@@ -3,7 +3,7 @@ import { type UIEvent, useState } from 'react'
 import { changeStops } from '../domain/change-stops'
 
 const TOP_ROOM = 48
-const DRAW_FRAMES = 180
+const FOLLOW_FRAMES = 240
 
 const container = () => document.querySelector<HTMLElement>('.review-code')
 
@@ -20,10 +20,20 @@ const scrollBy = (top: number, room: number) => {
   else scrollTo(0, scrollY + by)
 }
 
-const onceDrawn = (selector: string, run: (element: HTMLElement) => void, frames = DRAW_FRAMES) => {
-  const element = document.querySelector<HTMLElement>(selector)
-  if (element?.offsetHeight) return run(element)
-  if (frames > 0) requestAnimationFrame(() => onceDrawn(selector, run, frames - 1))
+const TAKEN_OVER = ['wheel', 'pointerdown', 'keydown']
+
+let following = 0
+
+const stopFollowing = () => cancelAnimationFrame(following)
+
+const follow = (selector: string, frames = FOLLOW_FRAMES) => {
+  following = requestAnimationFrame(() => {
+    const element = document.querySelector<HTMLElement>(selector)
+    const box = container()
+    const isOff = element?.offsetHeight && box && Math.abs(topOf(element) - topOf(box) - TOP_ROOM) > 1
+    if (isOff) scrollBy(topOf(element), TOP_ROOM)
+    if (frames > 0) follow(selector, frames - 1)
+  })
 }
 
 const stops = (): number[] =>
@@ -44,8 +54,11 @@ export const useReviewScroll = () => {
     const section = sections().find(one => one.dataset.file === path)
     if (section) scrollBy(topOf(section), 0)
   }
-  const goToThread = (id: string) =>
-    onceDrawn(`.review-code [data-thread="${id}"]`, thread => scrollBy(topOf(thread), TOP_ROOM))
+  const goToThread = (id: string) => {
+    stopFollowing()
+    for (const type of TAKEN_OVER) addEventListener(type, stopFollowing, { once: true, capture: true })
+    follow(`.review-code [data-thread="${id}"]`)
+  }
   const stayAt = (path: string, then: string) => requestAnimationFrame(() => {
     const section = sections().find(one => one.dataset.file === path)
     const box = container()
