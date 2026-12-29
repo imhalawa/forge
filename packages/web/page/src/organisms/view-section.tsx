@@ -1,39 +1,53 @@
-import type { View } from '@imhalawa/forge-sdk/contributes'
+import type { Run, View } from '@imhalawa/forge-sdk/contributes'
 import { ChevronDownRegular, ChevronRightRegular } from '@fluentui/react-icons'
-import type { DragEvent, KeyboardEvent, RefCallback } from 'react'
+import { type DragEvent, type KeyboardEvent, type RefCallback, useState } from 'react'
 
 import { PaneDivider } from '../atoms/pane-divider'
-import type { Added } from '../domain/contributions'
+import { toFailure, type Failure } from '../core-client/core-client'
+import type { Added, Contributions } from '../domain/contributions'
+import { appliesTo, emptyFor } from '../domain/empty-content'
 import { useActions } from '../hooks/use-actions'
 import type { PaneSize } from '../hooks/use-pane'
 import { useRows } from '../hooks/use-rows'
+import { useRun } from '../hooks/use-run'
 import type { Sections } from '../hooks/use-section-state'
 import { Confirm } from '../molecules/confirm'
+import { EmptyContent } from '../molecules/empty-content'
 import { ProblemNotice } from '../molecules/problem-notice'
 import { SectionMenu } from '../molecules/section-menu'
 import { WorkRow } from './work-row'
 
 export type RowsProps = {
   view: Added<View>
+  current: string
+  empty: Contributions['empty']
   address?: string
   reviewer?: string
   onChat: (address: string) => void
 }
 
-const SectionBody = ({ view, address, reviewer, onChat }: RowsProps) => {
-  const { roots, problem, reload } = useRows(view, address)
+const SectionBody = ({ view, current, empty, address, reviewer, onChat }: RowsProps) => {
+  const isApplying = appliesTo(view, current)
+  const { roots, problem, reload } = useRows(view, address, isApplying)
+  const run = useRun(onChat, address)
+  const [runProblem, setRunProblem] = useState<Failure>()
+  const onRun = (asked: Run) => {
+    setRunProblem(undefined)
+    run(asked).then(reload, error => setRunProblem(toFailure(error)))
+  }
+  const isEmpty = !isApplying || roots?.length === 0
   const { press, isBusy, failure, question, close } = useActions(reload, onChat)
   const rowActions = { press, isBusy, isFiltering: false, reviewer }
 
   return (
     <div className="section-body">
       <ProblemNotice problem={problem} />
-      <ProblemNotice problem={failure} />
-      {!roots && !problem && <p className="muted panel-words">Reading</p>}
-      {roots && roots.length > 0 && (
+      <ProblemNotice problem={failure ?? runProblem} />
+      {!isEmpty && !roots && !problem && <p className="muted panel-words">Reading</p>}
+      {!isEmpty && roots && (
         <ul className="run-tree">{roots.map(root => <WorkRow key={root.address} {...root} actions={rowActions} />)}</ul>
       )}
-      {roots?.length === 0 && <p className="muted panel-words">Nothing here yet</p>}
+      {isEmpty && <EmptyContent entries={emptyFor(view.key, empty)} onRun={onRun} />}
       <Confirm question={question} onClose={close} />
     </div>
   )

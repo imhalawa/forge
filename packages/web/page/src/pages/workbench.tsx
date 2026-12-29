@@ -121,8 +121,8 @@ export const Workbench = () => {
   }
 
   const contained = left.container && {
-    container: left.container, views: added.views, address: activeAddressOf(route, place),
-    reviewer: reviewerIn(plugins), onChat: answer,
+    container: left.container, views: added.views, empty: added.empty,
+    current: place.current, address: activeAddressOf(route, place), reviewer: reviewerIn(plugins), onChat: answer,
   }
   const lastWork = pages.findLast(page => page.icon === 'work')?.hash ?? '#/work'
 

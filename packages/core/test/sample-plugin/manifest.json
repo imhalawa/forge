@@ -49,6 +49,16 @@
         "icon": "story",
         "rows": "list-notes",
         "in": "side"
+      },
+      {
+        "id": "open",
+        "title": "Open task notes",
+        "icon": "story",
+        "rows": "list-notes",
+        "in": "side",
+        "pages": [
+          "work"
+        ]
       }
     ],
     "containers": [
@@ -57,6 +67,24 @@
         "title": "Notes",
         "icon": "story",
         "where": "left"
+      }
+    ],
+    "empty": [
+      {
+        "view": "open",
+        "text": "Open a task to see its notes.",
+        "actions": [
+          {
+            "title": "Read all notes",
+            "address": "notes:all",
+            "as": "link"
+          },
+          {
+            "title": "Add a note",
+            "command": "add-note",
+            "as": "button"
+          }
+        ]
       }
     ]
   }
