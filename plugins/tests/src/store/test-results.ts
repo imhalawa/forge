@@ -21,8 +21,8 @@ export const readResults = async (core: Core, folder: string): Promise<Results |
 const stampOf = async (core: Core, folder: string): Promise<Stamp> => {
   try {
     const workspace = await core.request<Stamp | undefined>('read-working-folder', { address: `git:${folder}` })
-    const { commit, staged, unstaged } = workspace ?? {}
-    return { commit, staged, unstaged }
+    const { commit, staged, unstaged, changedAt } = workspace ?? {}
+    return { commit, staged, unstaged, changedAt }
   } catch {
     return {}
   }
@@ -30,12 +30,10 @@ const stampOf = async (core: Core, folder: string): Promise<Stamp> => {
 
 export const keepResults = async (core: Core, folder: string, cases: TestCase[], runner?: string) => {
   const kept = await core.get<Results>(RESULTS, folder)
-  const results: Results = {
-    ...(await stampOf(core, folder)),
-    at: Date.now(),
-    runner,
-    cases: merged(kept?.value.cases ?? [], cases),
-  }
+  const { changedAt: _, ...stamp } = await stampOf(core, folder)
+  const at = Date.now()
+  const ran = cases.map(testCase => ({ ...testCase, at }))
+  const results: Results = { ...stamp, at, runner, cases: merged(kept?.value.cases ?? [], ran) }
   await core.put(RESULTS, folder, results, kept?.version ?? 0)
 
   const totals = totalsOf(cases)

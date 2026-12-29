@@ -4,12 +4,14 @@ export type TestCase = {
   name: string
   outcome: Outcome
   message?: string
+  at?: number
 }
 
 export type Stamp = {
   commit?: string
   staged?: number
   unstaged?: number
+  changedAt?: number
 }
 
 export type Results = Stamp & {
@@ -18,11 +20,12 @@ export type Results = Stamp & {
   cases: TestCase[]
 }
 
-export const isOutdated = (recorded: Stamp, now: Stamp): boolean | undefined => {
+const changesIn = ({ staged = 0, unstaged = 0 }: Stamp): number => staged + unstaged
+
+export const isOutdated = (recorded: Stamp & { at?: number }, now: Stamp): boolean | undefined => {
   if (!recorded.commit || !now.commit) return undefined
-  return (
-    recorded.commit !== now.commit || recorded.staged !== now.staged || recorded.unstaged !== now.unstaged
-  )
+  const isEditedSince = (now.changedAt ?? 0) > (recorded.at ?? Infinity)
+  return recorded.commit !== now.commit || changesIn(recorded) !== changesIn(now) || isEditedSince
 }
 
 export const merged = (before: TestCase[], after: TestCase[]): TestCase[] => {

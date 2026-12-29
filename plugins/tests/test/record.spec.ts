@@ -68,6 +68,9 @@ test('results are outdated when the commit or the counts of changes differ', () 
   expect(isOutdated(recorded, { ...recorded, unstaged: 2 })).toBe(true)
   expect(isOutdated(recorded, { ...recorded, commit: 'b' })).toBe(true)
   expect(isOutdated(recorded, {})).toBeUndefined()
+  expect(isOutdated(recorded, { commit: 'a', staged: 1, unstaged: 0 })).toBe(false)
+  expect(isOutdated({ ...recorded, at: 10 }, { ...recorded, changedAt: 9 })).toBe(false)
+  expect(isOutdated({ ...recorded, at: 10 }, { ...recorded, changedAt: 11 })).toBe(true)
 
   const kept = [{ name: 'a', outcome: 'failed' as const }]
   expect(merged(kept, [{ name: 'a', outcome: 'passed' }])).toEqual([{ name: 'a', outcome: 'passed' }])

@@ -8,7 +8,10 @@ import type { Settings } from '../settings'
 export const about = 'The state of one working folder.'
 export const output = fields(
   { folder: text, branch: text, commit: text },
-  { base: text, baseCommit: text, repository: text, staged: number, unstaged: number, unpushed: number },
+  {
+    base: text, baseCommit: text, repository: text,
+    staged: number, unstaged: number, unpushed: number, changedAt: number,
+  },
 )
 export const timeoutSeconds = 30
 export const forAgents = true

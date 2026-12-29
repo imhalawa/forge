@@ -8,7 +8,7 @@ import { testResults } from '../store/test-results'
 
 const testCase = fields(
   { name: text, outcome: oneOf('passed', 'failed', 'skipped') },
-  { message: text, seconds: number, file: text },
+  { message: text, seconds: number, file: text, at: number },
 )
 
 export const about = 'The last test results of a working folder.'

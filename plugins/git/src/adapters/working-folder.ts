@@ -1,3 +1,6 @@
+import { statSync } from 'node:fs'
+import { join } from 'node:path'
+
 import { hasStaged, hasUnstaged } from '../domain/file-status'
 import type { Settings } from '../settings'
 import { commitOf, defaultBranch, headCommit } from './branches'
@@ -18,6 +21,9 @@ export const unpushedCount = async (folder: string): Promise<number> => {
   const count = await gitLine(folder, ['rev-list', '--count', 'HEAD', '--not', '--remotes=origin'])
   return Number(count)
 }
+
+const changedAt = (folder: string, paths: string[]): number =>
+  Math.max(0, ...paths.map(path => statSync(join(folder, path), { throwIfNoEntry: false })?.mtimeMs ?? 0))
 
 const baseOf = async (folder: string, settings: Settings) => {
   const base = await defaultBranch(folder, settings)
@@ -45,6 +51,7 @@ export const readWorkingFolder = async (folder: string, settings: Settings) => {
     repository: repositoryOf(origin.stdout.trim()),
     staged: status.filter(hasStaged).length,
     unstaged: status.filter(hasUnstaged).length,
+    changedAt: changedAt(folder, status.map(entry => entry.path)),
     unpushed: await unpushedCount(folder),
   }
 }
