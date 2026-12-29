@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test'
 
 import type { Contributions } from '../page/src/domain/contributions'
-import { containerAfter, sectionsIn, shownContainer } from '../page/src/domain/left-pane'
+import { containerAfter, dockOf, sectionsIn, shownContainer } from '../page/src/domain/left-pane'
 
 const ribbon = [{ left: 'notes:side', page: 'notes:all' }] as Contributions['ribbon']
 const containers = [{ key: 'notes:side', where: 'left' }] as Contributions['containers']
@@ -26,4 +26,10 @@ test('a container stacks every section put in it, in order', () => {
   ] as Contributions['views']
 
   expect(sectionsIn('notes:side', views).map(({ key }) => key)).toEqual(['other:one', 'notes:three'])
+})
+
+test('a review page docks its files only when a plugin reviews', () => {
+  expect(dockOf('review', 'review')?.name).toBe('Files')
+  expect(dockOf('review', undefined)).toBeUndefined()
+  expect(dockOf('plugins', undefined)?.name).toBe('Plugins')
 })
