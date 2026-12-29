@@ -147,7 +147,7 @@ contributes?: {
 - `empty.view` names a section of any plugin; the shell draws the entries in plugin order.
 - `rows` is an offered query that returns rows the shell draws. `module` is a file in the plugin.
 - `badge` and `status.query` name a query that answers `{ amount, text? }`.
-- `route` keeps an old page hash (`work`, `review`). `opens` lists address prefixes, and works for every view:
+- `route` gives a page a short hash (`work`, `review`, `home`). `opens` lists address prefixes, and works for every view:
   opening such an address shows the view and its pane. `accepts` names a query that says whether the view takes one
   address; if it says no, the next view is tried, and the shell's row page is last.
 - `newWork`: the shell draws the form from the command's input schema, as the settings form does, and opens the
@@ -190,9 +190,7 @@ export type ViewProps = { shell: Shell; address?: string }
 - `useAsk` is the store's cached query, so two views asking the same thing fetch once. `act` adds the `commandId`.
 - `useContext` is the one way views of different plugins share state: the review's attached session, the selected file
   and lines.
-- `useKept` keys are `forge-web-<plugin>:<key>`. Views moved out of the shell keep their old keys: `tree-shown`,
-  `bottom-shown`, `bottom-height`, `chat-width`, `chat-hidden`, `tree-width`, `tree-hidden`,
-  `open-pages`. No plugin can write `forge-web-key`.
+- `useKept` keys are `forge-web-<plugin>:<key>`. No plugin can write `forge-web-key`.
 - The stream tells `{ name, address }`, never a whole event. A plugin refreshes its own rows with
   `core.changed(address)`; only the names in `told-events.ts` reach the page otherwise.
 - `confirm` keeps today's title, button label and second choice ("Approve all" beside "Approve the staged").
@@ -252,12 +250,11 @@ Code that several of these use stays in `packages/web`, exported from `@imhalawa
 tab. A parent keeps the standing of its parts, so a part that waits on you still shows. The open task's row is marked
 current. Two shortcuts go: opening a part in one click, and opening an agent's chat from the list.
 
-### Old links
-Every hash stays: `#/home`, `#/work[/<address>[/<part>]]`, `#/review/<address>`, `#/view/<plugin:view>`,
+### Addresses
+The shell's pages are `#/home`, `#/work[/<address>[/<part>]]`, `#/review/<address>`, `#/view/<plugin:view>`,
 `#/open/<address>`, `#/plugins`, `#/notices`, and `/#key=…&about=…`. `tree` takes `route: 'work'`, `review` takes
-`route: 'review'`, `home` takes `route: 'home'`. A new
-plugin page is `#/view/<plugin:view>/<address>`. `#/open` tries the review first, then the
-task page, as today. Saved tabs in `open-pages` keep working.
+`route: 'review'`, `home` takes `route: 'home'`. A plugin page is `#/view/<plugin:view>/<address>`. `#/open` tries the
+review first, then the task page.
 
 ### Documents this plan changes
 - `2026-12-22-forge-plugins-design.md` (untracked; its owner commits it): "Not in the core … web pages" and "plugin;
@@ -274,6 +271,8 @@ task page, as today. Saved tabs in `open-pages` keep working.
 
 ## Global Constraints
 - Every current behaviour stays, except what "Tasks list: parent tasks only" removes.
+- Forge is unreleased: no migrations and no compatibility shims; delete old code outright. Existing files under
+  `~/.forge` are never deleted.
 - Each phase deletes what it replaces. Never two live ways.
 - `packages/core` names no vendor. `packages/web` ends with no plugin id and no plugin query name.
 - Design tokens only; text 13px+ at 4.5:1; controls named and 24px+; 8px between elements; no motion.
@@ -290,12 +289,10 @@ task page, as today. Saved tabs in `open-pages` keep working.
 - Start only when the state-store work is committed and `plugins/web` is clean.
 
 ## Review Focus
-1. An old page link or bookmark still opens the same thing.
-2. The access key, port and kept browser state survive the move.
-3. A plugin switched off or updated takes its items, views and widgets with it, without losing unsent review text.
-4. A module that throws or fails to load shows a message in its own region only.
-5. `bun run start` while an older Forge runs, or on a `~/.forge` with the old `web` plugin recorded, starts clean.
-6. A web process that dies comes back with the same key; a core that stops leaves none behind.
+1. The access key stays the same across restarts, and the security checks hold.
+2. A plugin switched off or updated takes its items, views and widgets with it, without losing unsent review text.
+3. A module that throws or fails to load shows a message in its own region only.
+4. A web process that dies comes back with the same key; a core that stops leaves none behind.
 
 ## Phases
 | # | What | Done when |
@@ -316,8 +313,7 @@ Phases 2 to 7 each get their own plan when the one before is done. Those plans m
   one of", so `manifest-checks.ts` does, and checks that `ribbon.left`, `ribbon.page`, `views.in`, `empty.view` and
   `quickActions.container` name existing ids and that queries and commands are offered. The shell draws view
   containers with their sections, section state and empty content. `use-work.ts` changes to `read-tree` without an address (the
-  same `viewTree`), and `read-view` leaves `live-changes.ts`. `view-updated` stays. Raise `FORGE_VERSION`: an installed
-  plugin that uses `views` is refused and must be rebuilt. Home and Work stay hard-coded.
+  same `viewTree`), and `read-view` leaves `live-changes.ts`. `view-updated` stays. Home and Work stay hard-coded.
 - **Phase 3:** a view build step in the plugin builder (a plugin may have no `main.ts`), views under
   `plugins/<id>/page/src` with their own `tsconfig.json`, a root `tsconfig.json` exclude and a `check.ts` step each,
   `exports` for `@imhalawa/forge-web/ui` (and the line in `plugins/README.md` that forbids the import), the serving
@@ -325,8 +321,7 @@ Phases 2 to 7 each get their own plan when the one before is done. Those plans m
   font and licences move to `review`; the worker URL comes from `import.meta.url`. `plugins/review` is new: from `plugins/git` move the commands `approve-review`,
   `ask-agent-review`, `change-review-comment`, `reply-review-comment`, `send-review`, `suggest-review-comment`, the
   `read-review` query, the `review-*` events, `store/{approvals,attached-sessions,comments,reviewers,threads}.ts` and
-  `domain/{approval,comment,comment-anchor,review-prompt,review-request,thread}.ts`. Stored reviews, threads and
-  approvals are copied from the `git` data folder on first start, with a test, and none is lost. Review names to remove:
+  `domain/{approval,comment,comment-anchor,review-prompt,review-request,thread}.ts`. Review names to remove:
   `open-page.tsx`, `plugin-needs.ts`, `use-actions.ts`, `action-buttons.tsx`, `workbench.tsx`, `place.ts`,
   `open-pages.ts`, `history.ts`, and the review rules in `workbench.css` and `review.css`.
   `review` must change to comply: the file list is its left pane view, with no column or divider in the page; the
@@ -416,7 +411,7 @@ One commit: no point between the move and the deletion leaves a working, single 
 | `packages/core/src/plugins/manifest-checks.ts` | refuse the plugin ids `web` and `core` (`data/web` holds the access key) |
 | `packages/web/page/src/pages/plugins-page.tsx` | a "Forge" card with the Port field, so the setting keeps its screen |
 | `tools/build-plugins.ts` | build `packages/web/src/main.ts` into `dist/web/main.js` and the page into `dist/web/page`; `clearBuild` clears `dist/web` |
-| `tools/start-forge.ts` | stop with "An older Forge is running. Run bun run stop." when `plugins.list` answers and `web.link` does not, before clearing `dist`; pass the web folder; wait for `web.link`, then `.call('web.link', {})` |
+| `tools/start-forge.ts` | pass the web folder; wait for `web.link`, then `.call('web.link', {})` |
 | `plugins/claude-mod/src/pane/node-actions.ts` | `callCore($, 'web.link', input)` |
 | `plugins/claude-mod/manifest.json` | remove `read-web-link` from `asks` |
 | `tools/check.ts`, `tsconfig.json` | page path `packages/web/page` |
@@ -435,8 +430,7 @@ One commit: no point between the move and the deletion leaves a working, single 
   limit of `plugin-process.ts` (export and share them). A hung server is not detected; `bun run stop` covers it.
 - Produces: core method `web.link`, input `{ about?: string }`, output `{ url: string }`. It replaces
   `read-web-link`. A busy port still falls back to a free one. `packages/core` does not depend on `packages/web`.
-- Port: when `core.json` has no `web`, copy `port` from `~/.forge/config/plugins/web.json` once into
-  `{ "web": { "port": 4823 } }`.
+- Port: `core.json` holds `{ "web": { "port": 4823 } }`.
 
 - [ ] **Step 1: Move**, `bun install`, `bun test packages/web` passes unchanged.
 - [ ] **Step 2: Add to `packages/web/test/server.spec.ts`** (passes at once; it guards the key), using
@@ -454,11 +448,10 @@ One commit: no point between the move and the deletion leaves a working, single 
   ```
 - [ ] **Step 3: Failing tests** in `web-process.spec.ts`, with a stand-in `main.js` in a temp folder that prints a
   link: `web.link` answers it; with `{ about: 'work:acme-1' }` it ends with `&about=work%3Aacme-1`; after the stand-in
-  exits it is started again; `stop()` leaves no process; the port is copied from an old `plugins/web.json`; a built-in
-  record whose folder is gone is dropped (`forgetMissing` already does it).
+  exits it is started again; `stop()` leaves no process.
 - [ ] **Step 4:** Run them: they fail. Make the edits above.
 - [ ] **Step 5:** `bun run check` passes. `git grep -nE "read-web-link|plugins/web(/|\b[^.])" -- ':!docs'` finds nothing.
-- [ ] **Step 6:** `bun run stop && bun run build-claude && bun run start`. Same key and port as before; open Home, a
+- [ ] **Step 6:** `bun run stop && bun run build-claude && bun run start`. Same key as before; open Home, a
   task, a review and News; change the port and restart; send a chat message and see it arrive live. Kill the web
   process: the page comes back and the core still answers `plugins.list` meanwhile. Stop Forge: no web process is left.
 - [ ] **Step 7:** Commit: `Make the web page a core part with its own process`.
