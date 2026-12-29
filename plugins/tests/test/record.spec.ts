@@ -46,6 +46,8 @@ test('reads each report, and never counts an unknown word as passed', () => {
   expect(parseResults(jest, words)).toEqual([{ name: 'widget adds', outcome: 'skipped' }])
 
   expect(parseResults(junit('adds', '<failure/>'), words)).toEqual([{ name: 'Widget.adds', outcome: 'failed' }])
+  const [told] = parseResults(junit('adds', '<failure message="expected 0, got 1">at line 3</failure>'), words)
+  expect(told?.message).toBe('expected 0, got 1')
   expect(parseResults('{ broken', words)).toEqual([])
 })
 

@@ -10,7 +10,8 @@ const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"'
 const TRX_RESULT = /<UnitTestResult\b[^>]*>/gu
 const JUNIT_CASE = /<testcase\b([^>]*?)(?:\/>|>([\s\S]*?)<\/testcase>)/gu
 const JUNIT_FAILURE = /<(failure|error)\b/u
-const JUNIT_SKIPPED = /<skipped\b/u
+const JUNIT_FAILURE_TAG = /<(?:failure|error)\b[^>]*>/u
+const JUNIT_SKIPPED =/<skipped\b/u
 const TRX_START = '<TestRun'
 const JUNIT_START = '<testsuite'
 const JSON_START = '{'
@@ -50,7 +51,9 @@ const fromJunit = (text: string): TestCase[] =>
     if (!name) return []
 
     const suite = attribute(tag, 'classname')
-    return [{ name: suite ? `${suite}.${name}` : name, outcome: junitOutcome(body) }]
+    const failure = JUNIT_FAILURE_TAG.exec(body)?.[0]
+    const message = failure && attribute(failure, 'message')
+    return [{ name: suite ? `${suite}.${name}` : name, outcome: junitOutcome(body), ...(message && { message }) }]
   })
 
 const fromJest = (text: string, words: OutcomeWords): TestCase[] => {
