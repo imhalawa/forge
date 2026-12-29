@@ -13,6 +13,7 @@ type Outcome = {
   problem?: string
 }
 
+const STOPPED_BY_USER = 'the session was stopped'
 const outcomes = new Map<number, Outcome | 'running' | 'handed'>()
 
 const problemOf = (error: unknown): string => (error instanceof Error ? error.message : String(error))
@@ -25,7 +26,8 @@ async function submit($: EngineInterface, text: string): Promise<Outcome> {
 async function carryOut($: EngineInterface, message: Message): Promise<void> {
   outcomes.set(message.id, 'running')
   const outcome = await submit($, message.text).catch((error: unknown) => ({ problem: problemOf(error) }))
-  outcomes.set(message.id, outcome)
+  if (outcome.problem?.includes(STOPPED_BY_USER)) outcomes.delete(message.id)
+  else outcomes.set(message.id, outcome)
 }
 
 async function waitingFor($: EngineInterface) {

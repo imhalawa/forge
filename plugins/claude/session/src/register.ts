@@ -45,7 +45,7 @@ export const register: Register = on => {
   on('turn.step', async function* ($, event, next) {
     const handed = event.agentId === undefined ? handedOver() : []
     const response = yield* next(event)
-    wasRead(handed)
+    if (response.stopReason !== null) wasRead(handed)
     return response
   })
 

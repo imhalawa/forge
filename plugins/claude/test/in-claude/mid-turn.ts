@@ -5,6 +5,7 @@ type Asked = { name: string }
 type State = {
   waiting: { id: number; text: string }[]
   submitted: unknown[]
+  stopReason?: null
 }
 
 type Step = {
@@ -12,17 +13,18 @@ type Step = {
   index: number
 }
 
-const busy = (on: never, state: State) => {
+const busy = (on: never, state: State, drop?: string) => {
   const hook = on as unknown as (name: string, handler: unknown) => void
   hook('session.start', (_: unknown, event: { cwd: string }) => ({ cwd: event.cwd }))
   hook('turn.start', (_: unknown, event: unknown) => event)
   hook('turn.complete', () => ({ text: '' }))
   hook('turn.step', async function* (_: unknown, step: Step) {
-    return { turnId: step.turnId, index: step.index, answer: '', toolUses: [] }
+    const stopReason = state.stopReason === null ? null : 'end_turn'
+    return { turnId: step.turnId, index: step.index, answer: '', toolUses: [], stopReason }
   })
   hook('prompt.submit', (_: unknown, event: unknown) => {
     state.submitted.push(event)
-    return { text: '' }
+    return drop ? { drop } : { text: '' }
   })
   hook('tool.call', () => ({ result: 'done', text: 'done' }))
   hook('session.id', () => ({ value: 'one' }))
@@ -62,7 +64,7 @@ test('a busy session gets a waiting message once, confirmed only when the model 
 })
 
 test('a message the model never got is submitted after the turn stops', async ($, on) => {
-  const state = { waiting: [{ id: 3, text: 'Stop there?' }], submitted: [] as unknown[] }
+  const state = { waiting: [{ id: 3, text: 'Stop there?' }], submitted: [] as unknown[], stopReason: null }
   const clock = mock.clock(on)
   mock.env(on, { HOME: '/home/acme' })
   busy(on as never, state)
@@ -70,6 +72,8 @@ test('a message the model never got is submitted after the turn stops', async ($
   await $.session.start({ cwd: '/work/acme' } as never)
   await $.turn.start({ turnId: 'first' } as never)
   await $.tool.call({ tool: 'Read', file_path: '/a' } as never)
+  const cut = { turnId: 'first', index: 1, model: 'made-up', messageCount: 1 }
+  for await (const _chunk of $.turn.step(cut as never)) continue
   await $.turn.complete({ turnId: 'first', reason: 'aborted', answer: '' } as never)
   await clock.advance(1_500)
 
@@ -100,4 +104,19 @@ test('a message is submitted when no turn runs, even if a prompt never started o
   await clock.advance(1_500)
 
   expect(submitted.length).toBeGreaterThan(before)
+})
+
+test('a message refused because the user stopped the session waits, and is tried again', async ($, on) => {
+  const state = { waiting: [{ id: 9, text: 'After the stop?' }], submitted: [] as unknown[] }
+  const clock = mock.clock(on)
+  mock.env(on, { HOME: '/home/acme' })
+  busy(on as never, state, 'the session was stopped and nobody has sent input since')
+
+  await $.session.start({ cwd: '/work/acme' } as never)
+  await clock.advance(1_500)
+  await clock.advance(1_500)
+  await clock.advance(1_500)
+
+  expect(state.waiting).toHaveLength(1)
+  expect(state.submitted.length).toBeGreaterThan(1)
 })
