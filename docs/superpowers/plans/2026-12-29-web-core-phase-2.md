@@ -15,7 +15,9 @@ it in the shell's regions. Every contributed query is asked at `<plugin>:<id>`, 
 **Spec:** `docs/superpowers/plans/2026-12-29-web-core-workbench.md`, "Design". Read "Gaps in the design" below first.
 
 **Start when:** Phase 1 is committed (`packages/web` exists, `plugins/web` is gone) and `git status` shows no
-uncommitted work of others in `packages/` or `plugins/`.
+uncommitted work of others in `packages/` or `plugins/`. If the review backend has already moved to `plugins/review`
+(the Phase 3 plan assumes it has), then wherever a task names a review command, query or event under `plugins/git`,
+change it in `plugins/review`, `announce` for `review-sent` and `review-approved` included.
 
 ## Global Constraints
 - Every current behaviour stays, except the changes listed under "Gaps in the design".
