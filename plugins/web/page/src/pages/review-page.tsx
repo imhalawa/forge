@@ -5,6 +5,7 @@ import { Empty } from '../atoms/empty'
 import { Tool } from '../atoms/tool'
 import { sortedByFolder } from '../domain/file-groups'
 import { folderOf } from '../domain/plugin-needs'
+import { isOpenThread } from '../domain/thread-mark'
 import type { LineRange, ReviewFile } from '../domain/review'
 import { useDraft } from '../hooks/use-draft'
 import { useMedia } from '../hooks/use-media'
@@ -54,6 +55,7 @@ export const ReviewPage = ({ address, layout, onLayout }: Props) => {
   const current = files.find(file => file.path === scroll.current) ?? files[0]
   const suggested = comments.filter(comment => comment.isSuggested).length
   const unsent = comments.filter(comment => !comment.isSent && !comment.isSuggested).length
+  const threads = comments.filter(isOpenThread).length
   const canSplit = width >= LEAST_FOR_TWO
   const isSplit = canSplit && (isSplitWanted ?? width >= ROOM_FOR_TWO)
   const patchOf = (path: string) => diff?.files.find(file => file.path === path)
@@ -83,9 +85,9 @@ export const ReviewPage = ({ address, layout, onLayout }: Props) => {
 
   const staged = files.filter(file => file.isStaged)
   const isDone = review?.isApproved === true
-  const isBlocked = isDone || isBusy || unsent > 0 || writing !== undefined || files.length === 0
+  const isBlocked = isDone || isBusy || unsent > 0 || threads > 0 || writing !== undefined || files.length === 0
   const send = () => {
-    if (unsent > 0 && !writing && !isBusy) void change('send-review')
+    if (unsent > 0 && !writing && !isBusy) void change('send-review', { asThreads: true })
   }
   const ask = () => {
     if (files.length > 0 && !isBusy) void change('ask-agent-review')
@@ -127,7 +129,8 @@ export const ReviewPage = ({ address, layout, onLayout }: Props) => {
         base={review?.base} staged={staged.length} amount={files.length} unsent={unsent} suggested={suggested}
         isApproved={isDone} isBusy={isBusy} canSend={unsent > 0 && !isBusy && !writing} canApprove={!isBlocked}
         blocker={isDone ? undefined : writing !== undefined ? 'Finish your comment first'
-          : unsent > 0 ? 'Send your comments first' : undefined}
+          : unsent > 0 ? 'Send your comments first'
+          : threads > 0 ? 'Resolve the comment threads first' : undefined}
         columns={canSplit ? (isSplit ? 'two' : 'one') : undefined} layout={layout} onLayout={onLayout}
         onColumns={() => setIsSplitWanted(!isSplit)} onChange={scroll.goToChange}
         onAsk={ask} onSend={send} onApprove={approve}

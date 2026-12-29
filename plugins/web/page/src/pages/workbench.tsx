@@ -18,6 +18,8 @@ import { useKept } from '../hooks/use-kept'
 import { useMedia } from '../hooks/use-media'
 import { useNotices } from '../hooks/use-notices'
 import { useOpenPages } from '../hooks/use-open-pages'
+import { REVIEW_QUERY } from '../domain/plugin-needs'
+import type { Review } from '../domain/review'
 import { useReviewLayout } from '../hooks/use-review-layout'
 import { useRoute } from '../hooks/use-route'
 import { useSessions } from '../hooks/use-sessions'
@@ -88,7 +90,9 @@ export const Workbench = () => {
   const scope = isReviewing ? route.name : part?.id
   const ofPart = part ? sessionsOf(addressesIn(part)) : []
   const chosen = picked && picked.on === scope ? picked.address : undefined
-  const usual = isReviewing ? builders[0] : ofPart[0] ?? ofTask[0] ?? sessions[0]
+  const reviewed = useAsked<Review>(isReviewing ? 'request' : undefined, { name: REVIEW_QUERY, address: route.name })
+  const attached = everyone.find(({ address }) => address === reviewed.value?.session)
+  const usual = isReviewing ? attached ?? builders[0] : ofPart[0] ?? ofTask[0] ?? sessions[0]
   const session = everyone.find(({ address }) => address === chosen) ?? usual
   const chat = useChat(session?.address, session?.isSubAgent)
 

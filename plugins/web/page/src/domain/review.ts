@@ -9,6 +9,10 @@ export type ReviewFile = {
 
 export type Side = 'old' | 'new'
 
+export type Reply = { id: string; from: 'you' | 'agent'; text: string }
+
+export type ThreadState = 'waiting' | 'working' | 'answered' | 'resolved'
+
 export type ReviewComment = {
   id: string
   path: string
@@ -21,6 +25,8 @@ export type ReviewComment = {
   isSent?: boolean
   isOutdated?: boolean
   isSuggested?: boolean
+  state?: ThreadState
+  replies?: Reply[]
 }
 
 export type Review = {
@@ -29,6 +35,7 @@ export type Review = {
   isApproved?: boolean
   base?: string
   branch?: string
+  session?: string
 }
 
 export type Diff = {
@@ -54,6 +61,8 @@ export type FileActions = {
   save: (writing: Writing, text: string) => void
   remove: (comment: ReviewComment) => void
   keep: (comment: ReviewComment) => void
+  reply: (comment: ReviewComment, text: string) => Promise<boolean>
+  resolve: (comment: ReviewComment) => void
   stage: (file: ReviewFile) => void
   open: (file: ReviewFile) => void
 }

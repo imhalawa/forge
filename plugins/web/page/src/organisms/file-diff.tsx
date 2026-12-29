@@ -50,7 +50,8 @@ const placedOf = ({ comments, writing, actions }: Props, sides: Sides) => {
     const edit = () => actions.write({ ...comment, side: comment.side ?? 'new' })
     place(comment.id, comment, (
       <Comment comment={comment} onEdit={edit} onDelete={() => actions.remove(comment)}
-        onKeep={() => actions.keep(comment)} />
+        onKeep={() => actions.keep(comment)} onReply={text => actions.reply(comment, text)}
+        onResolve={() => actions.resolve(comment)} />
     ))
   }
   if (writing) {

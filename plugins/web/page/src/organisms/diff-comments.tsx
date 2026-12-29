@@ -1,12 +1,15 @@
 import { Textarea } from '@fluentui/react-components'
 import {
   BotSparkleRegular, CheckmarkRegular,
-  CommentRegular, DeleteRegular, DismissRegular, EditRegular, HistoryRegular, SendRegular,
+  CheckmarkCircleRegular, CommentRegular, DeleteRegular, DismissRegular, EditRegular, HistoryRegular, SendRegular,
+  SpinnerIosRegular,
 } from '@fluentui/react-icons'
 import { useState } from 'react'
 
 import { Tool } from '../atoms/tool'
 import type { ReviewComment, Side, Writing } from '../domain/review'
+import { threadWords } from '../domain/thread-mark'
+import { Thread } from './thread'
 
 type Range = { line?: number; endLine?: number; side?: Side }
 
@@ -60,22 +63,34 @@ export const CommentBox = ({ writing, onType, onSave, onCancel }: BoxProps) => {
   )
 }
 
-type CommentProps = { comment: ReviewComment; onEdit: () => void; onDelete: () => void; onKeep: () => void }
+type CommentProps = {
+  comment: ReviewComment
+  onEdit: () => void
+  onDelete: () => void
+  onKeep: () => void
+  onReply: (text: string) => Promise<boolean>
+  onResolve: () => void
+}
 
-const markOf = ({ isSent, isOutdated, isSuggested }: ReviewComment) => {
-  if (isSuggested) return { Icon: BotSparkleRegular, words: 'Suggested by an agent' }
-  if (isSent) return { Icon: SendRegular, words: 'Sent' }
-  if (isOutdated) return { Icon: HistoryRegular, words: 'The code changed since' }
-  return { Icon: CommentRegular, words: 'Not sent yet' }
+const ICONS = {
+  'Suggested by an agent': BotSparkleRegular,
+  'Waiting for the agent': SendRegular,
+  'The agent is working': SpinnerIosRegular,
+  'Answered': CommentRegular,
+  'Resolved': CheckmarkCircleRegular,
+  'Sent': SendRegular,
+  'The code changed since': HistoryRegular,
+  'Not sent yet': CommentRegular,
 }
 
 const quotes = ({ code, isOutdated, line, endLine = line }: ReviewComment): boolean =>
   code !== undefined && (isOutdated === true || line !== endLine)
 
-export const Comment = ({ comment, onEdit, onDelete, onKeep }: CommentProps) => {
-  const { Icon, words } = markOf(comment)
+export const Comment = ({ comment, onEdit, onDelete, onKeep, onReply, onResolve }: CommentProps) => {
+  const words = threadWords(comment)
+  const Icon = ICONS[words]
   const removal = comment.isSuggested ? 'Dismiss the comment' : 'Delete the comment'
-  const looks = [comment.isOutdated && 'outdated', comment.isSuggested && 'suggested'].filter(Boolean)
+  const looks = [comment.isOutdated && !comment.state && 'outdated', comment.isSuggested && 'suggested'].filter(Boolean)
   return (
     <div className={['comment', ...looks].join(' ')}>
       <div className="comment-head">
@@ -93,6 +108,7 @@ export const Comment = ({ comment, onEdit, onDelete, onKeep }: CommentProps) => 
       </div>
       {quotes(comment) && <code className="quote">{comment.code}</code>}
       <p className="lines-kept">{comment.text}</p>
+      {comment.state && <Thread comment={comment} onReply={onReply} onResolve={onResolve} />}
     </div>
   )
 }

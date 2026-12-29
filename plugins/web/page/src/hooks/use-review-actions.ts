@@ -18,11 +18,13 @@ export const reviewActions = ({ review: { review, change }, draft, onStaged }: G
     if (isDone && !file.isStaged) onStaged(file)
   },
   remove: comment => void change('change-review-comment', { change: 'delete', id: comment.id }),
-  keep: comment => void change('change-review-comment', { change: 'keep', id: comment.id }),
+  keep: comment => void change('change-review-comment', { change: 'keep', id: comment.id, send: true }),
+  reply: (comment, text) => change('change-review-comment', { change: 'reply', id: comment.id, text }),
+  resolve: comment => void change('change-review-comment', { change: 'resolve', id: comment.id }),
   save: async (written, text) => {
     const version = review?.files.find(file => file.path === written.path)?.version
     const { id, path, line, endLine, code, side } = written
-    const input = { change: id ? 'edit' : 'add', id, path, line, endLine, code, side, version, text }
+    const input = { change: id ? 'edit' : 'add', id, path, line, endLine, code, side, version, text, send: !id }
     if (await change('change-review-comment', input)) draft.close()
   },
 })
