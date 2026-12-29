@@ -92,7 +92,7 @@ export const FileDiff = (props: Props) => {
   const patch = shown.diff?.files[0]?.patch
   const sides = useMemo(() => (patch === undefined ? undefined : sidesOf(patch)), [patch])
   const isDrawn = sides !== undefined && patch !== ''
-  const { isOn, since, isSame, show } = useSince(shell, address, file, isDrawn ? sides : undefined)
+  const { isOn, since, isSame, toggle } = useSince(shell, address, file, shown, isDrawn ? sides : undefined)
   const isRead = isBinary || shown.diff !== undefined
   const placed = isRead ? placedOf(props, isDrawn ? sides : undefined, since !== undefined) : undefined
   const note = isSame ? SAME_LINES : noteOf({ isBinary, files: shown.diff?.files })
@@ -119,7 +119,7 @@ export const FileDiff = (props: Props) => {
           <Tool icon={<HistoryRegular />} isPressed={isOn}
             label={isOn ? 'Show the whole change' : 'Show only what changed since your review'}
             onPress={() => {
-              show(!isOn)
+              toggle()
               if (!isOn && !isOpen) onFlip()
             }} />
         )}
@@ -138,10 +138,7 @@ export const FileDiff = (props: Props) => {
             : file.isReviewed ? 'Unmark this file as reviewed' : 'Mark as reviewed'}
           isPressed={file.isReviewed === true}
           isDisabled={isBusy || shown.isBehind || file.version === undefined}
-          onPress={() => {
-            show(false)
-            actions.mark(file)
-          }}
+          onPress={() => actions.mark(file)}
         />
       </header>
       {isOpen && (

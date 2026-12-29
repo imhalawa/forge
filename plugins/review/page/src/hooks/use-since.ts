@@ -6,8 +6,11 @@ import type { ReviewFile } from '../domain/review'
 
 const TEXT_QUERY = 'read-reviewed-text'
 
-export const useSince = (shell: Shell, address: string, file: ReviewFile, sides?: Sides) => {
+type Held = { isBehind: boolean; reload: () => void }
+
+export const useSince = (shell: Shell, address: string, file: ReviewFile, held: Held, sides?: Sides) => {
   const [isWanted, setIsWanted] = useState(false)
+  if (isWanted && !file.hasSince) setIsWanted(false)
   const isOn = isWanted && file.hasSince === true
   const input = { path: file.path, version: file.version }
   const marked = shell.useAsk<{ text?: string }>(isOn ? TEXT_QUERY : undefined, address, input).value?.text
@@ -15,6 +18,10 @@ export const useSince = (shell: Shell, address: string, file: ReviewFile, sides?
     () => (isOn && marked !== undefined && sides ? { ...sides, original: marked } : undefined),
     [isOn, marked, sides],
   )
-  const isSame = since !== undefined && since.original === since.modified
-  return { isOn, since, isSame, show: setIsWanted }
+  const isSame = !held.isBehind && since !== undefined && since.original === since.modified
+  const toggle = () => {
+    if (!isOn && held.isBehind) held.reload()
+    setIsWanted(!isOn)
+  }
+  return { isOn, since, isSame, toggle }
 }

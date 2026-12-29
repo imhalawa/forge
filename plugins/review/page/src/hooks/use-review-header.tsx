@@ -76,14 +76,13 @@ const viewMenu = (facts: Facts): HeaderAction => {
 }
 
 const testsAction = (tests: TestRun, press: () => void): HeaderAction => {
-  const older = tests.isOutdated ? 'older than the change' : ''
+  const older = tests.isOutdated ? ['older than the change'] : []
+  const text = [countsOf(tests), whenOf(tests), ...older].join(', ')
   return {
-    id: 'tests', text: countsOf(tests), press,
+    id: 'tests', text, press, label: `Tests: ${text}. Open the results`,
     icon: tests.failures.length > 0
       ? <DismissCircleRegular className="review-failed" />
       : <CheckmarkCircleRegular className="review-passed" />,
-    note: tests.isOutdated ? `Older than the change, ${whenOf(tests)}` : whenOf(tests),
-    label: ['Tests: ' + countsOf(tests), `run ${whenOf(tests)}`, older, 'open the results'].filter(Boolean).join(', '),
   }
 }
 

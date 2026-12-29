@@ -16,6 +16,7 @@ export const about = 'Approves the change and stages it, when nothing is unsent 
 export const answersFor = ['git']
 export const input = fields({ versions: mapOf(text) })
 export const output = anything
+export const timeoutSeconds = 30
 
 type Input = ValueOf<typeof input>
 
@@ -26,10 +27,7 @@ export const approve = async (reviewed: ReviewedFolder, versions: Versions) => {
   if (comments.some(isOpenThread)) throw new Problem('refused', THREADS_OPEN)
 
   const marks = await readMarks(core, folder)
-  const unkept = Object.entries(versions).filter(([path, version]) => {
-    const mark = marks.get(path)
-    return mark?.version !== version || !mark.hasText
-  })
+  const unkept = Object.entries(versions).filter(([path, version]) => marks.get(path)?.version !== version)
   const texts = await readTexts(reviewed, unkept.map(([path]) => path))
 
   const files = await reviewed.readFiles()
