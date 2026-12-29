@@ -1,172 +1,374 @@
-# Web as Core, Plugins as Views: Implementation Plan
+# Web as Core, Plugins Enrol Themselves: Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or
 > superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Forge's page is a core part that gives layout, tokens, navigation, interaction and state; every view
-on it belongs to a plugin, as in VS Code.
+**Goal:** Forge's page is a core part that owns layout, Home, tokens, navigation, interaction and state. Plugins enrol
+themselves in every place of it, as in VS Code, through a controlled API.
 
-**Architecture:** `plugins/web` becomes `packages/web`, hosted by the core process. Plugins declare what they
-add in their manifest. A view is either rows the shell draws, or a browser module the plugin ships.
+**Architecture:** `plugins/web` becomes `packages/web`, hosted by the core process. Plugins declare what they add in
+their manifest. A view or widget is either rows the shell draws, or a browser module the plugin ships.
 
-**Tech Stack:** Bun, TypeScript, React 19, Fluent UI, Monaco (in the review view only).
+**Tech Stack:** Bun, TypeScript, React 19, Fluent UI, Redux Toolkit (`@reduxjs/toolkit`, `react-redux`), Monaco (review
+view only).
 
-**Spec:** this document, "Design". It replaces, in the 2026-12-22 plugin design, "web pages are not in the core"
-and "web is a plugin".
+**Spec:** this document, "Design". See "Documents this plan changes".
+
+**Builds on:** `docs/superpowers/specs/2026-12-29-web-state-store-design.md` and
+`docs/superpowers/plans/2026-12-29-web-state-store.md`. The store goes first and moves with the folder. From Phase 3
+this plan replaces the design's "plugin code running in the page" out-of-scope line.
 
 ## Design
 
 ### Layout the shell owns
 | Region | Holds | Shell behaviour |
 |---|---|---|
-| Ribbon (left edge) | one icon per plugin area, then News, Plugins | order, current, badge |
-| Left pane | the ribbon item's view, quick buttons on top | collapse, resize |
-| Centre | tabs and pages | routes, open and close |
-| Right pane | a plugin view, chat first | collapse, resize |
-| Bottom panel | tabs | collapse |
-| Status bar, toasts, switcher | shell only | |
+| Top bar | brand, back, forward, Search (⌘K), plugin actions, layout toggles | built in `cf1933a` |
+| Ribbon (left edge) | Home, Work, plugin areas, Plugins pinned at the bottom | current, badge, tooltips |
+| Left pane | the ribbon item's view, quick buttons on top | toggle, resize |
+| Centre | tabs and pages | routes, open and close, five tabs at most |
+| Right pane | plugin views, chat first | toggle, resize, overlay under 1100px |
+| Bottom panel | plugin views as tabs | toggle, resize |
+| Status bar | plugin items at the left, News bell at the right | always shown |
+| Toasts, desktop notifications, switcher, confirm | | shell only |
+
+Shell rules, all current behaviour:
+- Work opens the last open task page.
+- The left pane keeps its last view when the current ribbon item has none. A page view may hide it (`hides`).
+- The top-bar toggles show and hide each pane; the left toggle is absent on a review and under 1100px. A hidden
+  bottom panel takes no space.
+- The bottom panel opens on Agents when a task is open, else on Activity. A review keeps its own open state, closed at
+  first.
+- The chat pane is 220px wide while there is no session. Under 1100px it overlays the page and has a close button.
+- In a review's full and zen layouts the chat is reached by a round button, and Escape leaves the layout.
+- Several views in one region are tabs, ordered by `order`, then plugin name. The shell keeps the chosen tab.
+
+### Every island is resizable
+| Island | Limit |
+|---|---|
+| Left pane, right pane | 200px to the smaller of 45% of the window, 1200px, and what leaves the centre 480px |
+| Bottom panel | 96px to 60% of the window height |
+| Review file list | 200px to what leaves the diff 480px |
+| Home widgets | one or two columns wide; one column only under 1100px |
+
+The centre takes what is left. Dividers work by pointer and by arrow keys, and double-click restores the usual size.
+Under 1100px panes overlay and are not resized. The ribbon, top bar and status bar are chrome, not islands.
+
+### Home
+Home is a core page at `#/home`. It owns no content: every section is a widget a plugin enrols.
+- Widgets are islands in two columns, one column under 1100px.
+- Drag a widget by its header to move it. A focused header handle moves with the arrow keys. No animation.
+- A header button switches a widget between one and two columns.
+- Order and size are kept in `forge-web-home-widgets`. A new widget goes to the end.
+- With no widget enrolled, Home says so and links to Plugins. Home is also where the last closed tab and a key link
+  land, so it never depends on a plugin.
+
+The shell draws one widget of its own shape, "Needs you": it merges every plugin's `needsYou` answers into one list
+with one count, the first action main. The status bar's "need you" count reads the same answers.
+
+| Today on Home | Becomes |
+|---|---|
+| Needs you, asking agents, its count and buttons | shell widget, fed by `needsYou` from `tree` and `claude` |
+| Active work (shown when the left pane is closed or nothing is active), "Start new work" | `tree` widget |
+| Parts of the active work (shown when the left pane is closed) | `tree` widget |
+| Pull requests merged each week | `github` widget |
 
 ### Core and plugin
 | Shell (`packages/web`) | Plugin |
 |---|---|
-| Tokens, shared components, layout | Its views and pages |
-| Routes, tabs, history, shortcuts | Which addresses its page opens |
+| Tokens, shared components, layout, Home | Its views, pages and widgets |
+| Routes, tabs, history, shortcut handling | Which routes and addresses its pages take |
 | Active task and part, kept view state | Its data: queries, commands, events |
-| Calls, live events, notifications, confirm | What to announce |
+| Calls, live events, notifications, confirm | What to announce, with the words |
 
 ### What a plugin declares
 ```ts
+type Run = { command: string } | { address: string }
+type Drawn = { rows: string } | { module: string; style?: string }
+
 contributes?: {
-  ribbon?: { id: string; title: string; icon: string; left?: string; page?: string }[]
-  views?: {
+  ribbon?: { id: string; title: string; icon: string; left?: string; page?: string; badge?: string; order?: number }[]
+  views?: (Drawn & {
     id: string; title: string; icon: string
     where: 'left' | 'right' | 'bottom' | 'page'
-    rows?: string
-    module?: string
-    opens?: string
-  }[]
-  quickActions?: { ribbon: string; title: string; icon: string; run: string }[]
+    route?: string
+    opens?: string[]
+    accepts?: string
+    hides?: ('left' | 'right' | 'bottom')[]
+    tabbed?: boolean
+    order?: number
+  })[]
+  widgets?: (Drawn & { id: string; title: string; icon: string; size: 1 | 2 })[]
+  quickActions?: (Run & { ribbon: string; title: string; icon: string })[]
+  topActions?: (Run & { title: string; icon: string })[]
+  status?: { id: string; query: string; view?: string }[]
+  shortcuts?: (Run & { keys: string; title: string })[]
+  newWork?: { command: string; title: string; hint: string; yes: string }[]
+  needsYou?: string
+  search?: string
+  announce?: string[]
 }
 ```
-A view has exactly one of `rows` (a query that returns rows; the shell draws them) or `module` (a file in the
-plugin). `opens` is an address prefix this page view shows.
+- `Run`: a `command` is asked with a fresh `commandId` and the active address; an `address` is opened.
+- `rows` is an offered query that returns rows the shell draws. `module` is a file in the plugin.
+- `badge` and `status.query` name a query that answers `{ amount, text? }`.
+- `route` keeps an old page hash (`work`, `review`). `opens` lists address prefixes, and works for every `where`:
+  opening such an address shows the view and its pane. `accepts` names a query that says whether the view takes one
+  address; if it says no, the next view is tried, and the shell's row page is last.
+- `newWork`: the shell draws the form from the command's input schema, as the settings form does, and opens the
+  `address` it returns. The switcher lists the same entries.
+- `search`: a query the switcher asks with the typed text; it answers rows.
+- `announce`: events that carry `text`. The shell toasts them, lists them in Activity and News, and needs no module
+  loaded.
+- A row action is `{ label, command }` or `{ label, open: address }`; the shell takes the icon from the view that
+  opens the address.
+- Settings keep `settings.schema.json`. Layout toggles come with the region, not from a plugin.
+
+"Controlled" means: everything a plugin adds is declared here, checked when the plugin is added, drawn inside the
+shell's own chrome, listed in the add dialog, and gone when the plugin is switched off. What a module does in the
+browser goes through `Shell`.
 
 ### What a module view gets
 ```ts
 export type Shell = {
-  call: <T>(method: string, params: Record<string, unknown>) => Promise<T>
-  on: (events: string[], listener: (event: CoreEvent) => void) => () => void
+  useAsk: <Value>(name: string, address?: string, input?: unknown) => { value?: Value; problem?: Failure }
+  ask: <Value>(name: string, address?: string, input?: unknown) => Promise<Value>
+  act: <Value>(name: string, address?: string, input?: unknown) => Promise<Value>
+  useEvents: (names: string[]) => Told[]
+  on: (names: string[], listener: (event: { name: string; address?: string }) => void) => () => void
+  useActive: () => { page: string; address?: string; task?: string; part?: string; addresses: string[] }
+  useKept: <Value>(key: string, first: Value) => readonly [Value, (next: Value) => void]
+  useContext: <Value>(name: string) => readonly [Value | undefined, (next: Value) => void]
+  usePanes: () => { left: boolean; right: boolean; bottom: boolean }
   open: (address: string) => void
-  active: () => { task?: string; part?: string }
-  keep: <T>(key: string, initial: T) => [T, (next: T) => void]
-  confirm: (question: string) => Promise<boolean>
+  reveal: (viewId: string) => void
+  title: (text: string) => void
+  layout: (mode: 'page' | 'full' | 'zen') => void
+  confirm: (question: { title: string; text: string; yes: string; other?: string }) => Promise<'yes' | 'other' | undefined>
   notify: (text: string, address?: string) => void
 }
 export type ViewProps = { shell: Shell; address?: string }
 ```
-The shell loads it with `import('/plugins/<id>/<version>/<file>.js')`. The plugin builder points `react`,
-`react/jsx-runtime` and `@imhalawa/forge-web/ui` at what the shell already loaded, so there is one React and one
-set of tokens. A module view runs with the page's full access: no sandbox, so install only plugins you trust.
+- `useAsk` is the store's cached query, so two views asking the same thing fetch once. `act` adds the `commandId`.
+- `useContext` is the one way views of different plugins share state: the review's attached session, the selected file
+  and lines.
+- `useKept` keys are `forge-web-<plugin>:<key>`. Views moved out of the shell keep their old keys: `tree-shown`,
+  `bottom-shown`, `bottom-height`, `chat-width`, `chat-hidden`, `tree-width`, `tree-hidden`, `files-width`,
+  `files-hidden`, `open-pages`. No plugin can write `forge-web-key`.
+- The stream tells `{ name, address }`, never a whole event. A plugin refreshes its own rows with
+  `core.changed(address)`; only the names in `told-events.ts` reach the page otherwise.
+- `confirm` keeps today's title, button label and second choice ("Approve all" beside "Approve the staged").
+- `notify` is for feedback on a user action; anything the plugin wants to announce goes through `announce`.
+
+A module view can call every method the page may call; the manifest's `asks` is not enforced, because one access key
+serves the whole page. There is no sandbox: install only plugins you trust (open choice 3).
+
+### Loading a module
+- The shell imports `/plugins/<id>/<version>/<file>.js?v=<build stamp>` and links the view's stylesheet. The route
+  serves only the built `page/` folder of a running plugin, its chunks and CSS included, refuses `..`, and needs no
+  key, like the shell's own files.
+- Shared modules: `react`, `react/jsx-runtime`, `react-dom`, `@fluentui/react-components`, `@fluentui/react-icons`,
+  `@reduxjs/toolkit`, `react-redux`, `@imhalawa/forge-web/ui`. A builder plugin resolves each to a virtual module that
+  reads `globalThis.forgeShared[name]`, built with `process.env.NODE_ENV` set to `"production"`. `external` and import
+  maps do not work under the page's `script-src 'self'`. The policy does not change.
+- Stylesheets use the CSS variables of `app.css`; class names start with the plugin id.
+- A module has no top-level side effects. When a loaded plugin is updated or switched off the shell unmounts its views
+  and asks for a reload, after a confirm when a view reports unsaved text. The stylesheet is removed.
+- Each view and widget sits in its own error boundary. It catches render errors and a failed `import()`; a view shows
+  errors from its own handlers and promises.
+- `readPlugin` refuses a `module` or `style` that is missing or outside the plugin folder.
 
 ### Who owns what
 | Today | Owner |
 |---|---|
-| Tabs, panes, switcher, Plugins, settings, News, toasts, Activity tab, plain row pages | shell |
-| Tasks list, task page, Home | `delivery` |
-| Chat pane, Agents tab, Steps tab, new-session form | `claude` |
-| Review page, diff, threads | `git` (open choice 1) |
+| Top bar, tabs, panes, switcher, Home frame, Needs you, Plugins, settings, News, toasts, Activity tab, row pages, `#/open` page, one-address outline page, round chat button, count in the tab title | shell |
+| Tasks list, task page, Active work and Parts widgets | `tree` |
+| Chat pane, Agents tab, Steps tab, new-session form, attach a session under another, agents count in the status bar | `claude` |
+| Review page, diff, threads, Review buttons on task and row pages | `git` (open choice 1) |
+| "Create a ticket" form | `jira` |
+| Merged-each-week widget | `github` |
+| Words for Activity, News and toasts per event | the plugin that sends the event |
 | Rows for tickets, changes, deploys, tests, metrics | each plugin, as today |
 
-**Tasks list: parent tasks only.** No parts and no agent rows: parts are on the task page, agents are in the
-Agents tab. A parent keeps the standing of its parts, so a part that waits on you still shows.
+The tasks come from `tree` (`tree:work`), which follows every `work.contains` link, so `tree` owns them, not
+`delivery`.
+
+Plugins depend on each other's data:
+- Chat picks its session from the active task's addresses (`tree`), links, and the review's session (`git`).
+- Task rows and Needs you show agents that ask (`claude`).
+- The chart reads `change-updated` (`github`).
+- The new-session brief takes the page, address, folder, branch, file and lines (`git`).
+
+Code that several of these use stays in `packages/web`, exported from `@imhalawa/forge-web/ui`: `session.ts`,
+`work-item.ts`, `work-row.tsx`, `use-sessions.ts`, `needs.ts`.
+
+**Tasks list: parent tasks only.** No parts and no agent rows: parts are on the task page, agents are in the Agents
+tab. A parent keeps the standing of its parts, so a part that waits on you still shows. The open task's row is marked
+current. Two shortcuts go: opening a part in one click, and opening an agent's chat from the list.
+
+### Old links
+Every hash stays: `#/home`, `#/work[/<address>[/<part>]]`, `#/review/<address>`, `#/view/<plugin:view>`,
+`#/open/<address>`, `#/plugins`, `#/notices`, and `/#key=…&about=…`. `tree` takes `route: 'work'`, `git` takes
+`route: 'review'`. A new plugin page is `#/view/<plugin:view>/<address>`. `#/open` tries the review first, then the
+task page, as today. Saved tabs in `open-pages` keep working.
+
+### Documents this plan changes
+- `2026-12-22-forge-plugins-design.md` (untracked; its owner commits it): "Not in the core … web pages" and "plugin;
+  runs its own local page server", goal 2 (everything is a plugin), 5.1 (the web plugin serves the app), 7.4,
+  `web.link@1` offered by `forge-web`, every `plugins/web` row, "web as a plugin" in the phases, and, if `git` owns
+  review, `forge-review-plugin` and its open point 1.
+- `2026-12-29-live-review-design.md`, "Who does what": threads and live diff become `git`, chat tabs and the session
+  brief `claude`.
+- `2026-12-29-web-state-store-design.md`: the event list moves to `packages/web/src/adapters/told-events.ts`; picked
+  session and review layout stay in the shell store and are read through `useContext` and `layout`.
+- `plugins/web/GLOSSARY.md` (Phase 2): View means any region a plugin fills; add Widget; "pages" for routes; Notice
+  stays the word for what News lists.
 
 ### Open choices
-1. **Review owner.** `git` (recommended: all review queries and stored reviews are there) or a new `review`
-   plugin (a cleaner "diff viewer", at the cost of moving stored reviews).
-2. **Where the server runs.** Inside the core process (recommended: least code, no second protocol) or as a
-   supervised child (a page-server crash then cannot stop agents).
+1. **Review owner.** `git` (recommended: all review queries and stored reviews are there) or a new `review` plugin (a
+   cleaner diff viewer, at the cost of moving stored reviews).
+2. **Where the server runs.** Inside the core process (recommended: least code, no second protocol) or as a supervised
+   child (a page-server crash then cannot stop agents).
+3. **How strict "controlled" is.** Manifest and `Shell` API (recommended) or each module in a sandboxed frame with a
+   message API (enforces `asks`, but no shared React, slower, much more code).
 
 ## Global Constraints
 - Every current behaviour stays, except what "Tasks list: parent tasks only" removes.
 - Each phase deletes what it replaces. Never two live ways.
 - `packages/core` names no vendor. `packages/web` ends with no plugin id and no plugin query name.
-- Design tokens only; text 13px+ at 4.5:1; controls named and 24px+; 8px between elements.
+- Design tokens only; text 13px+ at 4.5:1; controls named and 24px+; 8px between elements; no motion.
 - No comments in TypeScript, lines up to 120, files up to 200 lines.
 - Made-up sample names (`acme-api`, `Widget`). Commit straight to `main`, own files only, no attribution line.
-- Start only on a clean `plugins/web`: moving the folder collides with uncommitted work there.
+- Start only when the state-store work is committed and `plugins/web` is clean.
 
 ## Review Focus
 1. An old page link or bookmark still opens the same thing.
-2. The access key and port survive the move, so kept browser state is not lost.
-3. A plugin switched off removes its ribbon items and views; the rest keeps working.
-4. A module view that throws or fails to load shows a message in its own region only.
-5. `bun run start` on an existing `~/.forge` with the old `web` plugin recorded starts clean.
+2. The access key, port and kept browser state survive the move.
+3. A plugin switched off or updated takes its items, views and widgets with it, without losing unsent review text.
+4. A module that throws or fails to load shows a message in its own region only.
+5. `bun run start` while an older Forge runs, or on a `~/.forge` with the old `web` plugin recorded, starts clean.
 
 ## Phases
 | # | What | Done when |
 |---|---|---|
+| 0 | Check passes, centre keeps its width | `bun run check` passes; no pane squeezes the centre under 480px |
 | 1 | Web moves into core, same page | page, links and live updates work; `plugins/web` is gone |
-| 2 | Manifest `contributes`, ribbon, left pane, quick buttons, row views | ribbon comes only from manifests; `views` and `read-view` removed |
-| 3 | Module views and the shell API, proven on review | review is shipped by `git`; no review code in `packages/web` |
-| 4 | Tasks, task page and Home move to `delivery` | the list shows parent tasks only; no task code in `packages/web` |
-| 5 | Chat, Agents, Steps move to `claude` | the right pane comes from a manifest |
-| 6 | Enforce the boundary | `tools/check.ts` fails on a plugin id or query name in `packages/web` |
+| 2 | `contributes`: ribbon, left pane, quick and top actions, status items, rows, search, new work, needs you, announce | every plugin area except Home and Work comes from a manifest; `views` and `read-view` are gone |
+| 3 | Module views and `Shell`, proven on review | `git` ships the review; no review name or class in `packages/web` |
+| 4 | Home widgets | Home's sections come from manifests and can be dragged and widened |
+| 5 | Tasks and task page move to `tree` | the list shows parent tasks only; no task code in `packages/web`; Work comes from a manifest |
+| 6 | Chat, Agents, Steps move to `claude` | the right pane comes from a manifest |
+| 7 | Enforce the boundary | `tools/check.ts` fails on a plugin id or plugin name in `packages/web` |
 
-Phases 2 to 6 each get their own plan when the one before is done.
+Phases 2 to 7 each get their own plan when the one before is done. Those plans must include:
 
-## Phase 1 tasks
+- **Phase 2:** `manifest-schema.ts`, `manifest.ts`, `manifest-checks.ts`, `manifest.spec.ts`, `domain/plugin.ts`,
+  `manifest-facts.ts` and its spec, `plugins/tree/manifest.json`, `plugins/README.md`. The schema cannot say "exactly
+  one of", so `manifest-checks.ts` does, and checks that `ribbon.left`, `ribbon.page` and `quickActions.ribbon` name
+  existing ids and that queries and commands are offered. `use-work.ts` changes to `read-tree` without an address (the
+  same `viewTree`), and `read-view` leaves `live-changes.ts`. `view-updated` stays. Raise `FORGE_VERSION`: an installed
+  plugin that uses `views` is refused and must be rebuilt. Home and Work stay hard-coded.
+- **Phase 3:** a view build step in the plugin builder (a plugin may have no `main.ts`), views under
+  `plugins/<id>/page/src` with their own `tsconfig.json`, a root `tsconfig.json` exclude and a `check.ts` step each,
+  `exports` for `@imhalawa/forge-web/ui` (and the line in `plugins/README.md` that forbids the import), the serving
+  route, a folder accessor on `PluginHost`, the add dialog saying the plugin runs code in the page. Monaco's worker,
+  font and licences move to `git`; the worker URL comes from `import.meta.url`. Review names to remove:
+  `open-page.tsx`, `plugin-needs.ts`, `use-actions.ts`, `action-buttons.tsx`, `workbench.tsx`, `place.ts`,
+  `open-pages.ts`, `history.ts`, and the review rules in `workbench.css` and `review.css`.
+- **Phase 7:** match quoted query, command and event names and `'<id>:` addresses read from the manifests, not bare
+  ids (`git`, `tree` and `tests` are ordinary words). The allowed list is Forge's own events and `read-tree`,
+  `read-tree-node`, which the shell's row pages ask.
 
-### Task 1: The core can host the page
+## Phase 0 tasks
+
+### Task 0.1: `bun run check` passes
+
+**Files:** Modify the files `bun run check` names. On 2026-12-29: `chat-pane.tsx`, `markdown.tsx`, `editor-setup.ts`,
+`file-groups.ts`, `use-review-scroll.ts`, `use-diff-editor.ts`, `plugins/web/test/work-item.spec.ts`,
+`plugins/delivery/src/queries/read-tree-rows.ts`, `plugins/tree/src/adapters/node-reader.ts` (comments and long
+lines), and `tsconfig.json` or `plugins/web/test/markdown.spec.ts` (the root type check reads `.tsx` without `--jsx`).
+
+- [ ] **Step 1:** Run `bun run check`; fix each finding without changing behaviour.
+- [ ] **Step 2:** `bun run check` passes. Commit.
+
+### Task 0.2: The centre keeps 480px
+
+**Files:** Modify `plugins/web/page/src/domain/pane-width.ts`, `hooks/use-pane.ts`, `pages/workbench.tsx` (drop the
+`45vw` and `28vw` caps), `pages/review-page.tsx`, `plugins/web/test/pane-width.spec.ts`.
+
+**Interfaces:** Produces `paneWidth(wanted: number, windowWidth: number, taken: number): number` and
+`widestPane(windowWidth: number, taken: number): number`, where `taken` is the width of the other islands, ribbon and
+gaps.
+
+- [ ] **Step 1: Failing test:** `expect(paneWidth(900, 1100, 362)).toBe(258)` and
+  `expect(paneWidth(900, 800, 362)).toBe(200)`.
+- [ ] **Step 2:** `bun test plugins/web` fails on the first.
+- [ ] **Step 3:** Implement; pass each pane the others' widths.
+- [ ] **Step 4:** Tests pass; at 1100px and 1440px drag both panes to the end and measure the centre. Commit.
+
+## Phase 1 task
+
+### Task 1: Move the web into the core and delete the plugin
+
+One commit: no point between the move and the deletion leaves a working, single way.
 
 **Files:**
-- Create: `packages/web/package.json`, `packages/web/src/start-web.ts`, `packages/web/test/start-web.spec.ts`
-- Move (`git mv`): `plugins/web/src/adapters/*` to `packages/web/src/adapters/`
+- Move: `git mv plugins/web packages/web` as a whole (two packages named `@imhalawa/forge-web` break `bun install`),
+  then `bun install`; commit `bun.lock`.
+- Delete from `packages/web`: `src/jobs`, `src/listeners`, `src/queries`, `src/settings.ts`,
+  `src/adapters/open-server.ts`, `manifest.json`, `settings.schema.json`, `tsconfig.json`.
+- Create: `packages/web/src/adapters/told-events.ts` (the list from `listeners/any-change.ts`, unchanged),
+  `packages/core/test/web-link.spec.ts`.
+- Modify:
+
+| File | Change |
+|---|---|
+| `packages/web/package.json` | drop the `forge-build-plugin` script and builder dependency; `types` checks `page`; add `exports` for `startServer` |
+| `packages/core/package.json` | depend on `@imhalawa/forge-web` |
+| `packages/core/src/core.ts` | member `web?: WebServer`; call `web.tell(name, address)` for told events in both `commit` and `pluginChanged` |
+| `packages/core/src/core-methods.ts` | `web.link` for clients; `unavailable` while `web` is unset; `settings.get` and `settings.save` answer for `core` |
+| `packages/core/src/core-settings.ts` | `web: { port }`, default 4823 |
+| `packages/core/src/main.ts` | start the web; second argument is the page folder; `await core.web?.stop()` before `core.stop()`, which closes the database |
+| `packages/core/src/plugins/manifest-checks.ts` | refuse the plugin ids `web` and `core` (`data/web` holds the access key) |
+| `packages/web/page/src/pages/plugins-page.tsx` | a "Forge" card with the Port field, so the setting keeps its screen |
+| `tools/build-plugins.ts` | also build the page into `dist/web/page`; `clearBuild` clears `dist/web` |
+| `tools/start-forge.ts` | stop with "An older Forge is running. Run bun run stop." when `plugins.list` answers and `web.link` does not, before clearing `dist`; pass the page folder; `.call('web.link', {})` |
+| `plugins/claude-mod/src/pane/node-actions.ts` | `callCore($, 'web.link', input)` |
+| `plugins/claude-mod/manifest.json` | remove `read-web-link` from `asks` |
+| `tools/check.ts`, `tsconfig.json` | page path `packages/web/page` |
+| `tools/plugin-layout.ts`, `packages/core/test/plugin-layout.spec.ts` | layer rules cover `packages/web/page/src` and `packages/web/src` |
+| `test/whole-forge.spec.ts`, `test/running-forge.ts` | build the page, pass its folder, ask `web.link` |
+| `README.md`, `plugins/README.md`, `GLOSSARY-MAP.md` | web is a package, not a plugin |
 
 **Interfaces:**
-- Produces:
-  `startWeb(options: { port: number; dataFolder: string; pageFolder: string; call: Call }): WebServer`,
-  where `WebServer` is today's `{ url, key, link, tell, stop }` and `Call` is today's type in `core-calls.ts`.
+- Uses `startServer({ port, dataFolder, pageFolder, call }): WebServer` as it is today, with
+  `tell(name: string, address?: string)`. `dataFolder` is `~/.forge/data/web`, so the key stays.
+  `call` is `(method, params) => core.call({ id: 'client-web', isClient: true }, method, params)`.
+- Produces: core method `web.link`, input `{ about?: string }`, output `{ url: string }`. It replaces
+  `read-web-link`. A busy port still falls back to a free one.
+- Port: when `core.json` has no `web`, copy `port` from `~/.forge/config/plugins/web.json` once into
+  `{ "web": { "port": 4823 } }`.
 
-- [ ] **Step 1: Write the failing test**
+- [ ] **Step 1: Move**, `bun install`, `bun test packages/web` passes unchanged.
+- [ ] **Step 2: Add to `packages/web/test/server.spec.ts`** (passes at once; it guards the key), using
+  `mkdtempSync`, `tmpdir`, `join`:
   ```ts
   test('keeps the key of an existing data folder', () => {
-    const first = startWeb({ port: 0, dataFolder, pageFolder, call })
+    const dataFolder = mkdtempSync(join(tmpdir(), 'web-data-'))
+    const options = { port: 0, dataFolder, pageFolder: dataFolder, call: async () => undefined }
+    const first = startServer(options)
     first.stop()
-    const second = startWeb({ port: 0, dataFolder, pageFolder, call })
+    const second = startServer(options)
     expect(second.key).toBe(first.key)
-    expect(second.link()).toContain(`#key=${first.key}`)
     second.stop()
   })
   ```
-- [ ] **Step 2:** `bun test packages/web` fails: `startWeb` is not defined.
-- [ ] **Step 3:** Implement `startWeb` over the moved `startServer`.
-- [ ] **Step 4:** `bun test packages/web` passes.
-
-No commit yet: Task 2 makes it the only way, in one commit.
-
-### Task 2: Switch over and delete the plugin
-
-**Files:**
-- Move: `plugins/web/page` to `packages/web/page`, `plugins/web/test` to `packages/web/test`,
-  `plugins/web/build.ts` to `packages/web/build.ts`, `plugins/web/GLOSSARY.md` to `packages/web/GLOSSARY.md`
-- Modify: `packages/core/src/main.ts` (start the web, pass events to `tell`), the core method table (add
-  `web.link`), `tools/start-forge.ts`, `plugins/claude-mod/src/pane/node-actions.ts`, `tools/build-plugins.ts`
-  (also build the page to `dist/web`), `tools/check.ts` (`PAGE_TYPES` path), root `package.json`
-- Delete: `plugins/web`
-
-**Interfaces:**
-- Consumes: `startWeb` from Task 1.
-- Produces: core method `web.link`, input `{ about?: string }`, output `{ url: string }`. It replaces the query
-  `read-web-link`. Port: `web.port` in `~/.forge/config/core.json`, taken once from the old web plugin setting.
-  Data folder: the one the `web` plugin used, so the key stays.
-
-- [ ] **Step 1: Write the failing test** in `packages/core/test/web-link.spec.ts`: `web.link` answers a `url`
-  starting `http://127.0.0.1:`, and with `{ about: 'work:acme-1' }` the url contains `about=work%3Aacme-1`.
-- [ ] **Step 2:** Run it: fails with an unknown method.
-- [ ] **Step 3:** Make the moves and edits above. On start, the core drops the stored record of a plugin named
-  `web`, so it is not reported as missing.
-- [ ] **Step 4:** `bun run check` passes. `grep -rn "read-web-link\|plugins/web" tools packages plugins` finds
-  nothing.
-- [ ] **Step 5:** `bun run stop && bun run build-claude && bun run start`. The printed link has the same key
-  and port as before; open Home, a task, a review and News; send a chat message and see it arrive live.
-- [ ] **Step 6:** Commit: `Make the web page part of the core`.
+- [ ] **Step 3: Failing tests** in `web-link.spec.ts`, with `core.web = startServer({ port: 0, … })`: `web.link`
+  answers a `url` starting `http://127.0.0.1:`; with `{ about: 'work:acme-1' }` it contains `about=work%3Aacme-1`;
+  the port is copied from an old `plugins/web.json`; a built-in record whose folder is gone is dropped
+  (`forgetMissing` already does it).
+- [ ] **Step 4:** Run them: they fail. Make the edits above.
+- [ ] **Step 5:** `bun run check` passes. `git grep -nE "read-web-link|plugins/web" -- ':!docs'` finds nothing.
+- [ ] **Step 6:** `bun run stop && bun run build-claude && bun run start`. Same key and port as before; open Home, a
+  task, a review and News; change the port and restart; send a chat message and see it arrive live.
+- [ ] **Step 7:** Commit: `Make the web page part of the core`.
