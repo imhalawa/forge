@@ -3,7 +3,7 @@
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or
 > superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Forge's page is a core part that owns layout, Home, tokens, navigation, interaction and state. Plugins enrol
+**Goal:** Forge's page is a core part that owns layout, tokens, navigation, interaction and state. Plugins enrol
 themselves in every place of it, as in VS Code, through a controlled API.
 
 **Architecture:** `plugins/web` becomes `packages/web`, a
@@ -25,7 +25,7 @@ this plan replaces the design's "plugin code running in the page" out-of-scope l
 | Region | Holds | Shell behaviour |
 |---|---|---|
 | Top bar | brand, back, forward, Search (⌘K), plugin actions, layout toggles | built in `cf1933a` |
-| Ribbon (left edge) | Home, Work, plugin areas, Plugins pinned at the bottom | current, badge, tooltips |
+| Ribbon (left edge) | Home (from `home`), Work, plugin areas, Plugins pinned at the bottom | current, badge, tooltips |
 | Left pane | the ribbon item's view container, quick buttons on top | toggle, resize |
 | Centre | tabs and pages | routes, open and close, five tabs at most |
 | Right pane | plugin view containers, chat first | toggle, resize, overlay under 1100px |
@@ -65,26 +65,33 @@ The model is VS Code's Explorer: several plugins share one pane.
 | Sections in a side pane | their header to what leaves the other open sections their headers |
 | Bottom panel | 96px to 60% of the window height |
 | Review file list | 200px to what leaves the diff 480px |
-| Home widgets | one or two columns wide; one column only under 1100px |
+| `home` widgets | one or two columns wide; one column only under 1100px |
 
 The centre takes what is left. Dividers work by pointer and by arrow keys, and double-click restores the usual size.
 Under 1100px panes overlay and are not resized. The ribbon, top bar and status bar are chrome, not islands.
 
-### Home
-Home is a core page at `#/home`. It owns no content: every section is a widget a plugin enrols.
+### Home is a plugin
+`plugins/home` owns the `#/home` page: the grid, dragging, widget widths and the saved order. It can be switched off,
+updated or replaced like any plugin. Its sections are widgets that other plugins provide.
 - Widgets are islands in two columns, one column under 1100px.
 - Drag a widget by its header to move it. A focused header handle moves with the arrow keys. No animation.
 - A header button switches a widget between one and two columns.
-- Order and size are kept in `forge-web-home-widgets`. A new widget goes to the end.
-- With no widget enrolled, Home says so and links to Plugins. Home is also where the last closed tab and a key link
-  land, so it never depends on a plugin.
+- Order and size are kept with `useKept`. A new widget goes to the end.
+- With no widget enrolled, Home says so and links to Plugins.
+- With `home` switched off, `#/home` opens Work, and the ribbon shows no Home. `#/home` stays where the last closed tab
+  and a key link land.
 
-The shell draws one widget of its own shape, "Needs you": it merges every plugin's `needsYou` answers into one list
-with one count, the first action main. The status bar's "need you" count reads the same answers.
+"Needs you" is a `home` widget: it merges every plugin's `needsYou` answers into one list with one count, the first
+action main. The status bar's "need you" count stays in the shell and reads the same answers.
+
+`home` gets other plugins' parts only through `Shell`: `useWidgets()` lists the enrolled widgets, `shell.Widget` draws
+one by id (rows or module, in its own error boundary), and `useNeedsYou()` answers the merged `needsYou` rows. `home`
+never imports another plugin's module or names its queries. No widget settings, no second Home page, and no adding or
+removing single widgets.
 
 | Today on Home | Becomes |
 |---|---|
-| Needs you, asking agents, its count and buttons | shell widget, fed by `needsYou` from `tree` and `claude` |
+| Needs you, asking agents, its count and buttons | `home` widget, fed by `needsYou` from `tree` and `claude` |
 | Active work (shown when the left pane is closed or nothing is active), "Start new work" | `tree` widget |
 | Parts of the active work (shown when the left pane is closed) | `tree` widget |
 | Pull requests merged each week | `github` widget |
@@ -92,7 +99,7 @@ with one count, the first action main. The status bar's "need you" count reads t
 ### Core and plugin
 | Shell (`packages/web`) | Plugin |
 |---|---|
-| Tokens, shared components, layout, Home | Its views, pages and widgets |
+| Tokens, shared components, layout | Its views, pages and widgets |
 | Routes, tabs, history, shortcut handling | Which routes and addresses its pages take |
 | Active task and part, kept view state | Its data: queries, commands, events |
 | Calls, live events, notifications, confirm | What to announce, with the words |
@@ -167,6 +174,9 @@ export type Shell = {
   useKept: <Value>(key: string, first: Value) => readonly [Value, (next: Value) => void]
   useContext: <Value>(name: string) => readonly [Value | undefined, (next: Value) => void]
   usePanes: () => { left: boolean; right: boolean; bottom: boolean }
+  useWidgets: () => { id: string; title: string; icon: string; size: 1 | 2 }[]
+  Widget: (props: { id: string }) => ReactNode
+  useNeedsYou: () => Row[]
   open: (address: string) => void
   reveal: (viewId: string) => void
   title: (text: string) => void
@@ -209,7 +219,8 @@ serves the whole page. There is no sandbox, by decision: the plugins are our own
 ### Who owns what
 | Today | Owner |
 |---|---|
-| Top bar, tabs, panes, switcher, Home frame, Needs you, Plugins, settings, News, toasts, Activity tab, row pages, `#/open` page, one-address outline page, round chat button, count in the tab title | shell |
+| Top bar, tabs, panes, switcher, Plugins, settings, News, toasts, Activity tab, row pages, `#/open` page, one-address outline page, round chat button, count in the tab title | shell |
+| Home page, widget grid, Needs you | `home` (new) |
 | Tasks list, task page, Active work and Parts widgets | `tree` |
 | Chat pane, Agents tab, Steps tab, new-session form, attach a session under another, agents count in the status bar | `claude` |
 | Review page, diff editor, threads, approvals, asking an agent to review, Review buttons on task and row pages | `review` (new) |
@@ -243,7 +254,8 @@ current. Two shortcuts go: opening a part in one click, and opening an agent's c
 ### Old links
 Every hash stays: `#/home`, `#/work[/<address>[/<part>]]`, `#/review/<address>`, `#/view/<plugin:view>`,
 `#/open/<address>`, `#/plugins`, `#/notices`, and `/#key=…&about=…`. `tree` takes `route: 'work'`, `review` takes
-`route: 'review'`. A new plugin page is `#/view/<plugin:view>/<address>`. `#/open` tries the review first, then the
+`route: 'review'`, `home` takes `route: 'home'`. A new
+plugin page is `#/view/<plugin:view>/<address>`. `#/open` tries the review first, then the
 task page, as today. Saved tabs in `open-pages` keep working.
 
 ### Documents this plan changes
@@ -255,6 +267,7 @@ task page, as today. Saved tabs in `open-pages` keep working.
   brief `claude`.
 - `2026-12-29-web-state-store-design.md`: the event list moves to `packages/web/src/adapters/told-events.ts`; picked
   session and review layout stay in the shell store and are read through `useContext` and `layout`.
+- `2026-12-29-home-plugin-design.md`: folded into "Home is a plugin" above.
 - `plugins/web/GLOSSARY.md` (Phase 2): View means any region a plugin fills; add Widget; "pages" for routes; Notice
   stays the word for what News lists.
 
@@ -282,7 +295,7 @@ task page, as today. Saved tabs in `open-pages` keep working.
 | 1 | Web becomes a core part, same page | any client can follow events; the page works; `plugins/web` is gone |
 | 2 | `contributes`: ribbon, left pane, quick and top actions, status items, rows, search, new work, needs you, announce | every plugin area except Home and Work comes from a manifest; `views` and `read-view` are gone |
 | 3 | Module views and `Shell`, proven on review | `review` ships the review; no review name or class in `packages/web` |
-| 4 | Home widgets | Home's sections come from manifests and can be dragged and widened |
+| 4 | `home` plugin with widgets; needs Phase 3's plugin-drawn pages | Home comes from `home` and its sections from manifests; they can be dragged and widened; with `home` off `#/home` opens Work |
 | 5 | Tasks and task page move to `tree` | the list shows parent tasks only; no task code in `packages/web`; Work comes from a manifest |
 | 6 | Chat, Agents, Steps move to `claude` | the right pane comes from a manifest |
 | 7 | Enforce the boundary | `tools/check.ts` fails on a plugin id or plugin name in `packages/web` |
