@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test'
 
 import type { Contributions } from '../page/src/domain/contributions'
-import { containerAfter, dockOf, sectionsIn, shownContainer } from '../page/src/domain/left-pane'
+import { containerAfter, dockOf, pageContainer, sectionsIn, shownContainer } from '../page/src/domain/left-pane'
 
 const ribbon = [{ left: 'notes:side', page: 'notes:all' }] as Contributions['ribbon']
 const containers = [{ key: 'notes:side', where: 'left' }] as Contributions['containers']
@@ -32,4 +32,12 @@ test('a review page docks its files only when a plugin reviews', () => {
   expect(dockOf('review', false)?.name).toBe('Files')
   expect(dockOf('review', true)).toBeUndefined()
   expect(dockOf('plugins', true)?.name).toBe('Plugins')
+})
+
+test('a page takes the left container holding a section for it', () => {
+  const views = [{ in: 'widget:side', pages: ['widget:all'] }] as Contributions['views']
+  const added = { views, containers: [{ key: 'widget:side', where: 'left' }] } as Contributions
+
+  expect(pageContainer('widget:all', added)).toBe('widget:side')
+  expect(pageContainer('work', added)).toBeUndefined()
 })

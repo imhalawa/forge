@@ -63,7 +63,7 @@ export const Workbench = () => {
   const { links, sessions, everyone, isRead: areSessionsRead } = useSessions()
   const work = useWork(asked.value !== undefined && hasTree, sessions, links)
   const { tasks } = work
-  const place = placeAt(route, tasks)
+  const place = placeAt(route, tasks, added.views)
   const { task, part } = place
   const { pages, close } = useOpenPages(place.page)
 
@@ -84,7 +84,7 @@ export const Workbench = () => {
   const right = useRightPane(added.containers)
   const [answers, setAnswers] = useState(0)
 
-  const isReviewing = place.current === 'review'
+  const isReviewing = place.current === 'review' || place.view !== undefined
   const { layout, toggle } = useReviewLayout(isReviewing)
   const closeChat = () => setIsChatOpen(false)
   const left = useLeftSide({ route, place, added, plugins: asked.value }, { layout, isStacked, onOpenOver: closeChat })

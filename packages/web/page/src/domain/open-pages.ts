@@ -1,6 +1,4 @@
-type PageIcon = 'work' | 'review'
-
-export type OpenPage = { hash: string; title: string; icon: PageIcon }
+export type OpenPage = { hash: string; title: string; icon: string; titleKey?: string }
 
 const MOST_OPEN = 5
 
@@ -13,7 +11,7 @@ export const withPage = (pages: OpenPage[], page: OpenPage): OpenPage[] => {
 }
 
 export const tabbed = (pages: OpenPage[]): OpenPage[] =>
-  pages.filter(({ icon }) => icon === 'work' || icon === 'review')
+  pages.filter(page => page.icon === 'work' || page.icon === 'review' || page.titleKey !== undefined)
 
 export const withoutPage = (pages: OpenPage[], hash: string): OpenPage[] => pages.filter(page => page.hash !== hash)
 

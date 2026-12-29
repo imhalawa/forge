@@ -1,6 +1,8 @@
 import type { View } from '@imhalawa/forge-sdk/contributes'
 
+import type { Added } from './contributions'
 import type { PluginOverview } from './plugin'
+import type { NodeAction } from './tree-node'
 
 export type Served = { url?: string; styleUrl?: string }
 
@@ -8,3 +10,27 @@ export const servedOf = ({ id, version, built }: PluginOverview, { module, style
   const urlOf = (file: string) => `/plugins/${id}/${version}/${file.slice(file.lastIndexOf('/') + 1)}?v=${built}`
   return { ...(module && { url: urlOf(module) }), ...(style && { styleUrl: urlOf(style) }) }
 }
+
+export type PageView = { view: Added<View>; address?: string }
+
+export const viewAt = (views: Added<View>[], page: string, name?: string, item?: string): PageView | undefined => {
+  const pages = views.filter(view => view.where === 'page' && view.module)
+  const view = pages.find(one => (page === 'view' ? one.key === name : one.route === page))
+  return view && { view, address: page === 'view' ? item : name }
+}
+
+export const openers = (views: Added<View>[], address: string): Added<View>[] =>
+  views.filter(view => view.where === 'page' && view.opens?.some(prefix => address.startsWith(prefix)))
+
+export const hashOf = (view: Added<View>, address: string): string => {
+  const route = view.route ?? `view/${view.key}`
+  return `#/${route}/${encodeURIComponent(address)}`
+}
+
+export const rowActions = (actions: NodeAction[], address: string, views: Added<View>[]): NodeAction[] => {
+  if (actions.some(action => 'open' in action && action.open === address)) return actions
+  const added = openers(views, address).map(view => ({ label: view.title, icon: view.icon, open: address }))
+  return [...added, ...actions]
+}
+
+export const titleKey = (view: string, address?: string): string => `${view}\n${address ?? ''}`

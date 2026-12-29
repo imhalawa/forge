@@ -20,7 +20,7 @@ const ask = (plugin: string, question: Question): Promise<'yes' | 'other' | unde
     questions.set(plugin, { ...question, answer })
   })
 
-export const useShell = (plugin: string, view: string): Shell => {
+export const useShell = (plugin: string, view: string, titled: string): Shell => {
   const dispatch = useAppDispatch()
   const layout = useCallback((mode: Layout) => {
     dispatch(shared({ name: 'chat-open', value: false }))
@@ -39,8 +39,8 @@ export const useShell = (plugin: string, view: string): Shell => {
       useEffect(() => headers.set(view, header))
       useEffect(() => () => headers.set(view, undefined), [])
     },
-    title: text => titles.set(view, text),
+    title: text => queueMicrotask(() => titles.set(titled, text)),
     confirm: question => ask(plugin, question),
     unsaved: report => unsavedReports.set(plugin, report),
-  }), [plugin, view, layout])
+  }), [plugin, view, titled, layout])
 }

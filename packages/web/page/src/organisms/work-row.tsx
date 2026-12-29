@@ -5,10 +5,12 @@ import { CountList } from '../atoms/count-list'
 import { NodeIcon } from '../atoms/node-icon'
 import { Tool } from '../atoms/tool'
 import { Words } from '../atoms/words'
+import { rowActions } from '../domain/module-views'
 import { reviewActionOf } from '../domain/plugin-needs'
 import { ActionButtons } from '../molecules/action-buttons'
 import { LastKnown, People, RowLabel } from '../molecules/row-parts'
 import { startsOpen } from '../domain/open-nodes'
+import { usePageViews } from '../hooks/use-page-views'
 import type { DrawnNode, NodeAction, RowNode } from '../domain/tree-node'
 
 export type RowActions = {
@@ -31,11 +33,13 @@ type Props = {
 export const WorkRow = (props: Props) => {
   const { node, address, isOld, isReference, isExtra, children = [], actions } = props
   const [chosen, setChosen] = useState<boolean>()
+  const views = usePageViews()
   const isOpen = chosen ?? (actions.isFiltering || startsOpen(node, children))
   const rows = node.rows ?? []
   const isFoldable = rows.length + children.length > 0
   const review = isExtra ? undefined : reviewActionOf(node, address, actions.reviewer)
-  const buttons = [...(review ? [review] : []), ...(node.actions ?? [])]
+  const own = [...(review ? [review] : []), ...(node.actions ?? [])]
+  const buttons = isExtra ? own : rowActions(own, address, views)
 
   return (
     <li>

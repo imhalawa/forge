@@ -98,7 +98,8 @@ export const contributionsOf = (plugins: PluginOverview[]): Contributions => {
   }
 }
 
-export const activeAddressOf = ({ page, name, item }: Route, { task, part }: Place): string | undefined => {
+export const activeAddressOf = ({ page, name, item }: Route, { task, part, view, address }: Place) => {
+  if (view) return address
   if (page === 'work') return part?.address ?? task?.address
   if (page === 'review') return name
   if (page === 'view') return item

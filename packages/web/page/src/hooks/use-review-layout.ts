@@ -2,11 +2,12 @@ import { useEffect } from 'react'
 
 import { useAnyKey } from './use-any-key'
 import { useShared } from './use-kept'
+import { PAGE_LAYOUT } from './use-shell'
 
 export type ReviewLayout = 'page' | 'full' | 'zen'
 
 export const useReviewLayout = (isReviewing: boolean) => {
-  const [wanted, setWanted] = useShared<ReviewLayout>('review-layout', 'page')
+  const [wanted, setWanted] = useShared<ReviewLayout>(PAGE_LAYOUT, 'page')
 
   useEffect(() => {
     if (!isReviewing) setWanted('page')

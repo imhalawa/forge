@@ -1,7 +1,8 @@
 import { Component, type ComponentType, type ReactNode, useEffect, useState } from 'react'
 
 import { Empty } from '../atoms/empty'
-import type { ViewProps } from '../domain/shell'
+import { titleKey } from '../domain/module-views'
+import type { HeaderAction, ViewProps } from '../domain/shell'
 import { useShell } from '../hooks/use-shell'
 import { shareWithModules } from '../ui/shared-globals'
 import { PageHeader } from './page-header'
@@ -43,16 +44,16 @@ const useModule = (url: string) => {
   return loaded
 }
 
-type Props = { view: Module; address?: string; isPage?: boolean }
+type Props = { view: Module; address?: string; isPage?: boolean; extra?: HeaderAction }
 
-const Loaded = ({ view, address, isPage }: Props) => {
-  const shell = useShell(view.plugin, view.key)
+const Loaded = ({ view, address, isPage, extra }: Props) => {
+  const shell = useShell(view.plugin, view.key, titleKey(view.key, address))
   const { View, isFailed } = useModule(view.url!)
   useStyle(view.styleUrl)
 
   return (
     <div className="module-view" data-page={isPage || undefined}>
-      {isPage && <PageHeader view={view.key} />}
+      {isPage && <PageHeader view={view.key} extra={extra} />}
       {isFailed && <Rebuilt />}
       {View && <Boundary><View shell={shell} address={address} /></Boundary>}
     </div>

@@ -6,6 +6,7 @@ import { pluginIcon } from '../atoms/node-icon'
 import { Standing, StandingIcon } from '../atoms/standing'
 import { Words } from '../atoms/words'
 import { titleIn } from '../domain/item-name'
+import { rowActions } from '../domain/module-views'
 import { needsOfPart } from '../domain/needs'
 import { taskHash } from '../domain/open-pages'
 import { pluginIconOf, pluginOf, reviewActionOf, reviewerIn } from '../domain/plugin-needs'
@@ -13,6 +14,7 @@ import type { PluginOverview } from '../domain/plugin'
 import type { NodeAction } from '../domain/tree-node'
 import { finishedParts, sentence, standingOf, toldBy, wholeStanding, type WorkItem } from '../domain/work-item'
 import type { Press } from '../hooks/use-actions'
+import { usePageViews } from '../hooks/use-page-views'
 import { ActionButtons } from '../molecules/action-buttons'
 import { LastKnown, People, RowLabel } from '../molecules/row-parts'
 
@@ -35,6 +37,7 @@ const reviewsOf = (part: WorkItem): NodeAction[] => {
 const PartRow = ({ task, part, isShown, isBusy, press }: PartProps) => {
   const needs = needsOfPart(task, part)
   const [only, ...others] = needs
+  const views = usePageViews()
   return (
     <div className="row parts-grid" aria-current={isShown}>
       <Link href={taskHash(task.address, part.id)}>{titleIn(part.node.label)}</Link>
@@ -43,7 +46,8 @@ const PartRow = ({ task, part, isShown, isBusy, press }: PartProps) => {
         ? <ActionButtons actions={only.item.node.actions} address={only.item.address} isMain={isShown}
             isBusy={isBusy} press={press} />
         : others.length > 0 && <span>{needs.length} things, see below</span>}
-      {!only && <ActionButtons actions={reviewsOf(part)} address={part.address} isBusy={isBusy} press={press} />}
+      {!only && <ActionButtons actions={rowActions(reviewsOf(part), part.address, views)} address={part.address}
+        isBusy={isBusy} press={press} />}
     </div>
   )
 }

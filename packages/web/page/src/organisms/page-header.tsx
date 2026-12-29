@@ -46,11 +46,12 @@ const Title = ({ name, about, tooltip, layout }: Header & { layout: string }) =>
   </div>
 )
 
-export const PageHeader = ({ view }: { view: string }) => {
+export const PageHeader = ({ view, extra }: { view: string; extra?: HeaderAction }) => {
   const header = useSyncExternalStore(headers.subscribe, () => headers.get(view))
   const [layout] = useShared<string>(PAGE_LAYOUT, 'page')
   if (!header) return null
-  const { progress, marks = [], actions } = header
+  const { progress, marks = [] } = header
+  const actions = extra ? [[extra], ...header.actions] : header.actions
 
   return (
     <header className="page-bar">

@@ -1,6 +1,8 @@
 import { createStore } from './keyed-store'
 import type { PageHeader, Question } from './shell'
 
+export const pageViews = createStore<unknown[]>()
+
 export type Asking = Question & { answer: (given?: 'yes' | 'other') => void }
 
 export const headers = createStore<PageHeader>()

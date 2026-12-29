@@ -4,7 +4,7 @@ import type { Contributions } from '../domain/contributions'
 import { containerAfter, shownContainer, TASKS } from '../domain/left-pane'
 import { useKept } from './use-kept'
 
-export const useLeftContainer = (current: string, { ribbon, containers }: Contributions) => {
+export const useLeftContainer = (current: string, { ribbon, containers }: Contributions, owned?: string) => {
   const [kept, keep] = useKept('ribbon-container', TASKS)
   const left = ribbon.find(item => item.page === current)?.left
 
@@ -15,6 +15,6 @@ export const useLeftContainer = (current: string, { ribbon, containers }: Contri
     previous.current = current
   }, [current, left])
 
-  const shown = shownContainer(kept, containers)
+  const shown = owned ?? shownContainer(kept, containers)
   return { shown, container: containers.find(one => one.key === shown), keep }
 }

@@ -1,6 +1,6 @@
 import type { Container, RibbonItem, View } from '@imhalawa/forge-sdk/contributes'
 
-import type { Added } from './contributions'
+import type { Added, Contributions } from './contributions'
 
 export const TASKS = 'tasks'
 
@@ -14,6 +14,12 @@ export const shownContainer = (kept: string, containers: Added<Container>[]): st
 
 export const sectionsIn = (container: string, views: Added<View>[]): Added<View>[] =>
   views.filter(view => view.in === container)
+
+export const pageContainer = (current: string, { containers, views }: Contributions): string | undefined => {
+  if (!current.includes(':')) return undefined
+  const holds = (container: string) => sectionsIn(container, views).some(view => view.pages?.includes(current))
+  return containers.find(one => one.where === 'left' && holds(one.key))?.key
+}
 
 export type Dock = { name: string; label: string; divider: string }
 

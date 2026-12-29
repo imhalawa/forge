@@ -2,6 +2,7 @@ import { Link } from '@fluentui/react-components'
 import { DismissRegular } from '@fluentui/react-icons'
 
 import { IconButton } from '../atoms/press-button'
+import { pluginIcon } from '../atoms/node-icon'
 import { PAGE_ICONS } from '../atoms/page-icons'
 import type { OpenPage } from '../domain/open-pages'
 
@@ -15,8 +16,8 @@ export const PageTabs = ({ pages, current, onClose }: Props) => {
   if (pages.length === 0) return null
   return (
     <nav className="tabs page-tabs" aria-label="Open pages">
-      {pages.map(({ hash, title, icon }) => {
-        const Icon = PAGE_ICONS[icon]
+      {pages.map(({ hash, title, icon, titleKey }) => {
+        const Icon = titleKey ? pluginIcon(icon) : PAGE_ICONS[icon as keyof typeof PAGE_ICONS]
         return (
           <span key={hash} className="tab" data-current={hash === current}>
             <Link href={hash} appearance="subtle" aria-current={hash === current ? 'page' : undefined} title={title}>
