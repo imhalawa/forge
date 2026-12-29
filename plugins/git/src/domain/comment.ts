@@ -28,6 +28,8 @@ export type Comment = {
 
 export const isToSend = ({ isSent, isSuggested }: Comment): boolean => !isSent && !isSuggested
 
+export const isOpen = ({ isSuggested, state }: Comment): boolean => !isSuggested && state !== 'resolved'
+
 export type KeptComment = Comment & {
   selected?: string
 }
