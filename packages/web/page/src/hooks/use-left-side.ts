@@ -3,19 +3,21 @@ import { useEffect } from 'react'
 import type { Contributions } from '../domain/contributions'
 import { dockOf } from '../domain/left-pane'
 import type { Place, Route } from '../domain/place'
+import type { PluginOverview } from '../domain/plugin'
+import { reviewerIn } from '../domain/plugin-needs'
 import { useKept, useShared } from './use-kept'
 import { useLeftContainer } from './use-left-container'
 import type { ReviewLayout } from './use-review-layout'
 
-type Page = { route: Route; place: Place; added: Contributions; reviewer?: string }
+type Page = { route: Route; place: Place; added: Contributions; plugins?: PluginOverview[] }
 type Screen = { layout: ReviewLayout; isStacked: boolean; onOpenOver: () => void }
 
-export const useLeftSide = ({ route, place, added, reviewer }: Page, { layout, isStacked, onOpenOver }: Screen) => {
+export const useLeftSide = ({ route, place, added, plugins }: Page, { layout, isStacked, onOpenOver }: Screen) => {
   const { shown, container, keep } = useLeftContainer(place.current, added)
   const [isTreeShown, setIsTreeShown] = useKept('tree-shown', true)
   const [isOpen, setIsOpen] = useShared('left-open', false)
-  const dock = !isStacked && layout === 'page' ? dockOf(place.current, reviewer) : undefined
-  const isBeside = isTreeShown && (place.current !== 'review' || dock !== undefined)
+  const dock = !isStacked && layout === 'page' ? dockOf(place.current, !!plugins && !reviewerIn(plugins)) : undefined
+  const isBeside = isTreeShown && (place.current !== 'review' || layout === 'page')
   const isShown = isStacked ? isOpen : isBeside
 
   useEffect(() => setIsOpen(false), [route.page, route.name, route.item, setIsOpen])

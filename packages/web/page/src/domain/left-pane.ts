@@ -22,5 +22,5 @@ export const DOCKS: Record<string, Dock> = {
   plugins: { name: 'Plugins', label: 'Plugins', divider: 'Width of the plugin list' },
 }
 
-export const dockOf = (current: string, reviewer: string | undefined): Dock | undefined =>
-  current === 'review' && !reviewer ? undefined : DOCKS[current]
+export const dockOf = (current: string, isReviewless: boolean): Dock | undefined =>
+  current === 'review' && isReviewless ? undefined : DOCKS[current]

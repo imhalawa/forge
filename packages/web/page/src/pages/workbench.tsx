@@ -85,8 +85,7 @@ export const Workbench = () => {
   const isReviewing = place.current === 'review'
   const { layout, toggle } = useReviewLayout(isReviewing)
   const closeChat = () => setIsChatOpen(false)
-  const left = useLeftSide(
-    { route, place, added, reviewer: reviewerIn(plugins) }, { layout, isStacked, onOpenOver: closeChat })
+  const left = useLeftSide({ route, place, added, plugins: asked.value }, { layout, isStacked, onOpenOver: closeChat })
   const isChatOver = isStacked || layout !== 'page'
   const isChatShown = isChatOver ? isChatOpen : !chatPane.isHidden
   const { session, choices, ofTask, chat, pick } =

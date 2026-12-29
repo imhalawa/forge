@@ -29,7 +29,7 @@ test('a container stacks every section put in it, in order', () => {
 })
 
 test('a review page docks its files only when a plugin reviews', () => {
-  expect(dockOf('review', 'review')?.name).toBe('Files')
-  expect(dockOf('review', undefined)).toBeUndefined()
-  expect(dockOf('plugins', undefined)?.name).toBe('Plugins')
+  expect(dockOf('review', false)?.name).toBe('Files')
+  expect(dockOf('review', true)).toBeUndefined()
+  expect(dockOf('plugins', true)?.name).toBe('Plugins')
 })
