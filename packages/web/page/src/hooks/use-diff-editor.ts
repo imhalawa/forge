@@ -3,7 +3,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { changeStops } from '../domain/change-stops'
 import { CODE_FONT } from '../domain/code-colors'
 import type { Sides } from '../domain/diff-sides'
-import { languageOf, monaco } from './editor-setup'
+import { languageOf, monaco, setUpEditor } from './editor-setup'
 
 export type DiffEditor = monaco.editor.IStandaloneDiffEditor
 type Given = { path: string; sides: Sides; isSplit: boolean; isWhole: boolean; isDark: boolean }
@@ -53,6 +53,7 @@ export const useDiffEditor = ({ path, sides, isSplit, isWhole, isDark }: Given) 
   const [computed, setComputed] = useState(0)
 
   useEffect(() => {
+    setUpEditor()
     const element = host.current!
     const created = monaco.editor.createDiffEditor(element, {
       ...OPTIONS, ariaLabel: path, renderSideBySide: isSplit, hideUnchangedRegions: foldedUnless(isWhole),

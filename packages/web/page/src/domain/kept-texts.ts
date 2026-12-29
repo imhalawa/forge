@@ -29,3 +29,4 @@ export const createTexts = () => {
 }
 
 export const replyTexts = createTexts()
+export const draftTexts = createTexts()

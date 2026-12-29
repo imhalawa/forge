@@ -5,7 +5,6 @@ import type { Place, Route } from '../domain/place'
 import type { PluginOverview } from '../domain/plugin'
 import type { Asked } from '../hooks/use-asked'
 import type { Press } from '../hooks/use-actions'
-import type { ReviewLayout } from '../hooks/use-review-layout'
 import { ModulePage } from '../organisms/module-page'
 import { OpenPage } from './open-page'
 import { OutlinePage } from './outline-page'
@@ -23,8 +22,6 @@ type Props = {
   isBusy: boolean
   press: Press
   onStart: () => void
-  layout: ReviewLayout
-  onLayout: (next: ReviewLayout) => void
   dock?: HTMLElement | null
 }
 
@@ -33,16 +30,14 @@ const NoTask = ({ onStart }: { onStart: () => void }) => (
 )
 
 export const PlaceContent = (props: Props) => {
-  const { route, place, views, asked, isWorkRead, onStart, layout, onLayout, dock, ...doing } = props
+  const { route, place, views, asked, isWorkRead, onStart, dock, ...doing } = props
   const { page, name } = route
   const { task, part } = place
   const plugins = asked.value
 
   if (place.view) return <ModulePage key={place.view.key} view={place.view} address={place.address} />
   if (page === 'review' && name) {
-    return (
-      <ReviewRoute plugins={plugins} address={name} layout={layout} onLayout={onLayout} dock={dock} key={name} />
-    )
+    return <ReviewRoute plugins={plugins} address={name} dock={dock} key={name} />
   }
   if (page === 'open' && name) return <OpenPage address={name} plugins={plugins} />
   if (page === 'plugins') return <PluginsPage asked={asked} selected={name} dock={dock} />

@@ -67,3 +67,9 @@ export type FileActions = {
   mark: (file: ReviewFile) => void
   open: (file: ReviewFile) => void
 }
+
+export type Shown = { address: string; path: string }
+
+export type Picking = Shown & { at: number }
+
+export type Folding = { address: string; isOpen: boolean; at: number }

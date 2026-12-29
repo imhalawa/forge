@@ -1,6 +1,7 @@
 import { Accordion, AccordionHeader, AccordionItem, AccordionPanel } from '@fluentui/react-components'
 import { PanelLeftContractRegular, PanelLeftExpandRegular } from '@fluentui/react-icons'
 import type { View } from '@imhalawa/forge-sdk/contributes'
+import type { ReactNode } from 'react'
 
 import { PaneDivider } from '../atoms/pane-divider'
 import type { Added } from '../domain/contributions'
@@ -17,10 +18,9 @@ import '../module.css'
 import { ModuleView } from './module-view'
 
 type SectionProps = { view: Added<View>; address?: string; isFolded: boolean }
+type SideProps = { title: string; isFolded: boolean; children: ReactNode }
 
-const SideSection = ({ view, address, isFolded }: SectionProps) => {
-  const title = useToldTitle(titleKey(view.key, address), view.title)
-  const body = <ModuleView view={view} address={address} />
+export const SideSection = ({ title, isFolded, children: body }: SideProps) => {
   if (!isFolded) {
     return (
       <section aria-label={title}>
@@ -39,7 +39,14 @@ const SideSection = ({ view, address, isFolded }: SectionProps) => {
   )
 }
 
-const toggleOf = (isShown: boolean, press: () => void): HeaderAction => ({
+const ViewSide = ({ view, address, isFolded }: SectionProps) => {
+  const title = useToldTitle(titleKey(view.key, address), view.title)
+  return (
+    <SideSection title={title} isFolded={isFolded}><ModuleView view={view} address={address} /></SideSection>
+  )
+}
+
+export const toggleOf = (isShown: boolean, press: () => void): HeaderAction => ({
   id: 'side',
   label: isShown ? 'Hide the side panel' : 'Show the side panel',
   icon: isShown ? <PanelLeftContractRegular /> : <PanelLeftExpandRegular />,
@@ -62,7 +69,7 @@ export const ModulePage = ({ view, address }: { view: Added<View>; address?: str
     <div className="module-page" data-narrow={isNarrow || undefined}>
       {isOpen && (
         <div className="module-side" style={{ width: isNarrow ? undefined : pane.width }}>
-          {sections.map(one => <SideSection key={one.key} view={one} address={address} isFolded={isNarrow} />)}
+          {sections.map(one => <ViewSide key={one.key} view={one} address={address} isFolded={isNarrow} />)}
         </div>
       )}
       {isOpen && !isNarrow && <PaneDivider pane={pane} edge="right" label="Width of the side panel" />}

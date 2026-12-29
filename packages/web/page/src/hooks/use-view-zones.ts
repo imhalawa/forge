@@ -9,9 +9,15 @@ export type Zone = { key: string; side: Side; line: number; node: ReactNode }
 const KEPT_FROM_EDITOR = ['keydown', 'keypress', 'keyup', 'mousedown', 'pointerdown', 'contextmenu']
 
 let held: HTMLElement | undefined
+let isWatching = false
 const hold = (event: Event) => { held = event.target as HTMLElement }
-document.addEventListener('focusin', hold)
-document.addEventListener('pointerdown', hold, true)
+
+const watchFocus = () => {
+  if (isWatching) return
+  isWatching = true
+  document.addEventListener('focusin', hold)
+  document.addEventListener('pointerdown', hold, true)
+}
 
 const refocus = (nodes: HTMLElement[]) => {
   if (document.activeElement !== document.body) return
@@ -44,6 +50,7 @@ const shownLine = (editor: DiffEditor, line: number): number => {
 
 export const useViewZones = (editor: DiffEditor | undefined, zones: Zone[], isSplit: boolean, computed: number) => {
   const nodes = useRef(new Map<string, ReturnType<typeof newNodes>>())
+  useEffect(watchFocus, [])
   for (const zone of zones) {
     if (!nodes.current.has(zone.key)) nodes.current.set(zone.key, newNodes())
   }

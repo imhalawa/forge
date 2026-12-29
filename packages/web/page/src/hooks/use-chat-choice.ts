@@ -1,9 +1,6 @@
-import { REVIEW_QUERY } from '../domain/plugin-needs'
 import type { Place, Route } from '../domain/place'
-import type { Review } from '../domain/review'
 import { type Link, type Session, sessionsFor } from '../domain/session'
 import { addressesIn } from '../domain/work-item'
-import { useAsked } from './use-asked'
 import { useChat } from './use-chat'
 import { useShared } from './use-kept'
 
@@ -22,9 +19,8 @@ export const useChatChoice = (route: Route, place: Place, { sessions, everyone, 
   const scope = isOnAddress ? address : part?.id
   const ofPart = part ? sessionsOf(addressesIn(part)) : []
   const chosen = picked && picked.on === scope ? picked.address : undefined
-  const reviewed = useAsked<Review>(isReviewing ? 'request' : undefined, { name: REVIEW_QUERY, address: route.name })
   const [told] = useShared<{ address: string; session: string } | undefined>('context:session', undefined)
-  const toldSession = told && told.address === address ? told.session : reviewed.value?.session
+  const toldSession = told && told.address === address ? told.session : undefined
   const attached = everyone.find(one => one.address === toldSession)
   const usual = isOnAddress ? attached ?? builders[0] : ofPart[0] ?? ofTask[0]
   const session = everyone.find(({ address }) => address === chosen) ?? usual

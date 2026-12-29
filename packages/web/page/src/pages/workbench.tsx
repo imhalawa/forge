@@ -24,7 +24,7 @@ import { NotificationBell } from '../organisms/notification-bell'
 import { useTold } from '../hooks/use-told'
 import { useOpenPages } from '../hooks/use-open-pages'
 import { isOffered, reviewerIn } from '../domain/plugin-needs'
-import { useReviewLayout } from '../hooks/use-review-layout'
+import { usePageLayout } from '../hooks/use-page-layout'
 import { useRoute } from '../hooks/use-route'
 import { useSessions } from '../hooks/use-sessions'
 import { useSwitchKeys } from '../hooks/use-switch-keys'
@@ -85,7 +85,8 @@ export const Workbench = () => {
   const [answers, setAnswers] = useState(0)
 
   const isReviewing = place.current === 'review' || place.view !== undefined
-  const { layout, toggle } = useReviewLayout(isReviewing)
+  const hidesBottom = place.current === 'review' || place.view?.hides?.includes('bottom') === true
+  const layout = usePageLayout(isReviewing)
   const closeChat = () => setIsChatOpen(false)
   const left = useLeftSide({ route, place, added, plugins: asked.value }, { layout, isStacked, onOpenOver: closeChat })
   const isChatOver = isStacked || layout !== 'page'
@@ -112,8 +113,8 @@ export const Workbench = () => {
     setAnswers(count => count + 1)
   }
   const actions = useActions(work.reload, address => answer(address))
-  const isBottomOpen = isReviewing ? isReviewBottomShown : isBottomShown
-  const showBottom = isReviewing ? setIsReviewBottomShown : setIsBottomShown
+  const isBottomOpen = hidesBottom ? isReviewBottomShown : isBottomShown
+  const showBottom = hidesBottom ? setIsReviewBottomShown : setIsBottomShown
   const showTab = (next: string) => {
     setTab(next)
     showBottom(true)
@@ -166,8 +167,7 @@ export const Workbench = () => {
                 onChat={answer} onStart={start} />
             : <PlaceContent route={route} place={place} views={added.views} asked={asked}
                 isWorkRead={work.isRead} isBusy={actions.isBusy} press={actions.press}
-                onStart={start} layout={layout} onLayout={next => { setIsChatOpen(false); toggle(next) }}
-                dock={left.dock ? docked : undefined} />}
+                onStart={start} dock={left.dock ? docked : undefined} />}
         </div>
       </div>
       <BottomPanel tab={tab} usual={task ? 'Agents' : 'Activity'} views={added.views} rows={rows}

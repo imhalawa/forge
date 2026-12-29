@@ -19,7 +19,7 @@ export type PageHeader = {
   name: string
   about?: string
   tooltip?: string
-  progress?: { value: number; max: number; text: string }
+  progress?: { value: number; max: number; text: string; label?: string }
   marks?: { icon: ReactElement; text: string }[]
   actions: HeaderAction[][]
 }

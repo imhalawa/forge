@@ -1,8 +1,8 @@
 import type { ReviewComment } from '../domain/review'
-import { useKept } from './use-kept'
+import type { Shell } from '../domain/shell'
 
-export const useResolved = (comments: ReviewComment[]) => {
-  const [isHidden, setIsHidden] = useKept('resolved-hidden', false)
+export const useResolved = (shell: Shell, comments: ReviewComment[]) => {
+  const [isHidden, setIsHidden] = shell.useKept('resolved-hidden', false)
   return {
     shown: isHidden ? comments.filter(comment => comment.state !== 'resolved') : comments,
     menu: { isResolvedHidden: isHidden, onResolved: () => setIsHidden(!isHidden) },

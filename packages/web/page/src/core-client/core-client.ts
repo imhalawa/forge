@@ -1,7 +1,7 @@
-import { type Failure, NOT_RUNNING } from '../domain/failure'
+import { type Failure, NOT_RUNNING, toFailure } from '../domain/failure'
 import type { PluginPreview } from '../domain/plugin'
 
-export { type Failure, NOT_RUNNING }
+export { type Failure, NOT_RUNNING, toFailure }
 
 type Answer<Value> = { value?: Value; problem?: Failure }
 
@@ -51,10 +51,4 @@ export const attachedFile = async (name: string): Promise<Blob> => {
   const response = await fetch(`/api/attachments/${name}`, { headers: authorized() })
   if (!response.ok) throw new Error('The file is gone.')
   return response.blob()
-}
-
-export const toFailure = (error: unknown): Failure => {
-  const isFailure = typeof error === 'object' && error !== null && 'code' in error
-  if (isFailure) return error as Failure
-  return { code: 'failed', message: error instanceof Error ? error.message : String(error) }
 }

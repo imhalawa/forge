@@ -1,13 +1,13 @@
 import { useState } from 'react'
 
-import { act, type Failure, toFailure } from '../core-client/core-client'
-import { useAsked } from './use-asked'
+import { type Failure, toFailure } from '../domain/failure'
 import { DIFF_QUERY, REVIEW_QUERY } from '../domain/plugin-needs'
 import type { Diff, Review } from '../domain/review'
+import type { Shell } from '../domain/shell'
 
-export const useReview = (address: string) => {
-  const review = useAsked<Review>('request', { name: REVIEW_QUERY, address })
-  const diff = useAsked<Diff>('request', { name: DIFF_QUERY, address })
+export const useReview = (shell: Shell, address: string) => {
+  const review = shell.useAsk<Review>(REVIEW_QUERY, address)
+  const diff = shell.useAsk<Diff>(DIFF_QUERY, address)
   const [isBusy, setIsBusy] = useState(false)
   const [failure, setFailure] = useState<Failure>()
 
@@ -15,7 +15,7 @@ export const useReview = (address: string) => {
     setIsBusy(true)
     setFailure(undefined)
     try {
-      await act(name, address, input)
+      await shell.act(name, address, input)
       await Promise.all([review.reload(), diff.reload()])
       return true
     } catch (error) {

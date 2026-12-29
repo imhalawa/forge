@@ -1,36 +1,31 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 
-import { replyTexts } from '../domain/kept-texts'
+import { draftTexts, replyTexts } from '../domain/kept-texts'
 import type { Writing } from '../domain/review'
+import type { Shell } from '../domain/shell'
 
-export const useDraft = () => {
+const DRAFT = 'draft'
+
+export const useDraft = (shell: Shell) => {
   const [writing, setWriting] = useState<Writing>()
   const [isRefused, setIsRefused] = useState(false)
-  const typed = useRef('')
 
-  useEffect(() => {
-    const onLeave = (event: BeforeUnloadEvent) => {
-      if (typed.current.trim() || replyTexts.hasAny()) event.preventDefault()
-    }
-    addEventListener('beforeunload', onLeave)
-    return () => removeEventListener('beforeunload', onLeave)
-  }, [])
+  useEffect(() => shell.unsaved(() => draftTexts.hasAny() || replyTexts.hasAny()), [shell])
+  useEffect(() => () => draftTexts.keep(DRAFT, ''), [])
 
   const close = () => {
-    typed.current = ''
+    draftTexts.keep(DRAFT, '')
     setIsRefused(false)
     setWriting(undefined)
   }
   const write = (next?: Writing) => {
     if (!next) return close()
-    if (writing && typed.current.trim()) return setIsRefused(true)
-    typed.current = next.text
+    if (writing && draftTexts.of(DRAFT).trim()) return setIsRefused(true)
+    draftTexts.keep(DRAFT, next.text)
     setWriting(next)
   }
-  const type = (text: string) => {
-    typed.current = text
-  }
-  const keep = () => setWriting(before => before && { ...before, text: typed.current })
+  const type = (text: string) => draftTexts.keep(DRAFT, text)
+  const keep = () => setWriting(before => before && { ...before, text: draftTexts.of(DRAFT) })
 
   return { writing, isRefused, write, type, keep, close }
 }

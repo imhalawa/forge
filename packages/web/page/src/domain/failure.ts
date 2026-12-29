@@ -5,3 +5,9 @@ export const NOT_RUNNING: Failure = {
   message: 'Forge is not running.',
   fix: 'Start forge, then this page goes on by itself.',
 }
+
+export const toFailure = (error: unknown): Failure => {
+  const isFailure = typeof error === 'object' && error !== null && 'code' in error
+  if (isFailure) return error as Failure
+  return { code: 'failed', message: error instanceof Error ? error.message : String(error) }
+}

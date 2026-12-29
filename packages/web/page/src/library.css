@@ -15,12 +15,10 @@
   .sessions-table td:nth-child(4) { grid-column: 2; grid-row: 2; justify-content: flex-end; }
 }
 .list-row.list-row, .folder-row.folder-row { justify-content: flex-start; text-align: left; font-weight: 400; }
-.comment-head.fui-Button { justify-content: flex-start; width: 100%; font-weight: 400; }
 .chat-send .chat-field { flex: 1; min-width: 0; }
 .chat-field textarea { max-height: 160px; field-sizing: content; resize: none; }
 .fui-TabList[aria-orientation='vertical'] { gap: 8px; }
 .fui-TabList[aria-orientation='vertical'] .fui-Tab { min-height: 28px; }
-.fui-Card.comment { gap: 8px; box-shadow: none; }
 @media (pointer: coarse) {
   .fui-Input, .fui-SearchBox, .fui-Textarea, .fui-MenuItem, .fui-TabList .fui-Tab { min-height: 40px; }
 }

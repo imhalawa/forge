@@ -7,10 +7,10 @@ import type { PluginOverview } from '../domain/plugin'
 import { reviewerIn } from '../domain/plugin-needs'
 import { useKept, useShared } from './use-kept'
 import { useLeftContainer } from './use-left-container'
-import type { ReviewLayout } from './use-review-layout'
+import type { Layout } from '../domain/shell'
 
 type Page = { route: Route; place: Place; added: Contributions; plugins?: PluginOverview[] }
-type Screen = { layout: ReviewLayout; isStacked: boolean; onOpenOver: () => void }
+type Screen = { layout: Layout; isStacked: boolean; onOpenOver: () => void }
 
 export const useLeftSide = ({ route, place, added, plugins }: Page, { layout, isStacked, onOpenOver }: Screen) => {
   const isWide = !isStacked && layout === 'page'

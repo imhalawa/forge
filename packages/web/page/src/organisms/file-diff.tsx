@@ -11,9 +11,9 @@ import { Tool } from '../atoms/tool'
 import { isShownFolded, type Sides, sidesOf } from '../domain/diff-sides'
 import { movedTo } from '../domain/moved-line'
 import { noteOf, placeAbove } from '../domain/review-rules'
+import type { Shell } from '../domain/shell'
 import { DIFF_QUERY } from '../domain/plugin-needs'
 import type { Diff, FileActions, LineRange, ReviewComment, ReviewFile, Writing } from '../domain/review'
-import { useAsked } from '../hooks/use-asked'
 import { useHeld } from '../hooks/use-held'
 import type { Picked } from '../hooks/use-editor-input'
 import { useNearView } from '../hooks/use-near-view'
@@ -22,6 +22,7 @@ import { CodeDiff } from './code-diff'
 import { Comment, CommentBox } from './diff-comments'
 
 type Props = {
+  shell: Shell
   address: string
   file: ReviewFile
   isBinary?: boolean
@@ -76,13 +77,14 @@ const placedOf = ({ comments, writing, actions }: Props, sides?: Sides) => {
 }
 
 export const FileDiff = (props: Props) => {
-  const { address, file, isBinary, isOpen, isSplit, isBusy, actions, onFlip, onPick, onComment, onBehind } = props
+  const { shell, address, file, isBinary, isOpen, isSplit, isBusy, actions } = props
+  const { onFlip, onPick, onComment, onBehind } = props
   const { path } = file
   const [isWholeWanted, setIsWholeWanted] = useState(false)
   const { element, wasNear } = useNearView()
   const input = { path, isWhole: true }
-  const asked = wasNear && isOpen && !isBinary ? 'request' : undefined
-  const whole = useAsked<Diff>(asked, { name: DIFF_QUERY, address, input })
+  const asked = wasNear && isOpen && !isBinary ? DIFF_QUERY : undefined
+  const whole = shell.useAsk<Diff>(asked, address, input)
   const shown = useHeld(whole.value, file.version, whole.reload)
   useEffect(() => onBehind(path, shown.isBehind), [path, shown.isBehind, onBehind])
   const patch = shown.diff?.files[0]?.patch
