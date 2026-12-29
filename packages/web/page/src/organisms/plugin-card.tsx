@@ -1,4 +1,4 @@
-import { Accordion, AccordionHeader, AccordionItem, AccordionPanel, Switch } from '@fluentui/react-components'
+import { Accordion, AccordionHeader, AccordionItem, AccordionPanel, Badge, Switch } from '@fluentui/react-components'
 import { DeleteRegular, WarningRegular } from '@fluentui/react-icons'
 
 import { pluginIcon } from '../atoms/node-icon'
@@ -58,7 +58,9 @@ export const PluginCard = ({ plugin, plugins, onSwitch, onRemove }: Props) => {
       {manifest && <PluginFacts manifest={manifest} settings={settings} isBuiltIn={plugin.isBuiltIn} />}
       {unanswered.length > 0 && (
         <div className="names attention">
-          <span className="count"><WarningRegular fontSize={16} aria-hidden="true" />Needs, but nobody offers</span>
+          <Badge appearance="ghost" className="count">
+            <WarningRegular fontSize={16} aria-hidden="true" />Needs, but nobody offers
+          </Badge>
           {unanswered.map(name => <code key={name}>{name}</code>)}
         </div>
       )}

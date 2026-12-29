@@ -1,4 +1,4 @@
-import { ProgressBar, Toolbar } from '@fluentui/react-components'
+import { Badge, ProgressBar, Toolbar } from '@fluentui/react-components'
 import {
   ArrowDownRegular, ArrowUpRegular, BotSparkleRegular, CheckmarkRegular, ChevronLeftRegular,
   ChevronRightRegular, CommentRegular, SendRegular,
@@ -70,7 +70,9 @@ export const ReviewHead = (props: Props) => {
         </div>
       )}
       {suggested > 0 && (
-        <span className="count"><BotSparkleRegular fontSize={16} aria-hidden="true" />{suggested} to check</span>
+        <Badge appearance="ghost" className="count">
+          <BotSparkleRegular fontSize={16} aria-hidden="true" />{suggested} to check
+        </Badge>
       )}
       <span className="push" />
       <span className="tool-group">

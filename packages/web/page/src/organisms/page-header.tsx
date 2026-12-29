@@ -1,5 +1,5 @@
 import {
-  Button, Menu, MenuItem, MenuList, MenuPopover, MenuTrigger, ProgressBar, Tooltip,
+  Badge, Button, Menu, MenuItem, MenuList, MenuPopover, MenuTrigger, ProgressBar, Tooltip,
 } from '@fluentui/react-components'
 import { useSyncExternalStore } from 'react'
 
@@ -62,7 +62,7 @@ export const PageHeader = ({ view, extra }: { view: string; extra?: HeaderAction
           <span>{progress.text}</span>
         </span>
       )}
-      {marks.map(mark => <span key={mark.text} className="count">{mark.icon}{mark.text}</span>)}
+      {marks.map(mark => <Badge appearance="ghost" key={mark.text} className="count">{mark.icon}{mark.text}</Badge>)}
       <span className="push" />
       {actions.map((group, index) => (
         <span key={index} className={index < actions.length - 1 ? 'tool-group' : 'page-actions'}>

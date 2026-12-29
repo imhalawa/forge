@@ -1,5 +1,5 @@
 import {
-  Accordion, AccordionHeader, AccordionItem, AccordionPanel, SearchBox, Tree, TreeItem, TreeItemLayout,
+  Accordion, AccordionHeader, AccordionItem, AccordionPanel, Badge, SearchBox, Tree, TreeItem, TreeItemLayout,
 } from '@fluentui/react-components'
 import {
   ArrowExpandAllRegular, ArrowCollapseAllRegular, BotSparkleRegular, CheckmarkRegular, CommentRegular,
@@ -60,9 +60,9 @@ const FileRow = ({ file, comments, folder, isShown, onPick }: RowProps) => {
           </span>
           {State && <State fontSize={16} aria-label={file.state} />}
           {comments.length > 0 && (
-            <span className="count" aria-label={`${comments.length} comments`}>
+            <Badge appearance="ghost" className="count" aria-label={`${comments.length} comments`}>
               <Mark fontSize={16} aria-hidden="true" />{comments.length}
-            </span>
+            </Badge>
           )}
           <Counts additions={file.additions ?? 0} deletions={file.deletions ?? 0} />
           {file.isReviewed && <CheckmarkRegular className="reviewed" fontSize={16} aria-label="Reviewed" />}
