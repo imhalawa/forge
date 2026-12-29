@@ -55,9 +55,8 @@ part or review, the folder and branch, and the file and lines selected, when the
 ## When the pull request is created
 Threads of that branch are deleted. Extra tabs started from the review are stopped (my call).
 The attached session and kept rules stay.
-
-## Open question
-After the pull request exists, can you still open threads on the review page, for example for its feedback?
+The review page is for the local change, not for the pull request: once the pull request exists, the branch takes
+no new threads. Feedback on the pull request is handled outside this page.
 
 ## Who does what
 | Plugin | Takes on |
