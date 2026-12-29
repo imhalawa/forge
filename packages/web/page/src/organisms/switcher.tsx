@@ -1,5 +1,6 @@
 import {
   Dialog, DialogSurface, Input, MenuGroup, MenuGroupHeader, MenuItem, MenuList, Tab, TabList,
+  useArrowNavigationGroup,
 } from '@fluentui/react-components'
 import {
   BotRegular, DismissRegular, type FluentIcon, TaskListSquareLtrRegular,
@@ -70,6 +71,7 @@ export const Switcher = (props: Props) => {
   const [showsStopped, setShowsStopped] = useState(false)
   const body = useRef<HTMLDivElement>(null)
   const search = useRef<HTMLInputElement>(null)
+  const stopsAtTheEnds = useArrowNavigationGroup({ axis: 'vertical', circular: false })
   useEffect(() => {
     const frame = requestAnimationFrame(() => search.current?.focus())
     return () => cancelAnimationFrame(frame)
@@ -101,7 +103,7 @@ export const Switcher = (props: Props) => {
       <Input ref={search} aria-label="Search" value={text}
         placeholder="Type a task, an agent or what you want to start"
         onChange={(_event, data) => setText(data.value)} onKeyDown={enterList} />
-      <MenuList>
+      <MenuList {...stopsAtTheEnds}>
       <Group title="Tasks" mode={mode} amount={foundTasks.length}>
         {foundTasks.map(task => {
           const part = partMatching(task, text)
