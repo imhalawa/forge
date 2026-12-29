@@ -41,7 +41,8 @@ Shell rules, all current behaviour:
 - The bottom panel opens on Agents when a task is open, else on Activity. A review keeps its own open state, closed at
   first.
 - A review's file list is the `review` plugin's left pane view: the same island, toggle, divider and kept width as
-  the Tasks list. Full layout and under 1100px keep it beside the diff; zen hides it.
+  the Tasks list. In full layout and under 1100px the shell places that view beside the page and
+  draws its divider; zen hides it.
 - The chat pane is 220px wide while there is no session. Under 1100px it overlays the page and has a close button.
 - In a review's full and zen layouts the chat is reached by a round button, and Escape leaves the layout.
 - Several containers in the right pane, and several views in the bottom panel, are tabs, ordered by `order`, then
@@ -72,7 +73,8 @@ The model is VS Code's Explorer: several plugins share one pane.
 | `home` widgets | one or two columns wide; one column only under 1100px |
 
 The centre takes what is left. Dividers work by pointer and by arrow keys, and double-click restores the usual size.
-Under 1100px panes overlay and are not resized. The ribbon, top bar and status bar are chrome, not islands.
+Under 1100px panes overlay and are not resized. The ribbon and top bar are chrome, not islands. The status bar is an island
+that does not resize.
 
 ### Home is a plugin
 `plugins/home` owns the `#/home` page: the grid, dragging, widget widths and the saved order. It can be switched off,
@@ -412,7 +414,7 @@ One commit: no point between the move and the deletion leaves a working, single 
 | `packages/core/src/core-settings.ts` | `web: { port }`, default 4823 |
 | `packages/core/src/main.ts` | second argument is the web folder, no web without it; start the process; stop it before `core.stop()` |
 | `packages/core/src/plugins/manifest-checks.ts` | refuse the plugin ids `web` and `core` (`data/web` holds the access key) |
-| `packages/web/page/src/pages/plugins-page.tsx` | a "Forge" card with the Port field, so the setting keeps its screen |
+| `packages/web/page/src/pages/plugins-page.tsx` | a "Forge" entry in the Plugins list with the Port field in its detail, so the setting keeps its screen |
 | `tools/build-plugins.ts` | build `packages/web/src/main.ts` into `dist/web/main.js` and the page into `dist/web/page`; `clearBuild` clears `dist/web` |
 | `tools/start-forge.ts` | pass the web folder; wait for `web.link`, then `.call('web.link', {})` |
 | `plugins/claude-mod/src/pane/node-actions.ts` | `callCore($, 'web.link', input)` |
