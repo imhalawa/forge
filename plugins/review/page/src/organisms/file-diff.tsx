@@ -1,6 +1,6 @@
 import {
   CheckboxCheckedRegular, CheckboxUncheckedRegular, ChevronDownRegular, ChevronRightRegular, CommentAddRegular,
-  ArrowClockwiseRegular, CopyRegular, OpenRegular, TextCollapseRegular, TextExpandRegular,
+  ArrowClockwiseRegular, CopyRegular, HistoryRegular, OpenRegular, TextCollapseRegular, TextExpandRegular,
 } from '@fluentui/react-icons'
 import { type ReactNode, useEffect, useMemo, useState } from 'react'
 import { type Shell, Tool } from '@imhalawa/forge-web/ui'
@@ -16,6 +16,7 @@ import type { Diff, FileActions, LineRange, ReviewComment, ReviewFile, Writing }
 import { useHeld } from '../hooks/use-held'
 import type { Picked } from '../hooks/use-editor-input'
 import { useNearView } from '../hooks/use-near-view'
+import { useSince } from '../hooks/use-since'
 import type { Zone } from '../hooks/use-view-zones'
 import { CodeDiff } from './code-diff'
 import { Comment, CommentBox } from './diff-comments'
@@ -38,8 +39,9 @@ type Props = {
 }
 
 const ROW = 24
+const SAME_LINES = 'The lines are the same as when you marked this file.'
 
-const placedOf = ({ comments, writing, actions }: Props, sides?: Sides) => {
+const placedOf = ({ comments, writing, actions }: Props, sides?: Sides, isSince?: boolean) => {
   const zones: Zone[] = []
   const above: ReactNode[] = []
   const hidden: boolean[] = []
@@ -47,8 +49,9 @@ const placedOf = ({ comments, writing, actions }: Props, sides?: Sides) => {
   const place = (key: string, range: { side?: 'old' | 'new'; line?: number; endLine?: number }, node: ReactNode) => {
     const side = range.side ?? 'new'
     const line = range.endLine ?? range.line
-    if (placeAbove(lastLine, side, line)) return above.push(<div key={key}>{node}</div>)
-    hidden.push(!isShownFolded(sides!, side, line!))
+    const isNewHere = key === 'writing' && side === 'new' && writing?.id === undefined
+    if (placeAbove(lastLine, side, line) || (isSince && !isNewHere)) return above.push(<div key={key}>{node}</div>)
+    if (!isSince) hidden.push(!isShownFolded(sides!, side, line!))
     zones.push({ key, side, line: line!, node })
   }
   for (const comment of comments.filter(candidate => candidate.id !== writing?.id)) {
@@ -89,9 +92,11 @@ export const FileDiff = (props: Props) => {
   const patch = shown.diff?.files[0]?.patch
   const sides = useMemo(() => (patch === undefined ? undefined : sidesOf(patch)), [patch])
   const isDrawn = sides !== undefined && patch !== ''
+  const { isOn, since, isSame, show } = useSince(shell, address, file, isDrawn ? sides : undefined)
   const isRead = isBinary || shown.diff !== undefined
-  const placed = isRead ? placedOf(props, isDrawn ? sides : undefined) : undefined
-  const note = noteOf({ isBinary, files: shown.diff?.files })
+  const placed = isRead ? placedOf(props, isDrawn ? sides : undefined, since !== undefined) : undefined
+  const note = isSame ? SAME_LINES : noteOf({ isBinary, files: shown.diff?.files })
+  const isHidden = (side?: string) => since !== undefined && side === 'old'
   const isWhole = isWholeWanted || placed?.isHiding === true
   const waitingRows = (file.additions ?? 0) + (file.deletions ?? 0) + 6
 
@@ -110,7 +115,15 @@ export const FileDiff = (props: Props) => {
           <Tool icon={<ArrowClockwiseRegular />} label="This file changed. Show the new lines" isMain
             onPress={shown.reload} />
         )}
-        {file.state === 'changed' && (
+        {file.hasSince && (
+          <Tool icon={<HistoryRegular />} isPressed={isOn}
+            label={isOn ? 'Show the whole change' : 'Show only what changed since your review'}
+            onPress={() => {
+              show(!isOn)
+              if (!isOn && !isOpen) onFlip()
+            }} />
+        )}
+        {(file.state === 'changed' || since) && (
           <Tool icon={isWhole ? <TextCollapseRegular /> : <TextExpandRegular />} isPressed={isWhole}
             label={isWhole ? 'Show only the changes' : 'Show the whole file'}
             onPress={() => setIsWholeWanted(!isWhole)} />
@@ -125,7 +138,10 @@ export const FileDiff = (props: Props) => {
             : file.isReviewed ? 'Unmark this file as reviewed' : 'Mark as reviewed'}
           isPressed={file.isReviewed === true}
           isDisabled={isBusy || shown.isBehind || file.version === undefined}
-          onPress={() => actions.mark(file)}
+          onPress={() => {
+            show(false)
+            actions.mark(file)
+          }}
         />
       </header>
       {isOpen && (
@@ -133,11 +149,11 @@ export const FileDiff = (props: Props) => {
           {placed?.above}
           {note && <p className="note">{note}</p>}
           {!isBinary && !shown.diff && <div style={{ height: waitingRows * ROW }} />}
-          {isDrawn && (
-            <CodeDiff path={path} waitingHeight={waitingRows * ROW} only={file.state} sides={sides} isWhole={isWhole}
-              isSplit={isSplit && file.state === 'changed'}
-              zones={placed!.zones} onComment={range => onComment({ ...range, path })}
-              onPick={picked => onPick(picked && { ...picked, path })} />
+          {isDrawn && !isSame && (
+            <CodeDiff path={path} waitingHeight={waitingRows * ROW} only={since ? 'changed' : file.state}
+              sides={since ?? sides} isWhole={isWhole} isSplit={isSplit && (!!since || file.state === 'changed')}
+              zones={placed!.zones} onComment={range => isHidden(range.side) || onComment({ ...range, path })}
+              onPick={picked => onPick(picked && !isHidden(picked.side) ? { ...picked, path } : undefined)} />
           )}
         </div>
       )}

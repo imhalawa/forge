@@ -6,6 +6,7 @@ export type ReviewFile = {
   additions?: number
   deletions?: number
   isReviewed?: boolean
+  hasSince?: boolean
   version?: string
 }
 

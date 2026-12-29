@@ -8,6 +8,10 @@ Your look at a change before it is committed.
 A file you marked as looked at, in the version you saw. Forge keeps the mark. Marking stages nothing; approving does.
 _Avoid_: Done, checked
 
+**Since your review**:
+Only the lines that changed after you marked a file as reviewed.
+_Avoid_: Last turn, incremental diff
+
 **Review**:
 Your comments on a working folder, and whether you approved it.
 _Avoid_: Pull request review
