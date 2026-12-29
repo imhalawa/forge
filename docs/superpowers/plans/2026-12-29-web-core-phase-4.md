@@ -27,7 +27,8 @@ the same work rules as the page, which move to the SDK.
 
 ## Starting point
 Phase 3 Tasks 1-5 and 8 are built. This plan does not need Tasks 6-7. If Task 7 landed first, the `'review'` branches
-named below are already gone: keep the address and `hides` halves of each condition.
+named below are already gone: keep the address and `hides` halves of each condition. Do not run Task 2 at the same
+time as Tasks 6-7: it moves domain files they import, in this shared checkout.
 
 ## Decisions where the design is silent or cannot be met
 | Question | Decision |
@@ -58,7 +59,8 @@ named below are already gone: keep the address and `hides` halves of each condit
   `packages/plugin-builder/src/build-page.ts`, `plugins/README.md`,
   `packages/web/page/src/domain/{contributions,module-views,manifest-facts}.ts`
 - Test: `packages/core/test/contributes.spec.ts`, `packages/plugin-builder/test/build-page.spec.ts`,
-  `packages/web/test/{contributions,manifest-facts}.spec.ts`
+  `packages/web/test/{contributions,manifest-facts,module-views}.spec.ts` (both `Contributions` fixtures of the
+  `keptFor` test get `widgets: []`)
 
 **Interfaces:**
 ```ts
@@ -304,17 +306,20 @@ export const useShellActions: () => ReturnType<typeof useActions>
 ```
 - `hooks` may not import `organisms`, so `host` (in `domain/shell-stores.ts`) carries the component and callbacks.
   `use-shell.ts` makes one `Widget` outside the hook (`createElement(host.Widget!, props)`), so it keeps its identity.
+- `workbench.tsx` imports `Widget` from `organisms/widget.tsx` and passes it to `useHost`, which assigns `host` during
+  render, not in an effect: children render before a parent's effects run.
 - `organisms/widget.tsx`: finds `useAdded().widgets` by `key` and draws
   `<SectionBody view={widget} current="home" empty={[]} onChat={host.talk!} />`. That gives rows or module, in the
   module's own error boundary. An unknown id draws nothing.
 - `useWidgets`: `added.widgets` as `{ id: key, title, icon, size }`, the title replaced by what the widget told with
-  `shell.title` (`titles` store, `titleKey(key)`), read through `useSyncExternalStore`.
+  `shell.title` (`titles` store, `titleKey(key)`). The `useSyncExternalStore` snapshot is one string, the told titles
+  joined, and the list is built in `useMemo`: a snapshot that is a new array loops.
 - `useNeedsYou`: `useNeedsYou(useAdded().needsYou)`, the same cached queries as the status bar.
-- `useEvents`: selects `state.feed.told` by name. It never calls `useHistory`, which would reset everyone's list. Only
+- `useEvents`: selects `state.feed.told` and filters it by name in `useMemo`, not in the selector. It never calls `useHistory`, which would reset everyone's list. Only
   announced names are there.
-- `useHost({ talk: answer, startWork: start, panes })` fills `host` and shares `panes`
-  (`{ left: left.isDocked, right: isChatShown, bottom: isBottomOpen }`). `workbench.tsx` is at 199 lines: keep the logic
-  in the hook.
+- `useHost({ talk: answer, startWork: start, Widget, panes })` fills `host` and shares `panes`
+  (`{ left: left.isDocked, right: isChatShown, bottom: isBottomOpen }`) in an effect that depends on the three booleans,
+  not on the object. `workbench.tsx` is at 199 lines: keep the logic in the hook.
 - `useShellActions`: `useActions(refreshAll, host.talk)`, `refreshAll` dispatching `refreshStale('everything')`.
 - `ui/exports.ts` adds: `ActionButtons`, `Confirm`, `useShellActions`, `useSessions`, `unreadable`, `Standing`,
   `StandingIcon`, and the types `ShownWidget`, `AddedNeed`, `CoreEvent`.
@@ -360,7 +365,8 @@ One commit: no point between the plugins and the deletion leaves a single way.
   (add `WidgetFrame`); create `molecules/widget-frame.tsx`; `domain/module-views.ts`, `organisms/places-bar.tsx`,
   `pages/{workbench,place-content}.tsx`, `atoms/node-icon.tsx` (`home: HomeRegular`), `domain/history.ts` (drop
   `Week`, `mergedEachWeek`), `domain/contributions.ts` (`home` leaves `PAGE_WORDS`),
-  `packages/core/src/plugins/contributes-checks.ts` (`home` leaves `PAGES`)
+  `packages/core/src/plugins/contributes-checks.ts` (`home` leaves `PAGES`), `plugins/README.md` (`pages` takes `work`,
+  `review` and `plugins`; Home is `home:home`)
 - Delete from `packages/web/page/src`: `pages/home-page.tsx`, `molecules/{active-rows,needs-rows,bar-charts}.tsx`, the
   `.needs-table`, `.active-table`, `.nothing-active`, `.two-columns` and `.bar-chart` rules of `grids.css`, and the
   `mergedEachWeek` test of `work-item.spec.ts`
@@ -423,6 +429,7 @@ export const stepped = (all: string[], shown: string[], id: string, by: -1 | 1):
 ```
 
 **The page** (`home.tsx`):
+- The root is `<main className="home">` with `<h1 className="sr-only">Home</h1>`.
 - `order` is `shell.useKept<string[]>('order', [])`, `widths` is `shell.useKept<Record<string, 1 | 2>>('widths', {})`.
 - It draws `allOf(order, ids)`, skipping ids with no widget, each as a `WidgetCell` in a `div.home-grid`. The DOM order
   is the visual order.
@@ -470,8 +477,8 @@ export const useTasks = (shell: Shell) => {
   return { tasks, isRead: value !== undefined || problem !== undefined, problem: problem ?? undrawable }
 }
 ```
-- `active.tsx`: "Reading your work" until read; `null` when `shell.usePanes().left` and some task is unfinished;
-  else the moved `ActiveRows` (class `tree-active`), or "No work is going on." with `PressButton` "Start new work"
+- `active.tsx`: while unread, `null` when `shell.usePanes().left`, else "Reading your work"; once read, `null` when
+  `left` and some task is unfinished; else the moved `ActiveRows` (class `tree-active`), or "No work is going on." with `PressButton` "Start new work"
   calling `shell.startWork()`.
 - `parts.tsx`: `null` when `usePanes().left`; else the moved `StandingChart` over the parts of unfinished tasks,
   keeping only amounts above 0, or "No parts yet.".
@@ -498,7 +505,8 @@ export const fallbackHash = (current: string, isRead: boolean, hasHome: boolean,
   `location.replace(fallbackHash(…))` in an effect (with `lastWork`; `hasHome` from `homeIn`).
 - `place-content.tsx` draws `<Empty title="Opening" />` for `place.current === 'home'`, before the task page branch.
 - `PlacesBar` gets `home?: Added<View>`: the Home place is drawn only with it, `isCurrent={current === home.key}`.
-- `workbench.tsx` loses `HomePage`, `mergedEachWeek` and the literal `'change-updated'` (`github` announces it).
+- `workbench.tsx` loses `HomePage`, `mergedEachWeek` and the literal `'change-updated'` (`github` announces it). An
+  empty list of names is safe: the core answers no events.
 
 - [ ] **Step 1: Failing tests.** `plugins/home/test/arrangement.spec.ts`:
 ```ts
