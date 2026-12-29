@@ -41,3 +41,11 @@ One commit per step, each replaced file deleted in the same commit.
 - Every action, key and saved setting works as before.
 - Text 13px or more, 8px or more between controls, controls named and 24px or more.
 - Built from a clean worktree and checked in the browser with a screenshot.
+
+## Choices made while executing
+
+- File rows are Fluent Buttons, not a Tree.
+- Both bar charts are Fluent ProgressBar rows; `@fluentui/react-charts` is removed.
+- Line breaks in Markdown come from `domain/markdown-shape.ts`.
+- Native on purpose: the hidden file pickers, Markdown output, Monaco comment slots.
+- Open: `work-row.tsx`, `task-page.tsx`, pane sizing (`PaneDivider`).
