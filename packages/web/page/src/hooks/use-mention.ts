@@ -20,7 +20,7 @@ export const useMention = (address: string, draft: string, write: (text: string)
     if (offered.length === 0) return false
     const step = { ArrowDown: 1, ArrowUp: -1 }[event.key]
     if (step) setMarked((current + step + offered.length) % offered.length)
-    else if (event.key === 'Enter' || event.key === 'Tab') pick(offered[current]!)
+    else if (event.key === 'Enter') pick(offered[current]!)
     else if (event.key === 'Escape') setDismissed(draft)
     else return false
     event.preventDefault()

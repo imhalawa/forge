@@ -1,4 +1,4 @@
-import { Accordion, AccordionHeader, AccordionItem, AccordionPanel } from '@fluentui/react-components'
+import { Accordion, AccordionHeader, AccordionItem, AccordionPanel, List, ListItem } from '@fluentui/react-components'
 import {
   CheckmarkCircleRegular, CircleHalfFillRegular, CircleRegular, DismissCircleRegular,
 } from '@fluentui/react-icons'
@@ -41,7 +41,7 @@ export const ToolCard = ({ call }: { call: ShownCall }) => {
           {call.questions?.map(({ question, options }) => (
             <div key={question}>
               <p>{question}</p>
-              <ul>{options.map(option => <li key={option}>{option}</li>)}</ul>
+              <List>{options.map(option => <ListItem key={option}>{option}</ListItem>)}</List>
             </div>
           ))}
           {call.questions && !call.isDone && <p className="muted">Answer this in the agent’s own terminal.</p>}

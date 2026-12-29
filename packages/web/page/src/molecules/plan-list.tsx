@@ -1,4 +1,4 @@
-import { Accordion, AccordionHeader, AccordionItem, AccordionPanel } from '@fluentui/react-components'
+import { Accordion, AccordionHeader, AccordionItem, AccordionPanel, List, ListItem } from '@fluentui/react-components'
 import { CheckmarkCircleRegular, CircleHalfFillRegular, CircleRegular } from '@fluentui/react-icons'
 
 import type { PlanStep } from '../domain/chat'
@@ -17,12 +17,12 @@ export const PlanList = ({ steps }: { steps: PlanStep[] }) => {
       <AccordionItem value="plan">
         <AccordionHeader size="small">Plan, {done} of {steps.length} done</AccordionHeader>
         <AccordionPanel collapseMotion={null}>
-          <ul>
+          <List className="plan-steps">
             {steps.map(({ content, status }) => {
               const Icon = ICONS[status] ?? CircleRegular
-              return <li key={content}><Icon aria-label={status} title={status} />{content}</li>
+              return <ListItem key={content}><Icon aria-label={status} title={status} />{content}</ListItem>
             })}
-          </ul>
+          </List>
         </AccordionPanel>
       </AccordionItem>
     </Accordion>
