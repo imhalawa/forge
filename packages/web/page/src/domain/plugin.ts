@@ -13,6 +13,7 @@ export type Manifest = {
   sends?: string[]
   listensTo?: string[]
   agentTools?: string[]
+  answersForOthers?: Record<string, string[]>
 }
 
 export type SettingSchema = {

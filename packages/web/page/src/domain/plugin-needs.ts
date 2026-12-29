@@ -21,7 +21,11 @@ export const unansweredAsks = (plugin: PluginOverview, plugins: PluginOverview[]
 const offering = (plugins: PluginOverview[], name: string): string | undefined =>
   running(plugins).find(({ manifest }) => manifest?.offers.includes(name))?.id
 
-export const reviewerIn = (plugins: PluginOverview[]): string | undefined => offering(plugins, REVIEW_QUERY)
+export const reviewerIn = (plugins: PluginOverview[]): string | undefined => {
+  const id = offering(plugins, REVIEW_QUERY)
+  const reviewer = plugins.find(plugin => plugin.id === id)
+  return reviewer?.manifest?.answersForOthers?.[REVIEW_QUERY]?.[0] ?? id
+}
 
 export const isReviewable = (address: string, reviewer?: string): boolean => address.startsWith(`${reviewer}:`)
 

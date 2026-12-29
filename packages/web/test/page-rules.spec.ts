@@ -25,6 +25,14 @@ test('only the folders of the plugin that offers a review can be reviewed', () =
   expect(isReviewable('acme:/tmp/widget', reviewerIn([]))).toBe(false)
 })
 
+test('a review plugin that answers for folders reviews those, not its own addresses', () => {
+  const answersForOthers = { 'read-review': ['git'] }
+  const reviewer = reviewerIn([plugin('review', { offers: ['read-review'], answersForOthers })])
+
+  expect(isReviewable('git:/tmp/widget', reviewer)).toBe(true)
+  expect(isReviewable('review:/tmp/widget', reviewer)).toBe(false)
+})
+
 test('keeps the parents of a row that matches the filter', () => {
   const tree = [
     { address: 'a:1', node: { label: 'Widget' }, children: [{ address: 'a:2', node: { label: 'Gadget' } }] },
