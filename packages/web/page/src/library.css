@@ -28,3 +28,25 @@
 .run-tree .fui-TreeItemLayout__main { flex: 1; min-width: 0; }
 .run-tree .fui-TreeItemLayout__expandIcon { min-width: 24px; min-height: 24px; cursor: pointer; }
 .run-tree .fui-TreeItemLayout__iconBefore { padding-top: 2px; }
+.tabs .fui-TabList { gap: 8px; }
+.island tbody tr:last-child { border-bottom: 0; }
+.standing-words { display: grid; gap: 4px; }
+.bench:not([data-layout='zen']) .page-tabs { flex-wrap: nowrap; }
+.page-tabs .tab { min-width: 0; }
+.page-tabs .tab > a { min-width: 0; }
+.sessions-table td { height: auto; min-height: 44px; padding-block: 8px; vertical-align: top; }
+.sessions-table td .with-icon { max-width: 100%; min-width: 0; }
+.sessions-table td .cut { min-width: 0; }
+.sessions-table td > svg, .sessions-table td .with-icon > svg { flex: none; }
+@container (min-width: 641px) {
+  .sessions-table :is(th, td):nth-child(1) { width: 30%; min-width: 0; }
+  .sessions-table :is(th, td):nth-child(2) { width: 45%; min-width: 0; }
+}
+.switcher .choice .choice-name { flex: 1 1 0; min-width: 0; }
+/* the CSS build turns :is() into :-webkit-any(), which weighs more, so the class is tripled */
+@container (max-width: 640px) {
+  .parts-table.parts-table.parts-table td { width: auto; min-height: 0; padding-block: 0; }
+  .parts-table.parts-table tbody tr { padding-block: 8px; }
+  .parts-table.parts-table td:nth-child(3):not(:has(button, a)) { display: none; }
+}
+.log-mark { display: inline-flex; flex: none; width: 16px; height: 16px; }

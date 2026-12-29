@@ -37,7 +37,7 @@ export const HomePage = (props: Props) => {
   const amounts = STANDINGS.map(standing => ({
     standing,
     amount: parts.filter(part => wholeStanding(part) === standing).length,
-  }))
+  })).filter(({ amount }) => amount > 0)
   const hasMerged = weeks.some(week => week.amount > 0)
   const isWorkListed = !isTreeOpen || active.length === 0
 
