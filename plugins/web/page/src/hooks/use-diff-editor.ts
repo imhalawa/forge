@@ -32,7 +32,6 @@ const stopsOf = (editor: DiffEditor) => () => {
 }
 
 const focusWithoutScrolling = (element: HTMLElement) => {
-  // Monaco parks its hidden input at the last cursor, far from the click in a whole-height editor.
   for (const input of element.querySelectorAll<HTMLElement>('.native-edit-context, textarea')) {
     const focus = input.focus.bind(input)
     input.focus = () => focus({ preventScroll: true })

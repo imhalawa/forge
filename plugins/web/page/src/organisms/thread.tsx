@@ -1,5 +1,7 @@
 import { Textarea } from '@fluentui/react-components'
-import { ArrowReplyRegular, BotRegular, CheckmarkCircleRegular, DismissRegular, PersonRegular } from '@fluentui/react-icons'
+import {
+  ArrowReplyRegular, BotRegular, CheckmarkCircleRegular, DismissRegular, PersonRegular,
+} from '@fluentui/react-icons'
 import { useState, useSyncExternalStore } from 'react'
 
 import { Markdown } from '../atoms/markdown'
