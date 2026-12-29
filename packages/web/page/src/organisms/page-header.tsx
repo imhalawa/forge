@@ -31,7 +31,7 @@ const ActionMenu = ({ label, icon, items }: HeaderAction) => (
 
 const Action = (action: HeaderAction) => (
   <>
-    {action.note && <span className="muted">{action.note}</span>}
+    {action.note && <span className="muted page-note">{action.note}</span>}
     {action.items
       ? <ActionMenu {...action} />
       : <Tool icon={action.icon} label={action.label} keys={action.keys} text={action.text} isMain={action.isMain}

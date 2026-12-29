@@ -11,9 +11,10 @@ import { Tool } from '@imhalawa/forge-web/ui'
 
 import { Counts } from '../atoms/counts'
 import { FileIcon } from '../atoms/file-icon'
-import { PathName } from '../atoms/path-name'
+import { FILE_FILTERS, type FileFilter, filtered } from '../domain/file-filter'
 import { hintOf, namePartOf, sortedByName, type Tree as Folder, treeOf } from '../domain/file-groups'
 import type { ReviewComment, ReviewFile } from '../domain/review'
+import { FilterMenu } from '../molecules/filter-menu'
 
 const STATE_ICONS: Record<string, typeof DocumentAddRegular> = {
   added: DocumentAddRegular,
@@ -55,7 +56,7 @@ const FileRow = ({ file, comments, folder, isShown, onPick }: RowProps) => {
         <span className="list-row" data-reviewed={file.isReviewed} aria-current={isShown}>
           <FileIcon path={file.path} />
           <span className="file-name">
-            <PathName text={namePartOf(file.path)} />
+            <span className="cut">{namePartOf(file.path)}</span>
             {folder && <span className="file-folder">{folder}</span>}
           </span>
           {State && <State fontSize={16} aria-label={file.state} />}
@@ -84,9 +85,9 @@ const Folders = ({ tree, closed, row }: FoldersProps) => (
       <TreeItem key={folder.path} itemType="branch" value={folder.path} aria-label={folder.path}
         onKeyDown={keepFocus}>
         <TreeItemLayout>
-          <span className="folder-row">
+          <span className="folder-row" title={folder.path}>
             <FolderRegular fontSize={16} aria-hidden="true" />
-            <span className="file-name"><PathName text={folder.name} /></span>
+            <span className="file-name"><span className="cut">{folder.name}</span></span>
           </span>
         </TreeItemLayout>
         {!closed.has(folder.path) && <Tree><Folders tree={folder} closed={closed} row={row} /></Tree>}
@@ -98,8 +99,10 @@ const Folders = ({ tree, closed, row }: FoldersProps) => (
 export const FileList = ({ files, comments, shown, onPick, onFoldAll, isFlat, onFlat }: Props) => {
   const [filter, setFilter] = useState('')
   const [closed, setClosed] = useState<ReadonlySet<string>>(new Set())
+  const [wanted, setWanted] = useState<FileFilter>('all')
   const flip = (folder: string) => setClosed(before => new Set(before).symmetricDifference(new Set([folder])))
-  const found = files.filter(file => file.path.toLowerCase().includes(filter.trim().toLowerCase()))
+  const found = filtered(files, comments, wanted)
+    .filter(file => file.path.toLowerCase().includes(filter.trim().toLowerCase()))
 
   const reviewed = found.filter(file => file.isReviewed)
   const paths = files.map(file => file.path)
@@ -123,11 +126,13 @@ export const FileList = ({ files, comments, shown, onPick, onFoldAll, isFlat, on
       <div className="file-tools">
         <SearchBox size="small" placeholder="Filter files" aria-label="Filter files" value={filter}
           onChange={(_event, data) => setFilter(data.value)} />
+        <FilterMenu filter={wanted} onFilter={setWanted} />
         <Tool icon={<TextBulletListTreeRegular />} label="Show folders" isPressed={!isFlat}
           onPress={() => onFlat(!isFlat)} />
         <Tool icon={<ArrowExpandAllRegular />} label="Open all files" onPress={() => onFoldAll(true)} />
         <Tool icon={<ArrowCollapseAllRegular />} label="Fold all files" onPress={() => onFoldAll(false)} />
       </div>
+      {wanted !== 'all' && <p className="muted">Showing: {FILE_FILTERS[wanted].toLowerCase()}</p>}
       {listOf(found.filter(file => !file.isReviewed), 'Files left to review')}
       {found.length === 0 && files.length > 0 && <p className="muted">No file matches.</p>}
       {reviewed.length > 0 && (

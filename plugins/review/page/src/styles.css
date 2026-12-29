@@ -1,8 +1,6 @@
 .review { display: grid; grid-template-rows: minmax(0, 1fr); height: 100%; }
 .review :where(.reviewed), .review :where(.added) { color: var(--add-text); }
 .review :where(.removed) { color: var(--del-text); }
-.review-files :where(.file-list) { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
-.review-files :where(.file-name) { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .review :where(.file) { min-width: 0; border-radius: 8px; background: var(--colorNeutralBackground1); box-shadow: 0 0 0 1px var(--colorNeutralStroke2); }
 .review .file > header > :not(h2, .push) { flex: none; }
 .review .file h2 { min-width: 0; font: 600 13px/18px var(--code); }
@@ -17,18 +15,10 @@
 .review :where(.quote) { padding: 4px 8px; border-radius: 4px; background: var(--colorNeutralBackground3); font: 13px/18px var(--code); white-space: pre-wrap; overflow-wrap: anywhere; }
 .review :where(.picked) { position: fixed; z-index: 4; }
 .review .file > header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: var(--space-tight) var(--space); border-bottom: 1px solid var(--colorNeutralStroke2); }
-.review-files .file-list .fui-TreeItemLayout { height: auto; padding-right: 0; }
 .review-files .file-list .fui-TreeItemLayout__main { flex: 1; min-width: 0; padding: 0; }
 .review-files .file-list .fui-Tree { row-gap: 8px; }
-.review-files .file-list .fui-TreeItemLayout { align-items: flex-start; padding-left: calc((var(--fluent-TreeItem--level, 1) - 1) * 12px); }
-.review-files .file-list [role='treeitem']:not([aria-expanded]) > .fui-TreeItemLayout { padding-left: calc((var(--fluent-TreeItem--level, 1) - 1) * 12px + 16px); }
 .review-files .file-list .fui-TreeItemLayout__expandIcon { width: 16px; min-width: 16px; height: 24px; padding: 0; }
 .review :where(.counts) { display: inline-flex; flex: none; gap: 8px; font: 13px/20px var(--code); }
-.review-files .list-row:focus-visible { outline: 2px solid var(--colorStrokeFocus2); outline-offset: -2px; }
-.review-files .list-row.list-row { display: flex; align-items: flex-start; line-height: 20px; gap: 8px; width: 100%; min-height: var(--row); padding: 2px var(--space); border: 0; border-radius: var(--radius); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
-.review-files .list-row > svg { flex: none; margin-block: 2px; }
-.review-files .list-row:hover, .review-files .folder-row:hover { background: var(--hover); }
-.review-files .list-row[aria-current='true'] { background: var(--chosen); box-shadow: inset 3px 0 var(--accent); }
 .review .comment .markdown { gap: 8px; overflow-wrap: anywhere; }
 .review .comment .markdown p, .review .comment .markdown h3 { margin: 0; }
 .review .comment .markdown ul, .review .comment .markdown ol { display: grid; gap: 8px; margin: 0; padding-left: 20px; }
@@ -37,20 +27,23 @@
 .review-body { display: flex; min-height: 0; }
 .review-files > nav { container: files / inline-size; }
 .review-files :where(.file-list) { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space); }
+.review-files .file-list .fui-TreeItemLayout { height: auto; padding-right: 0; padding-left: calc((var(--fluent-TreeItem--level, 1) - 1) * 12px); }
+.review-files .file-list [role='treeitem']:not([aria-expanded]) > .fui-TreeItemLayout { padding-left: calc((var(--fluent-TreeItem--level, 1) - 1) * 12px + 16px); }
+.review-files .list-row, .review-files .folder-row { display: flex; align-items: center; gap: 8px; width: 100%; min-height: var(--row); padding: 2px var(--space); border-radius: var(--radius); line-height: 20px; cursor: pointer; }
+.review-files .list-row > *, .review-files .folder-row > svg { flex: none; }
+.review-files .list-row > .file-name, .review-files .folder-row > .file-name { display: flex; flex: 1; gap: 8px; min-width: 0; }
+.review-files .list-row > .counts { justify-content: flex-end; min-width: 56px; }
+.review-files .list-row[data-reviewed='true'] { color: var(--quiet); }
+.review-files .list-row:hover, .review-files .folder-row:hover { background: var(--hover); }
+.review-files .list-row[aria-current='true'] { background: var(--chosen); box-shadow: inset 3px 0 var(--accent); }
+.review-files .file-folder { flex: none; font-size: 13px; color: var(--quiet); }
+.review-files :where(.reviewed-files) { border-top: 1px solid var(--rule); }
+.review-files .reviewed-files .fui-AccordionHeader { font-weight: 600; }
+@container files (max-width: 260px) {
+  .review-files .list-row > .counts { display: none; }
+}
 .review-files :where(.file-tools) { position: sticky; top: 0; z-index: 1; display: flex; gap: 8px; padding: var(--space-tight) 0 0; background: var(--sheet); }
 .review-files .file-tools > .fui-SearchBox { flex: 1; min-width: 0; }
-.review-files :where(.reviewed-files) { position: sticky; bottom: 0; max-height: 320px; overflow: auto; border-top: 1px solid var(--rule); background: var(--sheet); }
-.review-files .reviewed-files .fui-AccordionHeader { position: sticky; top: 0; z-index: 1; background: var(--sheet); font-weight: 600; }
-.review-files .folder-row.folder-row { justify-content: flex-start; font-weight: 400;  display: flex; align-items: flex-start; gap: 8px; width: 100%; min-height: var(--row); padding: 2px var(--space); border: 0; border-radius: var(--radius); background: none; color: inherit; font: inherit; text-align: left; line-height: 20px; cursor: pointer; }
-.review-files .folder-row > svg { flex: none; margin-top: 2px; }
-.review-files .folder-row:focus-visible { outline: 2px solid var(--colorStrokeFocus2); outline-offset: -2px; }
-.review-files .list-row.list-row { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto 64px 16px; align-items: flex-start; line-height: 20px; gap: 8px; min-height: var(--row); padding: 2px var(--space); }
-.review-files .list-row.list-row > .count { grid-column: 3; }
-.review-files .list-row.list-row[data-reviewed='true'] { color: var(--quiet); }
-.review-files .list-row.list-row > .counts { grid-column: 4; justify-content: flex-end; }
-.review-files .list-row.list-row > .reviewed { grid-column: 5; }
-.review-files :where(.file-name) { grid-column: 2; min-width: 0; line-height: 20px; overflow-wrap: anywhere; }
-.review-files .file-folder { margin-left: 8px; font-size: 13px; color: var(--quiet); }
 .review-code { display: flex; flex: 1; flex-direction: column; min-width: 0; gap: var(--space); overflow: auto; padding: 0 var(--space) var(--space); }
 .review-code > :first-child { margin-top: var(--space); }
 .review-code .file { flex: none; }
@@ -71,13 +64,6 @@
 .review-code .file[data-open='false'] > header { border-bottom: 0; border-radius: 7px; }
 .review .comment.suggested { border-style: dashed; }
 
-@container files (max-width: 360px) {
-  .review-files .list-row.list-row { grid-template-columns: 16px minmax(0, 1fr) auto 16px; row-gap: 0; }
-  .review-files .list-row.list-row > .counts { grid-column: 2; grid-row: 2; justify-content: flex-start; }
-  .review-files .list-row.list-row > .reviewed { grid-column: 4; grid-row: 1; }
-  .review-files .list-row.list-row > .file-name { grid-column: 2 / 4; }
-  .review-files .list-row.list-row > .count { grid-column: 3; grid-row: 2; }
-}
 @container (max-width: 700px) {
   .review { height: auto; }
   .review-code .file > header { flex-wrap: wrap; }
@@ -119,9 +105,6 @@
 
 .review .comment-head.fui-Button { justify-content: flex-start; width: 100%; font-weight: 400; }
 .review .fui-Card.comment { gap: 8px; box-shadow: none; }
-@container files (max-width: 360px) {
-  .review-files .file-list .list-row.list-row > .count { grid-column: 2 / 4; grid-row: 3; }
-}
 .review-files :where(.counts) { display: inline-flex; flex: none; gap: 8px; font: 13px/20px var(--code); }
 .review-files :where(.added) { color: var(--add-text); }
 .review-files :where(.removed) { color: var(--del-text); }

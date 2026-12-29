@@ -71,8 +71,8 @@ const closing = (facts: Facts): HeaderAction[] => {
     isMain: amount > 0 && reviewed === amount && unsent === 0, isDisabled: !facts.canApprove, press: facts.onApprove,
   }
   const toResolve: HeaderAction = {
-    id: 'threads', icon: <CommentRegular />, label: 'Go to the next thread to resolve before approving',
-    text: `${threads} to resolve`, press: facts.onThread,
+    id: 'threads', icon: <CommentRegular />, label: `${threads} to resolve: go to the next thread before approving`,
+    text: String(threads), press: facts.onThread,
   }
   const [first, ...rest] = threads > 0 && !isApproved ? [toResolve, approve] : [approve]
   return [
@@ -81,8 +81,9 @@ const closing = (facts: Facts): HeaderAction[] => {
       isDisabled: facts.isBusy || amount === 0, press: facts.onAsk,
     },
     {
-      id: 'send', icon: <SendRegular />, label: 'Send the comments to the agent that built this',
-      keys: withCommandKey('Enter'), text: unsent > 0 ? `Send ${unsent}` : undefined, isMain: unsent > 0,
+      id: 'send', icon: <SendRegular />, keys: withCommandKey('Enter'), isMain: unsent > 0,
+      label: unsent > 0 ? `Send ${unsent} comments to the agent that built this` : 'No comments to send',
+      text: unsent > 0 ? String(unsent) : undefined,
       isDisabled: !facts.canSend, press: facts.onSend,
     },
     { ...first!, note: blocker },
@@ -92,7 +93,7 @@ const closing = (facts: Facts): HeaderAction[] => {
 
 export const useReviewHeader = (shell: Shell, facts: Facts) => {
   const { name, folder, branch, base, reviewed, amount, suggested, isApproved } = facts
-  const text = isApproved ? 'Approved' : `${amount - reviewed} of ${amount} left to review`
+  const text = isApproved ? 'Approved' : `${amount - reviewed} left`
   shell.useHeader({
     name,
     tooltip: folder,
