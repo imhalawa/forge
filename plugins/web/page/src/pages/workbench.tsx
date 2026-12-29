@@ -147,7 +147,7 @@ export const Workbench = () => {
         onSwitch={find} onStart={start}
         onAgents={() => showTab('Agents')} />
       <PlacesBar current={place.current} views={views.filter(view => view.address !== HOME_VIEW)}
-        workHash={lastWork} newsAmount={notices.length} />
+        workHash={lastWork} />
       {isTreeShown && !isReviewing && (
         <TaskTree tasks={tasks} agentsOf={agentsOf} task={task?.address} part={part?.id}
           onChat={talk} onHide={() => setIsTreeShown(false)} />
@@ -180,7 +180,8 @@ export const Workbench = () => {
         onClose={() => showChat(false)} />
       {layout === 'page' && !chatPane.isHidden && session
         && <PaneDivider pane={chatPane} edge="left" label="Width of the chat" />}
-      <StatusBar plugins={plugins} problem={asked.problem} />
+      <StatusBar plugins={plugins} problem={asked.problem} newsAmount={notices.length}
+        isNewsShown={place.current === 'notices'} />
       <ChatDock name={session?.node.label} onOpen={() => showChat(true)} />
       {switching && (
         <Switcher {...switching} tasks={tasks} sessions={sessions} kinds={newWorkFrom(plugins)}

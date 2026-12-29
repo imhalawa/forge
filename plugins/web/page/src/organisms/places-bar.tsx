@@ -8,7 +8,6 @@ type Props = {
   current: string
   views: ViewTab[]
   workHash: string
-  newsAmount: number
 }
 
 type PlaceProps = { href: string; isCurrent: boolean; icon: ReactNode; children: ReactNode }
@@ -17,7 +16,7 @@ const Place = ({ href, isCurrent, icon, children }: PlaceProps) => (
   <a href={href} aria-current={isCurrent ? 'page' : undefined}>{icon}<span>{children}</span></a>
 )
 
-export const PlacesBar = ({ current, views, workHash, newsAmount }: Props) => (
+export const PlacesBar = ({ current, views, workHash }: Props) => (
   <nav className="places" aria-label="Pages">
     <Place href="#/home" isCurrent={current === 'home'} icon={<PAGE_ICONS.home fontSize={20} aria-hidden="true" />}>
       Home
@@ -38,12 +37,6 @@ export const PlacesBar = ({ current, views, workHash, newsAmount }: Props) => (
     <Place href="#/plugins" isCurrent={current === 'plugins'}
       icon={<PAGE_ICONS.plugins fontSize={20} aria-hidden="true" />}>
       Plugins
-    </Place>
-    <Place href="#/notices" isCurrent={current === 'notices'}
-      icon={
-        <PAGE_ICONS.notices className={newsAmount > 0 ? 'attention' : undefined} fontSize={20} aria-hidden="true" />
-      }>
-      News{newsAmount > 0 && ` (${newsAmount})`}
     </Place>
   </nav>
 )
