@@ -121,11 +121,11 @@
 }
 /* Islands: each part is its own rounded card on the canvas, 8px apart. */
 @media (min-width: 1100px) {
-  .bench:not([data-layout]) { column-gap: 8px; row-gap: 8px; padding-right: 8px; }
-  .bench:not([data-layout]) > :is(.tree-panel, .bottom, .chat), .bench:not([data-layout]) :is(.page-tabs, .review-head, .review-files) { overflow: hidden; border: 1px solid var(--rule); border-radius: var(--radius-card); background: var(--sheet); }
+  .bench:not([data-layout]) { column-gap: 8px; row-gap: 8px; padding-right: 8px; padding-left: 8px; }
+  .bench:not([data-layout]) > :is(.places, .tree-panel, .bottom, .chat), .bench:not([data-layout]):not([data-review]) > .editor, .bench:not([data-layout]) :is(.review-head, .review-files), .bench:not([data-layout])[data-review] .page-tabs { overflow: hidden; border: 1px solid var(--rule); border-radius: var(--radius-card); background: var(--sheet); }
   .bench:not([data-layout]) > .tree-panel, .bench:not([data-layout]) .review-files { overflow: auto; }
   .bench:not([data-layout]) .page-tabs { overflow: visible; padding-bottom: 0; }
-  .bench:not([data-layout]) .editor { gap: 8px; background: none; }
+  .bench:not([data-layout])[data-review] .editor { gap: 8px; background: none; }
   .bench:not([data-layout]) .review { gap: 8px; }
   .bench:not([data-layout]) .review-body { gap: 8px; }
   .bench:not([data-layout]) .review-code { padding: 0; gap: 0; border: 1px solid var(--rule); border-radius: var(--radius-card); background: var(--sheet); }
@@ -136,7 +136,7 @@
   .bench:not([data-layout]) .review-body > .pane-divider { width: 8px; margin: 0 -8px; border: 0; }
   .bench:not([data-layout]) .review-body > .pane-divider::before { inset: 0 -8px; }
   .bench:not([data-layout]) .review-body > .pane-divider::after { left: 3px; right: auto; }
-  .bench:not([data-layout]) > :is(.toolbar, .places, .status-bar) { border: 0; }
+  .bench:not([data-layout]) > :is(.toolbar, .status-bar) { border: 0; }
   .bench:not([data-layout]) :is(.tabs, .panel-head) { background-color: var(--sheet); }
   .bench:not([data-layout]):not([data-tree='true']) > .editor { margin-left: -8px; }
   .bench:not([data-layout])[data-chat-hidden] { padding-right: 0; }
