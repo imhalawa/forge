@@ -24,6 +24,10 @@ export function wrote($: EngineInterface, text: string): void {
   tell($, written)
 }
 
+export function wroteRest($: EngineInterface): void {
+  if (written) tell($, written)
+}
+
 export function wroteAll($: EngineInterface): void {
   if (!written) return
   written = ''
