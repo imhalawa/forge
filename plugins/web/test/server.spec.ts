@@ -1,5 +1,5 @@
 import { afterAll, expect, test } from 'bun:test'
-import { existsSync, mkdtempSync, statSync } from 'node:fs'
+import { existsSync, mkdtempSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
@@ -75,3 +75,25 @@ test('a slow command keeps its connection', async () => {
   const slow = await post('/api/call', JSON.stringify({ method: 'request', params: { name: SLOW } }))
   expect(await slow.json()).toEqual({ value: 'done' })
 }, SLOW_MILLISECONDS * 2)
+
+test('serves the built chunks compressed, and nothing else from the folder', async () => {
+  writeFileSync(join(dataFolder, 'chunk-a1b2c3d4.js'), 'export const widget = 1\n'.repeat(100))
+  const chunk = await fetch(`${server.url}/chunk-a1b2c3d4.js`, { headers: { 'accept-encoding': 'gzip' } })
+
+  expect(chunk.status).toBe(200)
+  expect(chunk.headers.get('content-type')).toStartWith('text/javascript')
+  expect(chunk.headers.get('content-encoding')).toBe('gzip')
+  expect(await chunk.text()).toContain('widget')
+  expect((await fetch(`${server.url}/key`)).status).toBe(404)
+  expect((await fetch(`${server.url}/chunk-..%2Fkey.js`)).status).toBe(404)
+})
+
+test('a page file that did not change is not sent again', async () => {
+  writeFileSync(join(dataFolder, 'app.js'), 'export const widget = 2\n')
+  const first = await fetch(`${server.url}/app.js`)
+  const tag = first.headers.get('etag')!
+  const again = await fetch(`${server.url}/app.js`, { headers: { 'if-none-match': tag } })
+
+  expect(first.headers.get('cache-control')).toBe('no-cache')
+  expect(again.status).toBe(304)
+})

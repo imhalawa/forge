@@ -19,6 +19,8 @@ export const build = async (outputFolder: string): Promise<void> => {
     outdir: output,
     target: 'browser',
     minify: true,
+    splitting: true,
+    naming: { chunk: 'chunk-[hash].[ext]' },
     external: ['*.ttf'],
     define: { 'process.env.NODE_ENV': '"production"' },
   })

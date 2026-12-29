@@ -112,7 +112,7 @@ export const FileDiff = (props: Props) => {
           {whole.value && patch === undefined && <p className="note">This file is too large to show.</p>}
           {!isBinary && !whole.value && <div style={{ height: waitingRows * ROW }} />}
           {sides && patch !== '' && (
-            <CodeDiff path={path} only={file.state} sides={sides} isWhole={isWhole}
+            <CodeDiff path={path} waitingHeight={waitingRows * ROW} only={file.state} sides={sides} isWhole={isWhole}
               isSplit={isSplit && file.state === 'changed'}
               zones={placed!.zones} onComment={range => onComment({ ...range, path })}
               onPick={picked => onPick(picked && { ...picked, path })} />

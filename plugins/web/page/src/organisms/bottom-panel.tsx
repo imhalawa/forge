@@ -18,6 +18,7 @@ type Props = {
   chat?: Session
   steps: ChatStep[]
   told: Told[]
+  isToldRead: boolean
   plugins: PluginOverview[]
   onTab: (tab: BottomTab) => void
   onFlip: () => void
@@ -54,7 +55,7 @@ const Activity = ({ told, plugins }: { told: Told[]; plugins: PluginOverview[] }
 )
 
 export const BottomPanel = (props: Props) => {
-  const { tab, isShown, agents, chat, steps, told, plugins, onTab, onFlip, onChat } = props
+  const { tab, isShown, agents, chat, steps, told, isToldRead, plugins, onTab, onFlip, onChat } = props
   const flipLabel = isShown ? 'Hide this panel' : 'Show this panel'
 
   return (
@@ -77,7 +78,7 @@ export const BottomPanel = (props: Props) => {
           )}
           {tab === 'Agents' && agents.length === 0 && <p className="muted panel-words">No agent works on this.</p>}
           {tab === 'Steps' && <Steps chat={chat} steps={steps} />}
-          {tab === 'Activity' && <Activity told={told} plugins={plugins} />}
+          {tab === 'Activity' && isToldRead && <Activity told={told} plugins={plugins} />}
         </div>
       )}
     </section>

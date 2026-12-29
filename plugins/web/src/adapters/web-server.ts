@@ -1,10 +1,10 @@
 import { Problem } from '@imhalawa/forge-sdk'
-import { join } from 'node:path'
 
 import { readKey } from './access-key'
 import { type Call, callCore, inspectPlugin, installPlugin, ZIP_LIMIT } from './core-calls'
 import { eventStream } from './event-stream'
-import { notFound, problemResponse, SAFE_HEADERS } from './responses'
+import { pageFiles } from './page-files'
+import { notFound, problemResponse } from './responses'
 
 type Options = {
   port: number
@@ -19,14 +19,6 @@ const HOST = '127.0.0.1'
 const KEY_HEADER = 'x-forge-key'
 const FORBIDDEN_STATUS = 403
 
-const PAGE_FILES: Record<string, { file: string; type: string }> = {
-  '/': { file: 'index.html', type: 'text/html; charset=utf-8' },
-  '/app.js': { file: 'app.js', type: 'text/javascript; charset=utf-8' },
-  '/app.css': { file: 'app.css', type: 'text/css; charset=utf-8' },
-  '/editor.worker.js': { file: 'editor.worker.js', type: 'text/javascript; charset=utf-8' },
-  '/codicon.ttf': { file: 'codicon.ttf', type: 'font/ttf' },
-}
-
 export const startServer = ({ port, dataFolder, pageFolder, call }: Options) => {
   const key = readKey(dataFolder)
   const events = eventStream()
@@ -37,12 +29,7 @@ export const startServer = ({ port, dataFolder, pageFolder, call }: Options) => 
     return isOwnOrigin && request.headers.get(KEY_HEADER) === key
   }
 
-  const pageFile = (path: string): Response => {
-    const page = PAGE_FILES[path]
-    if (!page) return notFound()
-    const file = Bun.file(join(pageFolder, page.file))
-    return new Response(file, { headers: { ...SAFE_HEADERS, 'content-type': page.type } })
-  }
+  const pageFile = pageFiles(pageFolder)
 
   const answer = async (request: Request, server: Bun.Server<undefined>): Promise<Response> => {
     const ownHost = `${HOST}:${server.port}`
@@ -50,7 +37,7 @@ export const startServer = ({ port, dataFolder, pageFolder, call }: Options) => 
 
     const { pathname } = new URL(request.url)
     const route = `${request.method} ${pathname}`
-    if (request.method === 'GET' && !pathname.startsWith('/api/')) return pageFile(pathname)
+    if (request.method === 'GET' && !pathname.startsWith('/api/')) return pageFile(request, pathname)
     if (!pathname.startsWith('/api/')) return notFound()
     if (!isAllowed(request, ownHost)) {
       const refused = new Problem('refused', 'Open this page again from forge.')

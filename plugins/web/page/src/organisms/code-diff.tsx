@@ -14,11 +14,12 @@ type Props = {
   isSplit: boolean
   isWhole: boolean
   zones: Zone[]
+  waitingHeight: number
   onComment: (range: LineRange) => void
   onPick: (picked?: Picked) => void
 }
 
-export const CodeDiff = ({ path, only, sides, isSplit, isWhole, zones, onComment, onPick }: Props) => {
+export const CodeDiff = ({ path, only, sides, isSplit, isWhole, zones, waitingHeight, onComment, onPick }: Props) => {
   const isDark = useMedia('(prefers-color-scheme: dark)')
   const { host, editor, computed } = useDiffEditor({ path, sides, isSplit, isWhole, isDark })
   useEditorInput(editor, { onComment, onPick })
@@ -26,7 +27,8 @@ export const CodeDiff = ({ path, only, sides, isSplit, isWhole, zones, onComment
 
   return (
     <>
-      <div className="code-clip" data-only={only}>
+      <div className="code-clip" data-only={only} data-laid-out={computed > 0}
+        style={computed > 0 ? undefined : { minHeight: waitingHeight }}>
         <div ref={host} className="code-diff" />
       </div>
       {placed.map(zone => createPortal(zone.node, zone.target, zone.key))}

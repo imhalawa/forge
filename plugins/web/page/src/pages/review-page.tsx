@@ -136,8 +136,8 @@ export const ReviewPage = ({ address, layout, onLayout }: Props) => {
         onAsk={ask} onSend={send} onApprove={approve}
         isListShown={!filesPane.isHidden} onList={() => filesPane.hide(!filesPane.isHidden)} />
       <div className="review-body">
-        {current && layout !== 'zen' && (isNarrow || !filesPane.isHidden) && (
-          <FilesPane pane={filesPane} isNarrow={isNarrow} files={files} comments={comments} shown={current.path}
+        {(current || !review) && layout !== 'zen' && (isNarrow || !filesPane.isHidden) && (
+          <FilesPane pane={filesPane} isNarrow={isNarrow} files={files} comments={comments} shown={current?.path ?? ''}
             onPick={show} onFoldAll={foldAll} />
         )}
         <div className="review-code" ref={measure} onScroll={event => {

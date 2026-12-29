@@ -22,6 +22,8 @@ const OPTIONS: monaco.editor.IStandaloneDiffEditorConstructionOptions = {
   guides: { indentation: false, bracketPairs: false, highlightActiveIndentation: false },
 }
 
+const foldedUnless = (isWhole: boolean) => ({ enabled: !isWhole, contextLineCount: 3, minimumLineCount: 3 })
+
 const stopsOf = (editor: DiffEditor) => () => {
   const modified = editor.getModifiedEditor()
   const top = modified.getDomNode()?.getBoundingClientRect().top ?? 0
@@ -46,7 +48,9 @@ export const useDiffEditor = ({ path, sides, isSplit, isWhole, isDark }: Given) 
 
   useEffect(() => {
     const element = host.current!
-    const created = monaco.editor.createDiffEditor(element, { ...OPTIONS, ariaLabel: path })
+    const created = monaco.editor.createDiffEditor(element, {
+      ...OPTIONS, ariaLabel: path, renderSideBySide: isSplit, hideUnchangedRegions: foldedUnless(isWhole),
+    })
     const modelOf = (side: string, text: string) =>
       monaco.editor.createModel(text, languageOf(path), monaco.Uri.from({ scheme: side, path: `/${id}/${path}` }))
     const models = { original: modelOf('old', sides.original), modified: modelOf('new', sides.modified) }
@@ -76,9 +80,7 @@ export const useDiffEditor = ({ path, sides, isSplit, isWhole, isDark }: Given) 
     editor?.updateOptions({ renderSideBySide: isSplit })
     editor?.getOriginalEditor().updateOptions({ wordWrapOverride2: isSplit ? 'on' : 'off' })
   }, [editor, isSplit])
-  useEffect(() => editor?.updateOptions({
-    hideUnchangedRegions: { enabled: !isWhole, contextLineCount: 3, minimumLineCount: 3 },
-  }), [editor, isWhole])
+  useEffect(() => editor?.updateOptions({ hideUnchangedRegions: foldedUnless(isWhole) }), [editor, isWhole])
   useEffect(() => monaco.editor.setTheme(isDark ? 'forge-dark' : 'forge-light'), [isDark])
 
   return { host, editor, computed }

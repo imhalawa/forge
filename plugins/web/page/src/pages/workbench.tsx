@@ -57,7 +57,7 @@ export const Workbench = () => {
   const views = useMemo(() => homeFirst(viewTabs(plugins)), [plugins])
   const hasView = asked.value === undefined || views.some(view => view.address === HOME_VIEW)
 
-  const { links, sessions, everyone } = useSessions()
+  const { links, sessions, everyone, isRead: areSessionsRead } = useSessions()
   const work = useWork(asked.value && hasView ? HOME_VIEW : undefined, sessions, links)
   const { tasks } = work
   const place = placeAt(route, tasks, views)
@@ -136,7 +136,7 @@ export const Workbench = () => {
     <div className="bench" data-tree={isTreeShown && !isReviewing} data-chat={isChatOpen}
       data-chat-hidden={(layout === 'page' && chatPane.isHidden) || undefined}
       style={{
-        '--chat-width': session ? `min(${chatPane.width}px, 45vw)` : '220px', '--tree-width': `min(${treePane.width}px, 28vw)`,
+        '--chat-width': session || !areSessionsRead ? `min(${chatPane.width}px, 45vw)` : '220px', '--tree-width': `min(${treePane.width}px, 28vw)`,
       } as CSSProperties}
       data-review={isReviewing || undefined} data-layout={layout === 'page' ? undefined : layout}>
       <Toolbar title={taskTitle} sessions={sessions} onSwitch={find} onStart={start}
@@ -167,7 +167,7 @@ export const Workbench = () => {
       </div>
       <BottomPanel tab={tab ?? (task ? 'Agents' : 'Activity')} isShown={isBottomOpen}
         agents={nestedUnder(ofTask, everyone)} chat={session} steps={chat.steps} told={told} plugins={plugins}
-        onTab={showTab} onFlip={() => showBottom(!isBottomOpen)} onChat={talk} />
+        isToldRead={work.isRead || !hasView || work.problem !== undefined} onTab={showTab} onFlip={() => showBottom(!isBottomOpen)} onChat={talk} />
       <ChatPane asked={answers} sessions={choices} everyone={everyone} session={session} chat={chat}
         isBusy={actions.isBusy} press={actions.press} onPick={talk} onStart={start} isReviewing={isReviewing}
         onClose={() => showChat(false)} />

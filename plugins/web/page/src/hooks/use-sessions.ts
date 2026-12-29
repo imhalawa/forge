@@ -23,14 +23,16 @@ const useAnswers = <Value>(name: string, addresses: string[]): Answered<Value>[]
 }
 
 export const useSessions = () => {
-  const links = useAsked<Link[]>('links', { names: [...SESSION_LINKS, ...FOLDER_LINKS] }).value ?? NO_LINKS
+  const linked = useAsked<Link[]>('links', { names: [...SESSION_LINKS, ...FOLDER_LINKS] }).value
+  const links = linked ?? NO_LINKS
   const addresses = sessionAddresses(links)
   const nodes = useAnswers<RowNode>('read-tree-node', addresses)
   const facts = useAnswers<SessionFacts>('read-session', addresses)
   const sessions = useMemo(() => sessionsFrom(nodes ?? [], facts ?? []), [nodes, facts])
 
+  const isRead = linked !== undefined && (addresses.length === 0 || (nodes !== undefined && facts !== undefined))
   const awake = sessions.filter(session => !session.isGone).map(({ address }) => address).toSorted()
   const agents = useAnswers<{ agents: SubAgentFacts[] }>('read-session-agents', awake)
   const everyone = useMemo(() => [...sessions, ...subAgentsFrom(agents ?? [])], [sessions, agents])
-  return { links, sessions, everyone }
+  return { links, sessions, everyone, isRead }
 }
