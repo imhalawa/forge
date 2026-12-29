@@ -4,6 +4,7 @@ import { expect, test } from 'bun:test'
 
 import { approve } from '../src/commands/approve-review'
 import { addComment, changeComment, input } from '../src/commands/change-review-comment'
+import { reply } from '../src/commands/reply-review-comment'
 import { sendComments } from '../src/commands/send-review'
 import { THREADS_OPEN } from '../src/domain/approval'
 import type { ChangedFile } from '../src/domain/changed-file'
@@ -132,4 +133,28 @@ test('a threaded review matches its published shapes', async () => {
 
   expect(problemsOf(review, output)).toEqual([])
   expect(problemsOf({ change: 'reply', id, text: 'And?', send: true }, input)).toEqual([])
+})
+
+test('an agent marks a thread working, then answers it', async () => {
+  const { reviewed, id, events } = await threaded()
+  const read = async () => (await reviewOf(reviewed)).comments[0]!
+
+  await reply(reviewed, { id, state: 'working' })
+  expect((await read()).state).toBe('working')
+  expect((await read()).replies).toBeUndefined()
+
+  await reply(reviewed, { id, state: 'answered', text: 'Because of the cache.' })
+  expect((await read()).state).toBe('answered')
+  expect((await read()).replies!.at(-1)).toMatchObject({ from: 'agent', text: 'Because of the cache.' })
+  expect(events).toContain('review-thread-changed')
+})
+
+test('an agent cannot answer without a text, or in a closed or unknown thread', async () => {
+  const { reviewed, id } = await threaded()
+
+  await expect(reply(reviewed, { id, state: 'answered' })).rejects.toThrow('An answer needs a text.')
+  await expect(reply(reviewed, { id: 'nope', state: 'working' })).rejects.toThrow('That thread is closed.')
+  await changeComment(reviewed, { change: 'resolve', id })
+  await expect(reply(reviewed, { id, state: 'working' })).rejects.toThrow('That thread is closed.')
+  expect((await reviewOf(reviewed)).comments[0]!.state).toBe('resolved')
 })

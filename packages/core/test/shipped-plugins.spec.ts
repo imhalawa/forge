@@ -20,6 +20,7 @@ const AGENT_COMMANDS = [
   'push-branch',
   'rebase-branch',
   'remove-worktree',
+  'reply-review-comment',
   'send-session-message',
   'start-session',
   'suggest-review-comment',
