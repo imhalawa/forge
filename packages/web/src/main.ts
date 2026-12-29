@@ -1,6 +1,7 @@
 import { join } from 'node:path'
 
 import { connectClient, followEvents } from '@imhalawa/forge-sdk/client'
+import { following } from './adapters/following'
 import { followedNames } from './adapters/told-events'
 import { startServer } from './adapters/web-server'
 
@@ -11,7 +12,13 @@ const leave = (): never => process.exit(0)
 
 const core = connectClient('web')
 let followed = ''
-let stop = () => {}
+const open = following(
+  (names, listener, opened) => followEvents('web', names, listener, undefined, leave, opened),
+  ({ name, address }) => {
+    server.tell(name, address)
+    if (name === 'plugin-updated') void follow().catch(leave)
+  },
+)
 
 const follow = async (): Promise<void> => {
   const plugins = await core.call('plugins.list', {}) as Parameters<typeof followedNames>[0]
@@ -19,11 +26,7 @@ const follow = async (): Promise<void> => {
   if (names.join() === followed) return
 
   followed = names.join()
-  stop()
-  stop = followEvents('web', names, ({ name, address }) => {
-    server.tell(name, address)
-    if (name === 'plugin-updated') void follow().catch(leave)
-  }, undefined, leave)
+  open(names)
 }
 
 await follow().catch(leave)

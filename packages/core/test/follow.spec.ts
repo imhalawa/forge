@@ -75,6 +75,20 @@ test('any client follows over the socket, also after a quiet time, and learns wh
   expect(stopped).toEqual([])
 }, QUIET_MILLISECONDS * 2)
 
+test('a follower learns when it is followed, and misses nothing from then on', async () => {
+  const path = join(folder, 'opened.sock')
+  const other = serve(core, path)
+  const heard: CoreEvent[] = []
+  let isOpen = false
+  const opened = () => void (isOpen = true)
+  const stop = followEvents('test', ['widget-made'], event => heard.push(event), path, undefined, opened)
+  await waitUntil(() => isOpen)
+  publish('widget-made')
+  await waitUntil(() => heard.length > 0)
+  stop()
+  await other.stop(true)
+})
+
 test('a follower says who it is and what it wants', async () => {
   const other = serve(core, join(folder, 'other.sock'))
   const statusOf = async (query: string) =>

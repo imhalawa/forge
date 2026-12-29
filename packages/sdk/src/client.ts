@@ -41,6 +41,7 @@ export const followEvents = (
   listener: (event: CoreEvent) => void,
   socket = ownSocket(),
   onEnd?: (problem: Problem) => void,
+  onOpen?: () => void,
 ): (() => void) => {
   const stopper = new AbortController()
   const query = new URLSearchParams({ client, names: names.join(',') })
@@ -49,7 +50,10 @@ export const followEvents = (
   const follow = async (): Promise<void> => {
     const response = await fetch(`http://forge/events?${query}`, options)
     if (!response.ok || !response.body) return
+    let isOpen = false
     for await (const line of readLines(response.body)) {
+      if (!isOpen) onOpen?.()
+      isOpen = true
       if (line.startsWith(DATA)) listener(JSON.parse(line.slice(DATA.length)) as CoreEvent)
     }
   }
