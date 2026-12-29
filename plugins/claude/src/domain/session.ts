@@ -10,9 +10,15 @@ export type Session = {
   title?: string
   folder?: string
   interruptAt?: number
+  context?: Context
+  tokens?: number
 }
 
-export type SessionChanges = Partial<Session> & { state: AgentState }
+export type Context = {
+  percent?: number
+}
+
+export type SessionChanges = Partial<Session> & { state: AgentState; turnTokens?: number }
 
 export const GONE_SECONDS = 120
 
@@ -24,13 +30,16 @@ export const stateOf = (session: Session, now = nowInSeconds()): AgentState =>
 export const mergeSession = (before: Session | undefined, changes: SessionChanges, now: number): Session => {
   const isSameState = before?.state === changes.state
   const note = changes.note || (isSameState ? before?.note : undefined)
+  const { turnTokens, ...kept } = changes
+  const tokens = turnTokens ? (before?.tokens ?? 0) + turnTokens : before?.tokens
 
   return {
     follows: [],
     seenAt: now,
     ...before,
-    ...changes,
+    ...kept,
     note,
+    ...(tokens !== undefined && { tokens }),
     since: isSameState ? before.since : (changes.since ?? now),
   }
 }

@@ -5,7 +5,7 @@ import { deliver, giveBack, handedOver, handOver, wasRead } from './jobs/deliver
 import { newRules } from './jobs/add-coding-rules'
 import { nestStarted } from './jobs/nest-started-session'
 import { reportCommands, wrote, wroteAll, wroteRest } from './jobs/report-live'
-import { isInTurn, report, reportAgain, stateNow, turnRuns } from './jobs/report-state'
+import { isInTurn, report, reportAgain, spent, stateNow, turnRuns } from './jobs/report-state'
 import { publishToolUsed, reporterFor } from './jobs/report-tool-use'
 
 const DELIVER_MILLISECONDS = 1_500
@@ -60,6 +60,11 @@ export const register: Register = on => {
   })
 
   on('turn.complete', ($, event, next) => {
+    const { usage } = event
+    if (usage) {
+      spent(usage.input_tokens + usage.output_tokens + usage.cache_read_input_tokens
+        + usage.cache_creation_input_tokens)
+    }
     if (event.agentId === undefined) {
       turnRuns()
       wroteAll($)

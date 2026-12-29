@@ -24,13 +24,28 @@ export const turnRuns = (turnId?: string): void => {
   turn = turnId === undefined ? undefined : { turnId, startedAt: Date.now() }
 }
 
+let unreported = 0
+
+export const spent = (tokens: number): void => {
+  unreported += tokens
+}
+
+async function usageNow($: EngineInterface) {
+  const usage = await $.session.usage().catch(() => undefined)
+  const turnTokens = unreported
+  unreported = 0
+  return { ...(usage && { context: { percent: usage.context.percent } }), ...(turnTokens > 0 && { turnTokens }) }
+}
+
 export function report($: EngineInterface, state: State, note?: string): void {
   current = { state, note }
   reporting = reporting
     .then(async () => {
       const session = await $.session.id()
       const folder = await $.session.cwd()
-      await act($, 'report-session-state', addressOf(session), { session, state, folder, ...(note ? { note } : {}) })
+      const usage = await usageNow($)
+      const said = { session, state, folder, ...(note ? { note } : {}), ...usage }
+      await act($, 'report-session-state', addressOf(session), said)
     })
     .catch(() => undefined)
 }

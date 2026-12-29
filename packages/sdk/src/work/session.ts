@@ -12,6 +12,8 @@ export type SessionFacts = {
   title?: string
   folder?: string
   partOf?: string
+  context?: number
+  tokens?: number
 }
 
 export type Session = {
@@ -23,6 +25,8 @@ export type Session = {
   partOf?: string
   since?: number
   folder?: string
+  context?: number
+  tokens?: number
 }
 
 export const SESSION_LINKS = ['agent.works-on', 'agent.follows']
@@ -61,6 +65,8 @@ export const sessionsFrom = (nodes: Answered<RowNode>[], facts: Answered<Session
       since: own?.since,
       folder: own?.folder,
       partOf: own?.partOf,
+      context: own?.context,
+      tokens: own?.tokens,
     }]
   })
   return sessions.toSorted((one, two) => rankOf(one) - rankOf(two) || (two.since ?? 0) - (one.since ?? 0))

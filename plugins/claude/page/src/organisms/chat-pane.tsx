@@ -13,6 +13,7 @@ import { shortPath } from '../domain/chat-thread'
 import type { OpenChat } from '../hooks/use-chat'
 import { useMention } from '../hooks/use-mention'
 import { ChatPlace, NestButton } from '../molecules/chat-place'
+import { Usage } from '../molecules/usage'
 import { PlanList } from '../molecules/plan-list'
 import { ChatThread } from './chat-thread'
 
@@ -143,6 +144,7 @@ export const ChatPane = (props: Props) => {
           </div>
           <div className="chat-facts">
             <Standing standing={session.standing} words={session.node.state} />
+            <Usage session={session} />
             {session.folder && isPlain && (
               <span className="muted code-text cut chat-folder" title={session.folder}>
                 {shortPath(session.folder)}
