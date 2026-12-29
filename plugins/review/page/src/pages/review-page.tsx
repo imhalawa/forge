@@ -12,7 +12,7 @@ import { useApprove } from '../hooks/use-approve'
 import { useDraft } from '../hooks/use-draft'
 import { useLater } from '../hooks/use-later'
 import type { Picked } from '../hooks/use-editor-input'
-import { useResolved } from '../hooks/use-resolved'
+import { useViewChoices } from '../hooks/use-view-choices'
 import { useReview } from '../hooks/use-review'
 import { reviewActions } from '../hooks/use-review-actions'
 import { useReviewHeader } from '../hooks/use-review-header'
@@ -55,7 +55,7 @@ const ReviewPage = ({ shell, address = '' }: ViewProps) => {
 
   const { files, groups } = inReadingOrder(review?.files ?? [], review?.summary)
   const comments = review?.comments ?? []
-  const resolved = useResolved(shell, comments)
+  const choices = useViewChoices(shell, comments)
   const current = files.find(file => file.path === scroll.current) ?? files[0]
   const unsent = comments.filter(comment => !comment.isSent && !comment.isSuggested).length
   const canSplit = width >= LEAST_FOR_TWO
@@ -141,7 +141,7 @@ const ReviewPage = ({ shell, address = '' }: ViewProps) => {
   useEffect(() => shell.title(`Review ${name}`), [shell, name])
   useReviewHeader(shell, {
     name, folder, branch: review?.branch, base: review?.base, reviewed: reviewed.length, amount: changed.length,
-    unsent, ...toResolve, ...resolved.menu, isApproved: isDone, isBusy,
+    unsent, ...toResolve, ...choices.menu, isApproved: isDone, isBusy,
     canSend: unsent > 0 && !isBusy && !writing, canApprove: !isBlocked,
     blocker: isDone ? undefined : writing !== undefined ? 'Finish your comment first'
       : unsent > 0 ? 'Send your comments first'
@@ -174,7 +174,7 @@ const ReviewPage = ({ shell, address = '' }: ViewProps) => {
             <FileDiff key={file.path} shell={shell} address={address} file={file} isSplit={isSplit}
               isBinary={patchOf(file.path)?.isBinary} isBusy={isBusy} actions={actions}
               onPick={setPicked} onComment={begin}
-              comments={resolved.shown.filter(comment => comment.path === file.path)}
+              comments={choices.shown.filter(comment => comment.path === file.path)}
               writing={writing?.path === file.path ? writing : undefined} onBehind={markBehind}
               isOpen={isOpen(file.path)} onFlip={() => open(file.path, !isOpen(file.path))} />
           ))}

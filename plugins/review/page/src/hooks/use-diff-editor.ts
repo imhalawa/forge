@@ -7,7 +7,14 @@ import { editorThemeOf } from '../domain/editor-theme'
 import { languageOf, monaco, setUpEditor } from './editor-setup'
 
 export type DiffEditor = monaco.editor.IStandaloneDiffEditor
-type Given = { path: string; sides: Sides; isSplit: boolean; isWhole: boolean; theme: ReturnType<Shell['useTheme']> }
+type Given = {
+  path: string
+  sides: Sides
+  isSplit: boolean
+  isWhole: boolean
+  theme: ReturnType<Shell['useTheme']>
+  isSpaceHidden: boolean
+}
 
 const OPTIONS: monaco.editor.IStandaloneDiffEditorConstructionOptions = {
   readOnly: true, domReadOnly: true, originalEditable: false, automaticLayout: true,
@@ -47,7 +54,7 @@ const redrawRemovedWhenColoured = (original: monaco.editor.ITextModel, language:
   })
 }
 
-export const useDiffEditor = ({ path, sides, isSplit, isWhole, theme }: Given) => {
+export const useDiffEditor = ({ path, sides, isSplit, isWhole, theme, isSpaceHidden }: Given) => {
   const host = useRef<HTMLDivElement>(null)
   const id = useId()
   const [editor, setEditor] = useState<DiffEditor>()
@@ -58,6 +65,7 @@ export const useDiffEditor = ({ path, sides, isSplit, isWhole, theme }: Given) =
     const element = host.current!
     const created = monaco.editor.createDiffEditor(element, {
       ...OPTIONS, ariaLabel: path, renderSideBySide: isSplit, hideUnchangedRegions: foldedUnless(isWhole),
+      ignoreTrimWhitespace: isSpaceHidden,
     })
     const modelOf = (side: string, text: string) =>
       monaco.editor.createModel(text, languageOf(path), monaco.Uri.from({ scheme: side, path: `/${id}/${path}` }))
@@ -90,6 +98,7 @@ export const useDiffEditor = ({ path, sides, isSplit, isWhole, theme }: Given) =
     editor?.getOriginalEditor().updateOptions({ wordWrapOverride2: isSplit ? 'on' : 'off' })
   }, [editor, isSplit])
   useEffect(() => editor?.updateOptions({ hideUnchangedRegions: foldedUnless(isWhole) }), [editor, isWhole])
+  useEffect(() => editor?.updateOptions({ ignoreTrimWhitespace: isSpaceHidden }), [editor, isSpaceHidden])
   useEffect(() => {
     monaco.editor.defineTheme('forge', editorThemeOf(theme.mode, theme.colors))
     monaco.editor.setTheme('forge')

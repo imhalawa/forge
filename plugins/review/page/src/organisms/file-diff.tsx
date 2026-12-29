@@ -9,11 +9,12 @@ import { DIFF_QUERY } from '../domain/address'
 import { Counts } from '../atoms/counts'
 import { FileIcon } from '../atoms/file-icon'
 import { FilePath } from '../atoms/file-path'
-import { isShownFolded, type Sides, sidesOf } from '../domain/diff-sides'
+import { isOnlySpacing, isShownFolded, type Sides, sidesOf } from '../domain/diff-sides'
 import { movedTo } from '../domain/moved-line'
 import { noteOf, placeAbove } from '../domain/review-rules'
 import type { Diff, FileActions, LineRange, ReviewComment, ReviewFile, Writing } from '../domain/review'
 import { useHeld } from '../hooks/use-held'
+import { SPACES_HIDDEN } from '../hooks/use-view-choices'
 import type { Picked } from '../hooks/use-editor-input'
 import { useNearView } from '../hooks/use-near-view'
 import { useSince } from '../hooks/use-since'
@@ -40,6 +41,7 @@ type Props = {
 
 const ROW = 24
 const SAME_LINES = 'The lines are the same as when you marked this file.'
+const ONLY_SPACES = 'Only whitespace changed, and it is hidden.'
 
 const placedOf = ({ comments, writing, actions }: Props, sides?: Sides, isSince?: boolean) => {
   const zones: Zone[] = []
@@ -96,7 +98,10 @@ export const FileDiff = (props: Props) => {
   const { isOn, since, isSame, toggle } = useSince(shell, address, file, shown, isDrawn ? sides : undefined)
   const isRead = isBinary || shown.diff !== undefined
   const placed = isRead ? placedOf(props, isDrawn ? sides : undefined, since !== undefined) : undefined
-  const note = isSame ? SAME_LINES : noteOf({ isBinary, files: shown.diff?.files })
+  const [isSpaceHidden] = shell.useKept(SPACES_HIDDEN, false)
+  const isOnlySpace = isSpaceHidden && isDrawn && isOnlySpacing(since ?? sides)
+  const quiet = isOnlySpace ? ONLY_SPACES : noteOf({ isBinary, files: shown.diff?.files })
+  const note = isSame ? SAME_LINES : quiet
   const isHidden = (side?: string) => since !== undefined && side === 'old'
   const isWhole = isWholeWanted || placed?.isHiding === true
   const waitingRows = (file.additions ?? 0) + (file.deletions ?? 0) + 6
@@ -150,7 +155,7 @@ export const FileDiff = (props: Props) => {
           {isDrawn && !isSame && (
             <CodeDiff path={path} waitingHeight={waitingRows * ROW} only={since ? 'changed' : file.state}
               sides={since ?? sides} isWhole={isWhole} isSplit={isSplit && (!!since || file.state === 'changed')}
-              zones={placed!.zones} theme={theme}
+              zones={placed!.zones} theme={theme} isSpaceHidden={isSpaceHidden}
               onComment={range => isHidden(range.side) || onComment({ ...range, path })}
               onPick={picked => onPick(picked && !isHidden(picked.side) ? { ...picked, path } : undefined)} />
           )}
