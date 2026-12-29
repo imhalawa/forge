@@ -18,22 +18,8 @@
 .wrap { overflow-wrap: anywhere; }
 .code-text { font-family: var(--code); }
 .with-icon { display: inline-flex; align-items: center; gap: 8px; }
-.buttons { display: flex; flex-wrap: wrap; gap: 8px; }
-.narrow-only { display: none; }
 .bench :focus-visible, .switcher :focus-visible { outline: 2px solid var(--link); outline-offset: -2px; }
 
-.button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 28px; padding: 0 10px; border: 1px solid var(--edge); border-radius: 4px; background: none; color: var(--text); font: inherit; cursor: pointer; white-space: nowrap; }
-.button svg { flex: none; font-size: 16px; }
-.button.quiet, .button.quiet[aria-disabled='true'] { border-color: transparent; }
-.button.quiet[aria-pressed='true'] { background: var(--chosen); }
-.button.icon-only { width: 28px; padding: 0; }
-.button:focus-visible { outline: 2px solid var(--link); outline-offset: -2px; }
-.button:hover { background: var(--chosen); }
-.button.main { border-color: var(--accent); background: var(--accent); color: #fff; }
-.button.main:hover { border-color: var(--link); background: var(--accent-hover); }
-.button.main:focus-visible { outline-offset: 2px; }
-.button[aria-disabled='true'] { border-color: var(--edge); background: none; color: var(--quiet); cursor: default; }
-.field { display: block; width: 100%; min-height: 28px; padding: 3px 8px; border: 1px solid var(--edge); border-radius: 4px; background: var(--sheet); color: var(--text); font: inherit; resize: vertical; }
 
 .toolbar { display: grid; grid-area: toolbar; grid-template-columns: 1fr minmax(0, 480px) 1fr; align-items: center; gap: 8px; padding: 0 var(--space); border-bottom: 1px solid var(--rule); }
 .bench .toolbar .brand { justify-self: start; }
@@ -45,7 +31,6 @@
 .bench:not(:has(> .bottom)) > :is(.editor, .tree-panel) { grid-row-end: bottom; }
 .bench:not(:has(> .bottom)) > .pane-divider[data-edge='right'] { grid-row-end: bottom; }
 .bench .brand { flex: none; padding: 4px 8px; color: var(--text); font-weight: 600; }
-.button kbd { font: 13px/20px var(--code); }
 
 .places { display: flex; grid-area: places; flex-direction: column; gap: 8px; padding: var(--space-tight); border-right: 1px solid var(--rule); }
 .bench .places :is(a, button) { padding: 0; border: 0; background: none; cursor: pointer; display: flex; align-items: center; justify-content: center; height: 32px; border-radius: var(--radius); color: var(--quiet); }
@@ -100,7 +85,6 @@
 .chat-names button { overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
 .chat-place { display: flex; align-items: center; gap: 8px; }
 .chat-place > .muted { flex: none; }
-.chat-place .button { color: var(--link); }
 .chat-dock { display: none; }
 .pane-divider { position: relative; z-index: 3; width: 12px; cursor: col-resize; touch-action: none; }
 .pane-divider::after { content: ''; position: absolute; top: calc(50% - 16px); width: 2px; height: 32px; border-radius: 1px; background: var(--edge); }
@@ -155,13 +139,10 @@
 .switcher-body { padding: var(--space); font-size: 13px; line-height: 20px; }
 .found { padding-top: var(--space); }
 .found h2 { padding: 0 8px 4px; }
-.choice { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; width: 100%; padding: var(--space-tight) var(--space); border: 0; border-radius: 4px; background: none; color: inherit; cursor: pointer; text-align: left; }
-.choice:hover, .choice:focus-visible { background: var(--chosen); }
 .choice-more { grid-column: 1 / -1; padding-left: 24px; }
 .choice-name { align-items: flex-start; }
 .choice-name > svg { margin-block: 2px; }
 .new-work { display: grid; justify-items: stretch; gap: var(--space); }
-.new-field { display: grid; gap: 4px; }
 
 @media (max-width: 1099px) {
   .bench, .bench[data-tree='true'] {
@@ -189,11 +170,7 @@
   .toolbar { min-height: 56px; }
   .places { flex-direction: row; gap: 8px; padding: 4px; border: 0; border-bottom: 1px solid var(--rule); }
   .bench .places :is(a, button) { flex: 1 1 0; }
-  .page-tabs, .wide-only { display: none; }
-  .narrow-only { display: inline; }
-  .button, .field { min-height: 40px; }
-  .button.icon-only { width: 40px; }
-  .choice { padding: 10px 8px; }
+  .page-tabs { display: none; }
   .tabs { height: 44px; }
   .bench[data-chat='true'] .chat { width: 100%; border: 0; }
 }

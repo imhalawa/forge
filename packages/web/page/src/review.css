@@ -57,7 +57,7 @@
 .bench[data-layout='full'] > .chat, .bench[data-layout='zen'] > .chat { display: none; }
 .bench[data-layout='full'][data-chat='true'] > .chat, .bench[data-layout='zen'][data-chat='true'] > .chat { display: flex; position: fixed; z-index: 4; top: auto; right: 16px; bottom: 16px; width: 360px; max-width: calc(100vw - 32px); height: min(520px, calc(100dvh - 32px)); border: 1px solid var(--rule); border-radius: 12px; box-shadow: var(--shadow16); overflow: hidden; }
 .bench[data-layout='full'] > .chat-dock, .bench[data-layout='zen'] > .chat-dock { display: block; position: fixed; z-index: 3; right: 16px; bottom: 16px; width: auto; max-width: 280px; padding: 0; border: 0; background: none; }
-.bench[data-layout='full'] > .chat-dock .button, .bench[data-layout='zen'] > .chat-dock .button { width: 48px; height: 48px; padding: 0; justify-content: center; border-radius: 50%; box-shadow: var(--shadow16); background: var(--sheet); }
+.bench[data-layout='full'] > .chat-dock .fui-Button, .bench[data-layout='zen'] > .chat-dock .fui-Button { min-width: 48px; width: 48px; height: 48px; padding: 0; justify-content: center; border-radius: 50%; box-shadow: var(--shadow16); background: var(--sheet); }
 .bench[data-layout] > .chat-dock .cut { display: none; }
 .chat-bubble { display: none; }
 .bench[data-layout] > .chat-dock .chat-bubble { display: block; }
