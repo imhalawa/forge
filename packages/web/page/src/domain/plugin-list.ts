@@ -13,3 +13,6 @@ export const shownState = ({ isOn, state }: PluginOverview): ShownState => {
   if (state === 'elsewhere' || isOn) return state
   return 'off'
 }
+
+export const partsShown = (isNarrow: boolean, selected?: string) =>
+  ({ isListShown: isNarrow && !selected, isCardShown: !isNarrow || !!selected })

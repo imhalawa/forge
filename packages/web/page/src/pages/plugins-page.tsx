@@ -1,10 +1,12 @@
+import { ArrowLeftRegular } from '@fluentui/react-icons'
 import { useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 
+import { IconButton } from '../atoms/press-button'
 import { call, type Failure, inspect, install, toFailure } from '../core-client/core-client'
 import type { Asked } from '../hooks/use-asked'
 import type { PluginOverview } from '../domain/plugin'
-import { FORGE_ID, selectedPlugin } from '../domain/plugin-list'
+import { FORGE_ID, partsShown, selectedPlugin } from '../domain/plugin-list'
 import { Confirm, type Question } from '../molecules/confirm'
 import { PluginFacts } from '../molecules/plugin-facts'
 import { ProblemNotice } from '../molecules/problem-notice'
@@ -70,6 +72,7 @@ export const PluginsPage = ({ asked: plugins, selected, dock }: Props) => {
     })
   }
 
+  const { isListShown, isCardShown } = partsShown(dock === undefined, selected)
   const isForge = selected === FORGE_ID
   const shown = isForge ? undefined : selectedPlugin(plugins.value ?? [], selected)
   const list = (
@@ -80,7 +83,7 @@ export const PluginsPage = ({ asked: plugins, selected, dock }: Props) => {
   return (
     <main className="sheet">
       <h1 className="sr-only">Plugins</h1>
-      {dock === undefined && <section className="island plugin-list" aria-label="Plugins">{list}</section>}
+      {isListShown && <section className="island plugin-list" aria-label="Plugins">{list}</section>}
       {dock && createPortal(list, dock)}
       <input ref={picker} type="file" accept=".zip" hidden
         onChange={event => {
@@ -90,8 +93,14 @@ export const PluginsPage = ({ asked: plugins, selected, dock }: Props) => {
         }} />
       <ProblemNotice problem={failure} />
       {!plugins.value && !plugins.problem && <p className="muted panel-words">Reading the plugins</p>}
+      {dock === undefined && selected && (
+        <div>
+          <IconButton icon={<ArrowLeftRegular fontSize={16} />} label="All plugins"
+            onPress={() => { location.hash = '#/plugins' }} />
+        </div>
+      )}
       {isForge && <ForgeCard />}
-      {shown && (
+      {isCardShown && shown && (
         <PluginCard key={shown.id} plugin={shown} plugins={plugins.value!}
           onSwitch={isOn => switchPlugin(shown, isOn)} onRemove={() => remove(shown)} />
       )}

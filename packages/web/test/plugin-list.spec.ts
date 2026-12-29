@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test'
 
 import type { PluginOverview } from '../page/src/domain/plugin'
-import { pluginHash, selectedPlugin, shownState } from '../page/src/domain/plugin-list'
+import { partsShown, pluginHash, selectedPlugin, shownState } from '../page/src/domain/plugin-list'
 
 const plugin = (id: string, state: PluginOverview['state'] = 'running', isOn = true) =>
   ({ id, name: id, version: '1.0.0', isOn, state }) as PluginOverview
@@ -23,4 +23,10 @@ test('a switched off plugin reads as off, unless it runs elsewhere', () => {
   expect(shownState(plugin('acme', 'stopped', false))).toBe('off')
   expect(shownState(plugin('acme', 'failed'))).toBe('failed')
   expect(shownState(plugin('acme', 'elsewhere', false))).toBe('elsewhere')
+})
+
+test('a narrow page shows the list or one plugin, never both', () => {
+  expect(partsShown(true)).toEqual({ isListShown: true, isCardShown: false })
+  expect(partsShown(true, 'acme')).toEqual({ isListShown: false, isCardShown: true })
+  expect(partsShown(false)).toEqual({ isListShown: false, isCardShown: true })
 })
