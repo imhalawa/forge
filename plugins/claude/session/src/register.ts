@@ -36,7 +36,7 @@ export const register: Register = on => {
 
   on('turn.start', ($, event, next) => {
     if (event.agentId === undefined) {
-      turnRuns(true)
+      turnRuns(event.turnId)
       report($, 'working')
     }
     return next(event)
@@ -51,7 +51,7 @@ export const register: Register = on => {
 
   on('turn.complete', ($, event, next) => {
     if (event.agentId === undefined) {
-      turnRuns(false)
+      turnRuns()
       giveBack()
       const isExpected = event.reason === 'answer' || event.reason === 'aborted'
       report($, 'idle', isExpected ? undefined : 'Claude stopped without an answer.')

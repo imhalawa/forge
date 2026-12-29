@@ -1,5 +1,5 @@
 import { Button, Dropdown, Option, Textarea } from '@fluentui/react-components'
-import { DismissRegular, SendRegular } from '@fluentui/react-icons'
+import { DismissRegular, SendRegular, StopRegular } from '@fluentui/react-icons'
 import { type KeyboardEvent, type ReactNode, type RefObject, useEffect, useRef } from 'react'
 
 import { IconButton, PressButton } from '../atoms/press-button'
@@ -32,9 +32,11 @@ type Props = {
 
 const nameOf = ({ node, isGone }: Session): string => (isGone ? `${node.label} (stopped)` : node.label)
 
-type FormProps = { session: Session; chat: OpenChat; field: RefObject<HTMLTextAreaElement | null> }
+type FormProps = { session: Session; chat: OpenChat; field: RefObject<HTMLTextAreaElement | null>; press: Press }
 
-const MessageForm = ({ session, chat, field }: FormProps) => {
+const STOP_REPLY = { label: 'Stop this reply', command: 'interrupt-session' }
+
+const MessageForm = ({ session, chat, field, press }: FormProps) => {
   const send = () => void chat.send()
   const canSend = !chat.isSending && chat.draft.trim() !== ''
   const sendWords = chat.isSending ? 'Sending' : 'Send'
@@ -61,6 +63,10 @@ const MessageForm = ({ session, chat, field }: FormProps) => {
         <Textarea ref={field} className="chat-field" rows={1} aria-label="Your message"
           placeholder={`Message (${withCommandKey('Enter')} for a new line)`}
           value={chat.draft} onKeyDown={sendOnKeys} onChange={(_event, data) => chat.write(data.value)} />
+        {session.standing === 'working' && (
+          <IconButton icon={<StopRegular />} label={STOP_REPLY.label}
+            onPress={() => press(STOP_REPLY, session.address)} />
+        )}
         <Button appearance="primary" size="small" icon={<SendRegular />} disabledFocusable={!canSend} onClick={send}
           aria-label={sendWords} title={sendWords} />
       </div>
@@ -123,12 +129,12 @@ export const ChatPane = (props: Props) => {
         <ChatPlace session={session} everyone={everyone} onPick={onPick} />
       </header>
       <ChatThread key={session.address} chat={chat} isWorking={isWorking} doing={doing} asker={asker} />
-      {session.standing === 'waiting' && (
+      {session.standing === 'needsYou' && (
         <p className="chat-form bad" role="status">The agent waits on you. Answer it in its own terminal.</p>
       )}
       {session.isSubAgent
         ? <p className="chat-form muted">A sub-agent takes no messages. Write to the agent it is part of.</p>
-        : <MessageForm session={session} chat={chat} field={field} />}
+        : <MessageForm session={session} chat={chat} field={field} press={press} />}
     </aside>
   )
 }

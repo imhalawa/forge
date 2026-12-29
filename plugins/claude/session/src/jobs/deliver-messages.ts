@@ -2,7 +2,7 @@ import type { EngineInterface } from 'claude-code'
 
 import { act, addressOf, ask } from '../adapters/core-client'
 import { midTurnText } from '../domain/mid-turn'
-import { isInTurn } from './report-state'
+import { isInTurn, turnNow } from './report-state'
 
 type Message = {
   id: number
@@ -33,8 +33,8 @@ async function carryOut($: EngineInterface, message: Message): Promise<void> {
 async function waitingFor($: EngineInterface) {
   const session = await $.session.id()
   const address = addressOf(session)
-  const { messages } = await ask<{ messages: Message[] }>($, 'read-session-messages', { address })
-  return { session, address, messages }
+  const waiting = await ask<{ messages: Message[]; interruptAt?: number }>($, 'read-session-messages', { address })
+  return { session, address, ...waiting }
 }
 
 async function confirm($: EngineInterface, session: string, id: number, outcome: Outcome) {
@@ -61,7 +61,9 @@ export const giveBack = (): void => {
 }
 
 export async function deliver($: EngineInterface): Promise<void> {
-  const { session, messages } = await waitingFor($)
+  const { session, messages, interruptAt = 0 } = await waitingFor($)
+  const turn = turnNow()
+  if (turn && interruptAt > turn.startedAt) await $.turn.abort({ turnId: turn.turnId })
 
   for (const message of messages) {
     const outcome = outcomes.get(message.id)

@@ -9,12 +9,19 @@ let reporting: Promise<unknown> = Promise.resolve()
 
 export const stateNow = (): State => current.state
 
-let inTurn = false
+export type Turn = {
+  turnId: string
+  startedAt: number
+}
 
-export const isInTurn = (): boolean => inTurn
+let turn: Turn | undefined
 
-export const turnRuns = (runs: boolean): void => {
-  inTurn = runs
+export const turnNow = (): Turn | undefined => turn
+
+export const isInTurn = (): boolean => turn !== undefined
+
+export const turnRuns = (turnId?: string): void => {
+  turn = turnId === undefined ? undefined : { turnId, startedAt: Date.now() }
 }
 
 export function report($: EngineInterface, state: State, note?: string): void {

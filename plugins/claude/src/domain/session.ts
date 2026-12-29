@@ -9,6 +9,7 @@ export type Session = {
   note?: string
   title?: string
   folder?: string
+  interruptAt?: number
 }
 
 export type SessionChanges = Partial<Session> & { state: AgentState }
