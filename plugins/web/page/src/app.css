@@ -65,8 +65,8 @@ a:focus-visible, summary:focus-visible, .list-row:focus-visible { outline: 2px s
 .person { gap: 8px; }
 
 .file-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
-.list-row { display: flex; align-items: center; gap: 8px; width: 100%; min-height: var(--row); padding: 0 var(--space); border: 0; border-radius: var(--radius); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
-.list-row > svg { flex: none; }
+.list-row { display: flex; align-items: flex-start; line-height: 20px; gap: 8px; width: 100%; min-height: var(--row); padding: 2px var(--space); border: 0; border-radius: var(--radius); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.list-row > svg { flex: none; margin-block: 2px; }
 .list-row:hover, .folder-row:hover, .tree-row:hover, button.row:hover { background: var(--hover); }
 .list-row[aria-current='true'], .tree-row[aria-current='true'], .row[aria-current='true'] { background: var(--chosen); box-shadow: inset 3px 0 var(--accent); }
 .file-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
@@ -109,3 +109,6 @@ summary { min-height: var(--row); padding: var(--space-tight) 0; cursor: pointer
 @container (max-width: 800px) {
   .filter { flex-basis: 100%; }
 }
+.toasts { position: fixed; right: var(--space); bottom: 32px; z-index: 10; display: grid; gap: var(--space); width: min(360px, calc(100vw - 16px)); }
+.toast { display: flex; align-items: flex-start; line-height: 20px; gap: var(--space); padding: var(--space); border: 1px solid var(--edge); border-radius: var(--radius-card); background: var(--sheet); color: var(--text); }
+.toast > .list-row { flex: 1; min-width: 0; overflow-wrap: anywhere; }

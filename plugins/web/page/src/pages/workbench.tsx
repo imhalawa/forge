@@ -1,7 +1,7 @@
 import { ChatRegular } from '@fluentui/react-icons'
 import { type CSSProperties, useCallback, useEffect, useMemo, useState } from 'react'
 
-import { mergedEachWeek, toldOf, worthTelling } from '../domain/history'
+import { mergedEachWeek, type Told } from '../domain/history'
 import { homeFirst, HOME_VIEW, viewTabs } from '../domain/manifest-facts'
 import { titleIn } from '../domain/item-name'
 import { nestedUnder } from '../domain/nesting'
@@ -17,6 +17,8 @@ import { useHistory } from '../hooks/use-history'
 import { useKept } from '../hooks/use-kept'
 import { useMedia } from '../hooks/use-media'
 import { useNotices } from '../hooks/use-notices'
+import { Toasts } from '../organisms/toasts'
+import { useTold } from '../hooks/use-told'
 import { useOpenPages } from '../hooks/use-open-pages'
 import { REVIEW_QUERY } from '../domain/plugin-needs'
 import type { Review } from '../domain/review'
@@ -43,7 +45,6 @@ import { PlaceContent } from './place-content'
 const CHAT_WIDTH = 420
 const TREE_WIDTH = 320
 const NO_PLUGINS: PluginOverview[] = []
-const MOST_TOLD = 60
 const STACKED = '(max-width: 1099px)'
 
 type Switching = { mode: SwitcherMode; kind?: NewWork }
@@ -118,12 +119,12 @@ export const Workbench = () => {
   const start = () => setSwitching({ mode: 'Start new work' })
   useSwitchKeys(find)
 
-  const told = useMemo(() => {
-    const items = tasks.flatMap(everyItem).filter(item => item.id === item.address)
-    const named = [...items, ...sessions].map(({ address, node }) => [address, titleIn(node.label)] as const)
-    const labels = new Map(named)
-    return events.filter(worthTelling).slice(-MOST_TOLD).toReversed().map(event => toldOf(event, labels))
-  }, [events, tasks, sessions])
+  const items = useMemo(() => tasks.flatMap(everyItem), [tasks])
+  const { told, announcements } = useTold(events, items, sessions)
+  const openAnnounced = ({ address }: Told) => {
+    if (everyone.some(one => one.address === address)) return talk(address!)
+    location.hash = '#/notices'
+  }
 
   useEffect(() => {
     document.title = notices.length > 0 ? `(${notices.length}) Forge` : 'Forge'
@@ -139,6 +140,7 @@ export const Workbench = () => {
         '--chat-width': session || !areSessionsRead ? `min(${chatPane.width}px, 45vw)` : '220px', '--tree-width': `min(${treePane.width}px, 28vw)`,
       } as CSSProperties}
       data-review={isReviewing || undefined} data-layout={layout === 'page' ? undefined : layout}>
+      <Toasts announcements={announcements} onOpen={openAnnounced} />
       <Toolbar title={taskTitle} sessions={sessions} onSwitch={find} onStart={start}
         onAgents={() => showTab('Agents')} />
       <PlacesBar current={place.current} views={views.filter(view => view.address !== HOME_VIEW)}

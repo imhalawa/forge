@@ -1,6 +1,7 @@
 import { AlertUrgentRegular, InfoRegular, QuestionCircleRegular } from '@fluentui/react-icons'
 
 import { Empty } from '../atoms/empty'
+import { DesktopAllow } from '../molecules/desktop-allow'
 import type { CoreEvent } from '../domain/core-event'
 
 const MILLISECONDS_PER_SECOND = 1_000
@@ -19,7 +20,7 @@ const timeOf = (at: number): string => {
 
 export const NoticesPage = ({ notices }: { notices: CoreEvent[] }) => (
   <main className="page">
-    <div className="page-head"><h1>News</h1></div>
+    <div className="page-head"><h1>News</h1><span className="push" /><DesktopAllow /></div>
     {notices.length === 0 && <Empty title="Nothing new">News since you opened this page show here.</Empty>}
     {notices.map(notice => {
       const { Icon, words } = markOf(notice)
