@@ -7,7 +7,7 @@ import { IconButton, PressButton } from '../atoms/press-button'
 import { Standing, StandingIcon } from '../atoms/standing'
 import { Words } from '../atoms/words'
 import { clockOrDay, doingNow } from '../domain/chat'
-import { withCommandKey } from '../domain/keys'
+import { chatKey, withCommandKey } from '../domain/keys'
 import type { Session } from '../domain/session'
 import type { Press } from '../hooks/use-actions'
 import type { OpenChat } from '../hooks/use-chat'
@@ -52,8 +52,21 @@ const MessageForm = ({ session, chat, field, onSend }: FormProps) => {
     onSend()
     void chat.send()
   }
-  const sendOnKeys = (event: KeyboardEvent) => {
-    if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) send()
+  const canSend = !chat.isSending && chat.draft.trim() !== ''
+  const sendOnKeys = (event: KeyboardEvent<HTMLTextAreaElement>) => {
+    const action = chatKey({
+      key: event.key, metaKey: event.metaKey, ctrlKey: event.ctrlKey, shiftKey: event.shiftKey,
+      isComposing: event.nativeEvent.isComposing,
+    })
+    if (!action) return
+    event.preventDefault()
+    if (action === 'send') {
+      if (canSend) send()
+      return
+    }
+    const box = event.currentTarget
+    box.setRangeText('\n', box.selectionStart, box.selectionEnd, 'end')
+    chat.write(box.value)
   }
   return (
     <form className="chat-form" onSubmit={event => event.preventDefault()}>
@@ -61,9 +74,9 @@ const MessageForm = ({ session, chat, field, onSend }: FormProps) => {
       {session.isGone && <span className="muted">Sending wakes this agent up</span>}
       <div className="chat-send">
         <textarea ref={field} className="field" rows={1} aria-label="Your message"
-          placeholder={`Message (${withCommandKey('Enter')} sends)`}
+          placeholder={`Message (${withCommandKey('Enter')} for a new line)`}
           value={chat.draft} onKeyDown={sendOnKeys} onChange={event => chat.write(event.target.value)} />
-        <PressButton isMain isDisabled={chat.isSending || !chat.draft.trim()} onPress={send}>
+        <PressButton isMain isDisabled={!canSend} onPress={send}>
           {chat.isSending ? 'Sending' : 'Send'}
         </PressButton>
       </div>
