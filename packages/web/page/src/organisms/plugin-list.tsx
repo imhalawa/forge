@@ -17,10 +17,9 @@ const Row = ({ plugin }: { plugin: PluginOverview }) => {
     <Tab value={plugin.id} icon={<Icon />}>
       <span className="listed">
         <span className="wrap">{plugin.name}</span>
-        <span className={`count state plugin-state ${state.tone}`} title={runsIn && `${state.words} ${runsIn}`}>
+        <span className={`count state plugin-state ${state.tone}`}>
           <state.Icon fontSize={16} aria-hidden="true" />
-          {runsIn && <span className="sr-only">{state.words}</span>}
-          {runsIn ?? state.words}
+          {runsIn ? `${state.words} ${runsIn}` : state.words}
         </span>
       </span>
     </Tab>

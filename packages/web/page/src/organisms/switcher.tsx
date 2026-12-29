@@ -67,6 +67,7 @@ export const Switcher = (props: Props) => {
     if (address) openAddress(address)
   }
   const [text, setText] = useState('')
+  const [showsStopped, setShowsStopped] = useState(false)
   const body = useRef<HTMLDivElement>(null)
   const search = useRef<HTMLInputElement>(null)
   useEffect(() => {
@@ -77,6 +78,8 @@ export const Switcher = (props: Props) => {
   const shows = (one: SwitcherMode) => mode === 'Everything' || mode === one
   const foundTasks = shows('Tasks') ? tasksMatching(tasks, text) : []
   const foundAgents = shows('Agents') ? sessionsMatching(sessions, text) : []
+  const stopped = text ? 0 : foundAgents.filter(agent => agent.isGone).length
+  const listedAgents = foundAgents.filter(agent => text || showsStopped || !agent.isGone)
   const foundKinds = shows('Start new work') ? titlesMatching(kinds, text) : []
   const found = useSearch(props.searches, mode === 'Everything' ? text : '')
   const isEmpty = foundTasks.length + foundAgents.length + foundKinds.length + found.length === 0
@@ -112,11 +115,16 @@ export const Switcher = (props: Props) => {
         })}
       </Group>
       <Group title="Agents" mode={mode} amount={foundAgents.length}>
-        {foundAgents.map(({ address, node, standing }) => (
+        {listedAgents.map(({ address, node, standing }) => (
           <MenuItem key={address} className="choice" onClick={() => onChat(address)}>
             <Named icon={BotRegular} name={node.label} /><Standing standing={standing} words={node.state} />
           </MenuItem>
         ))}
+        {stopped > 0 && (
+          <MenuItem persistOnClick onClick={() => setShowsStopped(!showsStopped)}>
+            {showsStopped ? 'Hide stopped agents' : `Show stopped agents (${stopped})`}
+          </MenuItem>
+        )}
       </Group>
       <Group title="Start new work" mode={mode} amount={foundKinds.length}>
         {foundKinds.map(one => (
