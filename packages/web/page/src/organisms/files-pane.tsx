@@ -3,16 +3,19 @@ import { createPortal } from 'react-dom'
 
 import { PaneDivider } from '../atoms/pane-divider'
 import { Summary } from '../atoms/summary'
+import { useKept } from '../hooks/use-kept'
 import type { PaneSize } from '../hooks/use-pane'
 import { FileList } from './file-list'
 
-type Props = ComponentProps<typeof FileList> & { dock?: HTMLElement | null; pane: PaneSize; isNarrow: boolean }
+type ListProps = Omit<ComponentProps<typeof FileList>, 'isFlat' | 'onFlat'>
+type Props = ListProps & { dock?: HTMLElement | null; pane: PaneSize; isNarrow: boolean }
 
 export const FilesPane = ({ dock, pane, isNarrow, ...list }: Props) => {
+  const [isFlat, setIsFlat] = useKept('files-flat', false)
   const title = `Changed files (${list.files.length})`
   const files = (
     <nav aria-label="Changed files">
-      <FileList {...list} />
+      <FileList {...list} isFlat={isFlat} onFlat={setIsFlat} />
     </nav>
   )
   if (dock !== undefined) {

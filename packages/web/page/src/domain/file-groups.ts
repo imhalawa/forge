@@ -11,6 +11,9 @@ const byFolderThenName = (one: string, other: string): number =>
 export const sortedByFolder = <File extends { path: string }>(files: File[]): File[] =>
   files.toSorted((one, other) => byFolderThenName(one.path, other.path))
 
+export const sortedByName = <File extends { path: string }>(files: File[]): File[] =>
+  files.toSorted((one, other) => namePartOf(one.path).localeCompare(namePartOf(other.path)))
+
 const folderOf = <File extends { path: string }>(files: File[], above: string, name: string): Folder<File> => {
   const path = `${above}${name}`
   const tree = treeOf(files, `${path}/`)

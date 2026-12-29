@@ -27,6 +27,7 @@
 .review-files .list-row > .counts { grid-column: 4; justify-content: flex-end; }
 .review-files .list-row > .reviewed { grid-column: 5; }
 .review-files .file-name { grid-column: 2; min-width: 0; line-height: 20px; overflow-wrap: anywhere; }
+.review-files .file-folder { display: block; font-size: 13px; color: var(--quiet); }
 .review-code { display: flex; flex: 1; flex-direction: column; min-width: 0; gap: var(--space); overflow: auto; padding: 0 var(--space) var(--space); }
 .review-code > :first-child { margin-top: var(--space); }
 .review-code .file { flex: none; }
