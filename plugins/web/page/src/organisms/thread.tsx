@@ -1,5 +1,5 @@
 import { Textarea } from '@fluentui/react-components'
-import { ArrowReplyRegular, BotRegular, CheckmarkCircleRegular, PersonRegular } from '@fluentui/react-icons'
+import { ArrowReplyRegular, BotRegular, CheckmarkCircleRegular, DismissRegular, PersonRegular } from '@fluentui/react-icons'
 import { useState, useSyncExternalStore } from 'react'
 
 import { Markdown } from '../atoms/markdown'
@@ -36,6 +36,10 @@ export const Thread = ({ comment, onReply, onResolve }: Props) => {
   const text = useSyncExternalStore(replyTexts.subscribe, () => replyTexts.of(id))
   const [isReopening, setIsReopening] = useState(false)
   const isResolved = comment.state === 'resolved'
+  const cancel = () => {
+    replyTexts.keep(id, '')
+    setIsReopening(false)
+  }
   const send = () => replyTexts.once(id, async () => {
     const sent = text.trim()
     if (!sent || !(await onReply(sent))) return
@@ -50,18 +54,22 @@ export const Thread = ({ comment, onReply, onResolve }: Props) => {
         </ul>
       )}
       {(!isResolved || isReopening) && (
-        <Textarea value={text} rows={1} resize="vertical" aria-label="Reply in this thread"
+        <Textarea autoFocus={isReopening} value={text} rows={1} resize="vertical" aria-label="Reply in this thread"
           placeholder="Reply, then press Enter" onChange={(_event, data) => replyTexts.keep(id, data.value)}
           onKeyDown={event => {
+            if (event.key === 'Escape' && !text.trim()) cancel()
             if (event.key !== 'Enter' || event.shiftKey || event.nativeEvent.isComposing) return
             event.preventDefault()
             void send()
           }} />
       )}
       <div className="thread-foot">
+        {(isReopening || text !== '') && (
+          <Tool icon={<DismissRegular />} label="Cancel the reply" text="Cancel" onPress={cancel} />
+        )}
         {isResolved
-          ? <Tool icon={<ArrowReplyRegular />} label="Reply and reopen the thread" text="Reply"
-              onPress={() => setIsReopening(!isReopening)} />
+          ? !isReopening && <Tool icon={<ArrowReplyRegular />} label="Reply and reopen the thread" text="Reply"
+              onPress={() => setIsReopening(true)} />
           : <Tool icon={<CheckmarkCircleRegular />} label="Resolve the thread" text="Resolve" onPress={onResolve} />}
       </div>
     </>
