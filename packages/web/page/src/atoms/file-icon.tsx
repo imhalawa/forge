@@ -1,12 +1,6 @@
-import { DocumentRegular } from '@fluentui/react-icons'
+import { extensionOf, fileIconOf } from '../domain/file-kind'
 
-import { extensionOf, fileKind } from '../domain/file-kind'
-
-export const FileIcon = ({ path }: { path: string }) => {
-  const { mark, tone } = fileKind(path)
-  return (
-    <span className="file-icon" data-tone={tone} role="img" aria-label={`${extensionOf(path) || 'plain'} file`}>
-      {mark ?? <DocumentRegular fontSize={16} />}
-    </span>
-  )
-}
+export const FileIcon = ({ path }: { path: string }) => (
+  <img className="file-icon" width={16} height={16} alt={`${extensionOf(path) || 'plain'} file`}
+    src={`data:image/svg+xml,${encodeURIComponent(fileIconOf(path))}`} />
+)

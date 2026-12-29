@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test'
 import { renderToStaticMarkup } from 'react-dom/server'
 
-import { fileKind } from '../page/src/domain/file-kind'
+import { fileIconOf } from '../page/src/domain/file-kind'
 import { movedTo } from '../page/src/domain/moved-line'
 import { Comment } from '../page/src/organisms/diff-comments'
 
@@ -14,10 +14,11 @@ test('a comment follows its code, to the nearest place it is now', () => {
   expect(movedTo(file, { line: 2, code: 'gone' })).toBeUndefined()
 })
 
-test('a file is known by its extension', () => {
-  expect(fileKind('src/Widget.cs').mark).toBe('C#')
-  expect(fileKind('docs/README.MD').mark).toBe('M↓')
-  expect(fileKind('Makefile').mark).toBeUndefined()
+test('a file has the icon of its type', () => {
+  const icons = ['a.cs', 'a.csproj', 'a.sln', 'a.ts', 'a.json', 'A.MD', 'a.yml'].map(fileIconOf)
+
+  expect(icons.every(icon => icon.startsWith('<svg') && icon !== fileIconOf('a.unknown'))).toBe(true)
+  expect(fileIconOf('src/Dockerfile')).not.toBe(fileIconOf('a.unknown'))
 })
 
 test('a resolved thread is one line until it is opened', () => {
