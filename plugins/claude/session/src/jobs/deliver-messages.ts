@@ -40,7 +40,6 @@ async function confirm($: EngineInterface, session: string, id: number, outcome:
   outcomes.delete(id)
 }
 
-// A submitted prompt waits until the session is idle, so a busy one gets it on a tool result instead.
 export async function handOver($: EngineInterface): Promise<string | undefined> {
   const { session, messages } = await waitingFor($)
   const fresh = messages.filter(message => !outcomes.has(message.id))

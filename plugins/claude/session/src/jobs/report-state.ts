@@ -9,7 +9,6 @@ let reporting: Promise<unknown> = Promise.resolve()
 
 export const stateNow = (): State => current.state
 
-// Only a turn counts as busy: a local command reports "working" and never ends.
 let inTurn = false
 
 export const isInTurn = (): boolean => inTurn
