@@ -28,10 +28,10 @@ export const useLeftSide = ({ route, place, added }: Page, { layout, isStacked, 
     if (isWanted) onOpenOver()
   }
   const flip = isStacked ? open : setIsTreeShown
-  const show = (key: string) => {
+  const show = (key: string, hasOwnPage?: boolean) => {
     keep(key)
     flip(true)
-    if (dock || owned) location.hash = '#/home'
+    if (!hasOwnPage && (dock || owned)) location.hash = '#/home'
   }
   const toggle = { isShown: isStacked ? isOpen : isTreeShown, flip, name: dock?.name ?? container?.title }
 

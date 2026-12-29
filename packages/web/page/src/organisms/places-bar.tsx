@@ -15,7 +15,7 @@ type Props = {
   pages: { hash: string }[]
   home?: Added<View>
   shown?: string
-  onContainer: (key: string) => void
+  onContainer: (key: string, hasOwnPage?: boolean) => void
 }
 
 type PlaceProps = { href: string; isCurrent: boolean; icon: ReactNode; name: string; onPress?: () => void }
@@ -43,7 +43,7 @@ const PluginPlace = ({ item, current, shown, onContainer, views, pages }: Plugin
       {amount > 0 && <span className="badge" aria-hidden="true">{amount}</span>}
     </>
   )
-  const open = () => item.left && onContainer(item.left)
+  const open = () => item.left && onContainer(item.left, item.page !== undefined)
   if (item.page) {
     return (
       <Place href={ribbonHash(views.find(view => view.key === item.page), item.page, pages)} name={name} icon={icon}
