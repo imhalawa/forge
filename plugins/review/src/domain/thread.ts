@@ -16,7 +16,9 @@ export const threadInstruction = (folder: string, ids: string[]): string =>
     `Reply in each thread with the forge reply-review-comment tool at the address git:${folder}:`,
     `${ids.map(id => `id ${id}`).join(', ')}.`,
     'Before you change code, call the tool with state "working".',
-    'Give code changes to a background sub-agent, one at a time.',
+    'Give each comment to a background sub-agent of its own: the haiku model when it is simple,',
+    'else the sonnet model, never another one. Answer every thread, also when no code changes.',
+    'Sub-agents that change code run one at a time.',
   ].join(' ')
 
 export const replyPrompt = (folder: string, comment: KeptComment, reply: Reply): string => {
