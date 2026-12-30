@@ -82,6 +82,7 @@ type CommentProps = {
   onReply: (text: string) => Promise<boolean>
   onResolve: () => void
   isGone?: boolean
+  isChanged?: boolean
 }
 
 const ICONS = {
@@ -98,14 +99,16 @@ const ICONS = {
 const quotes = ({ code, isOutdated, line, endLine = line }: ReviewComment): boolean =>
   code !== undefined && (isOutdated === true || line !== endLine)
 
-export const Comment = ({ comment, onEdit, onDelete, onKeep, onReply, onResolve, isGone }: CommentProps) => {
+export const Comment = (props: CommentProps) => {
+  const { comment, onEdit, onDelete, onKeep, onReply, onResolve, isGone, isChanged } = props
   const [isOpened, setIsOpened] = useState(false)
   const isResolved = comment.state === 'resolved'
   const words = threadWords(comment)
   const Icon = ICONS[words]
   const removal = comment.isSuggested ? 'Dismiss the comment' : 'Delete the comment'
   const looks = [comment.isOutdated && !comment.state && 'outdated', comment.isSuggested && 'suggested'].filter(Boolean)
-  const where = isGone ? `Was ${placeOf(comment).toLowerCase()}, code gone` : placeOf(comment)
+  const place = isChanged ? `${placeOf(comment)}, code changed` : placeOf(comment)
+  const where = isGone ? `Was ${placeOf(comment).toLowerCase()}, code gone` : place
   if (isResolved && !isOpened) {
     return (
       <Card appearance="outline" className="comment folded" data-state={comment.state}>
@@ -137,7 +140,7 @@ export const Comment = ({ comment, onEdit, onDelete, onKeep, onReply, onResolve,
           <Tool icon={<DeleteRegular />} label={removal} onPress={onDelete} />
         )}
       </div>
-      {(quotes(comment) || isGone) && comment.code !== undefined && <code className="quote">{comment.code}</code>}
+      {(quotes(comment) || isGone || isChanged) && comment.code !== undefined && <code className="quote">{comment.code}</code>}
       <Markdown text={comment.text} />
       {comment.problem && <p className="note">Not sent: {comment.problem}</p>}
       {comment.state && <Thread comment={comment} onReply={onReply} onResolve={onResolve} />}

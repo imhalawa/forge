@@ -10,7 +10,7 @@ import { Counts } from '../atoms/counts'
 import { FileIcon } from '../atoms/file-icon'
 import { FilePath } from '../atoms/file-path'
 import { isOnlySpacing, isShownFolded, type Sides, sidesOf } from '../domain/diff-sides'
-import { movedTo } from '../domain/moved-line'
+import { movedTo, rewrittenTo, whereItWas } from '../domain/moved-line'
 import { noteOf, placeAbove } from '../domain/review-rules'
 import type { Diff, DiffFile, FileActions, LineRange, ReviewComment, ReviewFile, Writing } from '../domain/review'
 import { useHeld } from '../hooks/use-held'
@@ -62,11 +62,13 @@ const placedOf = ({ comments, writing, actions }: Props, sides?: Sides, isSince?
     const isLost = sides !== undefined && comment.isOutdated === true && comment.code !== undefined
     const text = comment.side === 'old' ? sides?.original : sides?.modified
     const moved = isLost ? movedTo(text!, comment) : undefined
-    const isGone = isLost && !moved
-    const shown = { ...comment, ...moved }
-    place(comment.id, isGone ? {} : shown, (
+    const rewritten = isLost && !moved ? rewrittenTo(text!, comment) : undefined
+    const isGone = isLost && !moved && !rewritten
+    const shown = { ...comment, ...moved, ...rewritten }
+    place(comment.id, isGone ? { ...shown, ...whereItWas(text!, comment) } : shown, (
       <div data-thread={comment.id}>
-        <Comment comment={shown} isGone={isGone} onEdit={edit} onDelete={() => actions.remove(comment)}
+        <Comment comment={shown} isGone={isGone} isChanged={rewritten !== undefined}
+          onEdit={edit} onDelete={() => actions.remove(comment)}
           onKeep={() => actions.keep(comment)} onReply={text => actions.reply(comment, text)}
           onResolve={() => actions.resolve(comment)} />
       </div>

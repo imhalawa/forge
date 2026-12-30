@@ -8,13 +8,18 @@
   "uses": { "programs": [], "websites": [] },
   "contributes": {
     "announce": ["review-sent", "review-approved"],
-    "containers": [{ "id": "files", "title": "Files", "icon": "eye", "where": "left" }],
+    "containers": [
+      { "id": "files", "title": "Files", "icon": "eye", "where": "left" },
+      { "id": "overview", "title": "Overview", "icon": "eye", "where": "right", "order": 2 }
+    ],
     "views": [
       { "id": "review", "title": "Review", "icon": "eye", "where": "page", "module": "page/review.js",
         "style": "page/styles.css", "route": "review", "opens": ["git:"], "accepts": "read-review",
         "hides": ["bottom"], "tabbed": true },
       { "id": "files", "title": "Changed files", "icon": "eye", "in": "files", "pages": ["review"],
-        "module": "page/files.js", "style": "page/styles.css" }
+        "module": "page/files.js", "style": "page/styles.css" },
+      { "id": "overview", "title": "Overview", "icon": "eye", "in": "overview", "pages": ["review"],
+        "module": "page/overview.js", "style": "page/styles.css" }
     ]
   },
   "asks": ["open-in-editor", "read-diff", "revert-change"]

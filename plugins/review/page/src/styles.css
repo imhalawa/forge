@@ -135,11 +135,10 @@
 .review-run pre { margin: 0; white-space: pre-wrap; font: 13px/18px var(--code); }
 .review-passed { color: var(--add-text); }
 .review-failed { color: var(--del-text); }
-.review-code > .review-overview { flex: none; padding: var(--space); border: 1px solid var(--rule); border-radius: 8px; }
+.review-recap { height: 100%; overflow-y: auto; padding: var(--space); }
 .review-overview { display: grid; gap: 8px; font: 13px/18px var(--fontFamilyBase); overflow-wrap: anywhere; }
 .review-overview :where(h2, h3, p) { margin: 0; font-size: 13px; line-height: 18px; white-space: pre-wrap; }
 .review-overview ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .review-overview li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; }
 .review-overview li > .fui-Link { min-height: 24px; font: 13px/24px var(--code); }
 .review-overview .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.review[data-layout='page'] .review-code > .review-overview { border-width: 0 0 1px; border-radius: 0; }

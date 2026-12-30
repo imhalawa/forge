@@ -21,7 +21,6 @@ import { useShortcuts } from '../hooks/use-shortcuts'
 import { useThreadJump } from '../hooks/use-thread-jump'
 import { useWidth } from '../hooks/use-width'
 import { FileDiff } from '../organisms/file-diff'
-import { Overview } from '../organisms/overview'
 import { TestRunDialog } from '../organisms/test-run'
 
 const ROOM_FOR_TWO = 1400
@@ -53,7 +52,7 @@ const ReviewPage = ({ shell, address = '' }: ViewProps) => {
   const [pick] = shell.useContext<Picking>('review:pick')
   const [fold] = shell.useContext<Folding>('review:fold')
 
-  const { files, groups } = inReadingOrder(review?.files ?? [], review?.summary)
+  const { files } = inReadingOrder(review?.files ?? [], review?.summary)
   const comments = review?.comments ?? []
   const choices = useViewChoices(shell, comments)
   const current = files.find(file => file.path === scroll.current) ?? files[0]
@@ -167,9 +166,6 @@ const ReviewPage = ({ shell, address = '' }: ViewProps) => {
           )}
           {!review && !problem && <Empty title="Reading the change" />}
           {review && files.length === 0 && <Empty title="No changes to review" />}
-          {review && files.length > 0 && (
-            <Overview summary={review.summary} groups={groups} isBusy={isBusy} onShow={show} onAsk={ask} />
-          )}
           {files.map(file => (
             <FileDiff key={file.path} shell={shell} address={address} file={file} isSplit={isSplit}
               latest={patchOf(file.path)} isBusy={isBusy} actions={actions}
