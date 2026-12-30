@@ -6,10 +6,11 @@ import { runnerFor } from '../adapters/claude-program'
 import { addressOf } from '../domain/session-address'
 import type { Settings } from '../settings'
 
-export const about = 'The agent sessions that can be opened in a terminal.'
+export const about = 'The agent sessions that run in a terminal of their own, which no other terminal can open.'
 export const output = fields({ addresses: list(text) })
 
 export default async ({ settings }: Asked<Settings>) => {
   const listed = await listSessions(runnerFor(settings.program))
-  return { addresses: listed.filter(session => session.id).map(session => addressOf(session.sessionId)) }
+  const elsewhere = listed.filter(session => !session.id && session.pid !== undefined)
+  return { addresses: elsewhere.map(session => addressOf(session.sessionId)) }
 }

@@ -16,7 +16,7 @@
   },
   "asks": [
     "list-review-sessions",
-    "list-terminal-sessions",
+    "list-sessions-elsewhere",
     "read-session-terminal",
     "read-session"
   ],

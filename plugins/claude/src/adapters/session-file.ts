@@ -18,6 +18,14 @@ export const pathOf = async ({ sessionId, subAgentId }: ChatAddress, folder: str
   return undefined
 }
 
+const HEAD_BYTES = 500_000
+const STARTING_FOLDER = /"cwd":("(?:[^"\\]|\\.)*")/u
+
+export const startingFolderIn = async (path: string): Promise<string | undefined> => {
+  const found = STARTING_FOLDER.exec(await Bun.file(path).slice(0, HEAD_BYTES).text())
+  return found?.[1] ? JSON.parse(found[1]) as string : undefined
+}
+
 export const lastLines = async (path: string, bytes: number): Promise<string[]> => {
   const file = Bun.file(path)
   const start = Math.max(0, file.size - bytes)
