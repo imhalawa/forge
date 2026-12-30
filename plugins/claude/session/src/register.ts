@@ -7,6 +7,7 @@ import { nestStarted } from './jobs/nest-started-session'
 import { reportCommands, wrote, wroteAll, wroteRest } from './jobs/report-live'
 import { isInTurn, report, reportAgain, spent, stateNow, turnRuns } from './jobs/report-state'
 import { publishToolUsed, reporterFor } from './jobs/report-tool-use'
+import { withdrawAll, withdrawRun } from './jobs/withdraw-prompts'
 
 const DELIVER_MILLISECONDS = 1_500
 const HEARTBEAT_MILLISECONDS = 15_000
@@ -69,6 +70,7 @@ export const register: Register = on => {
       turnRuns()
       wroteAll($)
       giveBack()
+      void withdrawAll($).catch(() => undefined)
       const { state, note } = turnEnd(event.reason, event.answer)
       report($, state, note)
     }
@@ -84,6 +86,11 @@ export const register: Register = on => {
   on('classic.Notification', ($, event, next) => {
     const isWaiting = WAITS_ON_YOU.includes(event.notification_type)
     if (isWaiting && stateNow() === 'working') report($, 'waiting', event.message)
+    return next(event)
+  })
+
+  on('tool.run', ($, event, next) => {
+    void withdrawRun($, event as unknown as Record<string, unknown>).catch(() => undefined)
     return next(event)
   })
 

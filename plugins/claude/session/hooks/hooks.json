@@ -1,3 +1,11 @@
 {
-  "modules": ["../src/register.ts"]
+  "modules": ["../src/register.ts"],
+  "hooks": {
+    "PermissionRequest": [
+      {
+        "matcher": "*",
+        "hooks": [{ "type": "command", "command": "bun \"${CLAUDE_PLUGIN_ROOT}/permission.js\"", "timeout": 86400 }]
+      }
+    ]
+  }
 }

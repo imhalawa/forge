@@ -13,6 +13,9 @@ export type ToolUse = {
   startedAt: number
 }
 
+export const argumentsOf = (call: Record<string, unknown>): Record<string, unknown> =>
+  Object.fromEntries(Object.entries(call).filter(([name]) => !NOT_ARGUMENTS.has(name)))
+
 export async function reporterFor($: EngineInterface, call: Record<string, unknown>): Promise<string | undefined> {
   if (call.tool !== 'Bash' || typeof call.command !== 'string') return undefined
 
@@ -24,8 +27,7 @@ export async function reporterFor($: EngineInterface, call: Record<string, unkno
 }
 
 export async function publishToolUsed($: EngineInterface, { call, output, startedAt }: ToolUse): Promise<void> {
-  const argumentList = Object.entries(call).filter(([name]) => !NOT_ARGUMENTS.has(name))
-  const input = Object.fromEntries(argumentList)
+  const input = argumentsOf(call)
   const isSmall = JSON.stringify(input).length <= LARGEST_INPUT_CHARACTERS
 
   const session = await $.session.id()

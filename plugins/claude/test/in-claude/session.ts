@@ -89,3 +89,31 @@ test('a resume during a turn leaves the session working', async ($, on) => {
 
   expect(said.at(-1)?.state).toBe('working')
 })
+
+const withdrawn = (on: never): unknown[] => {
+  const hook = on as unknown as (name: string, handler: unknown) => void
+  const taken: unknown[] = []
+  hook('turn.complete', () => ({ text: '' }))
+  hook('tool.run', () => ({ result: 'done', text: 'done' }))
+  hook('session.id', () => ({ value: 'one' }))
+  hook('session.cwd', () => ({ value: '/work/acme' }))
+  hook('http.fetch', (_: unknown, event: { init: { body: string } }) => {
+    const { params } = JSON.parse(event.init.body) as { params: { name: string; input: unknown } }
+    if (params.name === 'withdraw-session-prompts') taken.push(params.input)
+    return { value: { text: JSON.stringify({ result: {} }) } }
+  })
+  return taken
+}
+
+test('takes back a prompt once its call runs, and the rest when the turn ends', async ($, on) => {
+  const clock = mock.clock(on)
+  mock.env(on, { HOME: '/home/acme' })
+  const taken = withdrawn(on as never)
+
+  await $.tool.call({ tool: 'Bash', command: 'ls' } as never)
+  await clock.advance(0)
+  await $.turn.complete(ASKS as never)
+  await clock.advance(0)
+
+  expect(taken).toEqual([{ session: 'one', tool: 'Bash', input: { command: 'ls' } }, { session: 'one' }])
+})
