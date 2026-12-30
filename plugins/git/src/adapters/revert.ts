@@ -24,6 +24,8 @@ const SPECIAL = 'This is a link or a submodule. Revert it yourself.'
 const SPECIAL_MODE = /^(index \S+|.*mode) (120000|160000)$/mu
 const NO_HUNK = 'This file has no such hunk any more. Reload it first.'
 const WHOLE_ONLY = 'Only a changed text file can lose one hunk. Revert the whole file instead.'
+const LINE_ENDS = 'Git would rewrite every line ending of this file. Revert the whole file instead.'
+const CRLF = '\r\n'
 const WHOLE_CHANGE = /^(new file mode |deleted file mode |GIT binary patch)/mu
 const PATCHES = 'reverted'
 
@@ -46,7 +48,7 @@ const checkShown = async ({ folder, dataFolder, path, version, isStaged }: Rever
   if (file.isStaged !== isStaged) throw new Problem('changed', STAGING_CHANGED)
 }
 
-const cutDown = (patch: string, hunk?: string): void => {
+const cutDown = (patch: string, file: string, hunk?: string): void => {
   const text = readFileSync(patch, 'latin1')
   if (SPECIAL_MODE.test(text.split('\n@@ ')[0]!)) throw new Problem('refused', SPECIAL)
   if (hunk === undefined) return
@@ -54,6 +56,7 @@ const cutDown = (patch: string, hunk?: string): void => {
 
   const only = onlyHunk(text, hunk)
   if (!only) throw new Problem('changed', NO_HUNK)
+  if (!only.includes(CRLF) && readFileSync(file, 'latin1').includes(CRLF)) throw new Problem('refused', LINE_ENDS)
   writeFileSync(patch, only, 'latin1')
 }
 
@@ -65,20 +68,29 @@ const undo = async ({ folder, isStaged }: Revert, patch: string): Promise<void> 
 
 const originalOf = (patch: string): string => patch.replace(/patch$/u, 'orig')
 
-export const revertChange = async (request: Revert): Promise<{ patch: string }> => {
+const discard = async (request: Revert, patch: string): Promise<void> => {
+  try {
+    await undo(request, patch)
+  } catch (error) {
+    const complaint = error instanceof Error ? error.message : String(error)
+    throw new Problem('failed', `${complaint}. What was there is saved: ${patch}`)
+  }
+}
+
+export const revertChange = async (request: Revert): Promise<{ patch: string; original?: string }> => {
   const file = realFile(request.folder, request.path)
   const patch = await writePatch(request)
-  const original = originalOf(patch)
-  if (existsSync(file)) copyFileSync(file, original)
+  const original = existsSync(file) ? originalOf(patch) : undefined
+  if (original) copyFileSync(file, original)
 
   try {
     await checkShown(request)
-    cutDown(patch, request.hunk)
-    await undo(request, patch)
+    cutDown(patch, file, request.hunk)
   } catch (error) {
     rmSync(patch, { force: true })
-    rmSync(original, { force: true })
+    if (original) rmSync(original, { force: true })
     throw error
   }
-  return { patch }
+  await discard(request, patch)
+  return { patch, original }
 }

@@ -24,5 +24,6 @@ test('the command is for the page alone, and tells where the discarded change wa
   expect(command.pageOnly).toBe(true)
   expect('forAgents' in command).toBe(false)
   expect(published.map(event => event.name)).toEqual(['change-reverted'])
-  expect(published[0]!.data!.text).toContain(patch)
+  expect(published[0]!.data!.text).toContain(`git -C "${folder}" apply "${patch}"`)
+  expect(published[0]!.data!.text).toContain(patch.replace('.patch', '.orig'))
 })

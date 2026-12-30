@@ -17,11 +17,13 @@ type Input = ValueOf<typeof input>
 
 export default async ({ address, input, core, dataFolder }: Asked<Settings, Input>) => {
   const folder = await folderOf(address)
-  const { patch } = await revertChange({ ...input, folder, dataFolder })
+  const { patch, original } = await revertChange({ ...input, folder, dataFolder })
 
-  const restore = input.isStaged ? 'git apply --index' : 'git apply'
+  const apply = input.isStaged ? 'apply --index' : 'apply'
+  const restore = `git -C "${folder}" ${apply} "${patch}"`
+  const exact = original ? ` The file as it was: "${original}"` : ''
   const what = input.hunk ? `one hunk of ${input.path}` : input.path
-  const data = { text: `Reverted ${what}. To restore it: ${restore} "${patch}"` }
+  const data = { text: `Reverted ${what}. To restore it: ${restore}${exact}` }
   await core.publish({ name: 'change-reverted', address: addressOf(folder), data })
   await core.changed(addressOf(folder))
   return { patch }
