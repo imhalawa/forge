@@ -15,6 +15,7 @@
     "websites": []
   },
   "asks": [
+    "list-review-sessions",
     "list-terminal-sessions",
     "read-session-terminal",
     "read-session"

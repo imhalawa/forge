@@ -14,6 +14,11 @@ export const addReviewer = async (core: Core, folder: string, session: string): 
   await core.put(COLLECTION, folder, { sessions: [...sessions, session] })
 }
 
+export const listReviewers = async (core: Core): Promise<string[]> => {
+  const documents = await core.list<Kept>(COLLECTION)
+  return documents.flatMap(({ value }) => value.sessions)
+}
+
 const CURRENT = 'review-agents'
 
 const keyOf = (folder: string, branch: string): string => `${folder}\n${branch}`

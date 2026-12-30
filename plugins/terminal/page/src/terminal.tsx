@@ -10,15 +10,18 @@ const ELSEWHERE = 'This agent has no background terminal. Open it where you star
 const Terminal = ({ shell }: ViewProps) => {
   const { session, choices, picked, pick, isRead } = useChoice(shell)
   const asked = shell.useAsk<{ addresses: string[] }>('list-terminal-sessions')
+  const reviewing = shell.useAsk<{ addresses: string[] }>('list-review-sessions')
   const openable = new Set(asked.value?.addresses)
-  const options = choices.filter(one => openable.has(one.address) || one.address === picked)
+  const reviewers = new Set(reviewing.value?.addresses)
+  const isOffered = (address: string) => address === picked || (openable.has(address) && !reviewers.has(address))
+  const options = choices.filter(one => isOffered(one.address))
   const shown = options.find(one => one.address === session?.address) ?? options[0]
   const name = shown?.node.label ?? ''
   shell.useSlim(isRead && !session)
   useEffect(() => shell.title(name), [shell, name])
 
   if (asked.problem) return <ProblemNotice problem={asked.problem} />
-  if (!asked.value || !isRead) return null
+  if (!asked.value || !isRead || !(reviewing.value || reviewing.problem)) return null
   if (!shown) return <p className="terminal terminal-ended muted">{NONE_OPENS}</p>
   return (
     <div className="terminal">
