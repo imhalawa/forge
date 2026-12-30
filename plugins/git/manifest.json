@@ -5,5 +5,6 @@
   "description": "Shows your working folders and runs Git actions in them.",
   "author": { "name": "Mohamed Halawa", "url": "https://github.com/imhalawa" },
   "icon": "branch",
-  "uses": { "programs": ["git", "your editor"], "websites": [] }
+  "uses": { "programs": ["git", "your editor"], "websites": [] },
+  "contributes": { "announce": ["change-reverted"] }
 }
