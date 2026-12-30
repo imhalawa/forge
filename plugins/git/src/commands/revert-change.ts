@@ -11,6 +11,7 @@ export const input = fields({ path: text, version: text, isStaged: flag }, {
 })
 export const output = fields({ patch: text })
 export const timeoutSeconds = 30
+export const pageOnly = true
 
 type Input = ValueOf<typeof input>
 

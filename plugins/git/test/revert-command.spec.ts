@@ -9,7 +9,7 @@ type Published = {
   data?: { text?: string }
 }
 
-test('the command is no agent tool, and tells where the discarded change was saved', async () => {
+test('the command is for the page alone, and tells where the discarded change was saved', async () => {
   const { folder, dataFolder } = await newRepository()
   write(folder, 'widget.txt', 'two\n')
   const { files } = await readDiff({ folder, dataFolder })
@@ -21,6 +21,7 @@ test('the command is no agent tool, and tells where the discarded change was sav
   const asked = { address: `git:${folder}`, input, core, dataFolder, settings: {} }
   const { patch } = await command.default(asked as never)
 
+  expect(command.pageOnly).toBe(true)
   expect('forAgents' in command).toBe(false)
   expect(published.map(event => event.name)).toEqual(['change-reverted'])
   expect(published[0]!.data!.text).toContain(patch)
