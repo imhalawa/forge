@@ -1,3 +1,4 @@
+import { TERMINAL_PORTS } from '@imhalawa/forge-sdk/terminal-ports'
 import type { ServerWebSocket, Subprocess } from 'bun'
 
 export type Program = { command: string[]; folder?: string }
@@ -40,9 +41,9 @@ const hear = (socket: ServerWebSocket<Opening>, message: string | Buffer) => {
   if (isSide(cols) && isSide(rows)) terminal?.resize(cols, rows)
 }
 
-const serve = () => Bun.serve<Opening>({
+const serveOn = (port: number) => Bun.serve<Opening>({
   hostname: HOST,
-  port: 0,
+  port,
   fetch: (request, server) => {
     const ticket = new URL(request.url).searchParams.get('ticket') ?? ''
     const wanted = tickets.get(ticket)
@@ -54,6 +55,17 @@ const serve = () => Bun.serve<Opening>({
   },
   websocket: { open: start, message: hear, close: socket => socket.data.running?.kill() },
 })
+
+const NO_PORT = 'No port is free for the terminal. Stop another Forge and try again.'
+
+const serve = () => {
+  for (const port of TERMINAL_PORTS) {
+    try {
+      return serveOn(port)
+    } catch {}
+  }
+  throw new Error(NO_PORT)
+}
 
 let server: ReturnType<typeof serve> | undefined
 
