@@ -11,6 +11,7 @@ const fileAt = (path: string, version = 'v1'): ChangedFile =>
   ({ path, state: 'changed', isStaged: false, version, additions: 1, deletions: 0, isBinary: false, patch: '' })
 
 const written = {
+  flow: 'flowchart TD\n  Order --> Widget',
   what: 'Widgets can be renamed.',
   why: 'Names were fixed at creation.',
   groups: [{ name: 'Rename', files: [{ path: 'src/widget.ts', line: 'Adds rename' }] }],

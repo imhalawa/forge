@@ -28,6 +28,7 @@ const testRun = fields({
 const summarized = fields({ path: text, line: text })
 const summary = fields({ what: text, why: text, groups: list(fields({ name: text, files: list(summarized) })) }, {
   isOutdated: flag,
+  flow: text,
 })
 
 export const about = 'The changed files and review comments of one working folder.'

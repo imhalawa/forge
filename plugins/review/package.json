@@ -15,6 +15,7 @@
     "@imhalawa/veneer": "workspace:*",
     "material-icon-theme": "5.41.0",
     "monaco-editor": "0.58.0",
+    "pele": "1.13.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },

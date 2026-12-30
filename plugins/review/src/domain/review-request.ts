@@ -10,8 +10,10 @@ export const reviewRequest = (address: string, branch: string, base?: string, sk
     '2. Look for bugs, unhandled cases, missing tests and unnecessary code.',
     '3. For each finding, call the forge suggest-review-comment tool at that address,',
     '   with the path, the line and one short, plain comment.',
-    '4. Call the forge summarize-review tool at that address: what changed, why, and the files in',
-    '   named groups in the order to read them, each with one short line.',
+    '4. Call the forge summarize-review tool at that address:',
+    '   flow: a top-down Mermaid flowchart of how the changed flow works now, a few words per shape,',
+    '   databases, queues and services each in their own shape;',
+    '   what: the same flow in words; why; and the files in named groups in reading order.',
     '',
     'Do not change any files or send any messages.',
   ].join('\n')

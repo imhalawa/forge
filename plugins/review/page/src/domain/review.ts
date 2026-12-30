@@ -42,6 +42,7 @@ export type SummarizedFile = {
 export type Summary = {
   what: string
   why: string
+  flow?: string
   groups: { name: string; files: SummarizedFile[] }[]
   isOutdated?: boolean
 }

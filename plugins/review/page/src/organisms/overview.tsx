@@ -1,15 +1,12 @@
-import { Button, Link } from '@fluentui/react-components'
+import { Button } from '@fluentui/react-components'
 import { BotSparkleRegular, WarningRegular } from '@fluentui/react-icons'
 
-import { namePartOf } from '../domain/file-groups'
-import type { Group } from '../domain/reading-order'
 import type { Summary } from '../domain/review'
+import { Flowchart } from '../molecules/flowchart'
 
 type Props = {
   summary?: Summary
-  groups: Group[]
   isBusy: boolean
-  onShow: (path: string) => void
   onAsk: () => void
 }
 
@@ -17,7 +14,7 @@ const AskButton = ({ isBusy, onAsk, label }: { isBusy: boolean; onAsk: () => voi
   <Button size="small" icon={<BotSparkleRegular />} disabled={isBusy} onClick={onAsk}>{label}</Button>
 )
 
-export const Overview = ({ summary, groups, isBusy, onShow, onAsk }: Props) => {
+export const Overview = ({ summary, isBusy, onAsk }: Props) => {
   if (!summary) {
     return (
       <section className="review-overview" aria-label="Overview">
@@ -36,23 +33,18 @@ export const Overview = ({ summary, groups, isBusy, onShow, onAsk }: Props) => {
           <AskButton isBusy={isBusy} onAsk={onAsk} label="Ask for a new one" />
         </div>
       )}
-      <h2>What changed</h2>
+      {summary.flow
+        ? <Flowchart flow={summary.flow} />
+        : (
+          <div className="row">
+            <p>No flowchart yet.</p>
+            <AskButton isBusy={isBusy} onAsk={onAsk} label="Ask for one" />
+          </div>
+        )}
+      <h2>How it works now</h2>
       <p>{summary.what}</p>
       <h2>Why</h2>
       <p>{summary.why}</p>
-      {groups.map(group => (
-        <div key={group.name} className="review-overview">
-          <h3>{group.name}</h3>
-          <ul>
-            {group.rows.map(({ path, line }) => (
-              <li key={path}>
-                <Link as="button" title={path} onClick={() => onShow(path)}>{namePartOf(path)}</Link>
-                {line && <span>{line}</span>}
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))}
     </section>
   )
 }

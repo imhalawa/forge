@@ -14,6 +14,7 @@ export type SummaryGroup = {
 export type Summary = {
   what: string
   why: string
+  flow?: string
   groups: SummaryGroup[]
 }
 

@@ -136,6 +136,12 @@
 .review-passed { color: var(--add-text); }
 .review-failed { color: var(--del-text); }
 .review-recap { height: 100%; overflow-y: auto; padding: var(--space); }
+.review-flow {
+  --pele-bg: transparent; --pele-fg: var(--colorNeutralForeground1); --pele-muted: var(--colorNeutralForeground2);
+  --pele-line: var(--colorNeutralForeground2); --pele-surface: var(--colorNeutralBackground2);
+  --pele-surface-alt: var(--colorNeutralBackground3); --pele-border: var(--colorNeutralStrokeAccessible);
+  --pele-accent: var(--link); --pele-font: var(--fontFamilyBase); margin: 0; white-space: pre-wrap;
+}
 .review-overview { display: grid; gap: 8px; font: 13px/18px var(--fontFamilyBase); overflow-wrap: anywhere; }
 .review-overview :where(h2, h3, p) { margin: 0; font-size: 13px; line-height: 18px; white-space: pre-wrap; }
 .review-overview ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
