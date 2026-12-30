@@ -35,3 +35,9 @@ test('a review can be opened only while its folder is there', () => {
   const [gone] = rowsFor({ state: 'review', worktree: '/tmp/acme-folder-that-is-gone' })
   expect(gone?.actions).toBeUndefined()
 })
+
+test('a part that waits for your review keeps its button beside its pull request', () => {
+  const folder = tmpdir()
+  const [row] = rowsFor({ state: 'review', worktree: folder, prUrl: pullRequest })
+  expect(row?.actions).toMatchObject([{ label: 'Review', open: `git:${folder}` }])
+})
