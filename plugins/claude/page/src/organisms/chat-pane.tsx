@@ -148,7 +148,7 @@ export const ChatPane = (props: Props) => {
           </div>
           <div className="chat-facts">
             <Standing standing={asking.prompt ? 'needsYou' : session.standing}
-              words={asking.prompt ? 'waiting' : session.node.state} />
+              words={asking.prompt ? undefined : session.node.state} />
             <Usage session={session} />
             {session.folder && isPlain && (
               <span className="muted code-text cut chat-folder" title={session.folder}>
