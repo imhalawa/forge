@@ -1,7 +1,7 @@
 import { type Failure, type Shell, toFailure, withAdded } from '@imhalawa/forge-web/ui'
 import { useState, useSyncExternalStore } from 'react'
 
-import type { Chat, WaitingMessage } from '../domain/chat'
+import type { Chat, WaitingMessage } from '@imhalawa/forge-sdk/work/session-chat'
 import { createDrafts } from '../domain/drafts'
 
 const WAITING_QUERY = 'read-session-messages'

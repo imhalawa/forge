@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { timeSince } from '@imhalawa/forge-sdk/work/session'
 import { PressButton, Standing } from '@imhalawa/forge-web/ui'
 
-import { isOver, type Nested } from '../domain/nesting'
+import { isOver, type Nested } from '@imhalawa/forge-sdk/work/nesting'
 
 type Props = {
   agents: Nested[]

@@ -1,0 +1,43 @@
+{
+  "id": "claude-chat",
+  "name": "Claude Chat",
+  "version": "1.0.0",
+  "description": "Shows the chat of a Claude Code session beside your work, and sends it messages.",
+  "author": {
+    "name": "Mohamed Halawa",
+    "url": "https://github.com/imhalawa"
+  },
+  "icon": "claude",
+  "uses": {
+    "programs": [],
+    "websites": []
+  },
+  "asks": [
+    "read-session"
+  ],
+  "contributes": {
+    "containers": [
+      {
+        "id": "chat",
+        "title": "Chat",
+        "icon": "claude",
+        "where": "right",
+        "order": 0
+      }
+    ],
+    "views": [
+      {
+        "id": "chat",
+        "title": "Chat",
+        "icon": "claude",
+        "in": "chat",
+        "module": "page/chat.js",
+        "style": "page/styles.css",
+        "opens": [
+          "claude:"
+        ],
+        "accepts": "read-session"
+      }
+    ]
+  }
+}

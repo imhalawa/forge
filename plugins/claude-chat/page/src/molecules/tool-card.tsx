@@ -5,7 +5,7 @@ import {
 
 import { Markdown } from '@imhalawa/forge-web/ui'
 
-import { toolName } from '../domain/chat'
+import { toolName } from '@imhalawa/forge-sdk/work/session-chat'
 import { type CallState, labelOf, type ShownCall } from '../domain/chat-thread'
 
 const LOOKS = {

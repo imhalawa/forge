@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test'
 import type { Session } from '@imhalawa/forge-sdk/work/session'
 
-import { hostsFor, isOver, nestedUnder } from '../page/src/domain/nesting'
+import { hostsFor, isOver, nestedUnder } from '@imhalawa/forge-sdk/work/nesting'
 
 test('nests sessions and sub-agents under the one they are part of, also when that is a loop', () => {
   const session = (address: string, partOf?: string): Session =>

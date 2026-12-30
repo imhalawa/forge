@@ -14,10 +14,7 @@
     "announce": ["session-updated", "session-prompt-answered"],
     "needsYou": "list-asking-sessions",
     "sessions": { "facts": "read-session", "agents": "read-session-agents" },
-    "containers": [{ "id": "chat", "title": "Chat", "icon": "claude", "where": "right", "order": 0 }],
     "views": [
-      { "id": "chat", "title": "Chat", "icon": "claude", "in": "chat", "module": "page/chat.js",
-        "style": "page/styles.css", "opens": ["claude:"], "accepts": "read-session" },
       { "id": "agents", "title": "Agents", "icon": "agent", "where": "bottom", "order": 1,
         "module": "page/agents.js", "style": "page/styles.css" },
       { "id": "steps", "title": "Steps", "icon": "agent", "where": "bottom", "order": 2,

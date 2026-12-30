@@ -5,7 +5,7 @@ import { OrganizationRegular } from '@fluentui/react-icons'
 import type { Session } from '@imhalawa/forge-sdk/work/session'
 import type { Press } from '@imhalawa/forge-web/ui'
 
-import { hostsFor } from '../domain/nesting'
+import { hostsFor } from '@imhalawa/forge-sdk/work/nesting'
 
 type Props = {
   session: Session

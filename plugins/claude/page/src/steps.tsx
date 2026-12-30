@@ -1,7 +1,6 @@
-import { ProblemNotice, type ViewProps } from '@imhalawa/forge-web/ui'
+import { ProblemNotice, type ViewProps, useChoice } from '@imhalawa/forge-web/ui'
 
-import type { Chat } from './domain/chat'
-import { useChoice } from './hooks/use-choice'
+import type { Chat } from '@imhalawa/forge-sdk/work/session-chat'
 import { StepRows } from './molecules/step-rows'
 
 const Steps = ({ shell }: ViewProps) => {

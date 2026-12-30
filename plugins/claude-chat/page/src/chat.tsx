@@ -1,9 +1,8 @@
-import { Confirm, ProblemNotice, useShellActions, type ViewProps } from '@imhalawa/forge-web/ui'
+import { Confirm, ProblemNotice, useShellActions, type ViewProps, useChoice } from '@imhalawa/forge-web/ui'
 import { useEffect } from 'react'
 
 import { createHolding } from './domain/held-choice'
 import { drafts, useChat } from './hooks/use-chat'
-import { useChoice } from './hooks/use-choice'
 import { ChatPane } from './organisms/chat-pane'
 
 const hold = createHolding(address => drafts.of(address).trim() !== '')
@@ -20,7 +19,7 @@ const Chat = ({ shell }: ViewProps) => {
   useEffect(() => shell.unsaved(drafts.hasUnsent), [shell])
 
   return (
-    <div className="claude claude-chat">
+    <div className="claude-chat claude-chat-root">
       <ProblemNotice problem={failure} />
       <ChatPane shell={shell} chat={chat} sessions={choice.choices} everyone={choice.everyone} session={session}
         isBusy={isBusy} press={press} onPick={choice.pick} isOnAddress={choice.isOnAddress} focus={choice.focus} />

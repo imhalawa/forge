@@ -7,7 +7,7 @@ import {
 } from '@imhalawa/forge-web/ui'
 import { type KeyboardEvent, type RefObject, useEffect, useRef } from 'react'
 
-import { doingNow } from '../domain/chat'
+import { doingNow } from '@imhalawa/forge-sdk/work/session-chat'
 import { chatKey } from '../domain/chat-keys'
 import { shortPath } from '../domain/chat-thread'
 import type { OpenChat } from '../hooks/use-chat'
@@ -123,7 +123,7 @@ export const ChatPane = (props: Props) => {
   if (!session) {
     return (
       <>
-        <Head><div className="claude claude-title"><h2>Chat</h2></div></Head>
+        <Head><div className="claude-chat claude-chat-title"><h2>Chat</h2></div></Head>
         <div className="chat-empty">
           <p className="muted">
             {isOnAddress ? 'No agent works in this folder.' : 'There is no agent to talk to yet.'}
@@ -138,7 +138,7 @@ export const ChatPane = (props: Props) => {
   return (
     <>
       <Head>
-        <div className="claude chat-head">
+        <div className="claude-chat chat-head">
           <div className="chat-choice">
             <Dropdown className="chat-names" appearance="underline" aria-label="Chat with" value={nameOf(session)}
               selectedOptions={[session.address]} onOptionSelect={(_event, data) => onPick(data.optionValue ?? '')}>

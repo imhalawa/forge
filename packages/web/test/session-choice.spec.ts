@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test'
 import type { Link, Session } from '@imhalawa/forge-sdk/work/session'
 
-import { choiceOf } from '../page/src/domain/choice'
+import { choiceOf } from '../page/src/domain/session-choice'
 
 const session = (address: string, isGone = false): Session =>
   ({ address, node: { label: address }, standing: 'working', isGone })

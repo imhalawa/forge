@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test'
 
-import { doingNow } from '../page/src/domain/chat'
+import { doingNow } from '@imhalawa/forge-sdk/work/session-chat'
 
 test('says what a working agent does since it last wrote', () => {
   const steps = [{ tool: 'Read', about: 'widget.ts', at: '2026-12-28T10:01:00Z' }]

@@ -1,7 +1,7 @@
 import { Accordion, AccordionHeader, AccordionItem, AccordionPanel, List, ListItem } from '@fluentui/react-components'
 import { CheckmarkCircleRegular, CircleHalfFillRegular, CircleRegular } from '@fluentui/react-icons'
 
-import type { PlanStep } from '../domain/chat'
+import type { PlanStep } from '@imhalawa/forge-sdk/work/session-chat'
 
 const ICONS: Record<string, typeof CircleRegular> = {
   completed: CheckmarkCircleRegular,

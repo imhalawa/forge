@@ -2,7 +2,7 @@ import { Table, TableBody, TableCell, TableRow } from '@fluentui/react-component
 import type { Session } from '@imhalawa/forge-sdk/work/session'
 import { clockOrDay } from '@imhalawa/forge-web/ui'
 
-import { type ChatStep, toolName } from '../domain/chat'
+import { type ChatStep, toolName } from '@imhalawa/forge-sdk/work/session-chat'
 
 export const StepRows = ({ chat, steps }: { chat?: Session; steps: ChatStep[] }) => (
   <>

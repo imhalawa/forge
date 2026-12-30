@@ -1,0 +1,68 @@
+.claude-chat.claude-chat-root { display: flex; flex: 1; flex-direction: column; min-height: 0; }
+.claude-chat-title h2 { display: flex; align-items: center; min-height: 40px; }
+.claude-chat.chat-head { display: grid; gap: 8px; padding-bottom: var(--space-tight); }
+.claude-chat.chat-head > .chat-choice { height: 40px; margin: 0 calc(-1 * var(--space)); padding: 0 var(--space); border-bottom: 1px solid var(--rule); }
+.claude-chat .chat-choice, .claude-chat .chat-facts { display: flex; align-items: center; gap: 8px; }
+.claude-chat .chat-facts { justify-content: space-between; min-height: var(--row); }
+.claude-chat .chat-names { flex: 1; min-width: 0; }
+/* The list of agents gives way to the buttons beside it. */
+.claude-chat .chat-choice .chat-names.fui-Dropdown { min-width: 0; }
+.claude-chat .chat-names button { overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.claude-chat .chat-folder { flex: 1; min-width: 0; }
+.claude-chat .chat-place { display: flex; align-items: center; gap: 8px; }
+.claude-chat .chat-place > .muted { flex: none; }
+.claude-chat .chat-empty { display: grid; justify-items: start; gap: var(--space); padding: var(--space); }
+.claude-chat .messages { display: grid; flex: 1; align-content: start; gap: 12px; grid-template-columns: minmax(0, 1fr); overflow: auto; padding: var(--space); container-type: inline-size; scrollbar-width: thin; scrollbar-color: var(--rule) transparent; }
+/* One column of a readable length, like a page. */
+.claude-chat .messages > * { width: 100%; max-width: 640px; justify-self: center; }
+.claude-chat .thread { display: flex; flex: 1; flex-direction: column; min-height: 0; }
+/* A message holds its own words for screen readers, which would otherwise make the whole page scroll. */
+.claude-chat .message { position: relative; display: grid; gap: 8px; min-width: 0; font: 16px/26px Charter, 'Iowan Old Style', Georgia, serif; overflow-wrap: anywhere; }
+.claude-chat .message-head { display: flex; gap: 8px; font: 13px/20px var(--fontFamilyBase); }
+.claude-chat .message-head > :first-child { color: var(--text); font-weight: 600; }
+.claude-chat .message.yours { justify-self: end; width: fit-content; max-width: min(100%, 520px); margin-inline-start: auto; padding: 8px 12px; border: 1px solid var(--edge); border-radius: var(--radius-card); background: var(--colorNeutralBackground3); }
+.claude-chat .message.yours .message-head:not(.sr-only) { display: block; }
+.claude-chat .message-actions { display: flex; justify-content: flex-start; gap: 8px; }
+.claude-chat .thought { color: var(--colorNeutralForeground2); }
+.claude-chat .tool-card { min-width: 0; border: 1px solid var(--rule); border-radius: var(--radius); font: 13px/20px var(--fontFamilyBase); }
+.claude-chat .tool-card .fui-AccordionHeader__button { gap: 8px; min-width: 0; font-size: 13px; }
+.claude-chat .tool-card strong { flex: none; }
+.claude-chat .tool-card .fui-AccordionHeader__expandIcon { flex: none; margin-inline-start: auto; }
+.claude-chat .tool-group { font: 13px/20px var(--fontFamilyBase); }
+.claude-chat .tool-group .fui-AccordionPanel { display: grid; gap: 8px; margin: 0; }
+.claude-chat .tool-group .bad { margin-inline-start: 8px; }
+.claude-chat .tool-card .cut { flex: 1; min-width: 0; text-align: left; }
+.claude-chat .tool-output, .claude-chat .tool-patch { max-height: 320px; margin: 0 0 8px; padding: 8px; overflow: auto; border-radius: var(--radius); background: var(--colorNeutralBackground3); font: 13px/20px var(--code); white-space: pre-wrap; overflow-wrap: anywhere; }
+.claude-chat .tool-patch > span { display: block; }
+.claude-chat .tool-patch > .added { background: var(--add); }
+.claude-chat .tool-patch > .removed { background: var(--del); }
+.claude-chat .tool-patch > .hunk { color: var(--colorNeutralForeground2); }
+.claude-chat .chat-form { display: grid; gap: 8px; padding: var(--space); border-top: 1px solid var(--rule); }
+.claude-chat .chat-send { display: flex; align-items: flex-end; justify-content: flex-end; gap: 8px; padding: 7px; border: 1px solid var(--edge); border-radius: var(--radius-card); }
+.claude-chat .chat-send:focus-within { border-color: var(--colorBrandStroke1); outline: 1px solid var(--colorBrandStroke1); }
+.claude-chat .chat-send .chat-field { flex: 1; min-width: 0; border: 0; background: transparent; }
+.claude-chat .chat-send .chat-field::after { display: none; }
+.claude-chat .chat-field textarea { max-height: 160px; field-sizing: content; resize: none; }
+.claude-chat .chat-field textarea:focus-visible { outline: none; }
+.claude-chat .chat-send > button { flex: none; width: 28px; min-width: 28px; height: 28px; }
+.claude-chat .mentions { display: grid; justify-items: start; gap: 8px; max-height: 240px; overflow: auto; }
+.claude-chat .mentions > [aria-selected='true'] { background: var(--colorSubtleBackgroundSelected); outline: 1px solid var(--colorBrandStroke1); }
+.claude-chat .plan { padding-inline: var(--space); border-bottom: 1px solid var(--rule); font: 13px/20px var(--fontFamilyBase); }
+.claude-chat .plan .plan-steps { display: grid; gap: 8px; max-height: 240px; margin: 0 0 8px; padding: 0; overflow: auto; list-style: none; }
+.claude-chat .plan .plan-steps > li { display: flex; gap: 8px; }
+.claude-chat .plan .plan-steps svg { flex: none; width: 16px; height: 20px; }
+.claude-chat .to-latest { position: sticky; bottom: calc(-1 * var(--space)); display: flex; justify-content: center; padding-block: 8px; background: var(--colorNeutralBackground1); }
+.claude-chat .to-latest:has(> button:disabled) { display: none; }
+.claude-chat .doing { display: flex; align-items: center; gap: 8px; min-width: 0; color: var(--colorNeutralForeground2); }
+.claude-chat .doing > svg { flex: none; }
+.claude-chat .tool-card .fui-AccordionPanel { display: grid; gap: 8px; margin-bottom: 8px; }
+/* The whole input is read by scrolling the card; the buttons come after it. */
+.claude-chat .prompt-card { display: grid; gap: 12px; align-content: start; min-height: 0; max-height: 60%; overflow: auto; padding: var(--space); border-top: 1px solid var(--edge); font: 13px/20px var(--fontFamilyBase); }
+.claude-chat .prompt-card h3 { margin: 0; font-size: 14px; }
+.claude-chat .prompt-card p, .claude-chat .prompt-input, .claude-chat .prompt-input dd { margin: 0; }
+.claude-chat .prompt-input, .claude-chat .question { display: grid; gap: 8px; min-width: 0; }
+.claude-chat .question { margin: 0; padding: 0; border: 0; justify-items: start; }
+.claude-chat .question-choices { display: grid; justify-items: start; }
+.claude-chat .question legend { margin-bottom: 8px; padding: 0; font-weight: 600; }
+.claude-chat .prompt-value { margin: 0; padding: 8px; border-radius: var(--radius); background: var(--colorNeutralBackground3); font: 13px/20px var(--code); white-space: pre-wrap; overflow-wrap: anywhere; }
+.claude-chat .prompt-actions { display: flex; flex-wrap: wrap; gap: 8px; }

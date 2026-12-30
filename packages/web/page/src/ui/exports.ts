@@ -14,6 +14,7 @@ export type {
   HeaderAction, HeaderItem, Layout, PageHeader, Shell, ShownWidget, ViewProps,
 } from '../domain/shell'
 export { useAnyKey } from '../hooks/use-any-key'
+export { useChoice } from '../hooks/use-choice'
 export { useAttach } from '../hooks/use-attach'
 export { useMedia } from '../hooks/use-media'
 export { useNewest } from '../hooks/use-newest'

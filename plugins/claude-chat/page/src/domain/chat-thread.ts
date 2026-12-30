@@ -1,6 +1,6 @@
 import type { ThreadMessageLike } from '@assistant-ui/react'
 
-import { type ChatItem, millisecondsOf, type WaitingMessage } from './chat'
+import { type ChatItem, millisecondsOf, type WaitingMessage } from '@imhalawa/forge-sdk/work/session-chat'
 
 type Part = Exclude<ThreadMessageLike['content'], string>[number]
 

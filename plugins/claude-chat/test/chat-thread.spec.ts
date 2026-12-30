@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test'
 
-import type { ChatItem } from '../page/src/domain/chat'
+import type { ChatItem } from '@imhalawa/forge-sdk/work/session-chat'
 import { labelOf, stillWaiting, threadOf } from '../page/src/domain/chat-thread'
 
 const SENT = Date.parse('2026-01-01T10:00:00Z')

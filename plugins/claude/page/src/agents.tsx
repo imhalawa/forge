@@ -1,9 +1,8 @@
 import { Tab, TabList } from '@fluentui/react-components'
 import { useState } from 'react'
-import { ProblemNotice, type ViewProps } from '@imhalawa/forge-web/ui'
+import { ProblemNotice, type ViewProps, useChoice } from '@imhalawa/forge-web/ui'
 
-import { nestedUnder } from './domain/nesting'
-import { useChoice } from './hooks/use-choice'
+import { nestedUnder } from '@imhalawa/forge-sdk/work/nesting'
 import { AllSessions, type SessionGroup } from './molecules/all-sessions'
 import { SessionRows } from './molecules/session-rows'
 
@@ -14,7 +13,8 @@ const Agents = ({ shell }: ViewProps) => {
   const agents = nestedUnder(ofTask, everyone)
   const open = (address: string) => {
     pick(address)
-    shell.reveal('claude:chat')
+    shell.reveal('terminal:terminal')
+    shell.reveal('claude-chat:chat')
   }
   return (
     <div className="claude">
