@@ -10,7 +10,9 @@ import { nextMessageId, queueMessage } from '../store/messages'
 import { readSession, saveSession } from '../store/sessions'
 
 export const about = 'Sends a message to a session. If it cannot be delivered now, it is queued.'
-export const input = fields({ text })
+export const input = fields({ text }, {
+  shown: { ...text, description: 'A short line to show in the chat; the session reads the text unseen.' },
+})
 export const output = fields({ isDelivered: { type: 'boolean' } })
 export const forAgents = true
 
@@ -33,7 +35,7 @@ const wake = async (doing: Doing, sessionId: string, folder: string, text: strin
   }
 }
 
-export const sendMessage = async (doing: Doing, sessionId: string, text: string): Promise<{ isDelivered: boolean }> => {
+export const sendMessage = async (doing: Doing, sessionId: string, { text, shown }: Input) => {
   const stored = await readSession(doing.core, sessionId)
   const session = stored?.value
   const isAsleep = session !== undefined && stateOf(session) === 'gone'
@@ -43,11 +45,11 @@ export const sendMessage = async (doing: Doing, sessionId: string, text: string)
     if (isDelivered) return { isDelivered }
   }
 
-  await queueMessage(doing.core, sessionId, { id: nextMessageId(), text })
+  await queueMessage(doing.core, sessionId, { id: nextMessageId(), text, shown })
   return { isDelivered: false }
 }
 
 export default (asked: Asked<Settings, Input>) => {
   const sessionId = sessionIdOf(asked.address)
-  return sendMessage(doing(asked), sessionId, asked.input.text)
+  return sendMessage(doing(asked), sessionId, asked.input)
 }

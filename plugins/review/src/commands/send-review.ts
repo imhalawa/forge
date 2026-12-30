@@ -5,7 +5,7 @@ import { sendToAttached } from '../store/attached-sessions'
 import { addressOf } from '../adapters/folder-address'
 import { type ReviewedFolder, reviewedFolder } from '../adapters/reviewed-folder'
 import { isToSend, type KeptComment } from '../domain/comment'
-import { reviewPrompt } from '../domain/review-prompt'
+import { reviewPrompt, shownComments } from '../domain/review-prompt'
 import { threadInstruction } from '../domain/thread'
 import type { Settings } from '../settings'
 import { readComments, sendingFolders } from '../store/comments'
@@ -47,9 +47,10 @@ const deliver = async ({ reviewed, commandId, agent, asThreads, only }: Request)
   const prompt = reviewPrompt(folder, branch, unsent)
   const ids = unsent.map(comment => comment.id)
   const text = asThreads ? `${prompt}\n\n${threadInstruction(folder, ids)}` : prompt
+  const message = { text, shown: shownComments(branch, unsent) }
   const send = async () => {
-    if (!agent) return sendToAttached(reviewed, branch, `${commandId}:send`, text)
-    await core.request('send-session-message', { address: agent, input: { text }, commandId: `${commandId}:send` })
+    if (!agent) return sendToAttached(reviewed, branch, `${commandId}:send`, message)
+    await core.request('send-session-message', { address: agent, input: message, commandId: `${commandId}:send` })
   }
 
   if (asThreads) await markAll(reviewed, ids, comment => ({ ...comment, state: 'waiting' }))

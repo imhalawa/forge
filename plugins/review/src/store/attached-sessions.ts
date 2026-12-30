@@ -37,7 +37,7 @@ export const sendToAttached = async (
   { core, folder }: { core: Core; folder: string },
   branch: string,
   commandId: string,
-  text: string,
+  message: { text: string; shown: string },
 ): Promise<void> => {
   const attached = await readAttached(core, folder, branch)
   const newest = await newestBuilder(core, folder)
@@ -45,7 +45,7 @@ export const sendToAttached = async (
   if (!first) throw new Problem('refused', NO_SESSION)
 
   const sendTo = async (address: string, id: string) => {
-    await core.request('send-session-message', { address, input: { text }, commandId: id })
+    await core.request('send-session-message', { address, input: message, commandId: id })
     await saveAttached(core, folder, branch, address)
   }
   await sendTo(first, commandId).catch(error => {

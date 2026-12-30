@@ -32,6 +32,12 @@ const block = (comment: KeptComment, index: number): string => {
   return [`${index + 1}. ${placeOf(comment)}`, ...quoted, ...part, indented(text)].join('\n')
 }
 
+export const shownComments = (branch: string, comments: KeptComment[]): string => {
+  const [first] = comments
+  if (comments.length === 1 && first) return `Review comment on ${placeOf(first)}: ${first.text}`
+  return `${comments.length} review comments on "${branch}"`
+}
+
 export const reviewPrompt = (folder: string, branch: string, comments: KeptComment[]): string => {
   const ticket = ticketOf(branch)
   const name = ticket ? `"${branch}" (${ticket})` : `"${branch}"`

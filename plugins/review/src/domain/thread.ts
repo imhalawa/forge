@@ -21,6 +21,9 @@ export const threadInstruction = (folder: string, ids: string[]): string =>
     'Sub-agents that change code run one at a time.',
   ].join(' ')
 
+export const shownReply = ({ path, line }: KeptComment, { text }: Reply): string =>
+  `Review reply on ${path.split('/').at(-1)}${line === undefined ? '' : `:${line}`}: ${text}`
+
 export const replyPrompt = (folder: string, comment: KeptComment, reply: Reply): string => {
   const place = comment.line === undefined ? comment.path : `${comment.path}, line ${comment.line}`
   return [

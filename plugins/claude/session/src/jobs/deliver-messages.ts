@@ -8,6 +8,7 @@ import { isInTurn, turnNow } from './report-state'
 type Message = {
   id: number
   text: string
+  shown?: string
 }
 
 type Outcome = {
@@ -19,19 +20,26 @@ const outcomes = new Map<number, Outcome | 'running' | 'handed'>()
 
 const problemOf = (error: unknown): string => (error instanceof Error ? error.message : String(error))
 
-async function submit($: EngineInterface, text: string): Promise<Outcome> {
+async function lineFor($: EngineInterface, { text, shown }: Message): Promise<string> {
+  if (!shown) return text
+  const message = { type: 'user' as const, content: [{ type: 'text' as const, text }] }
+  return $.session.append({ message }).then(() => shown, () => text)
+}
+
+async function submit($: EngineInterface, message: Message): Promise<Outcome> {
+  const { text } = message
   const slash = slashCommandIn(text)
   if (slash && (await $.command.list()).some(({ name }) => name === slash.command)) {
     await $.command.run(slash)
     return {}
   }
-  const answer = await $.prompt.submit({ text })
+  const answer = await $.prompt.submit({ text: await lineFor($, message) })
   return 'drop' in answer && answer.drop ? { problem: `The session rejected the message: ${String(answer.drop)}` } : {}
 }
 
 async function carryOut($: EngineInterface, message: Message): Promise<void> {
   outcomes.set(message.id, 'running')
-  const outcome = await submit($, message.text).catch((error: unknown) => ({ problem: problemOf(error) }))
+  const outcome = await submit($, message).catch((error: unknown) => ({ problem: problemOf(error) }))
   if (outcome.problem?.includes(STOPPED_BY_USER)) outcomes.delete(message.id)
   else outcomes.set(message.id, outcome)
 }

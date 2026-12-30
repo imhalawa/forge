@@ -1,7 +1,7 @@
 import { Problem } from '@imhalawa/forge-sdk'
 
 import type { KeptComment, Reply } from '../domain/comment'
-import { newReply, replyPrompt, THREAD_CLOSED } from '../domain/thread'
+import { newReply, replyPrompt, shownReply, THREAD_CLOSED } from '../domain/thread'
 import { readComments, saveComment } from './comments'
 import { addressOf } from '../adapters/folder-address'
 import type { ReviewedFolder } from '../adapters/reviewed-folder'
@@ -65,7 +65,7 @@ export const replyInThread = async (reviewed: ReviewedFolder, commandId: string,
     ({ ...thread, state: 'waiting', replies: [...(thread.replies ?? []), reply] }))
   try {
     const prompt = replyPrompt(reviewed.folder, before, reply)
-    await sendToAttached(reviewed, branch, `${commandId}:reply`, prompt)
+    await sendToAttached(reviewed, branch, `${commandId}:reply`, { text: prompt, shown: shownReply(before, reply) })
   } catch (error) {
     await updateThread(reviewed, before.id, thread => withoutReply(thread, reply, before))
     throw error

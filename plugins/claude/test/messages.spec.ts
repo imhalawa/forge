@@ -37,7 +37,7 @@ describe('waiting messages', () => {
     const { core } = fakeCore()
     await saveSession(core, SETTINGS, 'one', { state: 'idle' })
 
-    const answer = await sendMessage({ core, settings: SETTINGS, run: never }, 'one', 'go on')
+    const answer = await sendMessage({ core, settings: SETTINGS, run: never }, 'one', { text: 'go on' })
     const [message] = await waitingMessages(core, 'one')
 
     expect(answer.isDelivered).toBe(false)
@@ -50,7 +50,7 @@ describe('waiting messages', () => {
   test('a message the session refused is kept with the reason, and not sent again', async () => {
     const { core } = fakeCore()
     await saveSession(core, SETTINGS, 'one', { state: 'idle' })
-    await sendMessage({ core, settings: SETTINGS, run: never }, 'one', 'go on')
+    await sendMessage({ core, settings: SETTINGS, run: never }, 'one', { text: 'go on' })
     const [message] = await waitingMessages(core, 'one')
 
     await handleMessage(core, { session: 'one', message: message!.id, problem: 'refused' })
