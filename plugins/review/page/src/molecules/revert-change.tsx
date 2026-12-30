@@ -25,7 +25,7 @@ export const RevertFile = ({ file, isDisabled, revert }: Props) => {
 
 const RevertHunk = ({ file, isDisabled, revert, hunk }: Props & { file: DiffFile; hunk: Hunk }) => (
   <div className="revert">
-    <Tool icon={<ArrowUndoRegular />} label={`Revert this change, ${linesOf(hunk)}`} text="Revert change"
+    <Tool icon={<ArrowUndoRegular />} label={`Revert change, ${linesOf(hunk)}`} text="Revert change"
       isDisabled={isDisabled} onPress={() => void revert(file, hunk)} />
   </div>
 )
