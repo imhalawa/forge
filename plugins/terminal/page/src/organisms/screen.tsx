@@ -61,13 +61,16 @@ export const Screen = ({ shell, address }: Props) => {
     }
   }, [address, attempt, colors])
 
+  const isRefused = problem?.code === 'refused'
   return (
     <>
-      <ProblemNotice problem={problem} />
+      {isRefused
+        ? <p className="terminal-ended" role="status">{problem.message}</p>
+        : <ProblemNotice problem={problem} />}
       {(isEnded || problem) && (
         <p className="terminal-ended" role="status">
           {isEnded && <span className="muted">The terminal closed. The agent goes on.</span>}
-          <Button size="small" onClick={() => setAttempt(attempt + 1)}>Open again</Button>
+          <Button size="small" onClick={() => setAttempt(attempt + 1)}>{isRefused ? 'Try again' : 'Open again'}</Button>
         </p>
       )}
       <div className="terminal-view" ref={view} />
