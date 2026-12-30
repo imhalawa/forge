@@ -6,7 +6,6 @@ import { useEffect, useState } from 'react'
 import { Screen } from './organisms/screen'
 
 const NONE_OPENS = 'No agent to open here. An agent in your own terminal stays there.'
-const ELSEWHERE = 'This agent runs in your own terminal. Talk to it there, or pick another.'
 
 const ancestorsOf = (session: Session | undefined, everyone: Session[]): Session[] => {
   const found: Session[] = []
@@ -57,9 +56,7 @@ const Terminal = ({ shell }: ViewProps) => {
         </Dropdown>
         <Standing standing={shown.standing} words={shown.node.state} />
       </header>
-      {elsewhere.has(shown.address)
-        ? <p className="terminal-ended muted">{ELSEWHERE}</p>
-        : <Screen key={shown.address} shell={shell} address={shown.address} />}
+      <Screen key={shown.address} shell={shell} address={shown.address} />
     </div>
   )
 }
