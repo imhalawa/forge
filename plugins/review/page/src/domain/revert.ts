@@ -2,13 +2,7 @@ import { type DiffLine, diffLines } from '@imhalawa/veneer/shared/diff-lines'
 
 import type { DiffFile } from './review'
 
-export type Hunk = {
-  range: string
-  from: number
-  to: number
-  after: number
-  changed: string[]
-}
+export type Hunk = { range: string; from: number; to: number; changed: string[] }
 
 const RANGE = /^@@ [^+]+\+(\d+)[^@]*@@/u
 const MOST_LINES = 30
@@ -25,7 +19,7 @@ export const hunksOf = (patch: string): Hunk[] => {
   for (const line of diffLines(patch)) {
     if ('hunk' in line) {
       const [range, start] = RANGE.exec(line.hunk)!
-      hunks.push({ range, from: 0, to: 0, after: 0, changed: [] })
+      hunks.push({ range, from: 0, to: 0, changed: [] })
       at = Number(start) - 1
       continue
     }
@@ -37,7 +31,6 @@ export const hunksOf = (patch: string): Hunk[] => {
     const here = newLine ?? at + 1
     hunk.from = Math.min(hunk.from || here, here)
     hunk.to = Math.max(hunk.to, here)
-    hunk.after = at
     hunk.changed.push(`${kind === 'add' ? '+' : '-'}${text}`)
   }
   return hunks

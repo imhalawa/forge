@@ -36,7 +36,7 @@ export const revertZones = ({ file, isDisabled, revert }: Props): Zone[] => {
   return hunksOf(file.patch).map(hunk => ({
     key: `revert:${hunk.range}`,
     side: 'new',
-    line: hunk.after,
+    line: hunk.from - 1,
     node: <RevertHunk file={file} hunk={hunk} isDisabled={isDisabled} revert={revert} />,
   }))
 }

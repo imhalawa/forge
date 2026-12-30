@@ -23,8 +23,8 @@ const file = { path: 'src/widget.ts', state: 'changed', isStaged: false, version
 
 test('each hunk knows its range and where its change ends', () => {
   expect(hunksOf(patch)).toEqual([
-    { range: '@@ -1,3 +1,3 @@', from: 2, to: 2, after: 2, changed: ['-two', '+TWO'] },
-    { range: '@@ -10,3 +10,2 @@', from: 11, to: 11, after: 10, changed: ['-eleven'] },
+    { range: '@@ -1,3 +1,3 @@', from: 2, to: 2, changed: ['-two', '+TWO'] },
+    { range: '@@ -10,3 +10,2 @@', from: 11, to: 11, changed: ['-eleven'] },
   ])
 })
 
