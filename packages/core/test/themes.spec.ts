@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test } from 'bun:test'
-import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 
 import { Core } from '../src/core'
@@ -44,8 +44,46 @@ afterEach(async () => {
   rmSync(folder, { recursive: true, force: true })
 })
 
-test('lists the shipped themes and leaves a broken one out', async () => {
-  expect(await list()).toEqual([expect.objectContaining({ id: 'warm', name: 'Warm', isBuiltIn: true })])
+test('lists the shipped themes, says what is wrong with a broken one and skips files', async () => {
+  writeFileSync(join(shipped, 'notes.md'), 'not a theme')
+
+  expect(await list()).toEqual([
+    expect.objectContaining({ id: 'broken', problem: expect.stringContaining('theme.json') }),
+    expect.objectContaining({ id: 'warm', name: 'Warm', isBuiltIn: true }),
+  ])
+})
+
+test('takes a zip of the theme folder and keeps only theme.json, readable', async () => {
+  const source = makeFolder()
+  const inside = write(source, 'night', night)
+  writeFileSync(join(inside, 'extra.bin'), 'x'.repeat(10))
+  mkdirSync(join(inside, 'locked'), { mode: 0o555 })
+  const zip = join(makeFolder(), 'theme.zip')
+  await Bun.$`cd ${source} && zip -qr ${zip} .`
+  await core.call(CLIENT, 'themes.install', { path: zip })
+
+  expect(readdirSync(join(folder, 'core', 'themes', 'night'))).toEqual(['theme.json'])
+  await core.call(CLIENT, 'themes.remove', { theme: 'night' })
+  expect(existsSync(join(folder, 'core', 'themes', 'night'))).toBe(false)
+})
+
+test('refuses a theme.json over 100 KB', async () => {
+  const problem = await problemOf(install({ ...night, name: 'x'.repeat(200_000) }))
+
+  expect(problem).toMatchObject({ code: 'invalid-theme', message: expect.stringContaining('100 KB') })
+  expect(existsSync(join(folder, 'core', 'themes'))).toBe(false)
+})
+
+test('two installs of one id at once leave one theme', async () => {
+  await Promise.all([install(night), install(night)])
+
+  expect((await list()).filter(theme => theme.id === 'night')).toHaveLength(1)
+})
+
+test('an added theme with a shipped id is not listed', async () => {
+  write(join(folder, 'core', 'themes'), 'warm', { ...night, id: 'warm' })
+
+  expect((await list()).filter(theme => theme.id === 'warm')).toEqual([expect.objectContaining({ isBuiltIn: true })])
 })
 
 test('adds a theme from a zip, replaces it and removes it, telling open pages each time', async () => {
@@ -53,12 +91,13 @@ test('adds a theme from a zip, replaces it and removes it, telling open pages ea
   await install({ ...night, version: '2.0.0' })
 
   expect(await list()).toEqual([
+    expect.objectContaining({ id: 'broken' }),
     expect.objectContaining({ id: 'night', version: '2.0.0', isBuiltIn: false }),
     expect.objectContaining({ id: 'warm' }),
   ])
   await core.call(CLIENT, 'themes.remove', { theme: 'night' })
 
-  expect((await list()).map(theme => theme.id)).toEqual(['warm'])
+  expect((await list()).map(theme => theme.id)).toEqual(['broken', 'warm'])
   expect(core.store.events.after(['theme-updated'], 0)).toHaveLength(3)
 })
 
@@ -73,7 +112,7 @@ test.each([
 
   expect(problem!.message).not.toContain('plugin')
   expect(problem).toMatchObject({ code: 'invalid-theme', message: expect.stringContaining(reason) })
-  expect((await list()).map(one => one.id)).toEqual(['warm'])
+  expect((await list()).map(one => one.id)).toEqual(['broken', 'warm'])
 })
 
 test('removes only a theme that was added', async () => {

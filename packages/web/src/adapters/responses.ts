@@ -1,4 +1,7 @@
 import { toProblem } from '@imhalawa/forge-sdk'
+import { TERMINAL_PORTS } from '@imhalawa/forge-sdk/terminal-ports'
+
+const TERMINALS = TERMINAL_PORTS.map(port => `ws://127.0.0.1:${port}`).join(' ')
 
 export const SAFE_HEADERS = {
   'cache-control': 'no-store',
@@ -11,7 +14,7 @@ export const SAFE_HEADERS = {
     "font-src 'self'",
     "img-src data: blob:",
     "worker-src 'self'",
-    "connect-src 'self' data: ws://127.0.0.1:*",
+    `connect-src 'self' data: ${TERMINALS}`,
     "base-uri 'none'",
     "form-action 'none'",
     "frame-ancestors 'none'",

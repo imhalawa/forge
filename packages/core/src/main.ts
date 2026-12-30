@@ -59,5 +59,6 @@ const start = (builtInPlugins: string, themes: string, webFolder?: string): void
   process.once('SIGINT', stop)
 }
 
-const [builtInPlugins = 'plugins', themes = 'themes', webFolder] = process.argv.slice(2)
+const SHIPPED_THEMES = join(import.meta.dir, '..', '..', '..', 'themes')
+const [builtInPlugins = 'plugins', themes = SHIPPED_THEMES, webFolder] = process.argv.slice(2)
 start(resolve(builtInPlugins), resolve(themes), webFolder && resolve(webFolder))

@@ -1,28 +1,30 @@
-import { existsSync, readdirSync, rmSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-import { logProblem } from '@imhalawa/forge-sdk/log'
-import { Problem } from '@imhalawa/forge-sdk/problem'
+import { Problem, toProblem } from '@imhalawa/forge-sdk/problem'
 import type { ListedTheme } from '@imhalawa/forge-sdk/theme-checks'
-import { unpackZip } from '../unpack-zip'
-import { INVALID_THEME, readTheme, type ThemeFile } from './read-theme'
+import { INVALID_THEME, parseTheme, readTheme, THEME_FILE } from './read-theme'
+import { themeTextIn } from './theme-zip'
 
 type Options = { added: string; shipped?: string; changed: (theme: string) => void }
-type Found = ThemeFile & { folder: string; isBuiltIn: boolean }
+type Found = ListedTheme & { folder: string }
 
 const DEFAULT_ID = 'forge'
 
+const themeIn = (root: string, name: string, isBuiltIn: boolean): Found => {
+  const folder = join(root, name)
+  try {
+    return { ...readTheme(folder), folder, isBuiltIn }
+  } catch (error) {
+    const problem = toProblem(error).message
+    return { id: name, name, version: '', author: { name: '' }, folder, isBuiltIn, problem }
+  }
+}
+
 const themesIn = (root: string | undefined, isBuiltIn: boolean): Found[] => {
   if (!root || !existsSync(root)) return []
-  return readdirSync(root).flatMap(name => {
-    const folder = join(root, name)
-    try {
-      return [{ ...readTheme(folder), folder, isBuiltIn }]
-    } catch (error) {
-      logProblem(error)
-      return []
-    }
-  })
+  const folders = readdirSync(root, { withFileTypes: true }).filter(entry => entry.isDirectory())
+  return folders.map(({ name }) => themeIn(root, name, isBuiltIn))
 }
 
 export class ThemeHost {
@@ -35,18 +37,17 @@ export class ThemeHost {
   }
 
   async install(zipPath: string): Promise<void> {
-    const read = (folder: string) => {
-      const theme = readTheme(folder)
-      this.checkFree(theme.id)
-      return { ...theme, folder }
+    const theme = parseTheme(await themeTextIn(zipPath))
+    if (this.takenByForge().has(theme.id)) {
+      throw new Problem(INVALID_THEME, `The theme id "${theme.id}" is already taken.`)
     }
-    const into = this.options.added
-    const { id, folder } = await unpackZip(zipPath, { into, prefix: 'theme-', code: INVALID_THEME, read })
-
-    for (const older of themesIn(into, false)) {
-      if (older.id === id && older.folder !== folder) rmSync(older.folder, { recursive: true, force: true })
-    }
-    this.options.changed(id)
+    const folder = join(this.options.added, theme.id)
+    const path = join(folder, THEME_FILE)
+    const draft = `${path}.${crypto.randomUUID()}`
+    mkdirSync(folder, { recursive: true })
+    writeFileSync(draft, JSON.stringify(theme))
+    renameSync(draft, path)
+    this.options.changed(theme.id)
   }
 
   remove(id: string): void {
@@ -59,11 +60,12 @@ export class ThemeHost {
   }
 
   private found(): Found[] {
-    return [...themesIn(this.options.shipped, true), ...themesIn(this.options.added, false)]
+    const taken = this.takenByForge()
+    const added = themesIn(this.options.added, false).filter(theme => !taken.has(theme.id))
+    return [...themesIn(this.options.shipped, true), ...added]
   }
 
-  private checkFree(id: string): void {
-    const isShipped = themesIn(this.options.shipped, true).some(theme => theme.id === id)
-    if (id === DEFAULT_ID || isShipped) throw new Problem(INVALID_THEME, `The theme id "${id}" is already taken.`)
+  private takenByForge(): Set<string> {
+    return new Set([DEFAULT_ID, ...themesIn(this.options.shipped, true).map(theme => theme.id)])
   }
 }

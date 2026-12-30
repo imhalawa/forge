@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test'
 
-import { modeOf, rootStyleOf, savedThemeOf, staleTheme } from '../page/src/domain/theme'
+import { modeOf, problemAfter, rootStyleOf, savedThemeOf, staleTheme } from '../page/src/domain/theme'
 
 const warm = { id: 'warm', name: 'Warm', light: { sheet: '#fbf6ec' } }
 
@@ -44,6 +44,19 @@ test('a changed theme is taken again', () => {
 test('a saved theme with a mode that is not a set of colours gives the default', () => {
   expect(savedThemeOf({ ...warm, light: null })).toBeUndefined()
   expect(savedThemeOf({ ...warm, dark: 'black' })).toBeUndefined()
+})
+
+test('a theme that cannot be read keeps the chosen one', () => {
+  expect(staleTheme(warm, [{ id: 'warm', name: 'warm', problem: 'theme.json is not valid JSON.' }])).toBeUndefined()
+})
+
+test('a failed change to the themes gives its message, a good one reloads', async () => {
+  let reloads = 0
+  const reload = async () => { reloads += 1 }
+
+  expect(await problemAfter(async () => { throw new Error('No.') }, reload)).toBe('No.')
+  expect(await problemAfter(async () => undefined, reload)).toBeUndefined()
+  expect(reloads).toBe(1)
 })
 
 test('the kept colours are set before the page code runs', async () => {

@@ -5,14 +5,16 @@ import {
 import {
   AddRegular, ColorRegular, DeleteRegular, WeatherMoonRegular, WeatherSunnyRegular,
 } from '@fluentui/react-icons'
-import type { ListedTheme } from '@imhalawa/forge-sdk/theme-checks'
+import type { ListedTheme, Theme } from '@imhalawa/forge-sdk/theme-checks'
 import { useEffect, useRef, useState } from 'react'
 
-import { addTheme, call, toFailure } from '../core-client/core-client'
-import { staleTheme } from '../domain/theme'
+import { addTheme, call } from '../core-client/core-client'
+import { problemAfter, staleTheme } from '../domain/theme'
 import { useAsked } from '../hooks/use-asked'
 import { useTheme } from '../hooks/use-theme'
 import { Confirm, type Question } from './confirm'
+
+type Listed = Theme & { problem?: string }
 
 const FORGE = 'forge'
 
@@ -32,12 +34,8 @@ export const ThemePicker = () => {
   const choose = (id: string | undefined) => keepTheme(listed.find(theme => theme.id === id) ?? null)
 
   const attempt = async (title: string, yes: string, work: () => Promise<unknown>, again: () => void) => {
-    try {
-      await work()
-      await reload()
-    } catch (error) {
-      setQuestion({ title, text: toFailure(error).message, yes, run: again })
-    }
+    const text = await problemAfter(work, reload)
+    if (text) setQuestion({ title, text, yes, run: again })
   }
   const pick = () => picker.current?.click()
   const add = (file: File) => attempt('Theme not added', 'Choose another file', () => addTheme(file), pick)
@@ -67,7 +65,11 @@ export const ThemePicker = () => {
         <MenuPopover>
           <MenuList hasCheckmarks hasIcons>
             <MenuItemRadio name="theme" value={FORGE}>Forge</MenuItemRadio>
-            {listed.map(({ id, name }) => <MenuItemRadio key={id} name="theme" value={id}>{name}</MenuItemRadio>)}
+            {listed.map(({ id, name, problem }: Listed) => (
+              <MenuItemRadio key={id} name="theme" value={id} disabled={Boolean(problem)} subText={problem}>
+                {name}
+              </MenuItemRadio>
+            ))}
             <MenuDivider />
             <MenuItemCheckbox name="system" value="on">Follow system light and dark</MenuItemCheckbox>
             <MenuDivider />

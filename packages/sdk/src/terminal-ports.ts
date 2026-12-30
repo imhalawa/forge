@@ -1,0 +1,1 @@
+export const TERMINAL_PORTS = [4830, 4831, 4832, 4833, 4834]

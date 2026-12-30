@@ -120,10 +120,10 @@ export const Workbench = () => {
       data-module-page={isOnModulePage || undefined} data-layout={layout === 'page' ? undefined : layout}>
       <Toolbar onSwitch={find} actions={added.topActions} onRun={top.onRun}
         panels={{
-        left: left.toggle,
-        bottom: { isShown: isBottomOpen, flip: showBottom },
-        right: chat.isMissing ? undefined : { isShown: chat.isShown, flip: chat.show },
-      }} />
+          left: left.toggle,
+          bottom: { isShown: isBottomOpen, flip: showBottom },
+          right: chat.isMissing ? undefined : { isShown: chat.isShown, flip: chat.show },
+        }} />
       <PlacesBar current={place.current} ribbon={added.ribbon} views={added.views} pages={pages} onContainer={left.show}
         shown={left.ribbonShown} home={home} />
       {left.isShown

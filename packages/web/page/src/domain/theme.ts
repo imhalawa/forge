@@ -1,4 +1,5 @@
 import { colorsOf, type Theme, themeProblems } from '@imhalawa/forge-sdk/theme-checks'
+import { toFailure } from './failure'
 
 export type Mode = 'system' | 'light' | 'dark'
 
@@ -23,9 +24,22 @@ export const rootStyleOf = (theme: Theme | undefined, mode: Mode): Record<string
 }
 
 export const staleTheme = (
-  chosen: Theme | undefined, offered: Theme[] | undefined,
+  chosen: Theme | undefined, offered: (Theme & { problem?: string })[] | undefined,
 ): { theme: Theme | undefined } | undefined => {
   if (!chosen || !offered) return undefined
   const theme = offered.find(one => one.id === chosen.id)
+  if (theme?.problem) return undefined
   return JSON.stringify(theme) === JSON.stringify(chosen) ? undefined : { theme }
+}
+
+export const problemAfter = async (
+  work: () => Promise<unknown>, reload: () => Promise<void>,
+): Promise<string | undefined> => {
+  try {
+    await work()
+    await reload()
+    return undefined
+  } catch (error) {
+    return toFailure(error).message
+  }
 }

@@ -38,7 +38,7 @@ The theme engine is part of Forge. A theme is its own kind of add-on that gives 
 **Tokens.** The SDK exports the token names, each with what it colours and what it must be readable against.
 Fluent's tokens stay mapped onto them, so a plugin may use either.
 
-**A theme** is a folder, or a zip of one, holding only what Forge reads from `theme.json`:
+**A theme** is a folder, or a zip of one, with a `theme.json`. Forge keeps nothing else from a zip.
 
 ```json
 { "id": "warm", "name": "Warm", "version": "1.0.0", "author": { "name": "Acme" },
@@ -50,6 +50,7 @@ A token a theme leaves out keeps the Forge value, so a new token never breaks a 
 **Core** lists the themes shipped in `themes/` and the ones added to `<forge folder>/core/themes/`,
 and installs and removes added ones. A theme that names an unknown token, gives a value that is not a plain colour,
 or falls below the contrast limits is refused with the reason.
+A theme on disk that no longer passes is listed with that reason and cannot be picked.
 `forge` and the shipped ids cannot be taken; adding an id that was added before replaces it.
 
 **Applying.** The page sets each token on the root element as `light-dark(light, dark)`.

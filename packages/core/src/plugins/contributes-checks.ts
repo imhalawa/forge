@@ -51,7 +51,6 @@ const checkAccepted: Check = ({ views = [] }, { manifest: { offers, asks = [] } 
   views.map(({ accepts }) =>
     (accepts && !offers.includes(accepts) && !asks.includes(accepts) ? `does not offer or ask ${accepts}` : undefined))
 
-
 const checkUniqueIds: Check = contributes => {
   const { ribbon = [], containers = [], status = [] } = contributes
   const lists = { 'ribbon items': ribbon, containers, views: drawnBy(contributes), 'status items': status }
