@@ -8,7 +8,7 @@ import { chatAddressOf } from '../domain/session-address'
 import type { Settings } from '../settings'
 import { readSession } from '../store/sessions'
 
-const RUNNING_ELSEWHERE = 'This agent runs in your own terminal. Talk to it there.'
+const RUNNING_ELSEWHERE = 'This agent runs in your own terminal. Run /bg there to open it here.'
 const NOT_SAVED = 'Claude Code kept no conversation for this agent.'
 const SUB_AGENT = 'A sub-agent has no terminal of its own. Open the agent it is part of.'
 

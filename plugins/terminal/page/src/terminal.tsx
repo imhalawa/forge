@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react'
 
 import { Screen } from './organisms/screen'
 
-const NONE_OPENS = 'No agent to open here. An agent in your own terminal stays there.'
+const NONE_OPENS = 'No agent to open here.'
 
 const ancestorsOf = (session: Session | undefined, everyone: Session[]): Session[] => {
   const found: Session[] = []
@@ -26,7 +26,8 @@ const Terminal = ({ shell }: ViewProps) => {
   const elsewhere = new Set(asked.value?.addresses)
   const reviewers = new Set(reviewing.value?.addresses)
   const isOffered = (address: string) => address === picked || (!elsewhere.has(address) && !reviewers.has(address))
-  const offered = choices.filter(one => isOffered(one.address))
+  const others = choices.filter(one => isOffered(one.address))
+  const offered = others.length > 0 ? others : choices.filter(one => one.address === session?.address)
   const main = offered.find(one => one.address === picked) ?? offered.find(one => one.address === session?.address)
     ?? offered.find(one => !one.isGone)
   const [opened, setOpened] = useState<string>()
