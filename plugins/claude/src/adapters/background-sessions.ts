@@ -24,7 +24,7 @@ const checked = (ran: Ran): Ran => {
 
 const asPrompt = (text: string): string => (text.startsWith('-') ? ` ${text}` : text)
 
-const listSessions = async (run: Run): Promise<ListedSession[]> => {
+export const listSessions = async (run: Run): Promise<ListedSession[]> => {
   const { output } = checked(await run(['agents', '--json', '--all']))
   try {
     return JSON.parse(output) as ListedSession[]

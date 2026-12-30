@@ -1,0 +1,5 @@
+.terminal { display: flex; flex: 1; flex-direction: column; min-height: 0; }
+.terminal-head { display: flex; align-items: center; gap: 8px; padding: 0 var(--space); border-bottom: 1px solid var(--rule); }
+.terminal .terminal-names { flex: 1; min-width: 0; }
+.terminal-view { flex: 1; min-height: 0; margin: 8px; overflow: hidden; }
+.terminal-ended { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: var(--space); }

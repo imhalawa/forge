@@ -1,0 +1,46 @@
+{
+  "id": "terminal",
+  "name": "Terminal",
+  "version": "1.0.0",
+  "description": "Opens an agent session in a terminal beside your work.",
+  "author": {
+    "name": "Mohamed Halawa",
+    "url": "https://github.com/imhalawa"
+  },
+  "icon": "agent",
+  "uses": {
+    "programs": [
+      "claude"
+    ],
+    "websites": []
+  },
+  "asks": [
+    "read-session-terminal",
+    "read-session"
+  ],
+  "contributes": {
+    "containers": [
+      {
+        "id": "terminal",
+        "title": "Terminal",
+        "icon": "agent",
+        "where": "right",
+        "order": 1
+      }
+    ],
+    "views": [
+      {
+        "id": "terminal",
+        "title": "Terminal",
+        "icon": "agent",
+        "in": "terminal",
+        "module": "page/terminal.js",
+        "style": "page/styles.css",
+        "opens": [
+          "claude:"
+        ],
+        "accepts": "read-session"
+      }
+    ]
+  }
+}
