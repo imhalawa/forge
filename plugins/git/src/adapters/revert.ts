@@ -1,7 +1,8 @@
 import { Problem } from '@imhalawa/forge-sdk'
-import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
+import { onlyHunk } from '../domain/hunk'
 import { diffOptions, readChanges } from './changed-files'
 import { realFile } from './folder-address'
 import { git, tryGit } from './git-program'
@@ -13,6 +14,7 @@ export type Revert = {
   path: string
   version: string
   isStaged: boolean
+  hunk?: string
 }
 
 const CHANGED = 'This file changed after you opened it, so nothing was reverted. Reload it first.'
@@ -20,6 +22,9 @@ const PARTLY = 'This file is partly staged. Stage or unstage all of it, then rev
 const STAGING_CHANGED = 'What is staged in this file changed after you opened it. Reload it first.'
 const SPECIAL = 'This is a link or a submodule. Revert it yourself.'
 const SPECIAL_MODE = /^(index \S+|.*mode) (120000|160000)$/mu
+const NO_HUNK = 'This file has no such hunk any more. Reload it first.'
+const WHOLE_ONLY = 'Only a changed text file can lose one hunk. Revert the whole file instead.'
+const WHOLE_CHANGE = /^(new file mode |deleted file mode |GIT binary patch)/mu
 const PATCHES = 'reverted'
 
 const writePatch = async ({ folder, dataFolder, path }: Revert): Promise<string> => {
@@ -41,6 +46,17 @@ const checkShown = async ({ folder, dataFolder, path, version, isStaged }: Rever
   if (file.isStaged !== isStaged) throw new Problem('changed', STAGING_CHANGED)
 }
 
+const cutDown = (patch: string, hunk?: string): void => {
+  const text = readFileSync(patch, 'latin1')
+  if (SPECIAL_MODE.test(text.split('\n@@ ')[0]!)) throw new Problem('refused', SPECIAL)
+  if (hunk === undefined) return
+  if (WHOLE_CHANGE.test(text)) throw new Problem('refused', WHOLE_ONLY)
+
+  const only = onlyHunk(text, hunk)
+  if (!only) throw new Problem('changed', NO_HUNK)
+  writeFileSync(patch, only, 'latin1')
+}
+
 const undo = async ({ folder, isStaged }: Revert, patch: string): Promise<void> => {
   if (isStaged) await tryGit(folder, ['update-index', '-q', '--refresh'])
   const where = isStaged ? ['--index'] : []
@@ -57,7 +73,7 @@ export const revertChange = async (request: Revert): Promise<{ patch: string }> 
 
   try {
     await checkShown(request)
-    if (SPECIAL_MODE.test(readFileSync(patch, 'latin1').split('\n@@ ')[0]!)) throw new Problem('refused', SPECIAL)
+    cutDown(patch, request.hunk)
     await undo(request, patch)
   } catch (error) {
     rmSync(patch, { force: true })

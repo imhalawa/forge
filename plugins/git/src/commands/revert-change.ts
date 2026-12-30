@@ -6,7 +6,9 @@ import { revertChange } from '../adapters/revert'
 import type { Settings } from '../settings'
 
 export const about = 'Discards one change in a working folder, after saving a patch that restores it.'
-export const input = fields({ path: text, version: text, isStaged: flag })
+export const input = fields({ path: text, version: text, isStaged: flag }, {
+  hunk: { ...text, description: 'The range line of one hunk, such as "@@ -1,3 +1,4 @@". Default: the whole file.' },
+})
 export const output = fields({ patch: text })
 export const timeoutSeconds = 30
 
@@ -17,7 +19,8 @@ export default async ({ address, input, core, dataFolder }: Asked<Settings, Inpu
   const { patch } = await revertChange({ ...input, folder, dataFolder })
 
   const restore = input.isStaged ? 'git apply --index' : 'git apply'
-  const data = { text: `Reverted ${input.path}. To restore it: ${restore} "${patch}"` }
+  const what = input.hunk ? `one hunk of ${input.path}` : input.path
+  const data = { text: `Reverted ${what}. To restore it: ${restore} "${patch}"` }
   await core.publish({ name: 'change-reverted', address: addressOf(folder), data })
   await core.changed(addressOf(folder))
   return { patch }
