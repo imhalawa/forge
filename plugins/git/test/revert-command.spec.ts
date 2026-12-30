@@ -4,12 +4,17 @@ import { readDiff } from '../src/adapters/diff-reader'
 import * as command from '../src/commands/revert-change'
 import { newRepository, write } from './repository'
 
+type Published = {
+  name: string
+  data?: { text?: string }
+}
+
 test('the command is no agent tool, and tells where the discarded change was saved', async () => {
   const { folder, dataFolder } = await newRepository()
   write(folder, 'widget.txt', 'two\n')
   const { files } = await readDiff({ folder, dataFolder })
-  const published: { name: string; data?: { text?: string } }[] = []
-  const publish = async (event: (typeof published)[number]) => published.push(event)
+  const published: Published[] = []
+  const publish = async (event: Published) => published.push(event)
   const core = { publish, changed: async () => 0 }
   const input = { path: 'widget.txt', version: files[0]!.version, isStaged: false }
 
