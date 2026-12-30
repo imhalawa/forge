@@ -37,10 +37,15 @@ afterAll(async () => {
 const write = (extra: Record<string, unknown> = {}) =>
   ({ name: 'write-note', address: 'notes:one', input: { text: 'x' }, commandId: crypto.randomUUID(), ...extra })
 
+type Reply = {
+  result?: unknown
+  error?: { message: string }
+}
+
 const overSocket = async (params: Record<string, unknown>) => {
   const body = JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'request', params })
   const reply = await fetch('http://forge/rpc', { unix: socket, method: 'POST', body })
-  return (await reply.json()) as { result?: unknown; error?: { data?: { code?: string }; message: string } }
+  return (await reply.json()) as Reply
 }
 
 test('a page-only command is refused to another client, even one that calls itself the web', async () => {

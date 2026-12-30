@@ -173,8 +173,7 @@ export class Requests {
     const described = this.asDescribedBy(provider, question)
     if (described.definition.pageOnly && !isPage) throw new Problem('refused', ONLY_THE_PAGE)
     this.options.commands.begin(commandId, asked)
-    const [answered = {}] = await this.send(provider, described)
-    return this.finish(commandId, answered)
+    return this.finish(commandId, (await this.send(provider, described))[0] ?? {})
   }
 
   private knownOutcome(known: ReturnType<CommandStore['get']> & {}, asked: string): Answered {
