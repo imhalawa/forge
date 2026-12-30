@@ -45,6 +45,7 @@ export const CATALOG_SCHEMA: Schema = {
       input: { type: 'object' },
       output: { type: 'object' },
       timeoutSeconds: { type: 'integer', minimum: 1 },
+      pageOnly: { type: 'boolean' },
     },
   },
 }

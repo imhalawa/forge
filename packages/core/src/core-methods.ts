@@ -15,7 +15,7 @@ export class CoreMethods {
   constructor(private readonly core: Core) {}
 
   private readonly forEveryone: Record<string, Method> = {
-    'request': (_, request: Request) => this.core.requests.answer(request),
+    'request': ({ isPage }, request: Request) => this.core.requests.answer(request, isPage),
     'publish': ({ id }, event: NewEvent) => this.core.commit(id, { events: [event] }).eventIds[0],
     'events': (_, { names, after }: { names: string[]; after: number }) => {
       this.core.store.events.checkStillKept(after)

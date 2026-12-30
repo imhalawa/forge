@@ -1,16 +1,21 @@
 import { join } from 'node:path'
 
 import { connectClient, followEvents } from '@imhalawa/forge-sdk/client'
+import { asPage } from './adapters/as-page'
 import { following } from './adapters/following'
 import { followedNames } from './adapters/told-events'
 import { startServer } from './adapters/web-server'
 
 const [port, dataFolder = ''] = process.argv.slice(2)
 const pageFolder = join(import.meta.dir, 'page')
-const server = startServer({ port: Number(port), dataFolder, pageFolder, call: connectClient('web').call })
 const leave = (): never => process.exit(0)
+const pageKey = await new Promise<string>(resolve => {
+  process.stdin.once('data', data => resolve(String(data).trim()))
+  process.stdin.once('end', leave)
+})
 
 const core = connectClient('web')
+const server = startServer({ port: Number(port), dataFolder, pageFolder, call: asPage(core.call, pageKey) })
 let followed = ''
 const open = following(
   (names, listener, opened) => followEvents('web', names, listener, undefined, leave, opened),

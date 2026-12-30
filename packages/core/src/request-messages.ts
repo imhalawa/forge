@@ -6,3 +6,5 @@ export const STOPPED_MIDWAY =
 export const chooseProvider = (name: string, offering: string[]): string =>
   `More than one plugin offers ${name}: ${offering.join(', ')}. ` +
   'Set "providers" in ~/.forge/config/core.json, then restart Forge.'
+
+export const ONLY_THE_PAGE = 'Only the Forge web page can do this.'

@@ -1,5 +1,5 @@
 import { afterAll, expect, test } from 'bun:test'
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 import { Core } from '../src/core'
@@ -11,6 +11,7 @@ import { appendFileSync } from 'node:fs'
 const [port, dataFolder] = process.argv.slice(2)
 appendFileSync(dataFolder + '/starts', process.pid + '\\n')
 console.log('http://127.0.0.1:' + port + '/#key=abc')
+process.stdin.once('data', line => appendFileSync(dataFolder + '/key', line))
 process.stdin.on('end', () => process.exit(0)).resume()
 `
 
@@ -80,4 +81,10 @@ test('keeps what else core.json holds when the port is saved', async () => {
 
 test.each(['web', 'core'])('refuses a plugin called %s', id => {
   expect(() => core.plugins.addFolder(makePlugin(folder, id, 'plugin.start()'))).toThrow('an id reserved by Forge')
+})
+
+test('hands the web its page key on stdin, where no other process can read it', async () => {
+  const path = join(folder, 'key')
+  await waitUntil(() => existsSync(path))
+  expect(readFileSync(path, 'utf8')).toStartWith(`${web.pageKey}\n`)
 })

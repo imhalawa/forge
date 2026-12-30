@@ -6,7 +6,7 @@ import { addressesOrNone, checkedAnswer, failedFor } from './answers'
 import { checkedAgainst, type Catalog } from './catalog'
 import { ANY_OWNER, type PluginHost } from './plugins/plugin-host'
 import type { CommandStore } from './store/command-store'
-import { chooseProvider, OTHER_REQUEST, STOPPED_MIDWAY } from './request-messages'
+import { chooseProvider, ONLY_THE_PAGE, OTHER_REQUEST, STOPPED_MIDWAY } from './request-messages'
 
 type Options = {
   plugins: PluginHost
@@ -31,13 +31,13 @@ export class Requests {
 
   constructor(private readonly options: Options) {}
 
-  async answer(request: Request): Promise<unknown> {
+  async answer(request: Request, isPage = false): Promise<unknown> {
     const question = this.toQuestion(request)
     if (request.everyone) return this.askEveryone(question)
     if (request.addresses) return this.askEach(question)
 
     const isCommand = question.definition.kind === 'command'
-    const [answered] = isCommand ? [await this.act(question)] : await this.askEach(question)
+    const [answered] = isCommand ? [await this.act(question, isPage)] : await this.askEach(question)
     if (answered?.problem) throw fromShape(answered.problem)
     return answered?.value
   }
@@ -157,7 +157,7 @@ export class Requests {
     }
   }
 
-  private async act(question: Question): Promise<Answered> {
+  private async act(question: Question, isPage: boolean): Promise<Answered> {
     const { definition, addresses, input, commandId } = question
     const { name } = definition
     if (!commandId) throw new Problem('invalid-input', `${name} is a command, so it needs a commandId.`)
@@ -171,6 +171,7 @@ export class Requests {
       : this.namedProvider(name, question.provider, addresses[0])
     this.options.plugins.process(provider)
     const described = this.asDescribedBy(provider, question)
+    if (described.definition.pageOnly && !isPage) throw new Problem('refused', ONLY_THE_PAGE)
     this.options.commands.begin(commandId, asked)
     const [answered = {}] = await this.send(provider, described)
     return this.finish(commandId, answered)

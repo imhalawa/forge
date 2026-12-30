@@ -1,7 +1,7 @@
 import type { Definition } from '@imhalawa/forge-sdk/definition'
 import type { Folder, PluginFile } from './plugin-files'
 
-type Described = Pick<Definition, 'about' | 'input' | 'output' | 'timeoutSeconds'>
+type Described = Pick<Definition, 'about' | 'input' | 'output' | 'timeoutSeconds' | 'pageOnly'>
 type Kind = Definition['kind']
 
 const KINDS: Partial<Record<Folder, Kind>> = { queries: 'query', commands: 'command', events: 'event' }
@@ -12,9 +12,9 @@ export const definitionOf = ({ folder, name, exported }: PluginFile): Definition
   const kind = KINDS[folder]
   if (!kind) return undefined
 
-  const { about, input, output, timeoutSeconds } = exported as Described
+  const { about, input, output, timeoutSeconds, pageOnly } = exported as Described
   const seconds = timeoutSeconds ?? (kind === 'command' ? COMMAND_SECONDS : undefined)
-  return { name, kind, about, input, output, timeoutSeconds: seconds }
+  return { name, kind, about, input, output, timeoutSeconds: seconds, pageOnly }
 }
 
 const aboutProblem = ({ folder, exported }: PluginFile): string | undefined => {

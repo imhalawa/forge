@@ -42,9 +42,10 @@ const answer = async (core: Core, request: globalThis.Request): Promise<Response
   const reply = await toReply(message?.id, async () => {
     if (!message?.method) throw new Problem('invalid-input', 'The request has no "method".')
 
-    const { client, ...parameters } = message.params ?? {}
+    const { client, pageKey, ...parameters } = message.params ?? {}
     if (typeof client !== 'string') throw new Problem('invalid-input', 'Set "client" to the name of the caller.')
-    const caller = { id: `${CLIENT_PREFIX}${client}`, isClient: true }
+    const isPage = core.web !== undefined && pageKey === core.web.pageKey
+    const caller = { id: `${CLIENT_PREFIX}${client}`, isClient: true, isPage }
     return core.call(caller, message.method, parameters)
   })
   return Response.json(reply)

@@ -91,4 +91,5 @@ export class Core {
 export type Caller = {
   id: string
   isClient: boolean
+  isPage?: boolean
 }

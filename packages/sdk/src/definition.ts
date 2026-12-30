@@ -7,4 +7,5 @@ export type Definition = {
   input?: Schema
   output?: Schema
   timeoutSeconds?: number
+  pageOnly?: boolean
 }

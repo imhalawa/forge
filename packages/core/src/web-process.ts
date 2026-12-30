@@ -21,6 +21,7 @@ export class WebProcess {
   private url?: string
   private crashes: number[] = []
   private timer?: Timer
+  readonly pageKey = crypto.randomUUID()
 
   constructor(private readonly options: Options) {}
 
@@ -33,6 +34,8 @@ export class WebProcess {
     try {
       const program = Bun.spawn(command, { cwd: folder, env: environment, stdin: 'pipe', stdout: 'pipe', stderr: log })
       this.program = program
+      program.stdin.write(`${this.pageKey}\n`)
+      program.stdin.flush()
       void this.listen(program)
     } catch (error) {
       this.crashed(`could not start: ${error}`)
