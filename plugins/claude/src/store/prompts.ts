@@ -13,10 +13,11 @@ export const promptsOf = async (core: Core, sessionId: string): Promise<Prompt[]
   return documents.map(document => document.value).toSorted((one, two) => one.at - two.at)
 }
 
-export const sessionsWithOpenPrompts = async (core: Core): Promise<Set<string>> => {
+export const openPromptsBySession = async (core: Core): Promise<Map<string, Prompt>> => {
   const documents = await core.list<Prompt>(PROMPTS)
   const open = documents.filter(({ value }) => isOpen(value, nowInSeconds()))
-  return new Set(open.map(({ key }) => key.slice(0, key.indexOf('/'))))
+  const newestFirst = open.toSorted((one, two) => two.value.at - one.value.at)
+  return new Map(newestFirst.map(({ key, value }) => [key.slice(0, key.indexOf('/')), value]))
 }
 
 export const readPrompt = (core: Core, sessionId: string, id: string) =>

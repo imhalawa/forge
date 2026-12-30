@@ -17,3 +17,14 @@ test('answers each waiting session once, newest first, and no other', async () =
   expect(needs.map(one => one.title)).toEqual(['Answer “Session 3”', 'Answer “Session 1”'])
   expect(needs[0]).toMatchObject({ address: 'claude:three', why: 'The agent waits for you' })
 })
+
+test('says what an open prompt wants, also while the session reports that it works', async () => {
+  const { core, documents } = fakeCore()
+  const now = nowInSeconds()
+  documents.set('sessions one', { state: 'working', since: 1, seenAt: now, follows: [], title: 'One' })
+  documents.set('prompts one/p1', { id: 'p1', tool: 'Bash', input: {}, at: now, seenAt: now })
+
+  const { needs } = await listAsking({ core, settings: { claudeFolder: '/nowhere' } } as never)
+
+  expect(needs.map(one => one.why)).toEqual(['Wants to use Bash'])
+})

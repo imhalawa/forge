@@ -37,6 +37,11 @@ export const answersProblem = (prompt: Prompt, { decision, answers }: Answer): s
   return isComplete ? undefined : 'Answer every question.'
 }
 
+export const wantOf = ({ tool }: Prompt): string => {
+  if (tool === QUESTION_TOOL) return 'Asks you a question'
+  return tool === PLAN_TOOL ? 'Waits for your yes to its plan' : `Wants to use ${tool}`
+}
+
 const subjectOf = ({ input }: Prompt): string => {
   const subject = input.command ?? input.file_path ?? input.url ?? ''
   const [line = ''] = String(subject).split('\n')
