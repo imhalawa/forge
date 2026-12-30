@@ -93,7 +93,8 @@ export const partActions = (
     const isStart = state === 'queue'
     const startsByItself = settings.startsBuilding && !!buildStartOf(part, parts, run)
 
-    let step = isStart ? startAction(name, slots > 0, startsByItself) : actionFor(part, run, state, facts.get(part.pr))
+    const known = facts.get(part.lane?.prUrl ?? '')
+    let step = isStart ? startAction(name, slots > 0, startsByItself) : actionFor(part, run, state, known)
     if (goneBuilds.has(part.pr)) {
       step = { who: 'agent', skill: 'implement', about: `The build session for ${name} is inactive. Continue its `
         + 'work.' }

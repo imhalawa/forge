@@ -90,3 +90,19 @@ test('your approval is seen only on a part that is in review', async () => {
     expect(record().lanes[0]!.state).toBe(after)
   }
 })
+
+test('facts about one pull request never land on the one that replaced it while they were read', async () => {
+  const stored = madeUpCore(run({ state: 'open', prUrl: FIRST }).record, {
+    'read-change': async () => {
+      await updateRun(stored.context.core, 'ACME-1', current => ({
+        ...current,
+        lanes: current.lanes.map(before => ({ ...before, prUrl: SECOND })),
+      }))
+      return { state: 'merged' }
+    },
+  })
+
+  await followWork(stored.context)
+
+  expect(stored.record().lanes[0]).toMatchObject({ prUrl: SECOND, state: 'open' })
+})

@@ -16,9 +16,10 @@ test('a built change is ready for your review', () => {
 })
 
 test('a pull request merged outside Forge is recorded by Forge', () => {
-  const open = run({ state: 'open', prUrl: 'https://github.com/acme/acme-api/pull/7' })
+  const url = 'https://github.com/acme/acme-api/pull/7'
+  const open = run({ state: 'open', prUrl: url })
 
-  expect(steps(open, new Map([['S1·1', { state: 'merged' }]]))).toEqual([['forge', undefined]])
+  expect(steps(open, new Map([[url, { state: 'merged' }]]))).toEqual([['forge', undefined]])
 })
 
 test('a held change is not offered for merging', () => {

@@ -16,7 +16,7 @@ const followChanges = async ({ core, settings }: Context, key: string, record: R
   if (facts.size === 0) return
   await updateRun(core, key, current => ({
     ...current,
-    lanes: current.lanes.map(lane => followedLane(lane, facts.get(lane.pr))),
+    lanes: current.lanes.map(lane => followedLane(lane, facts.get(lane.prUrl ?? ''))),
   }))
 }
 

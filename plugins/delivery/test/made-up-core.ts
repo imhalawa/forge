@@ -23,7 +23,7 @@ export const madeUpCore = (record: RunRecord, answers: Answers = {}, links: unkn
     links: async () => links,
     request: async (name: string, options: Options = {}) => answer(name, options),
     requestMany: async (name: string, addresses: string[]) =>
-      addresses.map(address => ({ address, value: answer(name, { address }) })),
+      Promise.all(addresses.map(async address => ({ address, value: await answer(name, { address }) }))),
     commit: async ({ writes = [] }: Commit) => {
       for (const { value, expects } of writes) {
         if (expects !== version) throw new Problem('changed', 'it changed since you read it')

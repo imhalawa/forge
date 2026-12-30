@@ -15,7 +15,8 @@ export const readFacts = async (
 ): Promise<Map<string, ChangeFacts>> => {
   const open = partsOf(record).flatMap(part => {
     const address = part.lane?.state === 'merged' ? undefined : changeAddress(settings, part.lane?.prUrl)
-    return address ? [{ pullRequest: part.pr, address }] : []
+    const url = part.lane?.prUrl
+    return url && address ? [{ url, address }] : []
   })
   const addresses = open.slice(0, BATCH_SIZE).map(part => part.address)
   if (addresses.length === 0) return new Map()
@@ -24,9 +25,9 @@ export const readFacts = async (
   const byAddress = new Map(answers.map(answered => [answered.address, answered.value]))
 
   return new Map(
-    open.flatMap(({ pullRequest, address }) => {
+    open.flatMap(({ url, address }) => {
       const value = byAddress.get(address)
-      return value ? [[pullRequest, value] as const] : []
+      return value ? [[url, value] as const] : []
     }),
   )
 }
