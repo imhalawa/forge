@@ -1,11 +1,11 @@
 import { Checkbox, Field, Input, Radio, RadioGroup } from '@fluentui/react-components'
 
-import { type Question, visible } from '../domain/prompt'
+import { type Picked, type Question, visible } from '../domain/prompt'
 
 type Props = {
   question: Question
-  picked: string[]
-  onPick: (words: string[]) => void
+  picked: Picked
+  onPick: (picked: Picked) => void
 }
 
 const words = ({ label, description }: Question['options'][number]): string =>
@@ -13,17 +13,12 @@ const words = ({ label, description }: Question['options'][number]): string =>
 
 export const QuestionFields = ({ question, picked, onPick }: Props) => {
   const { options, multiSelect } = question
-  const labels = options.map(option => option.label)
-  const other = picked.find(word => !labels.includes(word)) ?? ''
-  const marked = picked.filter(word => labels.includes(word))
+  const { marked, typed } = picked
   const mark = (label: string, isOn: boolean) => {
-    const rest = picked.filter(word => word !== label)
-    onPick(isOn ? [...rest, label] : rest)
+    const rest = marked.filter(word => word !== label)
+    onPick({ typed, marked: isOn ? [...rest, label] : rest })
   }
-  const write = (text: string) => {
-    const kept = multiSelect ? marked : []
-    onPick(text ? [...kept, text] : kept)
-  }
+  const write = (text: string) => onPick({ typed: text, marked: multiSelect ? marked : [] })
 
   return (
     <fieldset className="question">
@@ -32,14 +27,14 @@ export const QuestionFields = ({ question, picked, onPick }: Props) => {
         ? (
           <div className="question-choices">
             {options.map(option => (
-              <Checkbox key={option.label} label={words(option)} checked={picked.includes(option.label)}
+              <Checkbox key={option.label} label={words(option)} checked={marked.includes(option.label)}
                 onChange={(_event, data) => mark(option.label, data.checked === true)} />
             ))}
           </div>
         )
         : (
           <RadioGroup aria-label={visible(question.question)} value={marked[0] ?? ''}
-            onChange={(_event, data) => onPick([data.value])}>
+            onChange={(_event, data) => onPick({ typed: '', marked: [data.value] })}>
             {options.map(option => <Radio key={option.label} value={option.label} label={words(option)} />)}
           </RadioGroup>
         )}
@@ -47,7 +42,7 @@ export const QuestionFields = ({ question, picked, onPick }: Props) => {
         <pre key={option.label} className="prompt-value">{visible(option.preview ?? '')}</pre>
       ))}
       <Field label="Or in your own words">
-        <Input value={other} onChange={(_event, data) => write(data.value)} />
+        <Input value={typed} onChange={(_event, data) => write(data.value)} />
       </Field>
     </fieldset>
   )

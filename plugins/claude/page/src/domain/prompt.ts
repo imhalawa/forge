@@ -21,9 +21,9 @@ export type Answer = {
 export const QUESTION_TOOL = 'AskUserQuestion'
 export const PLAN_TOOL = 'ExitPlanMode'
 
-const HIDDEN = /[\u0000-\u0008\u000B-\u001F\u007F-\u009F\u200B-\u200F\u2028-\u202E\u2060-\u2069\uFEFF]/gu
+const HIDDEN = /(?![\t\n ])[\p{C}\p{Zl}\p{Zp}\p{Zs}]/gu
 
-const spelled = (character: string): string => `\\u${character.charCodeAt(0).toString(16).padStart(4, '0')}`
+const spelled = (character: string): string => `\\u{${character.codePointAt(0)?.toString(16)}}`
 
 export const visible = (text: string): string => text.replaceAll(HIDDEN, spelled)
 
@@ -45,13 +45,18 @@ export const waitingOf = (prompts: Prompt[]): { prompt?: Prompt; waiting: number
   return { prompt: open[0], waiting: open.length }
 }
 
+export type Picked = {
+  marked: string[]
+  typed: string
+}
+
 export const answersFrom = (
   questions: Question[],
-  picked: Record<string, string[]>,
+  picked: Record<string, Picked>,
 ): Record<string, string> | undefined => {
   const said = questions.map(({ question }) => {
-    const words = (picked[question] ?? []).filter(word => word.trim() !== '')
-    return [question, words.join(', ')] as const
+    const { marked = [], typed = '' } = picked[question] ?? {}
+    return [question, [...marked, typed.trim()].filter(word => word !== '').join(', ')] as const
   })
   return said.every(([, words]) => words !== '') ? Object.fromEntries(said) : undefined
 }

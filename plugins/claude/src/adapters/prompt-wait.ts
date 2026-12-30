@@ -6,6 +6,7 @@ import { type Decision, decisionFor, type Hooked } from '../domain/decision'
 
 type Shown = {
   id: string
+  tool: string
   input: unknown
   answer?: Answer
 }
@@ -28,17 +29,24 @@ export const waitForAnswer = async (core: Core, hooked: Hooked, waiting: Waiting
   const { id, pause } = waiting
   await act(core, 'open-session-prompt', { session, prompt: id, tool, input, isFromSubAgent: Boolean(agent_id) })
 
-  for (let read = 1; ; read += 1) {
+  const isSame = (shown: Shown): boolean => shown.tool === tool && Bun.deepEquals(shown.input, input)
+  const look = async (read: number): Promise<{ decision?: Decision } | undefined> => {
     const address = addressOf(session)
     const { prompts } = await core.request('read-session-prompts', { address }) as { prompts: Shown[] }
     const shown = prompts.find(one => one.id === id)
-    if (!shown) return undefined
+    if (!shown) return {}
 
     if (shown.answer) {
-      await withdraw(core, hooked, id)
-      return Bun.deepEquals(shown.input, input) ? decisionFor(hooked, shown.answer) : undefined
+      await withdraw(core, hooked, id).catch(() => undefined)
+      return { decision: isSame(shown) ? decisionFor(hooked, shown.answer) : undefined }
     }
     if (read % READS_PER_SIGN_OF_LIFE === 0) await act(core, 'keep-session-prompt', { session, prompt: id })
+    return undefined
+  }
+
+  for (let read = 1; ; read += 1) {
+    const ended = await look(read).catch(() => undefined)
+    if (ended) return ended.decision
     await pause()
   }
 }

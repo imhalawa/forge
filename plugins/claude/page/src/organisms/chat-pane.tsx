@@ -167,7 +167,9 @@ export const ChatPane = (props: Props) => {
         <PromptCard key={asking.prompt.id} prompt={asking.prompt} waiting={asking.waiting} onAnswer={asking.answer} />
       )}
       {!asking.prompt && session.standing === 'needsYou' && (
-        <p className="chat-form bad" role="status">The agent waits on you. Answer it in its own terminal.</p>
+        <p className="chat-form bad" role="status">
+          The agent waits on you. Write to it below, or answer in its own terminal.
+        </p>
       )}
       {session.isSubAgent
         ? <p className="chat-form muted">A sub-agent takes no messages. Write to the agent it is part of.</p>

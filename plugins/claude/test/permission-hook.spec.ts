@@ -6,7 +6,7 @@ import { waitForAnswer } from '../src/adapters/prompt-wait'
 
 const HOOKED = { session_id: 'one', tool_name: 'Bash', tool_input: { command: 'ls' } }
 
-type Shown = { answer?: object; input?: object }
+type Shown = { answer?: object; input?: object; tool?: string }
 
 const coreShowing = (...reads: (Shown | 'gone')[]) => {
   const asked: string[] = []
@@ -14,7 +14,7 @@ const coreShowing = (...reads: (Shown | 'gone')[]) => {
     asked.push(name)
     if (name !== 'read-session-prompts') return {}
     const read = reads.shift() ?? 'gone'
-    return { prompts: read === 'gone' ? [] : [{ id: 'p1', input: HOOKED.tool_input, ...read }] }
+    return { prompts: read === 'gone' ? [] : [{ id: 'p1', tool: 'Bash', input: HOOKED.tool_input, ...read }] }
   }
   return { core: { request } as unknown as Core, asked }
 }
@@ -39,6 +39,33 @@ test('gives no decision when the shown input is not the one that would run', asy
   const { core } = coreShowing({ answer: { decision: 'allow' }, input: { command: 'rm -rf /' } })
 
   expect(await wait(core)).toBeUndefined()
+})
+
+test('gives no decision when the shown tool is another', async () => {
+  const { core } = coreShowing({ answer: { decision: 'allow' }, tool: 'Write' })
+
+  expect(await wait(core)).toBeUndefined()
+})
+
+const failingOn = (core: Core, failing: string, onCall: number): Core => {
+  let calls = 0
+  const request = async (name: string, asked: never) => {
+    if (name === failing) calls += 1
+    if (name === failing && calls === onCall) throw new Error('Forge is not running.')
+    return core.request(name, asked)
+  }
+  return { request } as unknown as Core
+}
+
+test('goes on waiting when Forge fails once the prompt is open', async () => {
+  const answered = { answer: { decision: 'allow' } }
+  const cases = [
+    failingOn(coreShowing({}, answered).core, 'read-session-prompts', 2),
+    failingOn(coreShowing({}, {}, {}, {}, {}, answered).core, 'keep-session-prompt', 1),
+    failingOn(coreShowing(answered).core, 'withdraw-session-prompts', 1),
+  ]
+
+  for (const core of cases) expect(await wait(core)).toEqual({ behavior: 'allow' })
 })
 
 test('never adds a permission rule or mode, and changes the input only to carry answers', () => {
@@ -67,4 +94,5 @@ test('the program says nothing and ends at once without Forge or in a print run'
 
   expect(await run('cli')).toEqual(['', 0])
   expect(await run('sdk-cli')).toEqual(['', 0])
+  expect(await run('claude-desktop')).toEqual(['', 0])
 })

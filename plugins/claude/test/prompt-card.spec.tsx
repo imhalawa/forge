@@ -35,7 +35,8 @@ test('offers one approval, with nothing to remember it, focus it or approve more
 })
 
 test('spells out characters that would hide what runs', () => {
-  expect(visible('ls\r\u202Eexe.sh\ttab\nline')).toBe('ls\\u000d\\u202eexe.sh\ttab\nline')
+  expect(visible('ls\r\u202Eexe.sh\ttab\nline')).toBe('ls\\u{d}\\u{202e}exe.sh\ttab\nline')
+  expect(visible('a\u061C\u00AD\u00A0\u2028\u{E0041}b')).toBe('a\\u{61c}\\u{ad}\\u{a0}\\u{2028}\\u{e0041}b')
 })
 
 test('shows only the oldest open prompt, and how many wait', () => {
@@ -48,9 +49,13 @@ test('shows only the oldest open prompt, and how many wait', () => {
 test('sends a question’s answers only once every question has one', () => {
   const questions = [{ question: 'Colour?', options: [] }, { question: 'Sizes?', options: [] }]
 
-  expect(answersFrom(questions, { 'Colour?': ['Blue'] })).toBeUndefined()
-  expect(answersFrom(questions, { 'Colour?': ['Blue'], 'Sizes?': ['S', 'L'] }))
-    .toEqual({ 'Colour?': 'Blue', 'Sizes?': 'S, L' })
+  const blue = { marked: ['Blue'], typed: '' }
+
+  expect(answersFrom(questions, { 'Colour?': blue })).toBeUndefined()
+  expect(answersFrom(questions, { 'Colour?': blue, 'Sizes?': { marked: ['S'], typed: 'and XL' } }))
+    .toEqual({ 'Colour?': 'Blue', 'Sizes?': 'S, and XL' })
+  expect(answersFrom(questions, { 'Colour?': { marked: [], typed: 'Blue but darker' }, 'Sizes?': blue }))
+    .toEqual({ 'Colour?': 'Blue but darker', 'Sizes?': 'Blue' })
 })
 
 test('a question shows its choices and sends nothing until one is picked', () => {

@@ -25,6 +25,6 @@ const ask = async (): Promise<void> => {
   process.stdout.write(JSON.stringify({ hookSpecificOutput }))
 }
 
-const hasNobodyAtTerminal = process.env.CLAUDE_CODE_ENTRYPOINT?.startsWith('sdk-')
+const isInTerminal = process.env.CLAUDE_CODE_ENTRYPOINT === 'cli'
 
-if (!hasNobodyAtTerminal) await ask().catch(() => undefined)
+if (isInTerminal) await ask().catch(() => undefined)

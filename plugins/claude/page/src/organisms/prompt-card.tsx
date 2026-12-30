@@ -3,7 +3,8 @@ import { CheckmarkRegular, DismissRegular, SendRegular } from '@fluentui/react-i
 import { type MouseEvent, useState } from 'react'
 
 import {
-  type Answer, answersFrom, headingOf, PLAN_TOOL, type Prompt, QUESTION_TOOL, questionsOf, shownValue, visible,
+  type Answer, answersFrom, headingOf, type Picked, PLAN_TOOL, type Prompt, QUESTION_TOOL, questionsOf, shownValue,
+  visible,
 } from '../domain/prompt'
 import { QuestionFields } from '../molecules/question-fields'
 
@@ -12,6 +13,8 @@ type Props = {
   waiting: number
   onAnswer: (answer: Answer) => Promise<unknown>
 }
+
+const NOTHING_PICKED: Picked = { marked: [], typed: '' }
 
 const Input = ({ input }: { input: Prompt['input'] }) => (
   <dl className="prompt-input">
@@ -25,7 +28,7 @@ const Input = ({ input }: { input: Prompt['input'] }) => (
 )
 
 export const PromptCard = ({ prompt, waiting, onAnswer }: Props) => {
-  const [picked, setPicked] = useState<Record<string, string[]>>({})
+  const [picked, setPicked] = useState<Record<string, Picked>>({})
   const [message, setMessage] = useState('')
   const [isSending, setIsSending] = useState(false)
   const questions = questionsOf(prompt)
@@ -46,8 +49,9 @@ export const PromptCard = ({ prompt, waiting, onAnswer }: Props) => {
       {waiting > 1 && <p className="muted">{waiting} wait. This is the oldest.</p>}
       {isQuestion
         ? questions.map(question => (
-          <QuestionFields key={question.question} question={question} picked={picked[question.question] ?? []}
-            onPick={words => setPicked(before => ({ ...before, [question.question]: words }))} />
+          <QuestionFields key={question.question} question={question}
+            picked={picked[question.question] ?? NOTHING_PICKED}
+            onPick={one => setPicked(before => ({ ...before, [question.question]: one }))} />
         ))
         : <Input input={prompt.input} />}
       {!isQuestion && (
