@@ -1,5 +1,4 @@
 import { Button } from '@fluentui/react-components'
-import type { ComponentProps } from 'react'
 import type { Iconed, Run } from '@imhalawa/forge-sdk/contributes'
 import { ArrowLeftRegular, ArrowRightRegular, SearchRegular } from '@fluentui/react-icons'
 
@@ -15,12 +14,11 @@ type Props = {
   onSwitch: () => void
   actions: Added<Iconed>[]
   onRun: (run: Run) => void
-  themes: ComponentProps<typeof ThemePicker>
 }
 
 const SEARCH_HINT = `Search tasks and agents, or start something new (${withCommandKey('K')})`
 
-export const Toolbar = ({ panels, onSwitch, actions, onRun, themes }: Props) => (
+export const Toolbar = ({ panels, onSwitch, actions, onRun }: Props) => (
   <header className="toolbar">
     <span className="brand">Forge</span>
     <div className="command">
@@ -33,7 +31,7 @@ export const Toolbar = ({ panels, onSwitch, actions, onRun, themes }: Props) => 
     </div>
     <div className="toolbar-end">
       <RunButtons actions={actions} onRun={onRun} isIconOnly />
-      <ThemePicker {...themes} />
+      <ThemePicker />
       <LayoutToggles panels={panels} />
     </div>
   </header>

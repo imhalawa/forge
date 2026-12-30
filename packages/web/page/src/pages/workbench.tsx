@@ -119,7 +119,7 @@ export const Workbench = () => {
       style={{ '--chat-width': `${chatWidth}px`, '--tree-width': `${leftSize.width}px` } as CSSProperties}
       data-module-page={isOnModulePage || undefined} data-layout={layout === 'page' ? undefined : layout}>
       <Toolbar onSwitch={find} actions={added.topActions} onRun={top.onRun}
-        themes={{ themes: added.themes, plugins, isRead: asked.value !== undefined }} panels={{
+        panels={{
         left: left.toggle,
         bottom: { isShown: isBottomOpen, flip: showBottom },
         right: chat.isMissing ? undefined : { isShown: chat.isShown, flip: chat.show },

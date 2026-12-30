@@ -46,3 +46,7 @@ _Avoid_: Alert, toast
 **Access key**:
 The secret that gives your browser access.
 _Avoid_: Token, password
+
+**Theme**:
+A named set of values for the design tokens, in light and in dark, that you add to Forge and pick in the toolbar. It is not a plugin.
+_Avoid_: Skin, palette, theme plugin

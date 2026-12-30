@@ -8,23 +8,23 @@ import { TOKENS } from '@imhalawa/forge-sdk/theme-tokens'
 const CSS = join(import.meta.dir, '../../web/page/src/app.css')
 
 test('the Forge values pass their own checks', () => {
-  expect(themeProblems({ id: 'f', title: 'F' })).toEqual([])
+  expect(themeProblems({ id: 'f', name: 'F' })).toEqual([])
 })
 
 test('an unknown token is named', () => {
   const light = { paper: '#ffffff' } as Colors
 
-  expect(themeProblems({ id: 't', title: 'T', light })).toEqual(['theme t names no token paper'])
+  expect(themeProblems({ id: 't', name: 'T', light })).toEqual(['theme t names no token paper'])
 })
 
 test('a value that is not a plain colour is refused', () => {
-  const theme = { id: 't', title: 'T', light: { sheet: 'url(x)' } }
+  const theme = { id: 't', name: 'T', light: { sheet: 'url(x)' } }
 
   expect(themeProblems(theme)).toEqual(['theme t gives sheet a value that is not a colour'])
 })
 
 test('unreadable text is refused', () => {
-  const theme = { id: 't', title: 'T', light: { text: '#eeeeee' } }
+  const theme = { id: 't', name: 'T', light: { text: '#eeeeee' } }
 
   expect(themeProblems(theme)).toContain('theme t has text under 4.5:1 on sheet in light')
 })
@@ -37,7 +37,7 @@ test('app.css and the SDK hold the same values', () => {
 })
 
 test('an accent too light for its white text is refused', () => {
-  const theme = { id: 't', title: 'T', light: { accent: '#ffee99' } }
+  const theme = { id: 't', name: 'T', light: { accent: '#ffee99' } }
 
   expect(themeProblems(theme)).toContain('theme t has white under 4.5:1 on accent in light')
 })
@@ -49,11 +49,11 @@ test.each([
   ['a faint rule line', { rule: '#eeeeee' }, 'rule under 3:1 on sheet'],
   ['plain code', { 'code-text': '#eeeeee' }, 'code-text under 4.5:1 on sheet'],
 ])('%s is checked', (_, light, reason) => {
-  expect(themeProblems({ id: 't', title: 'T', light })).toContain(`theme t has ${reason} in light`)
+  expect(themeProblems({ id: 't', name: 'T', light })).toContain(`theme t has ${reason} in light`)
 })
 
 test('a see-through surface is refused', () => {
-  const theme = { id: 't', title: 'T', light: { sheet: '#ffffff00' } }
+  const theme = { id: 't', name: 'T', light: { sheet: '#ffffff00' } }
 
   expect(themeProblems(theme)).toEqual(['theme t gives sheet a see-through colour'])
 })

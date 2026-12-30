@@ -1,4 +1,4 @@
-export const TOLD_EVENTS = ['view-updated', 'link-added', 'link-removed', 'plugin-updated']
+export const TOLD_EVENTS = ['view-updated', 'link-added', 'link-removed', 'plugin-updated', 'theme-updated']
 
 type Events = { announce?: string[]; refreshOn?: string[] }
 

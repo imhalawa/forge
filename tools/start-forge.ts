@@ -25,7 +25,8 @@ const startCore = (folder: string, plugins: string, web: string): void => {
   mkdirSync(logs, { recursive: true })
   const log = openSync(join(logs, 'core.log'), 'a')
 
-  const core = Bun.spawn(['bun', main, plugins, web], { stdin: 'ignore', stdout: log, stderr: log, detached: true })
+  const command = ['bun', main, plugins, join(FORGE, 'themes'), web]
+  const core = Bun.spawn(command, { stdin: 'ignore', stdout: log, stderr: log, detached: true })
   core.unref()
 }
 

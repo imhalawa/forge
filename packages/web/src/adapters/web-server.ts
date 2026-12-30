@@ -2,7 +2,7 @@ import { Problem } from '@imhalawa/forge-sdk'
 
 import { readKey } from './access-key'
 import { attachments } from './attachments'
-import { type Call, callCore, inspectPlugin, installPlugin, ZIP_LIMIT } from './core-calls'
+import { type Call, callCore, inspectPlugin, installPlugin, installTheme, ZIP_LIMIT } from './core-calls'
 import { eventStream } from './event-stream'
 import { pageFiles } from './page-files'
 import { pluginPages } from './plugin-page'
@@ -54,6 +54,7 @@ export const startServer = ({ port, dataFolder, pageFolder, call }: Options) => 
     if (route === 'POST /api/call') return callCore(request, call)
     if (route === 'POST /api/plugins/inspect') return inspectPlugin(request, call)
     if (route === 'POST /api/plugins') return installPlugin(request, call)
+    if (route === 'POST /api/themes') return installTheme(request, call)
     if (route === `POST ${ATTACHMENTS}`) return attached.keep(request)
     if (route.startsWith(`GET ${ATTACHMENTS}/`)) return attached.give(pathname.slice(ATTACHMENTS.length + 1))
     return route === 'GET /api/events' ? events.open() : notFound()

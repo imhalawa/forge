@@ -44,6 +44,8 @@ export const inspect = (file: File): Promise<PluginPreview> => send('/api/plugin
 
 export const install = (file: File): Promise<unknown> => send('/api/plugins', file)
 
+export const addTheme = (file: File): Promise<unknown> => send('/api/themes', file)
+
 export const upload = (file: File): Promise<{ path: string }> =>
   send(`/api/attachments?name=${encodeURIComponent(file.name)}`, file)
 

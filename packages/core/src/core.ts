@@ -1,3 +1,5 @@
+import { join } from 'node:path'
+
 import type { Commit, CoreEvent, NewEvent } from '@imhalawa/forge-sdk/core-types'
 import type { Parameters } from '@imhalawa/forge-sdk/message'
 import { Catalog } from './catalog'
@@ -11,16 +13,19 @@ import { Secrets } from './plugins/secrets'
 import { Requests } from './requests'
 import { Store } from './store/store'
 import { Subscriptions } from './subscriptions'
+import { ThemeHost } from './themes/theme-host'
 import type { WebProcess } from './web-process'
 
 const CORE = 'core'
 const PLUGIN_CHANGED = 'plugin-updated'
+const THEME_CHANGED = 'theme-updated'
 const DAY_MILLISECONDS = 24 * 60 * 60 * 1000
 
 export class Core {
   readonly store: Store
   readonly catalog = new Catalog()
   readonly plugins: PluginHost
+  readonly themes: ThemeHost
   readonly requests: Requests
   readonly settings: PluginSettings
   readonly subscriptions: Subscriptions
@@ -28,7 +33,7 @@ export class Core {
   private readonly methods: CoreMethods
   private readonly cleaning: Timer
 
-  constructor(readonly folder: string, socket: string) {
+  constructor(readonly folder: string, socket: string, shippedThemes?: string) {
     const coreSettings = readCoreSettings(folder)
     this.store = new Store(folder)
     this.settings = new PluginSettings(folder, new Secrets(coreSettings.secretSources))
@@ -40,6 +45,11 @@ export class Core {
       catalog: this.catalog,
       handle: (plugin, method, parameters) => this.call({ id: plugin, isClient: false }, method, parameters),
       changed: (plugin, state) => this.pluginChanged(plugin, state),
+    })
+    this.themes = new ThemeHost({
+      added: join(folder, 'core', 'themes'),
+      shipped: shippedThemes,
+      changed: theme => this.announce(THEME_CHANGED, { theme }),
     })
     this.subscriptions = new Subscriptions(this.store.events, (plugin, event) =>
       this.plugins.process(plugin).tell('event', event),
@@ -83,7 +93,11 @@ export class Core {
 
   private pluginChanged(plugin: string, state: ProcessState): void {
     if (state !== 'running') this.subscriptions.remove(plugin)
-    this.store.commit(CORE, { events: [{ name: PLUGIN_CHANGED, data: { plugin, state } }] })
+    this.announce(PLUGIN_CHANGED, { plugin, state })
+  }
+
+  private announce(name: string, data: Parameters): void {
+    this.store.commit(CORE, { events: [{ name, data }] })
     this.subscriptions.deliver()
   }
 }

@@ -1,7 +1,9 @@
 import { TOKENS, type TokenName } from './theme-tokens'
 
 export type Colors = Partial<Record<TokenName, string>>
-export type Theme = { id: string; title: string; light?: Colors; dark?: Colors }
+export type Theme = { id: string; name: string; light?: Colors; dark?: Colors }
+export type Author = { name: string, url?: string }
+export type ListedTheme = Theme & { version: string, author: Author, isBuiltIn: boolean }
 export type Mode = 'light' | 'dark'
 
 const COLOR = /^#(?:[0-9a-f]{6}|[0-9a-f]{8})$/iu

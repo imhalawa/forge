@@ -19,7 +19,7 @@ const server = startServer({
   call: async (method, parameters) => {
     calls.push(method)
     if (parameters.name === SLOW) await Bun.sleep(SLOW_MILLISECONDS)
-    if (method.startsWith('plugins.')) zipPath = String(parameters.path)
+    if (method.startsWith('plugins.') || method === 'themes.install') zipPath = String(parameters.path)
     if (method === 'links') throw new Problem('refused', 'No.', { fix: 'Ask later.' })
     return 'done'
   },
@@ -57,9 +57,11 @@ test('refuses a wrong key, another origin and another host', async () => {
 test('calls only what the page may call', async () => {
   const allowed = await post('/api/call', callOf('request'))
   const refused = await post('/api/call', callOf('plugins.install'))
+  const themeRefused = await post('/api/call', callOf('themes.install'))
 
   expect(await allowed.json()).toEqual({ value: 'done' })
   expect(refused.status).toBe(400)
+  expect(themeRefused.status).toBe(400)
   expect(calls).toEqual(['request'])
 })
 
@@ -72,12 +74,13 @@ test('gives a problem back with its fix', async () => {
 test.each([
   ['/api/plugins/inspect', 'plugins.inspect'],
   ['/api/plugins', 'plugins.install'],
+  ['/api/themes', 'themes.install'],
 ])('%s hands an uploaded zip to %s and deletes it', async (path, method) => {
   const response = await post(path, 'zip bytes')
 
   expect(response.status).toBe(200)
   expect(calls.at(-1)).toBe(method)
-  expect(zipPath).toEndWith('plugin.zip')
+  expect(zipPath).toEndWith('upload.zip')
   expect(existsSync(zipPath)).toBe(false)
 })
 

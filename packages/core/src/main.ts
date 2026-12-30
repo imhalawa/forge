@@ -30,7 +30,7 @@ const webProcess = (folder: string, socket: string, webFolder: string): WebProce
     environment: pluginEnvironment(folder, socket),
   })
 
-const start = (builtInPlugins: string, webFolder?: string): void => {
+const start = (builtInPlugins: string, themes: string, webFolder?: string): void => {
   const folder = forgeFolder()
   mkdirSync(folder, { recursive: true })
   const release = takeLock(folder)
@@ -40,7 +40,7 @@ const start = (builtInPlugins: string, webFolder?: string): void => {
   }
 
   const socket = socketPath(folder)
-  const core = new Core(folder, socket)
+  const core = new Core(folder, socket, themes)
   const server = serve(core, socket)
   addBuiltInPlugins(core, builtInPlugins)
   core.plugins.forgetMissing()
@@ -59,5 +59,5 @@ const start = (builtInPlugins: string, webFolder?: string): void => {
   process.once('SIGINT', stop)
 }
 
-const [builtInPlugins = 'plugins', webFolder] = process.argv.slice(2)
-start(resolve(builtInPlugins), webFolder && resolve(webFolder))
+const [builtInPlugins = 'plugins', themes = 'themes', webFolder] = process.argv.slice(2)
+start(resolve(builtInPlugins), resolve(themes), webFolder && resolve(webFolder))

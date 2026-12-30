@@ -20,7 +20,7 @@ export const makeForge = (name: string) => {
   const core = connectClient('test', join(home, 'core.sock'))
 
   const start = (): Bun.Subprocess => {
-    const command = ['bun', MAIN, plugins, ...(existsSync(web) ? [web] : [])]
+    const command = ['bun', MAIN, plugins, join(FORGE, 'themes'), ...(existsSync(web) ? [web] : [])]
     return Bun.spawn(command, { env: { ...process.env, FORGE_HOME: home }, stdout: 'ignore', stderr: 'ignore' })
   }
 

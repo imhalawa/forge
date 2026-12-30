@@ -256,15 +256,6 @@
         "typescript": "6.0.3",
       },
     },
-    "plugins/themes": {
-      "name": "@imhalawa/forge-themes",
-      "devDependencies": {
-        "@imhalawa/forge-plugin-builder": "workspace:*",
-        "@imhalawa/forge-sdk": "workspace:*",
-        "@types/bun": "1.3.14",
-        "typescript": "6.0.3",
-      },
-    },
     "plugins/tree": {
       "name": "@imhalawa/forge-tree",
       "dependencies": {
@@ -480,8 +471,6 @@
     "@imhalawa/forge-terminal": ["@imhalawa/forge-terminal@workspace:plugins/terminal"],
 
     "@imhalawa/forge-tests": ["@imhalawa/forge-tests@workspace:plugins/tests"],
-
-    "@imhalawa/forge-themes": ["@imhalawa/forge-themes@workspace:plugins/themes"],
 
     "@imhalawa/forge-tree": ["@imhalawa/forge-tree@workspace:plugins/tree"],
 

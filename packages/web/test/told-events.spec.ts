@@ -11,5 +11,5 @@ test('follows what added plugins announce or refresh on, each name once', () => 
 })
 
 test('knows the events of the core only', () => {
-  expect(TOLD_EVENTS).toEqual(['view-updated', 'link-added', 'link-removed', 'plugin-updated'])
+  expect(TOLD_EVENTS).toEqual(['view-updated', 'link-added', 'link-removed', 'plugin-updated', 'theme-updated'])
 })

@@ -20,6 +20,8 @@ const ALLOWED_METHODS = new Set([
   'plugins.list',
   'plugins.switch',
   'plugins.remove',
+  'themes.list',
+  'themes.remove',
   'catalog',
   'settings.get',
   'settings.save',
@@ -66,7 +68,7 @@ const withZip = async (request: Request, use: (path: string) => Promise<unknown>
       return problemResponse(tooLarge, TOO_LARGE_STATUS)
     }
 
-    const path = join(folder, 'plugin.zip')
+    const path = join(folder, 'upload.zip')
     await Bun.write(path, bytes)
     const value = await use(path)
     return answerWith(value)
@@ -82,3 +84,6 @@ export const inspectPlugin = (request: Request, call: Call): Promise<Response> =
 
 export const installPlugin = (request: Request, call: Call): Promise<Response> =>
   withZip(request, path => call('plugins.install', { path }))
+
+export const installTheme = (request: Request, call: Call): Promise<Response> =>
+  withZip(request, path => call('themes.install', { path }))

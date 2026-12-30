@@ -17,7 +17,6 @@ Each plugin has its own terms. The same term can mean different things in differ
 - [Claude mod](./plugins/claude-mod/GLOSSARY.md): Shows the Forge tree beside the Claude Code chat
 - [Coding rules](./plugins/rules/GLOSSARY.md): Which of your coding rules count for a file
 - [Tree](./plugins/tree/GLOSSARY.md): All linked items shown as one tree
-- [Themes](./plugins/themes/GLOSSARY.md): Extra colour themes for Forge
 - [Web](./packages/web/GLOSSARY.md): The Forge web app. It is part of Forge, not a plugin.
 
 ## Words every plugin shares

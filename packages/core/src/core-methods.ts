@@ -32,6 +32,7 @@ export class CoreMethods {
     'store.list': (caller, { plugin, collection, prefix }: Listing) =>
       this.core.store.documents.list(this.readerOf(caller, plugin), collection, prefix),
     'plugins.list': () => this.core.plugins.all(),
+    'themes.list': () => this.core.themes.all(),
     'catalog': (_, { name }: { name?: string }) => this.describeCatalog(name),
   }
 
@@ -53,6 +54,8 @@ export class CoreMethods {
     },
     'settings.save': (_, { plugin, values }: { plugin: string; values: unknown }) =>
       this.saveSettings(plugin, values),
+    'themes.install': (_, { path }: { path: string }) => this.core.themes.install(path),
+    'themes.remove': (_, { theme }: { theme: string }) => this.core.themes.remove(theme),
     'plugins.page': (_, { plugin }: { plugin: string }) => this.core.plugins.folderOf(plugin) ?? null,
     'plugins.inspect': (_, { path }: { path: string }) => this.core.plugins.inspect(path),
     'plugins.install': (_, { path }: { path: string }) => this.core.plugins.install(path),
