@@ -20,10 +20,13 @@ type Look = {
   tone: string
 }
 
-const lookOf = ({ state, draft }: PullRequest): Look => {
+const lookOf = ({ state, draft, checks }: PullRequest): Look => {
   if (state === 'merged') return { word: 'Merged', icon: 'merged', tone: 'active' }
   if (state === 'closed') return { word: 'Closed', icon: 'closed', tone: 'bad' }
   if (draft) return { word: 'Draft', icon: 'pull-request-draft', tone: 'neutral' }
+  if (checks.some(check => check.state === 'failed')) {
+    return { word: 'Checks failed', icon: 'fail', tone: 'bad' }
+  }
   return { word: 'Open', icon: 'pull-request', tone: 'good' }
 }
 
