@@ -144,7 +144,4 @@
 }
 .review-overview { display: grid; gap: 8px; font: 13px/18px var(--fontFamilyBase); overflow-wrap: anywhere; }
 .review-overview :where(h2, h3, p) { margin: 0; font-size: 13px; line-height: 18px; white-space: pre-wrap; }
-.review-overview ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.review-overview li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; }
-.review-overview li > .fui-Link { min-height: 24px; font: 13px/24px var(--code); }
 .review-overview .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }

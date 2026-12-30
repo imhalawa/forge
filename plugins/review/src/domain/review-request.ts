@@ -36,7 +36,8 @@ export const followUpRequest = (address: string, comments: Comment[], skill?: st
     ...(comments.length > 0 ? ['', 'The comments on it now:', ...comments.map(lineOf), ''] : []),
     'Say what is now fixed, what is still open and what got worse since your last review.',
     'Suggest comments for new findings only, never one that you already made.',
-    'Write the overview again with the forge summarize-review tool.',
+    'Write the overview again with the forge summarize-review tool: flow, a top-down Mermaid flowchart of how',
+    'the changed flow works now, a few words per shape, databases, queues and services each in their own shape.',
     '',
     'Do not change any files or send any messages.',
   ].join('\n')
