@@ -140,7 +140,9 @@ export const Comment = (props: CommentProps) => {
           <Tool icon={<DeleteRegular />} label={removal} onPress={onDelete} />
         )}
       </div>
-      {(quotes(comment) || isGone || isChanged) && comment.code !== undefined && <code className="quote">{comment.code}</code>}
+      {(quotes(comment) || isGone || isChanged) && comment.code !== undefined && (
+        <code className="quote">{comment.code}</code>
+      )}
       <Markdown text={comment.text} />
       {comment.problem && <p className="note">Not sent: {comment.problem}</p>}
       {comment.state && <Thread comment={comment} onReply={onReply} onResolve={onResolve} />}
