@@ -40,9 +40,7 @@ export const ToolCard = ({ call }: { call: ShownCall }) => {
         </AccordionHeader>
         <AccordionPanel collapseMotion={null}>
           {plannedText && <Markdown text={plannedText} />}
-          {plannedText && !call.isDone && (
-            <p className="muted">Approve it or send it back in the agent’s own terminal.</p>
-          )}
+          {plannedText && !call.isDone && <p className="muted">Waits for your yes.</p>}
           {call.output && <pre className="tool-output" tabIndex={0}>{call.output}</pre>}
           {call.patch && <Patch lines={call.patch} />}
           {call.questions?.map(({ question, options }) => (
@@ -51,7 +49,7 @@ export const ToolCard = ({ call }: { call: ShownCall }) => {
               <List>{options.map(option => <ListItem key={option}>{option}</ListItem>)}</List>
             </div>
           ))}
-          {call.questions && !call.isDone && <p className="muted">Answer this in the agent’s own terminal.</p>}
+          {call.questions && !call.isDone && <p className="muted">Waits for your answer.</p>}
           {call.isCut && <p className="muted">Cut short here. The full result is in the agent’s own session.</p>}
         </AccordionPanel>
       </AccordionItem>

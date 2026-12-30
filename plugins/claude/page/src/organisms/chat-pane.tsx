@@ -12,10 +12,12 @@ import { chatKey } from '../domain/chat-keys'
 import { shortPath } from '../domain/chat-thread'
 import type { OpenChat } from '../hooks/use-chat'
 import { useMention } from '../hooks/use-mention'
+import { usePrompts } from '../hooks/use-prompts'
 import { ChatPlace, NestButton } from '../molecules/chat-place'
 import { Usage } from '../molecules/usage'
 import { PlanList } from '../molecules/plan-list'
 import { ChatThread } from './chat-thread'
+import { PromptCard } from './prompt-card'
 
 type Props = {
   shell: Shell
@@ -114,6 +116,8 @@ export const ChatPane = (props: Props) => {
   const doing = isWorking && !(last?.kind === 'tool' && !last.isDone) ? doingNow(chat.steps, lastSaid?.at) : undefined
   const isPlain = shell.useLayout() === 'page'
 
+  const asking = usePrompts(shell, session?.address, session?.isSubAgent)
+
   useAskedFocus(field, focus, session?.address)
 
   if (!session) {
@@ -157,7 +161,11 @@ export const ChatPane = (props: Props) => {
       </Head>
       {plan && <PlanList steps={plan} />}
       <ChatThread key={session.address} chat={chat} isWorking={isWorking} doing={doing} asker={asker} />
-      {session.standing === 'needsYou' && (
+      <ProblemNotice problem={asking.problem} />
+      {asking.prompt && (
+        <PromptCard key={asking.prompt.id} prompt={asking.prompt} waiting={asking.waiting} onAnswer={asking.answer} />
+      )}
+      {!asking.prompt && session.standing === 'needsYou' && (
         <p className="chat-form bad" role="status">The agent waits on you. Answer it in its own terminal.</p>
       )}
       {session.isSubAgent
