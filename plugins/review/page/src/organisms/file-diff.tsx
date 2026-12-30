@@ -12,7 +12,7 @@ import { FilePath } from '../atoms/file-path'
 import { isOnlySpacing, isShownFolded, type Sides, sidesOf } from '../domain/diff-sides'
 import { movedTo } from '../domain/moved-line'
 import { noteOf, placeAbove } from '../domain/review-rules'
-import type { Diff, FileActions, LineRange, ReviewComment, ReviewFile, Writing } from '../domain/review'
+import type { Diff, DiffFile, FileActions, LineRange, ReviewComment, ReviewFile, Writing } from '../domain/review'
 import { useHeld } from '../hooks/use-held'
 import { SPACES_HIDDEN } from '../hooks/use-view-choices'
 import type { Picked } from '../hooks/use-editor-input'
@@ -20,13 +20,14 @@ import { useNearView } from '../hooks/use-near-view'
 import { useSince } from '../hooks/use-since'
 import type { Zone } from '../hooks/use-view-zones'
 import { CodeDiff } from './code-diff'
+import { RevertFile, revertZones } from '../molecules/revert-change'
 import { Comment, CommentBox } from './diff-comments'
 
 type Props = {
   shell: Shell
   address: string
   file: ReviewFile
-  isBinary?: boolean
+  latest?: DiffFile
   comments: ReviewComment[]
   writing?: Writing
   isSplit: boolean
@@ -81,9 +82,10 @@ const placedOf = ({ comments, writing, actions }: Props, sides?: Sides, isSince?
 }
 
 export const FileDiff = (props: Props) => {
-  const { shell, address, file, isBinary, isOpen, isSplit, isBusy, actions } = props
+  const { shell, address, file, latest, isOpen, isSplit, isBusy, actions } = props
   const { onFlip, onPick, onComment, onBehind } = props
   const { path } = file
+  const isBinary = latest?.isBinary
   const [isWholeWanted, setIsWholeWanted] = useState(false)
   const { element, wasNear } = useNearView()
   const input = { path, isWhole: true }
@@ -102,6 +104,9 @@ export const FileDiff = (props: Props) => {
   const isOnlySpace = isSpaceHidden && isDrawn && isOnlySpacing(since ?? sides)
   const quiet = isOnlySpace ? ONLY_SPACES : noteOf({ isBinary, files: shown.diff?.files })
   const note = isSame ? SAME_LINES : quiet
+  const isStale = isBusy || shown.isBehind || latest?.version !== file.version
+  const reverting = { file: latest, isDisabled: isStale, revert: actions.revert }
+  const zones = since ? placed?.zones : [...(placed?.zones ?? []), ...revertZones(reverting)]
   const isHidden = (side?: string) => since !== undefined && side === 'old'
   const isWhole = isWholeWanted || placed?.isHiding === true
   const waitingRows = (file.additions ?? 0) + (file.deletions ?? 0) + 6
@@ -137,6 +142,7 @@ export const FileDiff = (props: Props) => {
         <Tool icon={<CommentAddRegular />} label="Comment on the whole file"
           onPress={() => actions.write({ path, side: 'new', text: '' })} />
         <Tool icon={<OpenRegular />} label="Open in the editor" onPress={() => actions.open(file)} />
+        {file.version !== undefined && <RevertFile {...reverting} />}
         <Tool
           icon={file.isReviewed ? <CheckboxCheckedRegular className="reviewed" /> : <CheckboxUncheckedRegular />}
           keys="s"
@@ -155,7 +161,7 @@ export const FileDiff = (props: Props) => {
           {isDrawn && !isSame && (
             <CodeDiff path={path} waitingHeight={waitingRows * ROW} only={since ? 'changed' : file.state}
               sides={since ?? sides} isWhole={isWhole} isSplit={isSplit && (!!since || file.state === 'changed')}
-              zones={placed!.zones} theme={theme} isSpaceHidden={isSpaceHidden}
+              zones={zones!} theme={theme} isSpaceHidden={isSpaceHidden}
               onComment={range => isHidden(range.side) || onComment({ ...range, path })}
               onPick={picked => onPick(picked && !isHidden(picked.side) ? { ...picked, path } : undefined)} />
           )}

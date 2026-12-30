@@ -17,5 +17,5 @@
         "module": "page/files.js", "style": "page/styles.css" }
     ]
   },
-  "asks": ["open-in-editor", "read-diff"]
+  "asks": ["open-in-editor", "read-diff", "revert-change"]
 }

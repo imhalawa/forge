@@ -93,8 +93,8 @@ const ReviewPage = ({ shell, address = '' }: ViewProps) => {
     draft.write({ path, side, line, endLine, code: isPart ? selected : code, text: '' })
     setPicked(undefined)
   }
-  const actions = reviewActions({ review: used, draft, onMarking: marking, onSettled: file => unfold(file.path) })
-
+  const settled = (file: ReviewFile) => unfold(file.path)
+  const actions = reviewActions({ shell, review: used, draft, onMarking: marking, onSettled: settled })
   const changed = approvable(files)
   const reviewed = changed.filter(file => file.isReviewed)
   const isDone = review?.isApproved === true
@@ -172,7 +172,7 @@ const ReviewPage = ({ shell, address = '' }: ViewProps) => {
           )}
           {files.map(file => (
             <FileDiff key={file.path} shell={shell} address={address} file={file} isSplit={isSplit}
-              isBinary={patchOf(file.path)?.isBinary} isBusy={isBusy} actions={actions}
+              latest={patchOf(file.path)} isBusy={isBusy} actions={actions}
               onPick={setPicked} onComment={begin}
               comments={choices.shown.filter(comment => comment.path === file.path)}
               writing={writing?.path === file.path ? writing : undefined} onBehind={markBehind}

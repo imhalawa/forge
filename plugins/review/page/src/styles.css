@@ -67,6 +67,7 @@
 .review .zone > div { display: flow-root; }
 .review .code-diff .view-zones { z-index: 1; pointer-events: none; }
 .review .zone .comment { font-family: var(--fontFamilyBase); font-size: 13px; line-height: 18px; white-space: normal; cursor: auto; user-select: text; }
+.review .zone .revert { padding: 8px 0; font-family: var(--fontFamilyBase); }
 .review .code-diff .margin-view-overlays .line-numbers { cursor: pointer; }
 .review-code .file > header { flex-wrap: nowrap; min-height: 32px; padding: var(--space-tight) var(--space); }
 .review-code .file > header > .push { flex: 1; }

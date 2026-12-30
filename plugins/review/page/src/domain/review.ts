@@ -1,3 +1,4 @@
+import type { Hunk } from './revert'
 import type { TestRun } from './test-run'
 
 export type ReviewFile = {
@@ -56,8 +57,17 @@ export type Review = {
   summary?: Summary
 }
 
+export type DiffFile = {
+  path: string
+  state?: string
+  isStaged?: boolean
+  version?: string
+  patch?: string
+  isBinary?: boolean
+}
+
 export type Diff = {
-  files: { path: string; patch?: string; isBinary?: boolean }[]
+  files: DiffFile[]
   isCut?: boolean
 }
 
@@ -83,6 +93,7 @@ export type FileActions = {
   resolve: (comment: ReviewComment) => void
   mark: (file: ReviewFile) => void
   open: (file: ReviewFile) => void
+  revert: (file: DiffFile, hunk?: Hunk) => Promise<void>
 }
 
 export type Shown = { address: string; path: string }
