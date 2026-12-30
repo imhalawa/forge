@@ -1,6 +1,6 @@
 import { Problem } from '@imhalawa/forge-sdk'
-import { existsSync, realpathSync, statSync } from 'node:fs'
-import { isAbsolute, relative, resolve, sep } from 'node:path'
+import { existsSync, lstatSync, realpathSync, statSync } from 'node:fs'
+import { isAbsolute, join, relative, resolve, sep } from 'node:path'
 
 import { tryGit } from './git-program'
 
@@ -46,3 +46,18 @@ export const folderOf = async (address: string): Promise<string> => {
 }
 
 export const addressOf = (folder: string): string => `${ADDRESS_PREFIX}${folder}`
+
+export const realFile = (folder: string, path: string): string => {
+  const full = insideFolder(folder, path)
+  const parts = relative(resolve(folder), full).split(sep)
+
+  parts.forEach((_, at) => {
+    const found = lstatSync(join(folder, ...parts.slice(0, at + 1)), { throwIfNoEntry: false })
+    if (!found) return
+    if (found.isSymbolicLink()) throw new Problem('refused', `${path} is, or is under, a link. Revert it yourself.`)
+
+    const isFile = at === parts.length - 1
+    if (isFile !== found.isFile()) throw new Problem('refused', `A folder or file is in the way of ${path}.`)
+  })
+  return full
+}

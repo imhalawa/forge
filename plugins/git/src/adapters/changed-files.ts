@@ -25,7 +25,7 @@ const NO_COUNTS: Counts = { additions: 0, deletions: 0, isBinary: false }
 
 const WHOLE_FILE = '-U1000000'
 
-const diffOptions = (base: string, isWhole: boolean): string[] => [
+export const diffOptions = (base: string, isWhole: boolean): string[] => [
   '--literal-pathspecs',
   'diff',
   base,

@@ -18,6 +18,7 @@ export const identify = async (folder: string): Promise<void> => {
   await git(folder, ['config', 'user.name', 'Acme'])
   await git(folder, ['config', 'user.email', 'dev@acme.example'])
   await git(folder, ['config', 'commit.gpgsign', 'false'])
+  await git(folder, ['config', 'core.autocrlf', 'false'])
 }
 
 export const newRepository = async () => {
