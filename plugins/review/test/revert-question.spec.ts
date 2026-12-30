@@ -48,7 +48,7 @@ test('nothing is reverted unless the confirm is answered with yes', async () => 
   const change = async (name: string, input: object) => sent.push([name, input]) > 0
   const answered = (answer?: 'yes') => revertWith({ confirm: async () => answer }, change)
 
-  await answered()(file)
+  expect(await answered()(file)).toBe(false)
   expect(sent).toEqual([])
 
   await answered('yes')(file, hunksOf(patch)[1])

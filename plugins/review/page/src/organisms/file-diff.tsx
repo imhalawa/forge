@@ -105,7 +105,12 @@ export const FileDiff = (props: Props) => {
   const quiet = isOnlySpace ? ONLY_SPACES : noteOf({ isBinary, files: shown.diff?.files })
   const note = isSame ? SAME_LINES : quiet
   const isStale = isBusy || shown.isBehind || latest?.version !== file.version
-  const reverting = { file: latest, isDisabled: isStale, revert: actions.revert }
+  const revert: FileActions['revert'] = async (...chosen) => {
+    const isReverted = await actions.revert(...chosen)
+    if (isReverted) shown.reload()
+    return isReverted
+  }
+  const reverting = { file: latest, isDisabled: isStale, revert }
   const zones = since ? placed?.zones : [...(placed?.zones ?? []), ...revertZones(reverting)]
   const isHidden = (side?: string) => since !== undefined && side === 'old'
   const isWhole = isWholeWanted || placed?.isHiding === true

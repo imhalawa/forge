@@ -93,7 +93,7 @@ export type FileActions = {
   resolve: (comment: ReviewComment) => void
   mark: (file: ReviewFile) => void
   open: (file: ReviewFile) => void
-  revert: (file: DiffFile, hunk?: Hunk) => Promise<void>
+  revert: (file: DiffFile, hunk?: Hunk) => Promise<boolean>
 }
 
 export type Shown = { address: string; path: string }
