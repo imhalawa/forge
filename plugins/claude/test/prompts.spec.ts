@@ -4,7 +4,7 @@ import answer, * as answering from '../src/commands/answer-session-prompt'
 import keep from '../src/commands/keep-session-prompt'
 import open from '../src/commands/open-session-prompt'
 import withdraw from '../src/commands/withdraw-session-prompts'
-import { QUIET_SECONDS } from '../src/domain/prompt'
+import { QUIET_SECONDS, summaryOf } from '../src/domain/prompt'
 import readPrompts from '../src/queries/read-session-prompts'
 import { fakeCore } from './fake-core'
 
@@ -68,6 +68,16 @@ describe('answering a prompt', () => {
     await expect(say('q1', { decision: 'allow', answers: { Other: 'x' } })).rejects.toMatchObject(refused)
     await expect(say('p1', { decision: 'allow', answers: { 'Which colour?': 'x' } })).rejects.toMatchObject(refused)
     await say('q1', { decision: 'allow', answers: { 'Which colour?': 'Blue' } })
+  })
+
+  test('words a question and a plan as what they are in Activity', () => {
+    const at = { id: 'x', isFromSubAgent: false, at: 0, seenAt: 0 }
+    const question = { ...at, tool: 'AskUserQuestion', input: QUESTION.input }
+    const plan = { ...at, tool: 'ExitPlanMode', input: { plan: 'one' } }
+
+    expect(summaryOf(question, { decision: 'allow' })).toBe('Answered from the page: Which colour?')
+    expect(summaryOf(plan, { decision: 'allow' })).toBe('Approved the plan from the page')
+    expect(summaryOf(plan, { decision: 'deny' })).toBe('Sent back the plan from the page')
   })
 
   test('has no way to carry a rule, a mode or a changed command', () => {

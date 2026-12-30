@@ -16,6 +16,7 @@ export type Prompt = {
 
 export const QUIET_SECONDS = 15
 export const QUESTION_TOOL = 'AskUserQuestion'
+export const PLAN_TOOL = 'ExitPlanMode'
 
 const LONGEST_SUMMARY = 120
 
@@ -43,6 +44,12 @@ const subjectOf = ({ input }: Prompt): string => {
 }
 
 export const summaryOf = (prompt: Prompt, { decision }: Answer): string => {
+  if (prompt.tool === QUESTION_TOOL && decision === 'allow') {
+    return `Answered from the page: ${questionsOf(prompt).join(' ')}`
+  }
+  if (prompt.tool === PLAN_TOOL) {
+    return `${decision === 'allow' ? 'Approved' : 'Sent back'} the plan from the page`
+  }
   const done = decision === 'allow' ? 'Approved' : 'Sent back'
   const subject = subjectOf(prompt)
   return `${done} from the page, ${prompt.tool}${subject ? `: ${subject}` : ''}`

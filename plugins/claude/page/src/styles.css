@@ -86,6 +86,7 @@
 .claude .prompt-card p, .claude .prompt-input, .claude .prompt-input dd { margin: 0; }
 .claude .prompt-input, .claude .question { display: grid; gap: 8px; min-width: 0; }
 .claude .question { margin: 0; padding: 0; border: 0; justify-items: start; }
+.claude .question-choices { display: grid; justify-items: start; }
 .claude .question legend { margin-bottom: 8px; padding: 0; font-weight: 600; }
 .claude .prompt-value { margin: 0; padding: 8px; border-radius: var(--radius); background: var(--colorNeutralBackground3); font: 13px/20px var(--code); white-space: pre-wrap; overflow-wrap: anywhere; }
 .claude .prompt-actions { display: flex; flex-wrap: wrap; gap: 8px; }

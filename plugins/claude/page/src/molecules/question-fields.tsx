@@ -29,10 +29,14 @@ export const QuestionFields = ({ question, picked, onPick }: Props) => {
     <fieldset className="question">
       <legend>{visible(question.question)}</legend>
       {multiSelect
-        ? options.map(option => (
-          <Checkbox key={option.label} label={words(option)} checked={picked.includes(option.label)}
-            onChange={(_event, data) => mark(option.label, data.checked === true)} />
-        ))
+        ? (
+          <div className="question-choices">
+            {options.map(option => (
+              <Checkbox key={option.label} label={words(option)} checked={picked.includes(option.label)}
+                onChange={(_event, data) => mark(option.label, data.checked === true)} />
+            ))}
+          </div>
+        )
         : (
           <RadioGroup aria-label={visible(question.question)} value={marked[0] ?? ''}
             onChange={(_event, data) => onPick([data.value])}>

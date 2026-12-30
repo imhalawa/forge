@@ -91,6 +91,7 @@ export const register: Register = on => {
 
   on('tool.run', ($, event, next) => {
     void withdrawRun($, event as unknown as Record<string, unknown>).catch(() => undefined)
+    if (stateNow() === 'waiting' && isInTurn()) report($, 'working')
     return next(event)
   })
 
