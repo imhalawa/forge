@@ -1,9 +1,10 @@
 import type { Asked } from '@imhalawa/forge-sdk'
 import { fields, list, text } from '@imhalawa/forge-sdk/shapes'
 
+import { readQuietBuilds } from '../adapters/quiet-builds'
 import { parseRunAddress } from '../domain/addresses'
 import { nameOf, partsOf, stateOf } from '../domain/part'
-import { lookOf } from '../domain/part-look'
+import { type Look, lookOf } from '../domain/part-look'
 import type { Run } from '../domain/run'
 import type { Settings } from '../settings'
 import { findRun } from '../store/runs'
@@ -19,10 +20,10 @@ export default async ({ core, address }: Asked<Settings>) => {
   if (!run) return undefined
 
   const { part } = parseRunAddress(address)
-  return nodeOf(run, part)
+  return nodeOf(run, part, await readQuietBuilds(core, run.record))
 }
 
-const nodeOf = (run: Run, part: string | undefined) => {
+const nodeOf = (run: Run, part: string | undefined, quiet: Map<string, Look>) => {
   const { key, record } = run
   const parts = partsOf(record)
 
@@ -35,7 +36,7 @@ const nodeOf = (run: Run, part: string | undefined) => {
   const found = parts.find(candidate => candidate.pr === part)
   if (!found) return undefined
 
-  const look = lookOf(stateOf(found, parts))
+  const look = quiet.get(found.pr) ?? lookOf(stateOf(found, parts))
   const url = found.lane?.prUrl
   const note = found.lane?.finding?.summary ?? found.row?.hold
   const node = { label: nameOf(found, key), ...look, url: url ?? undefined, note }

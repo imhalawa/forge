@@ -2,6 +2,7 @@ import type { Asked } from '@imhalawa/forge-sdk'
 import { existsSync } from 'node:fs'
 import { anything, fields, list, text } from '@imhalawa/forge-sdk/shapes'
 
+import { readQuietBuilds } from '../adapters/quiet-builds'
 import { withTrackerTickets } from '../adapters/tracker-tickets'
 import { changeAddress, folderAddress, keyOfTicketAddress, runAddress } from '../domain/addresses'
 import { isEveryLive, isLive, nameOf, type Part, partsOf, stateOf, subTasksOf } from '../domain/part'
@@ -52,7 +53,8 @@ export default async ({ core, settings, address }: Asked<Settings>) => {
 
   const record = await withTrackerTickets(core, run.record, settings)
   const label = labelOf({ ...run, record }, ticket)
-  return { rows: rowsOf({ ...run, record }, ticket, settings), ...(label ? { label } : {}) }
+  const quiet = await readQuietBuilds(core, record)
+  return { rows: rowsOf({ ...run, record }, ticket, settings, quiet), ...(label ? { label } : {}) }
 }
 
 export const labelOf = ({ record }: Run, ticket: string): string | undefined => {
@@ -90,8 +92,8 @@ const reviewActions = ({ lane }: Part, settings: Settings): Action[] => {
   return [{ label: 'Review', icon: 'eye', open: folderAddress(settings, lane.worktree) }]
 }
 
-const laneRow = (part: Part, parts: Part[], run: Run, settings: Settings): Row => {
-  const look = lookOf(stateOf(part, parts))
+const laneRow = (part: Part, parts: Part[], run: Run, settings: Settings, quiet?: Look): Row => {
+  const look = quiet ?? lookOf(stateOf(part, parts))
   const url = part.lane?.prUrl
   const note = part.lane?.finding?.summary ?? part.row?.hold
   const rules = part.row?.rules ?? []
@@ -140,12 +142,12 @@ const criteriaRow = (rows: Row[]): Row => {
 const runOfTicket = (runs: Run[], ticket: string): Run | undefined =>
   runs.find(run => run.key === ticket) ?? runs.find(run => subTasksOf(run.record).includes(ticket))
 
-export const rowsOf = (run: Run, ticket: string, settings: Settings): Row[] => {
+export const rowsOf = (run: Run, ticket: string, settings: Settings, quiet = new Map<string, Look>()): Row[] => {
   const { key, record } = run
   const isParent = key === ticket
   const parts = partsOf(record)
   const shownParts = parts.filter(part => part.subTask === ticket && !isShownAsChange(part, run, settings))
-  const laneRows = shownParts.map(part => laneRow(part, parts, run, settings))
+  const laneRows = shownParts.map(part => laneRow(part, parts, run, settings, quiet.get(part.pr)))
 
   const gaps = isParent ? Object.values(record.gaps ?? {}).filter(gap => gap.state === 'planning') : []
   const gapRows = gaps.map(gap => ({ label: 'Planning a missing part', icon: 'progress', note: gap.gap }))
