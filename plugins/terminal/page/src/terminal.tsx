@@ -1,26 +1,37 @@
 import { Dropdown, Option } from '@fluentui/react-components'
-import { Standing, useChoice, type ViewProps } from '@imhalawa/forge-web/ui'
+import { ProblemNotice, Standing, useChoice, type ViewProps } from '@imhalawa/forge-web/ui'
 import { useEffect } from 'react'
 
 import { Screen } from './organisms/screen'
 
+const NONE_OPENS = 'No background agent to open. Start one with claude --bg.'
+const ELSEWHERE = 'This agent has no background terminal. Open it where you started it, or pick another.'
+
 const Terminal = ({ shell }: ViewProps) => {
-  const { session, choices, pick, isRead } = useChoice(shell)
-  const name = session?.node.label ?? ''
+  const { session, choices, picked, pick, isRead } = useChoice(shell)
+  const asked = shell.useAsk<{ addresses: string[] }>('list-terminal-sessions')
+  const openable = new Set(asked.value?.addresses)
+  const options = choices.filter(one => openable.has(one.address) || one.address === picked)
+  const shown = options.find(one => one.address === session?.address) ?? options[0]
+  const name = shown?.node.label ?? ''
   shell.useSlim(isRead && !session)
   useEffect(() => shell.title(name), [shell, name])
 
-  if (!session) return <p className="terminal terminal-ended muted">There is no agent to open yet.</p>
+  if (asked.problem) return <ProblemNotice problem={asked.problem} />
+  if (!asked.value || !isRead) return null
+  if (!shown) return <p className="terminal terminal-ended muted">{NONE_OPENS}</p>
   return (
     <div className="terminal">
       <header className="terminal-head">
         <Dropdown className="terminal-names" appearance="underline" aria-label="Terminal of" value={name}
-          selectedOptions={[session.address]} onOptionSelect={(_event, data) => pick(data.optionValue ?? '')}>
-          {choices.map(one => <Option key={one.address} value={one.address}>{one.node.label}</Option>)}
+          selectedOptions={[shown.address]} onOptionSelect={(_event, data) => pick(data.optionValue ?? '')}>
+          {options.map(one => <Option key={one.address} value={one.address}>{one.node.label}</Option>)}
         </Dropdown>
-        <Standing standing={session.standing} words={session.node.state} />
+        <Standing standing={shown.standing} words={shown.node.state} />
       </header>
-      <Screen key={session.address} shell={shell} address={session.address} />
+      {openable.has(shown.address)
+        ? <Screen key={shown.address} shell={shell} address={shown.address} />
+        : <p className="terminal-ended muted">{ELSEWHERE}</p>}
     </div>
   )
 }
