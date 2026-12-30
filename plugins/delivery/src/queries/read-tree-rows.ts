@@ -67,8 +67,8 @@ export const labelOf = ({ record }: Run, ticket: string): string | undefined => 
 
 const isShownAsChange = (part: Part, run: Run, settings: Settings): boolean => {
   const isAsking = openQuestions(run).some(question => question.part === part.pr)
-  const waitsForYou = isAsking || part.lane?.state === 'stopped' || part.lane?.state === 'review'
-  return !waitsForYou && changeAddress(settings, part.lane?.prUrl) !== undefined
+  const needsOwnRow = isAsking || part.lane?.state === 'stopped' || reviewActions(part, settings).length > 0
+  return !needsOwnRow && changeAddress(settings, part.lane?.prUrl) !== undefined
 }
 
 const answerActions = (part: Part, run: Run): Action[] => {

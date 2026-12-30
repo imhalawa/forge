@@ -41,3 +41,9 @@ test('a part that waits for your review keeps its button beside its pull request
   const [row] = rowsFor({ state: 'review', worktree: folder, prUrl: pullRequest })
   expect(row?.actions).toMatchObject([{ label: 'Review', open: `git:${folder}` }])
 })
+
+test('a pull request does not take away the button while an agent still works on it', () => {
+  const folder = tmpdir()
+  const [row] = rowsFor({ state: 'building', worktree: folder, prUrl: pullRequest })
+  expect(row?.actions).toMatchObject([{ label: 'Review', open: `git:${folder}` }])
+})
