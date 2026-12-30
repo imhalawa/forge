@@ -32,6 +32,9 @@ _Avoid_: Child, parent
 Text for a session, kept until the session has handled it.
 _Avoid_: Prompt, task
 
+**Prompt**:
+A permission, question or plan a session waits for you to answer.
+
 **Agent tool**:
 A query or command that a plugin lets an agent use, through one MCP server.
 _Avoid_: Skill, command

@@ -11,7 +11,7 @@
     "read-diff"
   ],
   "contributes": {
-    "announce": ["session-updated"],
+    "announce": ["session-updated", "session-prompt-answered"],
     "needsYou": "list-asking-sessions",
     "sessions": { "facts": "read-session", "agents": "read-session-agents" },
     "containers": [{ "id": "chat", "title": "Chat", "icon": "claude", "where": "right", "order": 0 }],

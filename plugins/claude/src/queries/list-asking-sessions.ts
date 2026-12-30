@@ -5,6 +5,7 @@ import { glimpseOf } from '../adapters/session-glimpses'
 import { type Session, stateOf } from '../domain/session'
 import { addressOf } from '../domain/session-address'
 import type { Settings } from '../settings'
+import { sessionsWithOpenPrompts } from '../store/prompts'
 import { SESSIONS } from '../store/sessions'
 import { toNode } from './read-tree-node'
 
@@ -15,7 +16,8 @@ export const output = fields({
 
 export default async ({ core, settings }: Asked<Settings>) => {
   const stored = await core.list<Session>(SESSIONS)
-  const waiting = stored.filter(({ value }) => stateOf(value) === 'waiting')
+  const prompted = await sessionsWithOpenPrompts(core)
+  const waiting = stored.filter(({ key, value }) => stateOf(value) === 'waiting' || prompted.has(key))
     .toSorted((one, two) => two.value.since - one.value.since)
   const needs = await Promise.all(waiting.map(async ({ key, value }) => {
     const node = toNode(key, value, await glimpseOf(key, settings.claudeFolder))
